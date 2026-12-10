@@ -2,6 +2,22 @@
 
 import csv
 import sys
+from datetime import date, datetime
+
+# Registrations whose expiry date is before this day are left out of the
+# combined list. Pass --keep-expired to include them.
+DATE_FORMATS = ("%d %B %Y", "%d %b %Y", "%Y-%m-%d", "%B %d, %Y", "%m/%d/%Y")
+
+
+def parse_expiry(value):
+    """Parse an expiry date such as '09 March 2028'. Returns a date or None."""
+    value = (value or "").strip()
+    for fmt in DATE_FORMATS:
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            continue
+    return None
 
 HEADERS = [
     "Product Information",
@@ -24,12 +40,20 @@ HEADERS = [
 ]
 
 
-def is_valid_reg_number(reg):
-    """Check if registration number is valid."""
+def is_valid_reg_number(reg, from_master=True):
+    """Check if registration number is valid.
+
+    The timestamp and misplaced-column checks guard against broken rows in the
+    old master export. Harvested rows come straight from the FDA API, where a
+    14-digit number such as 20300000000000 is a real device registration.
+    """
     if not reg or reg.strip() == "" or reg.strip() == "-":
         return False
 
     trimmed = reg.strip()
+
+    if not from_master:
+        return True
 
     # Skip timestamp-like numbers (14 digits starting with 20)
     if len(trimmed) == 14 and trimmed.startswith("20") and trimmed.isdigit():
@@ -122,7 +146,7 @@ def main():
             continue
         if len(row) >= 17:
             reg_number = row[1].strip() if row[1] else ""
-            if is_valid_reg_number(reg_number):
+            if is_valid_reg_number(reg_number, from_master=False):
                 harvested_valid += 1
                 if reg_number in product_map:
                     # Merge: keep master's Product Info if harvested's is empty
@@ -145,6 +169,23 @@ def main():
     print(f"Updated (overwritten):     {updated_count}")
     print(f"Newly added:               {added_count}")
     print(f"Final total:               {len(product_map)}")
+
+    # Drop expired registrations (unparseable or blank dates are kept)
+    keep_expired = "--keep-expired" in sys.argv
+    today = date.today()
+    expired = 0
+    undated = 0
+    if not keep_expired:
+        for reg_number in list(product_map):
+            expiry = parse_expiry(product_map[reg_number][16] if len(product_map[reg_number]) > 16 else "")
+            if expiry is None:
+                undated += 1
+            elif expiry < today:
+                del product_map[reg_number]
+                expired += 1
+        print(f"Removed expired (before {today.isoformat()}): {expired}")
+        print(f"Kept without a readable expiry date: {undated}")
+        print(f"Final total after expiry filter: {len(product_map)}")
 
     # Write combined file
     all_products = list(product_map.values())

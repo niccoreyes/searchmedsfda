@@ -42,39 +42,19 @@ function showStats() {
   console.log("FDA Harvester Statistics");
   console.log("=".repeat(60));
 
-  // State file stats
+  // Last harvest summary (written by fda_harvester.ts)
   if (existsSync(STATE_FILE)) {
     try {
-      const state = JSON.parse(readFileSync(STATE_FILE, "utf-8"));
-      console.log("\n📊 State File:");
-      console.log(`   Start Time: ${state.startTime || "N/A"}`);
-      console.log(`   Last Saved: ${state.lastSaved || "N/A"}`);
-      console.log(`   Total Processed: ${state.totalProcessed || 0}`);
-      console.log(`   Queue Size: ${state.queryQueue?.length || 0} pending`);
-      console.log(`   Completed Queries: ${state.completedQueries?.length || 0}`);
-      console.log(`   Failed Queries: ${state.failedQueries?.length || 0}`);
-      console.log(`   Unique Registrations: ${state.registrationNumbers?.length || 0}`);
-
-      if (state.interruptedAt) {
-        console.log(`   ⚠️ Interrupted at: ${state.interruptedAt}`);
-      }
-
-      if (state.pendingUserDecision) {
-        console.log(`   ⚠️ Pending user decision for query: ${state.pendingUserDecision.query}`);
-      }
-
-      // Show next 5 queries in queue
-      if (state.queryQueue?.length > 0) {
-        console.log(`\n   Next 5 queries to process:`);
-        state.queryQueue.slice(0, 5).forEach((q: { query: string; depth: number }, i: number) => {
-          console.log(`     ${i + 1}. ${q.query} (depth: ${q.depth})`);
-        });
-      }
+      const summary = JSON.parse(readFileSync(STATE_FILE, "utf-8"));
+      console.log("\n📊 Last Harvest:");
+      console.log(`   Harvested At: ${summary.harvestedAt || "N/A"}`);
+      console.log(`   Source: ${summary.source || "N/A"}`);
+      console.log(`   API counts: ${JSON.stringify(summary.apiCounts || {})}`);
+      console.log(`   Kept: ${JSON.stringify(summary.kept || {})}`);
+      console.log(`   Unique Registrations: ${summary.uniqueRegistrations || 0}`);
     } catch (e) {
-      console.log("\n⚠️ Error reading state file");
+      console.log("\n⚠️ Could not read harvest summary");
     }
-  } else {
-    console.log("\n📊 State File: Not found");
   }
 
   // CSV stats

@@ -3027,3 +3027,30 @@ $ bun run fda_harvester.ts resume
 [2026-08-29T03:40:28.149Z] State file: fda_harvester_state.json
 [2026-08-29T03:40:28.150Z] ============================================================
 [2026-08-29T03:40:28.150Z] ============================================================
+[2026-12-09T23:51:06.240Z] ============================================================
+[2026-12-09T23:51:06.242Z] FDA Philippines registry harvest starting
+[2026-12-09T23:51:06.242Z] Reading saved download: .cache/fda_registry_snapshot.json
+[2026-12-09T23:51:06.247Z] Fatal error: ENOENT: no such file or directory, open '.cache/fda_registry_snapshot.json'
+[2026-12-09T23:51:10.174Z] ============================================================
+[2026-12-09T23:51:10.174Z] FDA Philippines registry harvest starting
+[2026-12-09T23:51:10.174Z] Reading saved download: .cache/fda_registry_snapshot.json
+[2026-12-09T23:51:11.906Z] Loaded 2019 known dosage forms and 36150 earlier splits
+[2026-12-09T23:51:12.767Z] Kept 39809 drug, 16698 device, 8460 supplement entries
+[2026-12-09T23:51:12.767Z] Duplicates collapsed: 498; skipped without registration number: 0
+[2026-12-09T23:51:12.767Z] Wrote 64469 unique registrations to fda_harvested_products.csv
+[2026-12-09T23:51:12.767Z] Next: npm run merge-csv, then npm run generate-fhir-terminology
+[2026-12-09T23:51:12.767Z] ============================================================
+[2026-12-09T23:56:59.946Z] ============================================================
+[2026-12-09T23:56:59.948Z] FDA Philippines registry harvest starting
+[2026-12-09T23:56:59.948Z] Reading saved download: .cache/fda_registry_snapshot.json
+[2026-12-09T23:57:01.664Z] Loaded 1596 known dosage forms and 43347 earlier splits
+[2026-12-09T23:57:02.524Z] Kept 39809 drug, 16698 device, 8460 supplement entries
+[2026-12-09T23:57:02.524Z] Duplicates collapsed: 498; skipped without registration number: 0
+[2026-12-09T23:57:02.524Z] Wrote 64469 unique registrations to fda_harvested_products.csv
+[2026-12-09T23:57:02.524Z] Next: npm run merge-csv, then npm run generate-fhir-terminology
+[2026-12-09T23:57:02.524Z] ============================================================
+[2026-12-09T23:57:13.162Z] ============================================================
+[2026-12-09T23:57:13.163Z] FDA Philippines registry harvest starting
+[2026-12-09T23:57:13.163Z] Reading saved download: /private/tmp/claude-501/-Users-niccoreyes-Github-searchmedsfda/9b82ce0e-b0ec-4596-8598-e4fecee2e8e9/scratchpad/partial.json
+[2026-12-09T23:57:14.500Z] Loaded 1596 known dosage forms and 43347 earlier splits
+[2026-12-09T23:57:16.339Z] Fatal error: Only 0 supplements found (expected at least 4000); refusing to overwrite fda_harvested_products.csv
