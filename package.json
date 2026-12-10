@@ -2,21 +2,19 @@
   "name": "searchmeds",
   "private": true,
   "scripts": {
-    "harvest": "bun run fda_harvester.ts",
+    "harvest": "bun run fda_harvester.ts start",
     "harvest:start": "bun run fda_harvester.ts start",
-    "harvest:resume": "bun run fda_harvester.ts resume",
     "harvest:status": "bun run fda_harvester.ts status",
-    "harvest:reset": "bun run fda_harvester.ts reset",
     "harvest:validate": "bun run validate_csv.ts",
     "harvest:stats": "bun run stats.ts",
-    "merge-csv": "python merge_csv.py",
+    "merge-csv": "python3 merge_csv.py",
     "generate-fhir-terminology": "bun generate-fhir-terminology.ts --upload",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "refresh-data": "bun run fda_harvester.ts start && python3 merge_csv.py && bun generate-fhir-terminology.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/node": "^24.5.2",
-
     "playwright": "^1.55.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
