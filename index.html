@@ -295,6 +295,18 @@
             <label>Prescriber Name</label>
             <input id="docName" type="text" placeholder="Dr. Juan Dela Cruz, MD">
           </div>
+          <div class="form-field">
+            <label for="docSpecialty">Specialty</label>
+            <input id="docSpecialty" type="text" placeholder="e.g., Family Medicine">
+          </div>
+          <div class="form-field">
+            <label for="docEmail">Email</label>
+            <input id="docEmail" type="email" placeholder="name@example.com">
+          </div>
+          <div class="form-field">
+            <label for="docPhone">Phone</label>
+            <input id="docPhone" type="tel" placeholder="Contact number">
+          </div>
           <div class="form-field small">
             <label>PRC No.</label>
             <input id="prc" type="text" placeholder="PRC license">
@@ -336,7 +348,7 @@
           </div>
           <div class="form-field small">
             <label for="rxDate">Date</label>
-            <input id="rxDate" type="date" title="Prescription date">
+            <input id="rxDate" type="date" title="Prescription date" autocomplete="off">
           </div>
         </div>
       </div>
@@ -394,32 +406,27 @@
       <div class="rx-section">
         <div class="section-header">
           <h3 class="section-title">Physician Signature</h3>
-          <div class="signature-actions">
-            <button id="uploadSignature" class="btn btn-secondary btn-sm" title="Upload Signature Image">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17,8 12,3 7,8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-              Upload
-            </button>
-            <button id="clearSignature" class="btn btn-danger-ghost btn-sm" title="Clear Signature">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3,6 5,6 21,6"/>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-              </svg>
-              Clear
-            </button>
-          </div>
         </div>
 
-        <div class="signature-container">
-          <canvas id="signatureCanvas" class="signature-canvas" width="600" height="150"></canvas>
-          <div class="signature-hint">
-            <span>Sign above using mouse or touch</span>
-          </div>
-          <input type="file" id="signatureFileInput" accept="image/*" hidden>
+        <div class="signature-card">
+          <img id="signaturePreview" class="signature-preview" alt="Your saved signature" draggable="false" hidden>
+          <p id="signatureEmpty" class="signature-empty">No signature yet</p>
         </div>
+        <div class="signature-actions">
+          <button type="button" id="openSignature" class="btn btn-primary">
+            <svg><use href="#icon-pen"/></svg>
+            <span id="openSignatureLabel">Sign</span>
+          </button>
+          <button type="button" id="uploadSignature" class="btn btn-secondary">
+            <svg><use href="#icon-upload"/></svg>
+            Upload photo
+          </button>
+          <button type="button" id="clearSignature" class="btn btn-danger-ghost" hidden>
+            <svg><use href="#icon-trash"/></svg>
+            Remove
+          </button>
+        </div>
+        <input type="file" id="signatureFileInput" accept="image/*" hidden>
       </div>
 
       <!-- Notes -->
@@ -677,6 +684,15 @@
   <svg class="svg-defs" hidden>
     <defs>
       <!-- Lock Icons -->
+      <symbol id="icon-pen" viewBox="0 0 24 24">
+        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
       <symbol id="icon-lock-open" viewBox="0 0 24 24">
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="2"/>
         <path d="M7 11V7a5 5 0 0 1 9.9-1" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -831,61 +847,74 @@
     <div class="rx-preview-empty">No medications added yet</div>
   </template>
 
-  <!-- Print Prescription Item Template -->
-  <template id="tpl-print-item">
-    <li>
-      <div class="rx-line">
-        <span class="rx-name"></span>
-        <span class="qty-right"></span>
+  <!-- Exported prescription page: positions are pixels on a 1545 x 1999 page.
+       data-baseline = text baseline; data-y = top edge; data-shift moves down
+       when a clinic name adds a header line. -->
+  <template id="tpl-rx-page">
+    <div class="pg-sheet">
+      <div class="pg">
+        <div class="pg-rule pg-rule-header" data-y="314" data-shift></div>
+        <div class="pg-text" data-x="155" data-baseline="391" data-font="bold" data-size="28.5" data-shift>Name:</div>
+        <div class="pg-rule pg-rule-name" data-y="399" data-shift></div>
+        <div class="pg-text" data-x="1045" data-baseline="391" data-font="bold" data-size="28.5" data-shift>Age/Sex:</div>
+        <div class="pg-rule pg-rule-short" data-y="399" data-shift></div>
+        <div class="pg-text" data-x="155" data-baseline="476" data-font="bold" data-size="28.5" data-shift>Address:</div>
+        <div class="pg-rule pg-rule-name" data-y="485" data-shift></div>
+        <div class="pg-text" data-x="1057" data-baseline="476" data-font="bold" data-size="28.5" data-shift>Date:</div>
+        <div class="pg-rule pg-rule-short" data-y="485" data-shift></div>
+        <svg class="pg-rx" data-y="503" data-shift viewBox="72 79 592 628" aria-hidden="true">
+          <path fill-rule="evenodd" d="M78 80H315C420 80 481 130 481 205C481 262 432 303 352 318L495 490L549 415C554 399 543 390 523 389V379H635V388C612 391 596 402 580 421L508 513C550 575 595 632 632 674C642 685 652 690 663 692V706H513V693C538 692 552 678 545 658L467 560L383 661C376 678 390 692 415 692V706H300V692C318 688 331 678 345 664C382 627 418 583 452 540L282 327H222L221 490C223 520 246 536 298 536V545H72V531C116 531 146 518 147 488L152 150C152 108 138 90 78 90ZM224 112L222 307H290C356 296 397 255 397 205C397 145 350 100 290 100C266 100 246 105 224 112Z"/>
+        </svg>
+        <div class="pg-rule pg-rule-signature" data-y="1869"></div>
+        <div class="pg-text" data-x="1143" data-baseline="1921" data-align="center" data-font="body" data-size="28">Signature</div>
       </div>
-      <div class="rx-sig"></div>
-    </li>
+    </div>
   </template>
 
-  <!-- Print Template -->
-  <div class="rx-print" id="rxPrint">
-    <div class="print-header">
-      <h2 id="pClinic">Clinic Name</h2>
-      <p id="pClinicAddr"></p>
-    </div>
-
-    <div class="print-patient">
-      <div class="print-col">
-        <p><strong>Patient:</strong> <span id="pPtName"></span></p>
-        <p><strong>Address:</strong> <span id="pPtAddr"></span></p>
-      </div>
-      <div class="print-col right">
-        <p><strong>Date:</strong> <span id="pDate"></span></p>
-        <p><strong>Age/Sex:</strong> <span id="pPtAgeSex"></span></p>
-      </div>
-    </div>
-
-    <div class="print-rx">
-      <p class="rx-label">Rx</p>
-      <ol id="pItems"></ol>
-      <p id="pNotes" class="print-notes"></p>
-    </div>
-
-    <div class="print-signature">
-      <div class="signature-line">
-        <div class="signature-image-container">
-          <img id="pSignatureImage" class="signature-image" alt="" style="display: none;">
+  <!-- Shown before exporting a prescription that has no signature -->
+  <template id="tpl-confirm-unsigned">
+    <div class="confirm-overlay">
+      <div class="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="unsignedTitle">
+        <h3 id="unsignedTitle" class="section-title">No signature saved</h3>
+        <p data-field="message">This prescription has no signature. It will be exported unsigned unless you add one first.</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-primary" data-field="add">Add signature</button>
+          <button type="button" class="btn btn-secondary" data-field="continue">Export unsigned</button>
         </div>
-        <p id="pDoc2"></p>
-        <div class="signature-licenses">
-          <div id="pPRCWrap"></div>
-          <div id="pPTRWrap"></div>
-          <div id="pS2Wrap"></div>
-        </div>
-        <p class="signature-label" id="signatureLabel">Physician Name / License No.</p>
       </div>
     </div>
-  </div>
+  </template>
 
-  <script type="module">
-    import * as htmlToImage from 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm';
-    window.htmlToImage = htmlToImage;
-  </script>
+  <!-- Signing happens here, never on the scrolling page -->
+  <template id="tpl-signature-dialog">
+    <dialog class="signature-dialog" aria-labelledby="signatureDialogTitle">
+      <div class="signature-dialog-header">
+        <h3 id="signatureDialogTitle" class="section-title">Sign below</h3>
+        <button type="button" class="btn btn-ghost" data-field="undo">Undo</button>
+        <button type="button" class="btn btn-ghost" data-field="clear">Clear</button>
+      </div>
+      <div class="signature-pad">
+        <span class="signature-guide" data-field="guide" aria-hidden="true">Sign here</span>
+        <canvas data-field="pad" aria-label="Signature area"></canvas>
+      </div>
+      <p class="signature-message" data-field="message" role="status">Use your finger, a stylus or a mouse.</p>
+      <div class="signature-dialog-footer">
+        <button type="button" class="btn btn-secondary btn-lg" data-field="cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-lg" data-field="save">Use signature</button>
+      </div>
+    </dialog>
+  </template>
+
+  <!-- Exported pages are rendered here -->
+  <div class="rx-print" id="rxPrint" aria-hidden="true"></div>
+
+  <!-- html-to-image 1.11.11 (MIT, vendor/html-to-image/LICENSE) -->
+  <script src="vendor/html-to-image/html-to-image.js"></script>
+  <!-- signature_pad 5.1.10 (MIT, vendor/signature_pad/LICENSE) -->
+  <script src="vendor/signature_pad/signature_pad.umd.min.js"></script>
+  <script src="fonts/faces.js"></script>
+  <script src="rx-export.js"></script>
+  <script src="rx-signature.js"></script>
   <script src="main.js"></script>
 
   <!-- Service Worker Registration -->

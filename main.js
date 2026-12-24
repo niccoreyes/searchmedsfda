@@ -1409,8 +1409,13 @@
 
     // Set default date
     const rxDate = $('#rxDate');
-    if (rxDate && !rxDate.value) {
-      rxDate.valueAsDate = new Date();
+    if (rxDate) {
+      setRxDateToToday();
+      // The app is often left open and resumed later, so refresh the date then too
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshRxDateIfUnedited();
+      });
+      window.addEventListener('pageshow', refreshRxDateIfUnedited);
     }
 
     // Quick add search with debounce
@@ -1519,128 +1524,98 @@
       rxItems.addEventListener('input', handleRxItemInput);
     }
 
-    // Initialize signature pad
-    initSignaturePad();
+    initSignature();
+
+    // Exported page: preload its fonts; lay it out again for Ctrl/Cmd+P.
+    window.RxExport.loadFonts().catch((e) => console.error('Export fonts failed to load:', e));
+    window.RxExport.fontEmbedCss().catch(() => {});
+    window.addEventListener('beforeprint', () => renderPrescription());
   }
 
-  // ==================== Signature Pad ====================
+  // ==================== Signature ====================
 
-  let signatureCanvas = null;
-  let signatureCtx = null;
-  let isDrawing = false;
   let signatureData = localStorage.getItem('rxSignatureData') || '';
+  let signature = null; // prepared (trimmed, transparent) form of signatureData
+  let signatureTask = Promise.resolve();
+  let signatureError = '';
+  let signatureRevision = 0;
 
-  function initSignaturePad() {
-    signatureCanvas = $('#signatureCanvas');
-    if (!signatureCanvas) return;
+  function initSignature() {
+    if (signatureData) useSignature(signatureData);
+    showSignature();
 
-    signatureCtx = signatureCanvas.getContext('2d');
-    signatureCtx.strokeStyle = '#000000';
-    signatureCtx.lineWidth = 2;
-    signatureCtx.lineCap = 'round';
-    signatureCtx.lineJoin = 'round';
+    $('#openSignature').addEventListener('click', openSignature);
+    $('#uploadSignature').addEventListener('click', () => $('#signatureFileInput').click());
+    $('#signatureFileInput').addEventListener('change', handleSignatureUpload);
+    $('#clearSignature').addEventListener('click', () => {
+      showConfirmToast('Remove your saved signature?', clearSignature);
+    });
+  }
 
-    // Restore saved signature if exists
-    if (signatureData) {
-      restoreSignature(signatureData);
+  /** The page only shows a picture of the signature, so scrolling cannot change it. */
+  function showSignature() {
+    const preview = $('#signaturePreview');
+    if (signature) preview.src = signature.url;
+    else preview.removeAttribute('src');
+    preview.hidden = !signature;
+    $('#signatureEmpty').hidden = Boolean(signature);
+    $('#signatureEmpty').textContent = signatureError || 'No signature yet';
+    $('#openSignatureLabel').textContent = signature ? 'Sign again' : 'Sign';
+    $('#clearSignature').hidden = !signatureData;
+  }
+
+  async function openSignature() {
+    const drawn = await window.RxSignature.open();
+    if (!drawn) return;
+    if (await useSignature(drawn)) showToast('Signature saved', 'success');
+    else showToast('Signature could not be saved. Please sign again.', 'error');
+  }
+
+  /**
+   * Make `source` (a data URL) the current signature: trimmed, paper
+   * removed, stored. Resolves false if it holds no ink or cannot be read; the
+   * previous signature is then kept.
+   */
+  function useSignature(source) {
+    const revision = ++signatureRevision;
+    signatureTask = window.RxExport.prepareSignature(source)
+      .then((prepared) => {
+        if (revision !== signatureRevision) return true;
+        if (!prepared) return false;
+        signature = prepared;
+        signatureData = prepared.url;
+        signatureError = '';
+        storeSignature(prepared.url);
+        showSignature();
+        return true;
+      })
+      .catch((error) => {
+        console.error('Signature could not be processed:', error);
+        if (revision === signatureRevision && !signature && signatureData) {
+          signatureError = 'Your saved signature could not be read. Please sign again.';
+          showSignature();
+        }
+        return false;
+      });
+    return signatureTask;
+  }
+
+  function storeSignature(dataUrl) {
+    try {
+      localStorage.setItem('rxSignatureData', dataUrl);
+    } catch (e) {
+      showToast('Signature could not be stored on this device. It will be lost when the page closes.', 'error');
     }
-
-    // Mouse events
-    signatureCanvas.addEventListener('mousedown', startDrawing);
-    signatureCanvas.addEventListener('mousemove', draw);
-    signatureCanvas.addEventListener('mouseup', stopDrawing);
-    signatureCanvas.addEventListener('mouseleave', stopDrawing);
-
-    // Touch events
-    signatureCanvas.addEventListener('touchstart', handleTouchStart, { passive: false });
-    signatureCanvas.addEventListener('touchmove', handleTouchMove, { passive: false });
-    signatureCanvas.addEventListener('touchend', stopDrawing);
-
-    // Upload button
-    $('#uploadSignature')?.addEventListener('click', () => {
-      $('#signatureFileInput')?.click();
-    });
-
-    // File input change
-    $('#signatureFileInput')?.addEventListener('change', handleSignatureUpload);
-
-    // Clear button
-    $('#clearSignature')?.addEventListener('click', clearSignature);
-  }
-
-  function startDrawing(e) {
-    isDrawing = true;
-    signatureCanvas.classList.add('signing');
-    const { x, y } = getCanvasCoordinates(e);
-    signatureCtx.beginPath();
-    signatureCtx.moveTo(x, y);
-  }
-
-  function draw(e) {
-    if (!isDrawing) return;
-    e.preventDefault();
-    const { x, y } = getCanvasCoordinates(e);
-    signatureCtx.lineTo(x, y);
-    signatureCtx.stroke();
-  }
-
-  function stopDrawing() {
-    if (!isDrawing) return;
-    isDrawing = false;
-    signatureCanvas.classList.remove('signing');
-    saveSignatureData();
-  }
-
-  function handleTouchStart(e) {
-    e.preventDefault();
-    const touch = e.touches[0];
-    const mouseEvent = new MouseEvent('mousedown', {
-      clientX: touch.clientX,
-      clientY: touch.clientY
-    });
-    signatureCanvas.dispatchEvent(mouseEvent);
-  }
-
-  function handleTouchMove(e) {
-    e.preventDefault();
-    const touch = e.touches[0];
-    const mouseEvent = new MouseEvent('mousemove', {
-      clientX: touch.clientX,
-      clientY: touch.clientY
-    });
-    signatureCanvas.dispatchEvent(mouseEvent);
-  }
-
-  function getCanvasCoordinates(e) {
-    const rect = signatureCanvas.getBoundingClientRect();
-    const scaleX = signatureCanvas.width / rect.width;
-    const scaleY = signatureCanvas.height / rect.height;
-    return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY
-    };
-  }
-
-  function saveSignatureData() {
-    signatureData = signatureCanvas.toDataURL('image/png');
-    localStorage.setItem('rxSignatureData', signatureData);
-  }
-
-  function restoreSignature(dataUrl) {
-    if (!signatureCtx || !dataUrl) return;
-    const img = new Image();
-    img.onload = () => {
-      signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
-      signatureCtx.drawImage(img, 0, 0);
-    };
-    img.src = dataUrl;
   }
 
   function clearSignature() {
-    if (!signatureCtx) return;
-    signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+    signatureRevision += 1;
     signatureData = '';
+    signature = null;
+    signatureError = '';
+    signatureTask = Promise.resolve();
     localStorage.removeItem('rxSignatureData');
+    showSignature();
   }
 
   function handleSignatureUpload(e) {
@@ -1652,29 +1627,18 @@
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        // Clear canvas and draw uploaded image scaled to fit
-        signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
-
-        // Calculate scaling to fit within canvas while maintaining aspect ratio
-        const scale = Math.min(
-          signatureCanvas.width / img.width,
-          signatureCanvas.height / img.height,
-          1
-        );
-        const x = (signatureCanvas.width - img.width * scale) / 2;
-        const y = (signatureCanvas.height - img.height * scale) / 2;
-
-        signatureCtx.drawImage(img, x, y, img.width * scale, img.height * scale);
-        saveSignatureData();
-        showToast('Signature uploaded', 'success');
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
+    const read = new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => resolve('data:,');
+      reader.readAsDataURL(file);
+    });
+    // Exports started while the file is still being read wait for it.
+    signatureTask = read.then((dataUrl) => useSignature(dataUrl)).then((ok) => {
+      if (ok) showToast('Signature uploaded', 'success');
+      else showToast('No signature found in that image. Try a clearer photo on white paper.', 'error');
+      return ok;
+    });
 
     // Reset file input
     e.target.value = '';
@@ -1827,6 +1791,31 @@
     };
   }
 
+  /** Today's date in the device's own time zone, as YYYY-MM-DD */
+  function getLocalToday() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  // Last date filled in by the app; a different value means the user chose it
+  let autoRxDate = '';
+
+  function setRxDateToToday() {
+    const rxDate = $('#rxDate');
+    if (!rxDate) return;
+    autoRxDate = getLocalToday();
+    rxDate.value = autoRxDate;
+  }
+
+  function refreshRxDateIfUnedited() {
+    const rxDate = $('#rxDate');
+    if (rxDate && (!rxDate.value || rxDate.value === autoRxDate)) {
+      setRxDateToToday();
+    }
+  }
+
   function saveLocal() {
     const fields = getFormFields();
 
@@ -1842,7 +1831,12 @@
       signature: signatureData || localStorage.getItem('rxSignatureData') || ''
     };
 
-    localStorage.setItem('rxBuilderSave_v2', JSON.stringify(payload));
+    try {
+      localStorage.setItem('rxBuilderSave_v2', JSON.stringify(payload));
+    } catch (e) {
+      showToast('Draft NOT saved: browser storage is full or blocked', 'error');
+      return;
+    }
     showToast('Draft saved locally', 'success');
   }
 
@@ -1858,8 +1852,10 @@
       const fields = getFormFields();
 
       Object.entries(data.meta || {}).forEach(([k, v]) => {
-        if (fields[k]) fields[k].value = v;
+        // A loaded draft is a new prescription, so it never brings back its old date
+        if (fields[k] && k !== 'rxDate') fields[k].value = v;
       });
+      setRxDateToToday();
 
       const rxItems = $('#rxItems');
       const hasExistingItems = rxItems.querySelector('.rx-item') !== null;
@@ -1879,9 +1875,7 @@
       // Restore signature if present
       const savedSig = data.signature || '';
       if (savedSig) {
-        signatureData = savedSig;
-        localStorage.setItem('rxSignatureData', savedSig);
-        restoreSignature(savedSig);
+        useSignature(savedSig);
       }
 
       updateRxPreview();
@@ -1941,7 +1935,7 @@
         : it.genericName;
       const strengthPart = it.strength || '';
       const formPart = it.form || '';
-      const qtyPart = it.qty ? ` #${it.qty}` : '';
+      const qtyPart = it.qty ? ` #${escapeHTML(it.qty)}` : '';
       const sigLine = it.sig ? `<div class="rx-preview-sig">Sig. ${escapeHTML(it.sig)}</div>` : '';
       return `<div class="rx-preview-item"><span class="rx-preview-number">${i + 1}.</span> ${escapeHTML(namePart)} ${escapeHTML(strengthPart)} ${escapeHTML(formPart)}${qtyPart}${sigLine}</div>`;
     }).join('');
@@ -1954,6 +1948,9 @@
       clinic: $('#clinic'),
       clinicAddr: $('#clinicAddr'),
       docName: $('#docName'),
+      docSpecialty: $('#docSpecialty'),
+      docEmail: $('#docEmail'),
+      docPhone: $('#docPhone'),
       prc: $('#prc'),
       ptr: $('#ptr'),
       s2: $('#s2'),
@@ -1966,97 +1963,94 @@
     };
   }
 
-  function populatePrintTemplate() {
+  function collectPrescription() {
     const fields = getFormFields();
+    const value = (key) => fields[key]?.value.trim() || '';
 
-    // Fill print template
-    $('#pClinic').textContent = fields.clinic?.value || 'Clinic Name';
-    $('#pClinicAddr').textContent = fields.clinicAddr?.value || '';
-    $('#pPtName').textContent = fields.ptName?.value || '';
-
-    const ageSex = [fields.ptAge?.value, fields.ptSex?.value]
-      .filter(Boolean)
-      .join(' / ');
-    $('#pPtAgeSex').textContent = ageSex;
-
-    $('#pPtAddr').textContent = fields.ptAddr?.value || '';
-    $('#pDate').textContent =
-      fields.rxDate?.value || new Date().toISOString().slice(0, 10);
-    $('#pDoc2').textContent = fields.docName?.value || '';
-
-    // Populate signature block licenses (stacked)
-    const prcVal = fields.prc?.value?.trim();
-    const ptrVal = fields.ptr?.value?.trim();
-    const s2Val = fields.s2?.value?.trim();
-    $('#pPRCWrap').textContent = prcVal ? `PRC: ${prcVal}` : '';
-    $('#pPTRWrap').textContent = ptrVal ? `PTR: ${ptrVal}` : '';
-    $('#pS2Wrap').textContent = s2Val ? `S2: ${s2Val}` : '';
-
-    // Show/hide signature label based on whether licenses are present
-    const hasAnyLicense = prcVal || ptrVal || s2Val;
-    $('#signatureLabel').hidden = hasAnyLicense;
-
-    const ol = $('#pItems');
-    ol.innerHTML = '';
-
-    const items = Array.from($('#rxItems').children)
-      .filter((child) => child.classList.contains('rx-item'))
-      .map((div) => collectItem(div));
-
-    for (const it of items) {
-      const li = cloneTemplate('tpl-print-item');
-
-      const namePart = it.genericName && it.brandName
-        ? `${it.genericName} (${it.brandName})`
-        : it.genericName;
-      const strengthPart = it.strength || '';
-      const formPart = it.form || '';
-      const qtyPart = it.qty ? ` #${it.qty}` : '';
-      const line1Left = `${namePart} ${strengthPart} ${formPart}`.trim();
-
-      const nameSpan = li.querySelector('.rx-name');
-      const qtySpan = li.querySelector('.qty-right');
-      const sigDiv = li.querySelector('.rx-sig');
-
-      nameSpan.textContent = line1Left;
-
-      if (qtyPart) {
-        qtySpan.textContent = qtyPart;
-      } else {
-        qtySpan.remove();
-      }
-
-      if (it.sig) {
-        sigDiv.textContent = `Sig. ${it.sig}`;
-      } else {
-        sigDiv.remove();
-      }
-
-      ol.appendChild(li);
-    }
-
-    const notes = fields.rxNotes?.value?.trim();
-    $('#pNotes').textContent = notes ? `Notes: ${notes}` : '';
-
-    // Populate signature image if available
-    const sigImg = $('#pSignatureImage');
-    if (sigImg) {
-      const sigData = signatureData || localStorage.getItem('rxSignatureData') || '';
-      if (sigData) {
-        sigImg.src = sigData;
-        sigImg.style.display = 'block';
-      } else {
-        sigImg.src = '';
-        sigImg.style.display = 'none';
-      }
-    }
-
-    return fields;
+    return {
+      clinic: value('clinic'),
+      clinicAddr: value('clinicAddr'),
+      docName: value('docName'),
+      specialty: value('docSpecialty'),
+      email: value('docEmail'),
+      phone: value('docPhone'),
+      prc: value('prc'),
+      ptr: value('ptr'),
+      s2: value('s2'),
+      ptName: value('ptName'),
+      ptAge: value('ptAge'),
+      sex: value('ptSex'),
+      ptAddr: value('ptAddr'),
+      date: value('rxDate'),
+      notes: value('rxNotes'),
+      items: Array.from($('#rxItems').children)
+        .filter((child) => child.classList.contains('rx-item'))
+        .map((div) => collectItem(div))
+    };
   }
 
-  function printRx() {
-    populatePrintTemplate();
-    window.print();
+  /** Lay out the exported pages (fonts and signature must already be loaded). */
+  function renderPrescription(data = collectPrescription()) {
+    return window.RxExport.render($('#rxPrint'), data, signature);
+  }
+
+  /** Returns false when the user cancels or the signature cannot be used. */
+  async function readyToExport() {
+    await signatureTask;
+    try {
+      await window.RxExport.loadFonts();
+    } catch (e) {
+      showToast('Prescription fonts could not load. Check your connection and try again.', 'error');
+      return false;
+    }
+    if (signature) return true;
+    if (signatureError) {
+      showToast(signatureError, 'error');
+      return false;
+    }
+    return confirmUnsigned();
+  }
+
+  function confirmUnsigned() {
+    return new Promise((resolve) => {
+      const dialog = cloneTemplate('tpl-confirm-unsigned');
+      const close = (proceed) => {
+        dialog.remove();
+        document.removeEventListener('keydown', onKey);
+        resolve(proceed);
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') close(false);
+      };
+      dialog.querySelector('[data-field="add"]').addEventListener('click', () => {
+        close(false);
+        openSignature();
+      });
+      dialog.querySelector('[data-field="continue"]').addEventListener('click', () => close(true));
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(dialog);
+      dialog.querySelector('[data-field="add"]').focus();
+    });
+  }
+
+  let exporting = false;
+
+  async function printRx() {
+    if (exporting) return;
+    exporting = true;
+    try {
+      if (!(await readyToExport())) return;
+      renderPrescription();
+      const images = Array.from(document.querySelectorAll('#rxPrint .pg-signature'));
+      await Promise.all(images.map((img) => img.decode().catch(() => {})));
+      if (images.some((img) => !img.complete || !img.naturalWidth)) {
+        showToast('The signature could not be loaded, so nothing was printed. Please try again.', 'error');
+        return;
+      }
+      window.print();
+    } finally {
+      exporting = false;
+    }
   }
 
   async function saveAsImage() {
@@ -2064,58 +2058,39 @@
       showToast('Image library not loaded. Please try again.', 'error');
       return;
     }
-
-    const printEl = $('#rxPrint');
-    if (!printEl) {
-      showToast('Print template not found', 'error');
-      return;
-    }
-
-    // Populate the print template with current data
-    const fields = populatePrintTemplate();
-
-    // Show loading toast
-    showToast('Generating image...', 'info');
+    if (exporting) return;
+    exporting = true;
 
     try {
-      // Add capture-mode class to show element with proper styles
-      printEl.classList.add('capture-mode');
+      if (!(await readyToExport())) return;
+      showToast('Generating image...', 'info');
 
-      // Wait for next frame to ensure element is rendered
-      await new Promise(resolve => requestAnimationFrame(resolve));
-      // Wait another frame to be sure styles are applied
-      await new Promise(resolve => requestAnimationFrame(resolve));
+      const data = collectPrescription();
+      const pages = renderPrescription(data);
+      const signed = signature;
+      // Build every page before downloading any, so a failure saves nothing.
+      const blobs = [];
+      for (const page of pages) {
+        blobs.push(await window.RxExport.pageToPng(page, signed));
+      }
 
-      // Wait for fonts to render
-      await document.fonts.ready;
+      const name = (data.ptName || 'prescription').replace(/[\s/\\:]+/g, '_');
+      for (const [index, blob] of blobs.entries()) {
+        const suffix = blobs.length > 1 ? `-page-${index + 1}-of-${blobs.length}` : '';
+        const link = document.createElement('a');
+        link.download = `rx-${name}-${getLocalToday()}${suffix}.png`;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        if (index < blobs.length - 1) await new Promise((resolve) => setTimeout(resolve, 500));
+      }
 
-      // Small delay to ensure everything is painted
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      // Generate PNG
-      const dataUrl = await window.htmlToImage.toPng(printEl, {
-        quality: 1.0,
-        pixelRatio: 2,
-        backgroundColor: '#ffffff',
-        skipFonts: false
-      });
-
-      // Remove capture-mode class
-      printEl.classList.remove('capture-mode');
-
-      // Create download link
-      const link = document.createElement('a');
-      const patientName = fields.ptName?.value?.trim() || 'prescription';
-      const dateStr = new Date().toISOString().slice(0, 10);
-      link.download = `rx-${patientName.replace(/\s+/g, '_')}-${dateStr}.png`;
-      link.href = dataUrl;
-      link.click();
-
-      showToast('Image saved!', 'success');
+      showToast(blobs.length > 1 ? `${blobs.length} page images saved!` : 'Image saved!', 'success');
     } catch (err) {
       console.error('Failed to generate image:', err);
-      printEl.classList.remove('capture-mode');
-      showToast('Failed to generate image. Please try again.', 'error');
+      showToast(`Image NOT saved. ${err.message || 'Please try again.'}`, 'error');
+    } finally {
+      exporting = false;
     }
   }
 
