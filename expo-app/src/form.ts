@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import type { Drug } from './drugs/pack';
 import { newId } from './ids';
 import { observable } from './observable';
@@ -25,8 +27,10 @@ function blank(earlier?: Prescription): Prescription {
 function set(next: Prescription) {
   current.set(next);
   touched = true;
-  // Not restarted by later keystrokes, so that steady typing is still written.
+  // Browsers write at once: a crash or a closed tab gives no warning. Phones wait a moment, without
+  // letting later keystrokes put the write off.
   saveTimer ??= setTimeout(flushDraft, 200);
+  if (Platform.OS === 'web') flushDraft();
 }
 
 /** Writes the unfinished form now. Called when the app is about to be hidden. */
