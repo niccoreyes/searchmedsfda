@@ -1478,7 +1478,8 @@ p {
 
 .signature-canvas {
   width: 100%;
-  height: 150px;
+  height: auto;
+  aspect-ratio: 3 / 1;
   background: var(--surface);
   border: 2px dashed var(--slate-300);
   border-radius: var(--radius-md);
@@ -1518,10 +1519,6 @@ p {
 
 /* Responsive: Smaller signature canvas on mobile */
 @media (max-width: 639px) {
-  .signature-canvas {
-    height: 120px;
-  }
-
   .signature-actions {
     flex-wrap: wrap;
   }
@@ -1535,27 +1532,6 @@ p {
     width: 14px;
     height: 14px;
   }
-}
-
-/* Signature in print output */
-.rx-print .signature-image-container {
-  min-height: 40px;
-  margin-bottom: 4px;
-}
-
-.rx-print .signature-image {
-  max-width: 180px;
-  max-height: 50px;
-}
-
-.rx-print.capture-mode .signature-image-container {
-  min-height: 50px;
-  margin-bottom: 8px;
-}
-
-.rx-print.capture-mode .signature-image {
-  max-width: 200px;
-  max-height: 60px;
 }
 
 /* About Card */
@@ -2176,307 +2152,118 @@ p {
   }
 }
 
-/* Print Styles */
+/* ==================== Exported prescription page ====================
+   One layout for PNG and Print/PDF (see #tpl-rx-page and rx-export.js).
+   Off screen until printed, but laid out so it can be captured. */
 .rx-print {
-  display: none;
+  position: absolute;
+  top: 0;
+  left: -20000px;
+  width: 1545px;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }
 
-/* Image capture mode - styles for html-to-image capture */
-.rx-print.capture-mode {
-  display: block !important;
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  padding: 48px 56px;
-  max-width: 800px;
-  width: 800px;
-  margin: 0;
-  font-size: 13pt;
-  line-height: 1.5;
+.pg {
+  position: relative;
+  width: 1545px;
+  height: 1999px;
+  overflow: hidden;
+  background: #fff;
   color: #000;
-  background: white;
-  z-index: -9999;
-  visibility: visible;
-  opacity: 1;
+  text-align: left;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
 }
 
-.rx-print.capture-mode .print-header {
-  text-align: center;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 2px solid #000;
+.pg-text {
+  position: absolute;
+  margin: 0;
+  white-space: pre;
 }
 
-.rx-print.capture-mode .print-header h2 {
-  font-size: 18pt;
-  margin-bottom: 4px;
+.pg-rule {
+  position: absolute;
+  height: 0;
+  border-top: 2px solid #000;
 }
 
-.rx-print.capture-mode .print-patient {
+.pg-rule-header { left: 155px; width: 1234px; }
+.pg-rule-name { left: 312px; width: 715px; }
+.pg-rule-short { left: 1188px; width: 201px; }
+.pg-rule-signature { left: 897px; width: 492px; }
+
+.pg .pg-signature {
+  position: absolute;
+  max-width: none;
+  margin: 0;
+}
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
   display: flex;
-  justify-content: space-between;
-  gap: 32px;
-  align-items: flex-start;
-  margin-bottom: 24px;
-  padding: 12px 0;
-  border-bottom: 1px solid #ccc;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(15, 23, 42, 0.6);
 }
 
-.rx-print.capture-mode .print-col {
-  flex: 1;
-  min-width: 0;
+.confirm-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-5);
+  background: var(--surface);
+  color: var(--text-primary);
+  border-radius: var(--radius-lg);
 }
 
-.rx-print.capture-mode .print-col.right {
-  flex: 0 0 220px;
-  text-align: right;
-}
-
-.rx-print.capture-mode .rx-label {
-  font-weight: bold;
-  font-size: 14pt;
-  margin-bottom: 12px;
-}
-
-.rx-print.capture-mode ol {
-  margin: 0 0 24px 24px;
-  padding: 0;
-}
-
-.rx-print.capture-mode li {
-  margin-bottom: 16px;
-  padding-left: 8px;
-  line-height: 1.5;
-}
-
-.rx-print.capture-mode .rx-line {
+.confirm-actions {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
-.rx-print.capture-mode .rx-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.rx-print.capture-mode .qty-right {
-  flex: 0 0 auto;
-  margin-left: 16px;
-  white-space: nowrap;
-}
-
-.rx-print.capture-mode .rx-sig {
-  margin-top: 8px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.rx-print.capture-mode .rx-line + .rx-sig {
-  margin-top: 8px;
-  line-height: 1.5;
-}
-
-.rx-print.capture-mode .print-notes {
-  margin-top: 24px;
-  padding-top: 12px;
-  border-top: 1px solid #ccc;
-  font-style: italic;
-}
-
-.rx-print.capture-mode .print-signature {
-  margin-top: 60px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.rx-print.capture-mode .signature-line {
-  text-align: center;
-  min-width: 250px;
-}
-
-.rx-print.capture-mode .signature-line p:first-child {
-  border-top: 1px solid #000;
-  padding-top: 8px;
-  margin-bottom: 4px;
-}
-
-.rx-print.capture-mode .signature-label {
-  font-size: 9pt;
-  color: #666;
-}
-
-.rx-print.capture-mode .signature-licenses {
-  font-size: 9pt;
-  margin: 4px 0;
-  color: #333;
-}
-
-.rx-print.capture-mode .signature-licenses div {
-  margin: 2px 0;
+@page {
+  size: letter;
+  margin: 0;
 }
 
 @media print {
+  html,
   body {
-    background: white;
+    margin: 0;
     padding: 0;
+    min-height: 0;
+    background: #fff;
   }
 
-  .app-header,
-  .bottom-nav,
-  .no-print {
-    display: none !important;
-  }
-
-  .app-main {
-    padding: 0;
-    max-width: none;
-  }
-
-  .view {
+  body > *:not(#rxPrint) {
     display: none !important;
   }
 
   .rx-print {
-    display: block !important;
-    padding: 40px;
-    max-width: 800px;
-    margin: 0 auto;
-    font-size: 12pt;
-    line-height: 1.5;
-    color: #000;
+    position: static;
+    width: 8.5in;
   }
 
-  .print-header {
-    text-align: center;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 2px solid #000;
+  /* 8.5in = 816px; 816 / 1545 = 0.52815 */
+  .pg-sheet {
+    width: 8.5in;
+    height: 1055px;
+    overflow: hidden;
+    break-after: page;
   }
 
-  .print-header h2 {
-    font-size: 18pt;
-    margin-bottom: 4px;
+  .pg-sheet:last-child {
+    break-after: auto;
   }
 
-  .print-patient {
-    display: flex;
-    justify-content: space-between;
-    gap: 32px;
-    align-items: flex-start;
-    margin-bottom: 24px;
-    padding: 12px 0;
-    border-bottom: 1px solid #ccc;
-  }
-
-  .print-col {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .print-col.right {
-    flex: 0 0 220px;
-    text-align: right;
-  }
-
-  .rx-label {
-    font-weight: bold;
-    font-size: 14pt;
-    margin-bottom: 12px;
-  }
-
-  .rx-print ol {
-    margin: 0 0 24px 24px;
-    padding: 0;
-  }
-
-  .rx-print li {
-    margin-bottom: 12px;
-    padding-left: 8px;
-    line-height: 1.5;
-  }
-
-  .rx-print .rx-line {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 24px;
-  }
-
-  .rx-print .rx-name {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .rx-print .qty-right {
-    flex: 0 0 auto;
-    margin-left: 16px;
-    white-space: nowrap;
-  }
-
-  .rx-print .rx-sig {
-    margin-top: 8px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
-
-  .rx-print .rx-line + .rx-sig {
-    margin-top: 8px;
-    line-height: 1.5;
-  }
-
-  .print-notes {
-    margin-top: 24px;
-    padding-top: 12px;
-    border-top: 1px solid #ccc;
-    font-style: italic;
-  }
-
-  .print-signature {
-    margin-top: 60px;
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .signature-line {
-    text-align: center;
-    min-width: 250px;
-  }
-
-  .signature-line p:first-child {
-    border-top: 1px solid #000;
-    padding-top: 8px;
-    margin-bottom: 4px;
-  }
-
-  .signature-label {
-    font-size: 9pt;
-    color: #666;
-  }
-
-  .signature-licenses {
-    font-size: 9pt;
-    margin: 4px 0;
-    color: #333;
-  }
-
-  .signature-licenses div {
-    margin: 0;
-  }
-
-  .signature-image-container {
-    min-height: 40px;
-    margin-bottom: 4px;
-  }
-
-  .signature-image {
-    max-width: 180px;
-    max-height: 50px;
-    display: block;
-    margin: 0 auto;
+  .pg {
+    transform: scale(0.52815);
+    transform-origin: 0 0;
   }
 }
 

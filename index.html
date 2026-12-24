@@ -295,6 +295,18 @@
             <label>Prescriber Name</label>
             <input id="docName" type="text" placeholder="Dr. Juan Dela Cruz, MD">
           </div>
+          <div class="form-field">
+            <label for="docSpecialty">Specialty</label>
+            <input id="docSpecialty" type="text" placeholder="e.g., Family Medicine">
+          </div>
+          <div class="form-field">
+            <label for="docEmail">Email</label>
+            <input id="docEmail" type="email" placeholder="name@example.com">
+          </div>
+          <div class="form-field">
+            <label for="docPhone">Phone</label>
+            <input id="docPhone" type="tel" placeholder="Contact number">
+          </div>
           <div class="form-field small">
             <label>PRC No.</label>
             <input id="prc" type="text" placeholder="PRC license">
@@ -414,7 +426,7 @@
         </div>
 
         <div class="signature-container">
-          <canvas id="signatureCanvas" class="signature-canvas" width="600" height="150"></canvas>
+          <canvas id="signatureCanvas" class="signature-canvas" width="1200" height="400"></canvas>
           <div class="signature-hint">
             <span>Sign above using mouse or touch</span>
           </div>
@@ -831,61 +843,50 @@
     <div class="rx-preview-empty">No medications added yet</div>
   </template>
 
-  <!-- Print Prescription Item Template -->
-  <template id="tpl-print-item">
-    <li>
-      <div class="rx-line">
-        <span class="rx-name"></span>
-        <span class="qty-right"></span>
+  <!-- Exported prescription page: positions are pixels on a 1545 x 1999 page.
+       data-baseline = text baseline; data-y = top edge; data-shift moves down
+       when a clinic name adds a header line. -->
+  <template id="tpl-rx-page">
+    <div class="pg-sheet">
+      <div class="pg">
+        <div class="pg-rule pg-rule-header" data-y="314" data-shift></div>
+        <div class="pg-text" data-x="155" data-baseline="391" data-font="bold" data-size="28.5" data-shift>Name:</div>
+        <div class="pg-rule pg-rule-name" data-y="399" data-shift></div>
+        <div class="pg-text" data-x="1045" data-baseline="391" data-font="bold" data-size="28.5" data-shift>Age/Sex:</div>
+        <div class="pg-rule pg-rule-short" data-y="399" data-shift></div>
+        <div class="pg-text" data-x="155" data-baseline="476" data-font="bold" data-size="28.5" data-shift>Address:</div>
+        <div class="pg-rule pg-rule-name" data-y="485" data-shift></div>
+        <div class="pg-text" data-x="1057" data-baseline="476" data-font="bold" data-size="28.5" data-shift>Date:</div>
+        <div class="pg-rule pg-rule-short" data-y="485" data-shift></div>
+        <div class="pg-text" data-x="101" data-baseline="580" data-font="serif" data-size="116" data-shift>R</div>
+        <div class="pg-text" data-x="139" data-baseline="607" data-font="serif" data-size="82" data-shift>X</div>
+        <div class="pg-rule pg-rule-signature" data-y="1869"></div>
+        <div class="pg-text" data-x="1143" data-baseline="1921" data-align="center" data-font="body" data-size="28">Signature</div>
       </div>
-      <div class="rx-sig"></div>
-    </li>
+    </div>
   </template>
 
-  <!-- Print Template -->
-  <div class="rx-print" id="rxPrint">
-    <div class="print-header">
-      <h2 id="pClinic">Clinic Name</h2>
-      <p id="pClinicAddr"></p>
-    </div>
-
-    <div class="print-patient">
-      <div class="print-col">
-        <p><strong>Patient:</strong> <span id="pPtName"></span></p>
-        <p><strong>Address:</strong> <span id="pPtAddr"></span></p>
-      </div>
-      <div class="print-col right">
-        <p><strong>Date:</strong> <span id="pDate"></span></p>
-        <p><strong>Age/Sex:</strong> <span id="pPtAgeSex"></span></p>
-      </div>
-    </div>
-
-    <div class="print-rx">
-      <p class="rx-label">Rx</p>
-      <ol id="pItems"></ol>
-      <p id="pNotes" class="print-notes"></p>
-    </div>
-
-    <div class="print-signature">
-      <div class="signature-line">
-        <div class="signature-image-container">
-          <img id="pSignatureImage" class="signature-image" alt="" style="display: none;">
+  <!-- Shown before exporting a prescription that has no signature -->
+  <template id="tpl-confirm-unsigned">
+    <div class="confirm-overlay">
+      <div class="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="unsignedTitle">
+        <h3 id="unsignedTitle" class="section-title">No signature saved</h3>
+        <p data-field="message">This prescription has no signature. It will be exported unsigned unless you add one first.</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-primary" data-field="add">Add signature</button>
+          <button type="button" class="btn btn-secondary" data-field="continue">Export unsigned</button>
         </div>
-        <p id="pDoc2"></p>
-        <div class="signature-licenses">
-          <div id="pPRCWrap"></div>
-          <div id="pPTRWrap"></div>
-          <div id="pS2Wrap"></div>
-        </div>
-        <p class="signature-label" id="signatureLabel">Physician Name / License No.</p>
       </div>
     </div>
-  </div>
+  </template>
 
-  <script type="module">
-    import * as htmlToImage from 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm';
-    window.htmlToImage = htmlToImage;
-  </script>
+  <!-- Exported pages are rendered here -->
+  <div class="rx-print" id="rxPrint" aria-hidden="true"></div>
+
+  <!-- html-to-image 1.11.11 (MIT, vendor/html-to-image/LICENSE) -->
+  <script src="vendor/html-to-image/html-to-image.js"></script>
+  <script src="fonts/faces.js"></script>
+  <script src="rx-export.js"></script>
   <script src="main.js"></script>
 
   <!-- Service Worker Registration -->
