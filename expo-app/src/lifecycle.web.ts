@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react';
 
-import { flushDraft } from './form';
+import { flushDraft, refreshDate } from './form';
 
 /** Returns a function that switches to a newly downloaded app version, when there is one. */
 export function useLifecycle(): (() => void) | undefined {
   const [waiting, setWaiting] = useState<ServiceWorker>();
 
   useEffect(() => {
-    const onHide = () => {
+    const onChange = () => {
       if (document.visibilityState === 'hidden') flushDraft();
+      else refreshDate();
     };
-    document.addEventListener('visibilitychange', onHide);
+    document.addEventListener('visibilitychange', onChange);
     addEventListener('pagehide', flushDraft);
+    addEventListener('pageshow', refreshDate);
     return () => {
-      document.removeEventListener('visibilitychange', onHide);
+      document.removeEventListener('visibilitychange', onChange);
       removeEventListener('pagehide', flushDraft);
+      removeEventListener('pageshow', refreshDate);
     };
   }, []);
 

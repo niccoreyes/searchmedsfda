@@ -1,11 +1,18 @@
-import { SIGNATURE_HEIGHT, SIGNATURE_WIDTH } from '../prescription';
+import type { InkPoint } from '../prescription';
 
-/** Turns a position on the pad into a rounded point of the saved drawing. */
-export function toPoint(x: number, y: number, width: number, height: number): string {
-  const clamp = (value: number, max: number) => Math.round(Math.min(Math.max(value, 0), max) * 10) / 10;
-  return `${clamp((x / width) * SIGNATURE_WIDTH, SIGNATURE_WIDTH)} ${clamp((y / height) * SIGNATURE_HEIGHT, SIGNATURE_HEIGHT)}`;
+/** The pad's own units. Every screen size draws into the same box, so a turned phone keeps the drawing. */
+export const PAD = { width: 600, height: 200 };
+
+export interface PadPosition {
+  x: number;
+  y: number;
+  /** Size of the pad on screen. */
+  width: number;
+  height: number;
 }
 
-/** A tap leaves a dot, because a round-capped line back to its start is still drawn. */
-export const startStroke = (point: string) => `M${point}L${point}`;
-export const extendStroke = (point: string) => `L${point}`;
+/** Turns a position on the screen into a point of the drawing, kept inside the pad. */
+export function toPoint({ x, y, width, height }: PadPosition, ms: number): InkPoint {
+  const fit = (value: number, size: number, max: number) => Math.round(Math.min(Math.max((value / size) * max, 0), max) * 10) / 10;
+  return [fit(x, width, PAD.width), fit(y, height, PAD.height), Math.round(ms)];
+}

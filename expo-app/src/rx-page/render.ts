@@ -3,7 +3,8 @@
  * replace this file to change the page, keeping `renderPages`.
  * Coordinates are pixels on a 1545 x 1999 Letter page.
  */
-import { medicineName, type Prescription } from '../prescription';
+import { medicineName, type Prescription, type Signature } from '../prescription';
+import { strokePath } from '../signature/svg';
 import { CONDENSED_FONT } from './font.generated';
 
 export const PAGE_WIDTH = 1545;
@@ -80,7 +81,7 @@ function page(rx: Prescription, lines: Line[], pageNumber: string): string {
   return `<div class="rxp-page">${[
     centred(name, middle, 152, fit(name, 94, RIGHT - LEFT, 0.53), 'font-family:"Rx Condensed",sans-serif;font-weight:900'),
     centred(rx.doctorSpecialty, middle, 202, fit(rx.doctorSpecialty, 60, RIGHT - LEFT)),
-    centred(rx.doctorAddress, middle, 257, fit(rx.doctorAddress, 40, RIGHT - LEFT)),
+    centred(rx.clinicAddress, middle, 257, fit(rx.clinicAddress, 40, RIGHT - LEFT)),
     centred(contacts, middle, 300, fit(contacts, 30, RIGHT - LEFT)),
     rule(LEFT, 314, RIGHT, 4),
     field('Name:', rx.patientName, LEFT, 930, 399),
@@ -130,18 +131,20 @@ function field(label: string, value: string, x1: number, x2: number, y: number):
 
 const RX_SYMBOL = `<svg class="rxp-art" xmlns="http://www.w3.org/2000/svg" style="left:102px;top:504px" width="97" height="103" viewBox="0 0 97 103"><path fill="none" stroke="#111" stroke-width="9" d="M0 4.5H38C68 4.5 68 45 38 45H14M14 4.5V78M0 78H28M34 45L92 100M92 55L46 100"/></svg>`;
 
-function signature(path: string): string {
-  const numbers = path.match(/-?\d+(\.\d+)?/g)?.map(Number);
-  if (!numbers) return '';
-  const xs = numbers.filter((_, i) => i % 2 === 0);
-  const ys = numbers.filter((_, i) => i % 2 === 1);
-  const extent = (values: number[]) => values.reduce(([a, b], v) => [Math.min(a!, v), Math.max(b!, v)], [Infinity, -Infinity]);
-  const [left, right] = extent(xs);
-  const [top, bottom] = extent(ys);
-  const width = Math.max(right! - left!, 1);
-  const height = Math.max(bottom! - top!, 1);
+function signature(ink: Signature | null): string {
+  if (!ink) return '';
+  const box = 'left:1051px;top:1642px';
+  if (ink.kind === 'picture') {
+    return `<img class="rxp-art" alt="" style="${box};width:184px;height:172px;object-fit:contain;object-position:bottom" src="${escapeHtml(ink.png)}">`;
+  }
+  const points = ink.strokes.flat();
+  const extent = (at: 0 | 1) => points.reduce(([a, b], p) => [Math.min(a, p[at]), Math.max(b, p[at])] as const, [Infinity, -Infinity] as const);
+  const [left, right] = extent(0);
+  const [top, bottom] = extent(1);
+  const width = Math.max(right - left, 1);
+  const height = Math.max(bottom - top, 1);
   const stroke = 4 / Math.min(184 / width, 172 / height);
-  return `<svg class="rxp-art" xmlns="http://www.w3.org/2000/svg" style="left:1051px;top:1642px" width="184" height="172" preserveAspectRatio="xMidYMax meet" viewBox="${left} ${top} ${width} ${height}"><path fill="none" stroke="#111" stroke-width="${stroke.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" d="${escapeHtml(path)}"/></svg>`;
+  return `<svg class="rxp-art" xmlns="http://www.w3.org/2000/svg" style="${box}" width="184" height="172" preserveAspectRatio="xMidYMax meet" viewBox="${left} ${top} ${width} ${height}"><path fill="none" stroke="#111" stroke-width="${stroke.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" d="${ink.strokes.map(strokePath).join('')}"/></svg>`;
 }
 
 function itemLines(rx: Prescription): Line[][] {

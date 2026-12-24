@@ -1,1 +1,1 @@
-- Done: 1 components, 2 app shell. Next: 4 and 5, data model and date rule (the restyled screens need them), then 3.
+- Done: 1 components, 2 app shell, 3 screens, 4 data model, 5 date rule. Next: 6, e2e tests; then 7, DESIGN.md; then the checks on phones.

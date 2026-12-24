@@ -30,7 +30,7 @@ export function Segmented<T extends string>({ id, label, hideLabel, options, val
     <View role="radiogroup" aria-label={label}>
       {!hideLabel && <FieldLabel>{label}</FieldLabel>}
       <View style={styles.track}>
-        {options.map((option) => {
+        {options.map((option, index) => {
           const chosen = option.value === value;
           const icon = chosen && Platform.OS !== 'ios' ? 'check' : option.icon;
           return (
@@ -41,7 +41,7 @@ export function Segmented<T extends string>({ id, label, hideLabel, options, val
               label={option.title}
               checked={chosen}
               onPress={() => onChange(option.value)}
-              style={[styles.segment, chosen && styles.chosen]}
+              style={[styles.segment, index > 0 && styles.divided, chosen && styles.chosen]}
             >
               {icon && <Icon name={icon} size={18} color={chosen ? c.accent : c.inkMuted} />}
               <Text variant={chosen ? 'strong' : 'body'} tone={chosen ? 'accent' : 'ink'} style={styles.title}>
@@ -76,6 +76,7 @@ const useStyles = themed((c) => ({
     gap: space.xs,
     borderRadius: radius.control - 1,
   },
+  divided: Platform.OS === 'ios' ? {} : { borderLeftWidth: 1, borderColor: c.edge },
   chosen: Platform.select({
     ios: { backgroundColor: c.surface, margin: 2, minHeight: TOUCH - 4, ...elevation.card },
     default: { backgroundColor: c.accentSoft, outlineWidth: 1, outlineStyle: 'solid', outlineColor: c.accent },

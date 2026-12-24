@@ -1,34 +1,41 @@
 import { useMemo, useRef, useState } from 'react';
-import { PanResponder, View } from 'react-native';
+import { PanResponder, View, type GestureResponderEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { form, useForm } from '../form';
-import { SIGNATURE_HEIGHT, SIGNATURE_WIDTH } from '../prescription';
-import { extendStroke, startStroke, toPoint } from './ink';
-import { padStyle } from './style';
+import type { InkPoint } from '../prescription';
+import { PAD, toPoint } from './ink';
+import type { SignaturePadProps } from './SignaturePad.types';
+import { INK, usePadStyles } from './style';
+import { strokePath } from './svg';
 
-export function SignaturePad() {
-  const saved = useForm((rx) => rx.signature);
-  const [stroke, setStroke] = useState('');
-  const strokeRef = useRef('');
+export function SignaturePad({ strokes, onStroke }: SignaturePadProps) {
+  const styles = usePadStyles();
+  const [drawing, setDrawing] = useState<InkPoint[]>([]);
+  const points = useRef<InkPoint[]>([]);
+  const start = useRef(0);
   const size = useRef({ width: 1, height: 1 });
+  const done = useRef(onStroke);
+  done.current = onStroke;
 
   const responder = useMemo(() => {
-    const draw = (next: string) => setStroke((strokeRef.current = next));
+    const draw = (next: InkPoint[]) => setDrawing((points.current = next));
+    const add = ({ nativeEvent: e }: GestureResponderEvent) =>
+      draw([...points.current, toPoint({ x: e.locationX, y: e.locationY, ...size.current }, e.timestamp - start.current)]);
     const finish = () => {
-      if (strokeRef.current) form.update({ signature: form.get().signature + strokeRef.current });
-      draw('');
+      if (points.current.length) done.current(points.current);
+      draw([]);
     };
-    const point = (x: number, y: number) => toPoint(x, y, size.current.width, size.current.height);
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
-      // Keeps the surrounding form from scrolling away mid-signature.
+      // Keeps anything around the pad from scrolling away mid-signature.
       onPanResponderTerminationRequest: () => false,
       onShouldBlockNativeResponder: () => true,
-      onPanResponderGrant: ({ nativeEvent: e }) => draw(startStroke(point(e.locationX, e.locationY))),
-      onPanResponderMove: ({ nativeEvent: e }) =>
-        draw(strokeRef.current + extendStroke(point(e.locationX, e.locationY))),
+      onPanResponderGrant: (event) => {
+        start.current = event.nativeEvent.timestamp;
+        add(event);
+      },
+      onPanResponderMove: add,
       onPanResponderRelease: finish,
       onPanResponderTerminate: finish,
     });
@@ -38,13 +45,13 @@ export function SignaturePad() {
     <View
       {...responder.panHandlers}
       accessible
-      accessibilityRole="image"
-      accessibilityLabel={saved ? 'Signature pad, signed' : 'Signature pad, empty'}
-      onLayout={(e) => (size.current = e.nativeEvent.layout)}
-      style={padStyle.pad}
+      role="img"
+      aria-label={strokes.length ? 'Signature pad, signed' : 'Signature pad, empty'}
+      onLayout={({ nativeEvent: { layout } }) => (size.current = { width: layout.width, height: layout.height })}
+      style={styles.pad}
     >
-      <Svg pointerEvents="none" width="100%" height="100%" viewBox={`0 0 ${SIGNATURE_WIDTH} ${SIGNATURE_HEIGHT}`}>
-        <Path d={saved + stroke || 'M0 0'} fill="none" stroke="#111" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      <Svg pointerEvents="none" width="100%" height="100%" viewBox={`0 0 ${PAD.width} ${PAD.height}`}>
+        <Path {...INK} d={[...strokes, ...(drawing.length ? [drawing] : [])].map(strokePath).join('') || 'M0 0'} />
       </Svg>
     </View>
   );

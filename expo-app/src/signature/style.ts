@@ -1,20 +1,18 @@
-import { StyleSheet } from 'react-native';
+import { radius, themed } from '../ui/tokens';
+import { PAD } from './ink';
 
-import { SIGNATURE_HEIGHT, SIGNATURE_WIDTH } from '../prescription';
-import { colors } from '../ui/theme';
-
-export const padStyle = StyleSheet.create({
+/** Always white with black ink, because that is how it prints. */
+export const usePadStyles = themed((c) => ({
   pad: {
     width: '100%',
-    maxWidth: SIGNATURE_WIDTH,
-    aspectRatio: SIGNATURE_WIDTH / SIGNATURE_HEIGHT,
+    aspectRatio: PAD.width / PAD.height,
     borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.edge,
-    borderRadius: 8,
-    backgroundColor: colors.card,
+    borderColor: c.edge,
+    borderRadius: radius.control,
+    backgroundColor: '#ffffff',
     overflow: 'hidden',
     // Dragging must draw, not select the text around the pad.
     userSelect: 'none',
   },
-});
+}));
+export const INK = { fill: 'none', stroke: '#111', strokeWidth: 4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
