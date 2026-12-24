@@ -2188,6 +2188,14 @@ p {
   border-top: 2px solid #000;
 }
 
+.pg-rx {
+  position: absolute;
+  left: 102px;
+  width: 98.7px;
+  height: 104.7px;
+  fill: #000;
+}
+
 .pg-rule-header { left: 155px; width: 1234px; }
 .pg-rule-name { left: 312px; width: 715px; }
 .pg-rule-short { left: 1188px; width: 201px; }

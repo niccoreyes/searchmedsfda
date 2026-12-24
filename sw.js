@@ -4,7 +4,7 @@
  */
 
 // Cache version - change this value to force cache update on new deployments
-const CACHE_VERSION = '4';
+const CACHE_VERSION = '5';
 const CACHE_NAME = `rx-builder-v${CACHE_VERSION}`;
 
 // Static assets to cache
@@ -27,8 +27,7 @@ const STATIC_ASSETS = [
   '/fonts/open-sans-latin-ext-400-normal.woff2',
   '/fonts/open-sans-math-400-normal.woff2',
   '/fonts/roboto-condensed-latin-900-normal.woff2',
-  '/fonts/roboto-condensed-latin-ext-900-normal.woff2',
-  '/fonts/tinos-latin-400-normal.woff2'
+  '/fonts/roboto-condensed-latin-ext-900-normal.woff2'
 ];
 
 // App files: network first, cached copy only when offline
