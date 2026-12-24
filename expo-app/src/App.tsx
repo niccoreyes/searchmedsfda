@@ -8,6 +8,7 @@ import { onShellPainted } from './marks';
 import { useRoute } from './route';
 import { parentOf, tabOf } from './route.types';
 import { SearchScreen } from './screens/search/SearchScreen';
+import { Failure } from './shell/Failure';
 import { Header } from './shell/Header';
 import { Navigation } from './shell/Navigation';
 import { SwipeBack } from './shell/SwipeBack';
@@ -31,9 +32,11 @@ const AboutScreen = lazy(() => loadAbout().then((m) => ({ default: m.AboutScreen
 export const App = () => (
   <SafeAreaProvider>
     <StatusBar barStyle="light-content" />
-    <KeyboardSpace>
-      <Shell />
-    </KeyboardSpace>
+    <Failure>
+      <KeyboardSpace>
+        <Shell />
+      </KeyboardSpace>
+    </Failure>
   </SafeAreaProvider>
 );
 

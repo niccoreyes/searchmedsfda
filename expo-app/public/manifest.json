@@ -3,12 +3,10 @@
   "short_name": "Rx Builder",
   "description": "Local prescription builder with FDA Philippines drug search. Build prescriptions, search drugs, and print.",
   "id": "/",
-  
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f766e",
   "theme_color": "#0f766e",
-  "orientation": "portrait",
   "scope": "/",
   "icons": [
     {
