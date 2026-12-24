@@ -29,6 +29,9 @@ export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: ()
         <View style={{ gap: space.m }}>
           <BackHeader title="Saved patients" back="the prescription" onBack={onBack} />
           <Protection />
+          <Text variant="small" tone="inkMuted">
+            Each saved prescription keeps the patient, medicines, notes, your details and signature.
+          </Text>
         </View>
       }
       ListEmptyComponent={

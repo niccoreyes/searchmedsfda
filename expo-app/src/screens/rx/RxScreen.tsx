@@ -1,6 +1,7 @@
 import { ScrollView, View } from 'react-native';
 
 import { screenContent } from '../../ui/tokens';
+import { DraftNotice } from './DraftNotice';
 import { LivePreviewSection } from './LivePreviewSection';
 import { MedicinesSection } from './MedicinesSection';
 import { NotesSection } from './NotesSection';
@@ -16,6 +17,7 @@ export const RxScreen = ({ onPreview, onSaved }: { onPreview: () => void; onSave
   <View style={{ flex: 1 }}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <RxHeader onSaved={onSaved} />
+      <DraftNotice />
       <PrescriberSection />
       <PatientSection />
       <QuickAddSection />

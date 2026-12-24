@@ -1,14 +1,24 @@
+import { Platform } from 'react-native';
+
 import type { Drug } from './drugs/pack';
 import { newId } from './ids';
 import { observable } from './observable';
 import { blankPrescription, editItem, type Prescription, type PrescriptionItem } from './prescription';
 import { resumeDate, startDate } from './rxDate';
 import { store } from './store/store';
+import { announceWrite, onOtherWrite } from './tabs';
 
 /** The prescription being written. Kept outside React so a keystroke redraws one field only. */
 const current = observable(blank());
 let touched = false;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+/** Medicines whose registration number was dropped because their wording changed. */
+const reworded = new Set<string>();
+
+/** Why the form on screen is not being kept, if it is not. */
+export const draftTrouble = observable<'' | 'other tab' | 'failed'>('');
+// Writing on would replace what the other tab is writing, so the doctor chooses first.
+onOtherWrite(() => draftTrouble.set('other tab'));
 
 function blank(earlier?: Prescription): Prescription {
   return { ...blankPrescription(newId, earlier), date: startDate() };
@@ -17,8 +27,10 @@ function blank(earlier?: Prescription): Prescription {
 function set(next: Prescription) {
   current.set(next);
   touched = true;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(flushDraft, 400);
+  // Browsers write at once: a crash or a closed tab gives no warning. Phones wait a moment, without
+  // letting later keystrokes put the write off.
+  saveTimer ??= setTimeout(flushDraft, 200);
+  if (Platform.OS === 'web') flushDraft();
 }
 
 /** Writes the unfinished form now. Called when the app is about to be hidden. */
@@ -26,7 +38,32 @@ export function flushDraft() {
   if (saveTimer === undefined) return;
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  store.writeDraft(current.get()).catch((error) => console.warn('The draft was not kept.', error));
+  if (draftTrouble.get() !== 'other tab') write();
+}
+
+function write() {
+  store.writeDraft(current.get()).then(
+    () => {
+      if (draftTrouble.get() === 'failed') draftTrouble.set('');
+    },
+    () => draftTrouble.set('failed'),
+  );
+  announceWrite();
+}
+
+/** After another tab wrote: keep what is on this screen. */
+export function keepThisTab() {
+  draftTrouble.set('');
+  write();
+}
+
+/** After another tab wrote: show what it kept. Returns a function that brings this screen's form back. */
+export async function takeOtherTab(): Promise<() => void> {
+  const mine = current.get();
+  const theirs = await store.readDraft();
+  draftTrouble.set('');
+  if (theirs) current.set({ ...blank(), ...theirs, date: startDate() });
+  return () => set(mine);
 }
 
 /** Brings back the last unfinished form, dated today, unless typing has already begun. */
@@ -60,6 +97,14 @@ export const form = {
         : { ...saved, date, id: newId(), items: saved.items.map((item) => ({ ...item, key: newId() })) },
     );
   },
+  /** A new prescription for the same patient, with the prescriber's details as they are now. */
+  startFor(saved: Prescription) {
+    const { patientId, patientName, patientAge, patientSex, patientAddress } = saved;
+    const prescriber = current.get().doctorName ? current.get() : saved;
+    set({ ...blank(prescriber), patientId, patientName, patientAge, patientSex, patientAddress });
+  },
+  /** Puts back a form that `open`, `startFor` or `startNew` replaced. */
+  replace: (earlier: Prescription) => set(earlier),
   /** Starts the next patient and keeps the prescriber's own details. */
   startNew: () => set(blank(current.get())),
   addDrug(drug: Drug) {
@@ -77,8 +122,23 @@ export const form = {
     };
     setItems([...current.get().items, item]);
   },
+  /** Adds a medicine that is not in the list, and returns its key. */
+  addCustom(generic = ''): string {
+    const key = newId();
+    setItems([...current.get().items, { key, reg: '', generic, brand: '', strength: '', form: '', quantity: '', sig: '' }]);
+    return key;
+  },
   updateItem: (key: string, patch: Parameters<typeof editItem>[1]) =>
-    setItems(current.get().items.map((item) => (item.key === key ? editItem(item, patch) : item))),
+    setItems(
+      current.get().items.map((item) => {
+        if (item.key !== key) return item;
+        const next = editItem(item, patch);
+        if (item.reg && !next.reg) reworded.add(key);
+        return next;
+      }),
+    ),
+  wasReworded: (key: string) => reworded.has(key),
+  clearItems: () => setItems([]),
   /** Returns a function that puts the medicine back where it was. */
   removeItem(key: string): () => void {
     const { id, items } = current.get();
@@ -90,10 +150,13 @@ export const form = {
       if (removed && current.get().id === id) setItems(insert(current.get().items, at, removed));
     };
   },
-  duplicateItem(key: string) {
+  /** Returns the key of the copy. */
+  duplicateItem(key: string): string {
     const { items } = current.get();
     const at = items.findIndex((item) => item.key === key);
-    setItems(insert(items, at + 1, { ...items[at]!, key: newId() }));
+    const copy = { ...items[at]!, key: newId() };
+    setItems(insert(items, at + 1, copy));
+    return copy.key;
   },
   moveItem(key: string, by: -1 | 1) {
     const items = [...current.get().items];

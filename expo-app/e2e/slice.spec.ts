@@ -136,7 +136,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await tab(page, 'Rx').click();
   await toSaved(page);
   await expect(page.getByText('Maria Santos Patiño')).toBeVisible();
-  await page.getByRole('button', { name: 'Open Maria Santos Patiño' }).click();
+  await page.getByRole('button', { name: /^Repeat Maria Santos Patiño/ }).click();
   await expect(page.getByLabel('Sig 1')).toHaveValue('1 tablet once a day');
   await expect(page.getByLabel('Date')).toHaveValue(today);
   await expect(page.getByText('Example Clinic · PRC 0012345')).toBeVisible();
@@ -160,7 +160,7 @@ test('works after a reload with the server gone', async ({ page, context }) => {
   await toForm(page);
   await expect(page.getByLabel('Patient name')).toHaveValue('Maria Santos Patiño');
   await toSaved(page);
-  await page.getByRole('button', { name: 'Open Maria Santos Patiño' }).click();
+  await page.getByRole('button', { name: /^Repeat Maria Santos Patiño/ }).click();
   await page.getByRole('button', { name: 'View page' }).click();
   await expect(page.locator('iframe').contentFrame().getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
   await shot(page, '5-offline');

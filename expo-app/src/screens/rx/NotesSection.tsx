@@ -1,2 +1,10 @@
-/** Place for `notes`, as a multi-line field. */
-export const NotesSection = () => null;
+import { Section } from '../../ui/Card';
+import { FormField } from './FormField';
+
+export function NotesSection() {
+  return (
+    <Section title="Notes">
+      <FormField name="notes" label="Additional notes" multiline autoComplete="off" />
+    </Section>
+  );
+}
