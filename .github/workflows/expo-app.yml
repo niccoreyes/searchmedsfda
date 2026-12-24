@@ -2,6 +2,11 @@ name: Build the Expo app for the web
 
 # Builds and checks only. Nothing here publishes the app.
 on:
+  pull_request:
+    paths:
+      - "expo-app/**"
+      - "Combined_All_CPR.csv"
+      - ".github/workflows/expo-app.yml"
   push:
     branches: ["next/expo"]
 
@@ -15,7 +20,7 @@ concurrency:
 jobs:
   web:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: expo-app
@@ -43,6 +48,12 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Browser tests
+        run: npm run test:e2e
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

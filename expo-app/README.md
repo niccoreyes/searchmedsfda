@@ -18,6 +18,18 @@ Needs Node 24 or newer. Run everything from this folder.
 should be sent with. On Vercel, set the project's root directory to `expo-app` and allow files
 outside it, because the build reads `../Combined_All_CPR.csv`.
 
+## Headers, updates and framing
+
+- The Content-Security-Policy allows the app's own files and `https://tx.fhirlab.net` only. `npm run serve`
+  sends the same headers, so the browser tests run under it.
+- `frame-ancestors 'self'`: no other site may show the app in a frame, because a hidden frame could lead
+  someone to press buttons over saved patients. A health record system that launches the app inside its own
+  page needs its address added there.
+- `sw.js` replaces the earlier app's worker at once. A later version of this app waits until the reader
+  presses Reload. Going back to the earlier app needs its `sw.js` at the same address.
+- `public/index.html` gives no `og:url`, so both live addresses preview as themselves. The preview picture
+  is taken from `rxbuilder.vercel.app`, because previews need a complete address.
+
 ## Where things are
 
 - `src/App.tsx`, `src/shell` – the header, tabs and which screens show at which width.
