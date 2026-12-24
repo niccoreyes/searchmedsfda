@@ -8,6 +8,7 @@ import { onShellPainted } from './marks';
 import { useRoute, type Route } from './route';
 import { SearchScreen } from './screens/SearchScreen';
 import { Button } from './ui/Button';
+import { KeyboardSpace, useKeyboardShown } from './ui/keyboard';
 import { colors, text } from './ui/theme';
 
 const loadPrescription = () => import('./screens/PrescriptionScreen');
@@ -24,6 +25,7 @@ export function App() {
   const [route, go] = useRoute();
   const wide = useWindowDimensions().width >= WIDE;
   const update = useLifecycle();
+  const typing = useKeyboardShown();
 
   useLayoutEffect(onShellPainted, []);
   useEffect(() => {
@@ -40,36 +42,38 @@ export function App() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.app}>
-        <View role="banner" style={styles.header}>
-          <Text role="heading" aria-level={1} style={styles.name}>
-            Rx Builder
-          </Text>
-          {update && <Button title="Update ready: reload" onPress={update} />}
-        </View>
-        <View role="main" style={styles.main}>
-          {/* Search stays mounted so its text and results survive a visit to another screen. */}
-          <Pane visible={showSearch} wide={wide}>
-            <SearchScreen />
-          </Pane>
-          {route === 'saved' && (
-            <Pane visible wide={wide}>
-              <SavedScreen onOpen={() => go('rx')} />
+      <KeyboardSpace>
+        <SafeAreaView style={styles.app}>
+          <View role="banner" style={styles.header}>
+            <Text role="heading" aria-level={1} style={styles.name}>
+              Rx Builder
+            </Text>
+            {update && <Button title="Update ready: reload" onPress={update} />}
+          </View>
+          <View role="main" style={styles.main}>
+            {/* Search stays mounted so its text and results survive a visit to another screen. */}
+            <Pane visible={showSearch} wide={wide}>
+              <SearchScreen />
             </Pane>
-          )}
-          {showForm && (
-            <Pane visible wide={wide}>
-              <PrescriptionScreen onPreview={() => go('page')} />
-            </Pane>
-          )}
-          {route === 'page' && (
-            <Pane visible wide={wide}>
-              <PageScreen onBack={() => go('rx')} />
-            </Pane>
-          )}
-        </View>
-        <Tabs route={route} go={go} wide={wide} />
-      </SafeAreaView>
+            {route === 'saved' && (
+              <Pane visible wide={wide}>
+                <SavedScreen onOpen={() => go('rx')} />
+              </Pane>
+            )}
+            {showForm && (
+              <Pane visible wide={wide}>
+                <PrescriptionScreen onPreview={() => go('page')} />
+              </Pane>
+            )}
+            {route === 'page' && (
+              <Pane visible wide={wide}>
+                <PageScreen onBack={() => go('rx')} />
+              </Pane>
+            )}
+          </View>
+          {!typing && <Tabs route={route} go={go} wide={wide} />}
+        </SafeAreaView>
+      </KeyboardSpace>
     </SafeAreaProvider>
   );
 }

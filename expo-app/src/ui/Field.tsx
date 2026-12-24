@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useCallback, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { form, useForm } from '../form';
@@ -6,13 +6,20 @@ import type { PrescriptionFields } from '../prescription';
 import { Label } from './Label';
 import { colors } from './theme';
 
-type FieldProps = TextInputProps & { id: string; label: string; box?: StyleProp<ViewStyle> };
+type InputRef = ComponentRef<typeof TextInput>;
+type FieldProps = TextInputProps & {
+  id: string;
+  label: string;
+  box?: StyleProp<ViewStyle>;
+  ref?: Ref<InputRef>;
+};
 
-export function Field({ id, label, box, style, ...input }: FieldProps) {
+export function Field({ id, label, box, style, ref, ...input }: FieldProps) {
   return (
     <View style={box}>
       <Label htmlFor={id}>{label}</Label>
       <TextInput
+        ref={ref}
         id={id}
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
@@ -23,14 +30,34 @@ export function Field({ id, label, box, style, ...input }: FieldProps) {
   );
 }
 
-/** A text field tied to one value of the prescription. */
+type TextName = Exclude<keyof PrescriptionFields, 'patientSex'>;
+const mounted = new Map<TextName, InputRef>();
+
+/** A text field tied to one value of the prescription. `next` is where the Next key goes. */
 export const FormField = memo(function FormField({
   name,
+  next,
   ...props
-}: Omit<FieldProps, 'id'> & { name: Exclude<keyof PrescriptionFields, 'patientSex'> }) {
+}: Omit<FieldProps, 'id' | 'ref'> & { name: TextName; next?: TextName }) {
   const value = useForm((rx) => rx[name]);
+  const keep = useCallback(
+    (input: InputRef | null) => {
+      if (input) mounted.set(name, input);
+      else mounted.delete(name);
+    },
+    [name],
+  );
   return (
-    <Field id={name} value={value} onChangeText={(next) => form.update({ [name]: next })} {...props} />
+    <Field
+      ref={keep}
+      id={name}
+      value={value}
+      onChangeText={(text) => form.update({ [name]: text })}
+      enterKeyHint={next ? 'next' : 'done'}
+      submitBehavior={next ? 'submit' : 'blurAndSubmit'}
+      onSubmitEditing={next && (() => mounted.get(next)?.focus())}
+      {...props}
+    />
   );
 });
 

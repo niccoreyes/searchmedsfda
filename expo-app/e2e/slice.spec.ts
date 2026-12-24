@@ -186,6 +186,13 @@ test('typing keeps every letter and the focus', async ({ page }) => {
   await page.getByLabel('Patient name').focus();
   await page.keyboard.type('Sample Person', { delay: 15 });
   await expect(page.getByLabel('Patient name')).toHaveValue('Sample Person');
+  // Enter, which phones show as Next, moves on; Tab does too.
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Age', { exact: true })).toBeFocused();
+  await page.keyboard.type('41');
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Age', { exact: true })).toHaveValue('41');
+  await expect(page.getByLabel('Age', { exact: true })).not.toBeFocused();
   // The unfinished form survives a reload.
   await page.reload();
   await expect(page.getByLabel('Patient name')).toHaveValue('Sample Person');

@@ -36,14 +36,14 @@ export function PrescriptionScreen({ onPreview }: { onPreview: () => void }) {
         automaticallyAdjustKeyboardInsets
       >
         <Section title="Patient">
-          <FormField name="patientName" label="Patient name" autoComplete="off" autoCapitalize="words" enterKeyHint="next" />
+          <FormField name="patientName" next="patientAge" label="Patient name" autoComplete="off" autoCapitalize="words" />
           <View style={styles.pair}>
-            <FormField name="patientAge" label="Age" box={styles.narrow} inputMode="numeric" enterKeyHint="next" />
+            <FormField name="patientAge" next="patientAddress" label="Age" box={styles.narrow} inputMode="numeric" />
             <View style={styles.grow}>
               <SexField />
             </View>
           </View>
-          <FormField name="patientAddress" label="Patient address" autoComplete="off" autoCapitalize="words" enterKeyHint="next" />
+          <FormField name="patientAddress" label="Patient address" autoComplete="off" autoCapitalize="words" />
           <DateField label="Date" />
         </Section>
 
@@ -57,14 +57,14 @@ export function PrescriptionScreen({ onPreview }: { onPreview: () => void }) {
         </Section>
 
         <Section title="Doctor">
-          <FormField name="doctorName" label="Doctor name" autoComplete="name" autoCapitalize="words" enterKeyHint="next" />
-          <FormField name="doctorSpecialty" label="Specialty" autoCapitalize="words" enterKeyHint="next" />
-          <FormField name="doctorAddress" label="Clinic address" autoComplete="street-address" autoCapitalize="words" enterKeyHint="next" />
-          <FormField name="doctorEmail" label="Email" autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect={false} enterKeyHint="next" />
-          <FormField name="doctorPhone" label="Phone" autoComplete="tel" inputMode="tel" enterKeyHint="next" />
+          <FormField name="doctorName" next="doctorSpecialty" label="Doctor name" autoComplete="name" autoCapitalize="words" />
+          <FormField name="doctorSpecialty" next="doctorAddress" label="Specialty" autoCapitalize="words" />
+          <FormField name="doctorAddress" next="doctorEmail" label="Clinic address" autoComplete="street-address" autoCapitalize="words" />
+          <FormField name="doctorEmail" next="doctorPhone" label="Email" autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect={false} />
+          <FormField name="doctorPhone" next="doctorLicence" label="Phone" autoComplete="tel" inputMode="tel" />
           <View style={styles.pair}>
-            <FormField name="doctorLicence" label="Licence number" box={styles.grow} inputMode="numeric" enterKeyHint="next" />
-            <FormField name="doctorPtr" label="PTR number" box={styles.grow} inputMode="numeric" enterKeyHint="done" />
+            <FormField name="doctorLicence" next="doctorPtr" label="Licence number" box={styles.grow} inputMode="numeric" />
+            <FormField name="doctorPtr" label="PTR number" box={styles.grow} inputMode="numeric" />
           </View>
         </Section>
 
