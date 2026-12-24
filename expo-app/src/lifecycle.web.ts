@@ -7,15 +7,28 @@ import { showSnackbar } from './ui/Snackbar';
 
 /** Set when the app being served is no longer the one on screen. */
 const ready = observable(false);
+/** The latest answer, which `ready` follows once nobody is typing. */
+let wanted = false;
 let registration: ServiceWorkerRegistration | undefined;
 let asked = false;
+
+/** The message moves the form down, so it waits while a field is in use, and until a tap that left it has landed. */
+function setReady(value: boolean) {
+  wanted = value;
+  const show = () => {
+    if (wanted && document.activeElement?.matches('input, textarea, select')) {
+      document.addEventListener('focusout', () => setTimeout(show, 1000), { once: true });
+    } else ready.set(wanted);
+  };
+  show();
+}
 
 /** The caches of the app that was at this address before this one. */
 const hasEarlierApp = async () => (await caches.keys()).some((name) => name.startsWith('rx-builder-'));
 
 async function offer() {
   // A first install needs no reload. The worker replacing the earlier app takes over by itself.
-  if (registration?.waiting && navigator.serviceWorker.controller && !(await hasEarlierApp())) ready.set(true);
+  if (registration?.waiting && navigator.serviceWorker.controller && !(await hasEarlierApp())) setReady(true);
 }
 
 /** The scripts this page started with. Screens opened later add theirs, so this is read at the start. */
@@ -36,7 +49,7 @@ function register() {
     // The first worker claiming the page is not a change of version.
     if (!controlled) return void (controlled = true);
     // Another tab updated, or the site went back to an earlier app. Reloading is left to the reader.
-    void servesThisPage().then((same) => ready.set(!same));
+    void servesThisPage().then((same) => setReady(!same));
   });
   navigator.serviceWorker.register('/sw.js').then(
     (result) => {

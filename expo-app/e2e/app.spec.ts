@@ -24,7 +24,7 @@ const test = base.extend<{ watched: string[] }>({
       page.on('console', (message) => {
         const text = message.text();
         if (/Content.Security.Policy/i.test(text)) problems.push(text);
-        else if (message.type() === 'error' && !/ERR_|Failed to load resource|access control|Access-Control|Load failed/i.test(text)) problems.push(text);
+        else if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(text)) problems.push(text);
       });
       await context.route(SERVER, (route) => route.fulfill({ json: summary, headers: { 'Access-Control-Allow-Origin': '*' } }));
       await use(problems);
@@ -330,8 +330,12 @@ test('a new version waits for a tap and keeps the form', async ({ page, context 
   await other.getByRole('button', { name: 'Check for updates' }).click();
   await expect(banner(other)).toBeVisible();
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update());
-  await expect(banner(page)).toBeVisible();
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())!.waiting);
+  // The message would move the form, so it waits until the field is left.
   await page.getByLabel('Patient name').pressSequentially(' Dela Cruz', { delay: 30 });
+  await expect(banner(page)).toBeHidden();
+  await page.getByLabel('Patient name').blur();
+  await expect(banner(page)).toBeVisible();
   expect(await page.evaluate(() => (window as { sameDocument?: boolean }).sameDocument)).toBe(true);
   expect(await isLater()).toBe(false);
   await shot(page, 'update');

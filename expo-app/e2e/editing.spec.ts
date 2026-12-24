@@ -9,7 +9,7 @@ const test = base.extend<{ watched: void }>({
       function watch(page: Page) {
         page.on('pageerror', (error) => problems.push(String(error)));
         page.on('console', (message) => {
-          if (message.type() === 'error' && !/ERR_|Failed to load resource|access control|Load failed/i.test(message.text())) problems.push(message.text());
+          if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(message.text())) problems.push(message.text());
         });
       }
       await context.route('https://tx.fhirlab.net/**', (route) =>
