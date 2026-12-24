@@ -60,10 +60,10 @@ const open = () => void askToUnlock('open').catch(tell);
 
 export function LockButton() {
   const unlocked = vaultState.use((state) => state === 'unlocked');
-  return unlocked ? <Button title="Lock" label="Lock saved patients" icon="lock-closed" onPress={lockNow} /> : null;
+  return unlocked ? <Button title="Lock" label="Lock saved patients" kind="ghost" size="small" icon="lock-closed" onPress={lockNow} /> : null;
 }
 
-export const PassphraseButton = () => <Button title="Passphrase" label="Passphrase and passkey" onPress={() => void askAboutPassphrase().catch(tell)} />;
+export const PassphraseButton = () => <Button title="Passphrase" label="Passphrase and passkey" kind="ghost" size="small" onPress={() => void askAboutPassphrase().catch(tell)} />;
 
 export function FormsAway() {
   const locked = vaultState.use((state) => state === 'locked');

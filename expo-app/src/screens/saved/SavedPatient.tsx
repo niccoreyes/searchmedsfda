@@ -117,22 +117,24 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
                   </Text>
                 ) : null}
               </View>
-              <Button title={verb} label={`${verb} ${name}, ${rx.date}`} onPress={() => replaceForm(() => form.open(rx), onOpen)} />
-              <IconButton icon="trash" kind="danger" label={`Delete prescription of ${rx.date} for ${name}`} onPress={() => deleteOne(rx)} />
+              <Button kind="ghost" size="small" title={verb} label={`${verb} ${name}, ${rx.date}`} onPress={() => replaceForm(() => form.open(rx), onOpen)} />
+              <IconButton icon="trash" kind="danger" size="small" plain label={`Delete prescription of ${rx.date} for ${name}`} onPress={() => deleteOne(rx)} />
             </View>
           );
         })}
         <View style={styles.actions}>
-          <Button title="New prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), onOpen)} />
+          <Button kind="ghost" size="small" title="New prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), onOpen)} />
           {saved.length > 1 && (
             <Button
+              kind="ghost"
+              size="small"
               title={all ? 'Hide earlier' : `Earlier (${saved.length - 1})`}
               label={all ? `Hide earlier prescriptions of ${name}` : `Earlier (${saved.length - 1}) prescriptions of ${name}`}
               expanded={all}
               onPress={() => setAll(!all)}
             />
           )}
-          <Button title="Delete patient" label={`Delete patient ${name}`} kind="danger" onPress={deletePatient} />
+          <Button title="Delete patient" label={`Delete patient ${name}`} kind="danger" size="small" onPress={deletePatient} />
         </View>
       </Card>
     </View>

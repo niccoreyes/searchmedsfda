@@ -8,6 +8,8 @@ export interface ChoiceProps {
   label: string;
   checked: boolean;
   onPress: () => void;
+  /** Its height as seen, when that is lower than a fingertip needs. */
+  height?: number;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }

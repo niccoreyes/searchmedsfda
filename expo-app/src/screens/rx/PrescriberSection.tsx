@@ -19,7 +19,7 @@ export function PrescriberSection() {
 
   if (name && licence && !editing) {
     return (
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.s }}>
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: 10 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text variant="strong" numberOfLines={2}>
             {name}
@@ -28,7 +28,7 @@ export function PrescriberSection() {
             {[clinic, `PRC ${licence}`].filter(Boolean).join(' · ')}
           </Text>
         </View>
-        <Button title="Edit" label="Edit prescriber" onPress={() => setEditing(true)} />
+        <Button title="Edit" kind="ghost" size="small" label="Edit prescriber" onPress={() => setEditing(true)} />
       </Card>
     );
   }
@@ -36,7 +36,7 @@ export function PrescriberSection() {
   return (
     // Typing the last missing detail must not fold the section away under the cursor.
     <View onFocus={() => setEditing(true)}>
-      <Section title="Prescriber" action={editing && name && licence ? <Button title="Done" label="Done with prescriber" onPress={() => setEditing(false)} /> : null}>
+      <Section bare title="Prescriber" action={editing && name && licence ? <Button title="Done" kind="ghost" size="small" label="Done with prescriber" onPress={() => setEditing(false)} /> : null}>
         <FieldGroup>
           <FormField
             name="doctorName"

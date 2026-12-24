@@ -19,7 +19,7 @@ export const CompactRow = memo(function CompactRow({ drug, query, onAdd }: { dru
           <SmallFacts drug={drug} />
           <DrugBadges drug={drug} />
         </View>
-        <IconButton icon="plus" label={addLabel(drug)} onPress={() => onAdd(drug)} />
+        <IconButton kind="primary" size="small" icon="plus" label={addLabel(drug)} onPress={() => onAdd(drug)} />
       </Card>
     </View>
   );

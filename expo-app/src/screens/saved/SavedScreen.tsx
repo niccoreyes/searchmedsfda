@@ -83,7 +83,7 @@ export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: ()
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
                 <LockButton />
                 <PassphraseButton />
-                {total > 0 && <Button title="Delete all" label="Delete all saved patients" kind="danger" onPress={deleteAll} />}
+                {total > 0 && <Button title="Delete all" label="Delete all saved patients" kind="danger" size="small" onPress={deleteAll} />}
               </View>
             </>
           )}

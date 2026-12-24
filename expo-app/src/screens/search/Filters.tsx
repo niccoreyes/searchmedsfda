@@ -35,8 +35,8 @@ export function Filters() {
   return (
     <View role="group" aria-label="Filters">
       {narrow ? (
-        // The padding keeps the focus ring from being cut off.
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s, padding: space.xs }} style={{ margin: -space.xs }}>
+        // The padding holds the focus ring and touches just beside the chips. The row runs to the edges of the screen.
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: space.s, paddingHorizontal: space.l }} style={{ marginVertical: -space.s, marginHorizontal: -space.l }}>
           {chips}
         </ScrollView>
       ) : (

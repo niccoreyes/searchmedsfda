@@ -20,15 +20,15 @@ export function Header() {
   return (
     <View role="banner" style={[styles.header, { paddingTop: insets.top, paddingLeft: insets.left + space.l, paddingRight: insets.right + space.l }]}>
       <View style={styles.row}>
-        <Icon name="logo" size={28} color={c.onHeader} />
+        <Icon name="logo" size={26} color={c.onHeader} />
         <Heading level={1} tone="onHeader" maxFontSizeMultiplier={1.3} style={styles.name}>
           Rx Builder
         </Heading>
         <ListStatus />
         <Pressable role="button" aria-label="Share this app" onPress={() => { setUsed(true); setSharing(true); }} style={styles.target}>
           <View style={styles.share}>
-            <Icon name="share" size={16} color={c.onHeader} />
-            <Text variant="label" tone="onHeader">
+            <Icon name="share" size={14} color={c.onHeader} />
+            <Text variant="caption" tone="onHeader">
               Share
             </Text>
           </View>
@@ -90,20 +90,21 @@ const useStyles = themed((c) => ({
     backgroundImage: `linear-gradient(135deg, ${c.headerFrom}, ${c.headerTo})`,
     ...elevation.bar,
   },
-  row: { minHeight: 60, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: space.s },
+  row: { minHeight: 56, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: space.s },
   name: { flexGrow: 1, flexShrink: 1 },
   target: { minHeight: TOUCH, justifyContent: 'center' },
   share: {
-    minHeight: 32,
+    minHeight: 28,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs + 2,
     paddingHorizontal: space.m,
     borderRadius: radius.full,
-    backgroundColor: c.headerButton,
+    borderWidth: 1,
+    borderColor: c.headerLine,
   },
-  pill: { paddingHorizontal: space.m, paddingVertical: space.xs, borderRadius: radius.full, backgroundColor: c.headerButton },
+  pill: { paddingHorizontal: space.m, paddingVertical: space.xs, borderRadius: radius.full, borderWidth: 1, borderColor: c.headerLine },
   pillText: { color: c.onHeader },
-  online: { backgroundColor: c.online },
+  online: { backgroundColor: c.online, borderColor: c.online },
   onlineText: { color: c.onOnline },
 }));

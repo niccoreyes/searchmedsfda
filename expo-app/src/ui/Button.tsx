@@ -4,13 +4,17 @@ import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react
 import { Icon } from './Icon';
 import type { IconName } from './icons';
 import { Text } from './Text';
-import { radius, space, themed, TOUCH, useColors } from './tokens';
+import { slop } from './slop';
+import { HEIGHT, radius, space, themed, useColors } from './tokens';
 
-type Kind = 'primary' | 'secondary' | 'danger';
+type Kind = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Size = 'large' | 'normal' | 'small';
 
 interface BaseProps {
   onPress: () => void;
   kind?: Kind;
+  /** `small` inside cards and beside titles, `large` in an `ActionBar`. */
+  size?: Size;
   disabled?: boolean;
   expanded?: boolean;
   /** To move the focus here. */
@@ -25,13 +29,13 @@ interface ButtonProps extends BaseProps {
   icon?: IconName;
 }
 
-/** One `primary` per screen; `danger` only for removing or deleting. */
-export function Button({ title, label, icon, kind = 'secondary', ...props }: ButtonProps) {
+/** One `primary` per screen or card; `ghost` for minor actions; `danger` only for removing or deleting. */
+export function Button({ title, label, icon, kind = 'secondary', size = 'normal', ...props }: ButtonProps) {
   const tone = useTone(kind);
   return (
-    <Base label={label ?? title} kind={kind} {...props}>
-      {icon && <Icon name={icon} size={18} color={tone.color} />}
-      <Text variant="label" style={{ color: tone.color, textAlign: 'center', flexShrink: 1 }}>
+    <Base label={label ?? title} kind={kind} size={size} {...props}>
+      {icon && <Icon name={icon} size={size === 'small' ? 15 : 18} color={tone.color} />}
+      <Text variant={size === 'small' ? 'smallButton' : 'button'} style={{ color: tone.color, textAlign: 'center', flexShrink: 1 }}>
         {title}
       </Text>
     </Base>
@@ -39,23 +43,30 @@ export function Button({ title, label, icon, kind = 'secondary', ...props }: But
 }
 
 /** A square button showing only an icon, so it always needs a spoken label. */
-export function IconButton({ label, icon, kind = 'secondary', plain, style, ...props }: BaseProps & { label: string; icon: IconName; plain?: boolean }) {
-  const styles = useStyles();
+export function IconButton({ label, icon, kind = 'secondary', size = 'normal', plain, style, ...props }: BaseProps & { label: string; icon: IconName; plain?: boolean }) {
   const tone = useTone(kind);
   return (
-    <Base label={label} kind={kind} style={[styles.square, plain && styles.plain, style]} {...props}>
-      <Icon name={icon} color={tone.color} />
+    <Base label={label} kind={kind} size={size} square plain={plain ?? false} style={style} {...props}>
+      <Icon name={icon} size={size === 'small' ? 16 : 20} color={tone.color} />
     </Base>
   );
 }
 
-function Base({ label, kind = 'secondary', disabled = false, expanded, ref, onPress, style, children }: BaseProps & { label: string; children: ReactNode }) {
+interface InnerProps extends BaseProps {
+  label: string;
+  square?: boolean;
+  plain?: boolean;
+  children: ReactNode;
+}
+
+function Base({ label, kind = 'secondary', size = 'normal', square, plain, disabled = false, expanded, ref, onPress, style, children }: InnerProps) {
   const styles = useStyles();
   const tone = useTone(kind);
+  const height = HEIGHT[size];
   return (
-    // The outer view keeps the ripple inside the rounded corners on Android.
-    <View style={[styles.clip, style]}>
+    <View style={style}>
       <Pressable
+        {...slop(height)}
         ref={ref}
         role="button"
         aria-label={label}
@@ -66,9 +77,11 @@ function Base({ label, kind = 'secondary', disabled = false, expanded, ref, onPr
         android_ripple={{ color: tone.ripple }}
         style={({ pressed }) => [
           styles.button,
-          kind === 'primary' && styles.primary,
-          kind === 'primary' && pressed && styles.primaryPressed,
-          kind !== 'primary' && pressed && Platform.OS !== 'android' && styles.pressed,
+          { minHeight: height, minWidth: height },
+          size === 'small' && styles.small,
+          square && { width: height, paddingHorizontal: 0 },
+          !plain && styles[kind],
+          pressed && Platform.OS !== 'android' && (kind === 'primary' ? styles.primaryPressed : styles.pressed),
           disabled && styles.disabled,
         ]}
       >
@@ -81,27 +94,29 @@ function Base({ label, kind = 'secondary', disabled = false, expanded, ref, onPr
 function useTone(kind: Kind) {
   const c = useColors();
   if (kind === 'primary') return { color: c.onPrimary, ripple: c.primaryPressed };
-  return { color: kind === 'danger' ? c.danger : c.ink, ripple: c.line };
+  return { color: kind === 'danger' ? c.danger : kind === 'ghost' ? c.inkMuted : c.inkButton, ripple: c.line };
 }
 
 const useStyles = themed((c) => ({
-  clip: { borderRadius: radius.control, overflow: Platform.OS === 'android' ? 'hidden' : 'visible', backgroundColor: c.sunken },
   button: {
     flexGrow: 1,
-    minHeight: TOUCH,
-    minWidth: TOUCH,
+    overflow: Platform.OS === 'android' ? 'hidden' : 'visible',
     paddingHorizontal: space.l,
-    paddingVertical: space.s,
+    paddingVertical: space.xs,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.s,
+    borderWidth: 1,
+    borderColor: 'transparent',
     borderRadius: radius.control,
   },
-  primary: { backgroundColor: c.primary },
+  small: { paddingHorizontal: space.m, gap: 5 },
+  primary: { backgroundColor: c.primary, borderColor: c.primary },
   primaryPressed: { backgroundColor: c.primaryPressed },
+  secondary: { backgroundColor: c.sunken, borderColor: c.line },
+  ghost: { backgroundColor: c.surface, borderColor: c.line },
+  danger: { backgroundColor: c.surface, borderColor: c.dangerLine },
   pressed: { backgroundColor: c.line },
   disabled: { opacity: 0.45 },
-  square: { width: TOUCH, height: TOUCH },
-  plain: { backgroundColor: 'transparent' },
 }));

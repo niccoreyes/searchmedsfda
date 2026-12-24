@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 
-import { Card } from '../../ui/Card';
 import { TextField } from '../../ui/TextField';
 import { space } from '../../ui/tokens';
 import { DropZone } from './DropZone';
@@ -12,8 +11,7 @@ export function SearchScreen() {
   return (
     <View style={{ flex: 1 }}>
       {/* The search box stays in view; everything below it scrolls. */}
-      <View style={{ padding: space.l, paddingBottom: space.m }}>
-        <Card style={{ padding: space.m }}>
+      <View style={{ paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: space.s }}>
           <TextField
             id="drug-search"
             label="Search drugs"
@@ -30,7 +28,6 @@ export function SearchScreen() {
             autoComplete="off"
             spellCheck={false}
           />
-        </Card>
       </View>
       <Results query={query} found={found} onClear={() => search('')} />
       <DropZone />

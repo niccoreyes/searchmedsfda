@@ -59,7 +59,7 @@ export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: Drug
           {rows.map((drug) => (
             <tr key={drug.reg}>
               {SORTABLE.map((column) => (
-                <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 240, ...(MAIN.has(column) && { fontWeight: 600 }), ...(column === 'strength' && { color: c.accent }), ...(SMALL.has(column) && { color: c.inkMuted, fontSize: '0.75rem' }), ...(column === 'generic' && { minWidth: 200 }) }}>
+                <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 240, ...(MAIN.has(column) && { fontWeight: 600 }), ...(column === 'brand' && { color: c.accent, fontWeight: 500 }), ...(SMALL.has(column) && { color: c.inkMuted, fontSize: '0.75rem' }), ...(column === 'generic' && { minWidth: 200 }) }}>
                   {column === 'classification' ? (
                     <ClassBadge classification={drug.classification} />
                   ) : HIGHLIGHTED.has(column) ? (
@@ -79,7 +79,7 @@ export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: Drug
                 </td>
               ))}
               <td style={cell}>
-                <Button title="Add" label={addLabel(drug)} kind="primary" onPress={() => onAdd(drug)} />
+                <Button title="Add" label={addLabel(drug)} kind="primary" size="small" onPress={() => onAdd(drug)} />
               </td>
             </tr>
           ))}

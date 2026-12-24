@@ -1,11 +1,11 @@
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Choice } from './Choice';
 import { FieldLabel } from './FieldShell';
 import { Icon } from './Icon';
 import type { IconName } from './icons';
 import { Text } from './Text';
-import { elevation, radius, space, themed, TOUCH, useColors } from './tokens';
+import { elevation, HEIGHT, radius, space, themed, useColors } from './tokens';
 
 export interface Option<T extends string> {
   value: T;
@@ -17,22 +17,26 @@ interface SegmentedProps<T extends string> {
   id: string;
   label: string;
   hideLabel?: boolean;
+  /** As high as a field, or slimmer beside a line of text. */
+  size?: 'field' | 'small';
+  /** Shows only the icons. */
+  brief?: boolean;
   options: readonly Option<T>[];
   value: T | '';
   onChange: (value: T) => void;
 }
 
 /** One of two to four short choices, all in view. Use `Select` for more. */
-export function Segmented<T extends string>({ id, label, hideLabel, options, value, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ id, label, hideLabel, size = 'field', brief, options, value, onChange }: SegmentedProps<T>) {
   const styles = useStyles();
   const c = useColors();
+  const height = size === 'field' ? HEIGHT.large : HEIGHT.small + 4;
   return (
     <View role="radiogroup" aria-label={label}>
       {!hideLabel && <FieldLabel>{label}</FieldLabel>}
-      <View style={styles.track}>
-        {options.map((option, index) => {
+      <View style={[styles.track, { minHeight: height }]}>
+        {options.map((option) => {
           const chosen = option.value === value;
-          const icon = chosen && Platform.OS !== 'ios' ? 'check' : option.icon;
           return (
             <Choice
               key={option.value}
@@ -41,12 +45,15 @@ export function Segmented<T extends string>({ id, label, hideLabel, options, val
               label={option.title}
               checked={chosen}
               onPress={() => onChange(option.value)}
-              style={[styles.segment, index > 0 && styles.divided, chosen && styles.chosen]}
+              height={height - 6}
+              style={[styles.segment, chosen && styles.chosen]}
             >
-              {icon && <Icon name={icon} size={18} color={chosen ? c.accent : c.inkMuted} />}
-              <Text variant={chosen ? 'strong' : 'body'} tone={chosen ? 'accent' : 'ink'} style={styles.title}>
-                {option.title}
-              </Text>
+              {option.icon && <Icon name={option.icon} size={17} color={chosen ? c.accent : c.inkMuted} />}
+              {(!brief || !option.icon) && (
+                <Text variant="label" tone={chosen ? 'accent' : 'inkMuted'} style={styles.title}>
+                  {option.title}
+                </Text>
+              )}
             </Choice>
           );
         })}
@@ -56,30 +63,16 @@ export function Segmented<T extends string>({ id, label, hideLabel, options, val
 }
 
 const useStyles = themed((c) => ({
-  track: {
-    flexDirection: 'row',
-    minHeight: TOUCH + 2,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: c.edge,
-    backgroundColor: c.sunken,
-  },
+  track: { flexDirection: 'row', padding: 2, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.sunken },
   segment: {
     flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    minHeight: TOUCH,
-    paddingHorizontal: space.s,
+    paddingHorizontal: space.m,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.xs,
-    borderRadius: radius.control - 1,
+    gap: 6,
+    borderRadius: radius.control - 3,
   },
-  divided: Platform.OS === 'ios' ? {} : { borderLeftWidth: 1, borderColor: c.edge, borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
-  chosen: Platform.select({
-    ios: { backgroundColor: c.surface, margin: 2, minHeight: TOUCH - 4, ...elevation.card },
-    default: { backgroundColor: c.accentSoft, outlineWidth: 1, outlineStyle: 'solid', outlineColor: c.accent },
-  }),
+  chosen: { backgroundColor: c.thumb, ...elevation.thumb },
   title: { flexShrink: 1, textAlign: 'center' },
 }));

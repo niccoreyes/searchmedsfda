@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { Pressable, View, type TextInputKeyPressEvent } from 'react-native';
 
 import { drugClient } from '../../drugs/client';
@@ -6,11 +6,8 @@ import type { SearchResult } from '../../drugs/engine';
 import { useDrugList } from '../../drugs/list';
 import type { Drug } from '../../drugs/pack';
 import { expiryStatus, type SearchOptions } from '../../drugs/query';
-import { form } from '../../form';
 import { Button } from '../../ui/Button';
-import { Section } from '../../ui/Card';
 import { Highlighted } from '../../ui/Highlighted';
-import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed, TOUCH } from '../../ui/tokens';
@@ -24,14 +21,8 @@ const useQuickOptions = (): Partial<SearchOptions> => {
   return { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice, field: 'all', sort: null, page: 1, perPage: 10 };
 };
 
-/** A medicine that is not in the list, under the name as typed. */
-function addCustom(name: string) {
-  form.addCustom(name);
-  showSnackbar({ text: name ? `Added ${name} as typed.` : 'Added a blank medicine.', tone: 'success' });
-}
-
 /** Finds and adds a medicine without leaving the form. */
-export function QuickAddSection() {
+export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => void; button: Ref<ComponentRef<typeof View>> }) {
   const styles = useStyles();
   const { info } = useDrugList();
   const options = useQuickOptions();
@@ -83,7 +74,7 @@ export function QuickAddSection() {
     finish();
     const drug = chosen ?? (await ask(typed)).rows[0];
     if (drug) add(drug);
-    else addCustom(typed);
+    else onCustom(typed);
   };
 
   const key = (event: TextInputKeyPressEvent) => {
@@ -97,14 +88,14 @@ export function QuickAddSection() {
   };
 
   return (
-    <Section title="Add a medicine">
+    <View style={styles.all}>
       <View style={styles.bar}>
         <TextField
           ref={input}
           id="quick-add"
           label="Find by name"
           hideLabel
-          placeholder="Generic or brand"
+          placeholder="Add by generic or brand"
           box={styles.box}
           icon="search"
           value={text}
@@ -127,17 +118,20 @@ export function QuickAddSection() {
           }}
         />
         <Button
+          ref={button}
+          kind="ghost"
+          size="large"
           title="Custom"
           label="Custom medicine, not in the list"
           icon="plus"
           onPress={() => {
-            addCustom(text.trim());
+            onCustom(text.trim());
             change('');
           }}
         />
       </View>
       {open && (
-        <View id="quick-add-matches" role={'listbox' as 'list'} aria-label="Matches">
+        <View id="quick-add-matches" style={styles.matches} role={'listbox' as 'list'} aria-label="Matches">
           {rows.map((drug, index) => {
             const { name, brand } = names(drug);
             const status = expiryStatus(drug);
@@ -154,14 +148,14 @@ export function QuickAddSection() {
                 <Text variant="strong">
                   <Highlighted text={name} query={text} />
                   {brand ? (
-                    <Text>
+                    <Text variant="label" tone="accent">
                       {'  '}
                       <Highlighted text={brand} query={text} />
                     </Text>
                   ) : null}
                 </Text>
                 <Text variant="small" tone="inkMuted">
-                  <Text variant="label" tone="accent">
+                  <Text variant="button">
                     {drug.strength}
                     {drug.strength && '  '}
                   </Text>
@@ -177,13 +171,15 @@ export function QuickAddSection() {
           {`No matches. Press Enter to add it as typed.${found.result.hidden ? ` ${found.result.hidden.toLocaleString()} hidden by the search filters.` : ''}`}
         </Text>
       )}
-    </Section>
+    </View>
   );
 }
 
 const useStyles = themed((c) => ({
-  bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: space.s },
-  box: { flexGrow: 1, flexShrink: 1, flexBasis: 200 },
-  option: { minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: radius.control, borderBottomWidth: 1, borderColor: c.line },
+  all: { gap: space.s },
+  bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s },
+  box: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
+  matches: { overflow: 'hidden', borderWidth: 1, borderColor: c.line, borderRadius: radius.card, backgroundColor: c.surface },
+  option: { minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.m, paddingVertical: space.s, borderBottomWidth: 1, borderColor: c.line },
   active: { backgroundColor: c.accentSoft },
 }));

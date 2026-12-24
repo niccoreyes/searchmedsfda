@@ -16,7 +16,7 @@ import type { Found } from './useDrugSearch';
 
 const DrugTable = lazy(() => import('./DrugTable').then((m) => ({ default: m.DrugTable })));
 
-const content = { paddingHorizontal: space.l, paddingBottom: space.xl * 3, gap: space.m };
+const content = { paddingHorizontal: space.l, paddingBottom: space.xl * 3, gap: 10 };
 
 export function Results({ query, found, onClear }: { query: string; found: Found | undefined; onClear: () => void }) {
   const options = useSearchOptions();

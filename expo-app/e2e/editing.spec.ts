@@ -35,7 +35,7 @@ async function toForm(page: Page) {
 
 /** A medicine typed by hand. */
 async function addCustom(page: Page, number: number, values: Record<string, string>) {
-  await button(page, 'Add custom medicine').click();
+  await button(page, 'Custom medicine, not in the list').click();
   await expect(field(page, `Generic name ${number}`)).toBeFocused();
   for (const [label, value] of Object.entries(values)) await field(page, `${label} ${number}`).fill(value);
 }
@@ -134,7 +134,7 @@ test('order changes and removals keep the focus and are spoken', async ({ page }
   await button(page, 'Clear all medicines').click();
   await question.getByRole('button', { name: 'Remove all' }).click();
   await expect(page.getByText('No medicines yet')).toBeVisible();
-  await expect(button(page, 'Add custom medicine')).toBeFocused();
+  await expect(button(page, 'Custom medicine, not in the list')).toBeFocused();
 });
 
 /** The fields in the order the Next key visits them. Sex is a choice, which Next passes over. */
@@ -165,7 +165,7 @@ test('a whole prescription by keyboard: Next runs in reading order and no letter
   await typeAndNext('Patient address', '12 Example Street');
   await expect(field(page, 'PRC number')).toHaveValue('0012345');
 
-  await tabTo(button(page, 'Add custom medicine'));
+  await tabTo(button(page, 'Custom medicine, not in the list'));
   await page.keyboard.press('Enter');
   for (const [label, text] of [['Generic name', 'Cetirizine'], ['Brand name', 'Sample'], ['Strength', '10 mg'], ['Form', 'Tablet'], ['Quantity', '10'], ['Sig', '1 tablet at night']] as const) {
     await typeAndNext(`${label} 1`, text);

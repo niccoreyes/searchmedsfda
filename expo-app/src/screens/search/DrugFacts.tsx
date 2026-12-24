@@ -3,23 +3,23 @@ import { Highlighted } from '../../ui/Highlighted';
 import { Text } from '../../ui/Text';
 import { names } from './drugText';
 
-/** What a doctor chooses by: generic name, brand and strength. */
-export function MainFacts({ drug, query, large }: { drug: Drug; query: string; large?: boolean }) {
+/** What a doctor chooses by. The brand has the one colour here, so it is never taken for the generic name. */
+export function MainFacts({ drug, query }: { drug: Drug; query: string }) {
   const { name, brand } = names(drug);
   return (
     <>
-      <Text variant={large ? 'title' : 'strong'} selectable>
+      <Text variant="strong" selectable>
         <Highlighted text={name} query={query} />
       </Text>
       {brand ? (
-        <Text variant="strong" selectable>
+        <Text variant="label" tone="accent" selectable>
           <Highlighted text={brand} query={query} />
         </Text>
       ) : null}
       {drug.strength || drug.form ? (
-        <Text selectable>
+        <Text variant="small" tone="inkMuted" selectable>
           {drug.strength ? (
-            <Text variant="strong" tone="accent">
+            <Text variant="button">
               <Highlighted text={drug.strength} query={query} />
               {'  '}
             </Text>
@@ -33,14 +33,8 @@ export function MainFacts({ drug, query, large }: { drug: Drug; query: string; l
 
 /** What is only looked up now and then: maker, registration and expiry. */
 export const SmallFacts = ({ drug }: { drug: Drug }) => (
-  <>
-    {drug.manufacturer ? (
-      <Text variant="small" tone="inkMuted" selectable>
-        {drug.manufacturer}
-      </Text>
-    ) : null}
-    <Text variant="caption" tone="inkMuted" selectable>
-      {[`Reg. ${drug.reg}`, drug.expiry && `Exp. ${drug.expiry}`].filter(Boolean).join(' · ')}
-    </Text>
-  </>
+  <Text variant="meta" tone="inkFaint" selectable>
+    {drug.manufacturer ? <Text variant="meta" tone="inkMuted">{`${drug.manufacturer}\n`}</Text> : null}
+    {[`Reg. ${drug.reg}`, drug.expiry && `Exp. ${drug.expiry}`].filter(Boolean).join(' · ')}
+  </Text>
 );

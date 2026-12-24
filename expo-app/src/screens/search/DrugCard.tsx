@@ -22,7 +22,7 @@ export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardP
       <Card style={styles.card}>
         <View style={styles.head}>
           <View style={styles.facts}>
-            <MainFacts drug={drug} query={query} large />
+            <MainFacts drug={drug} query={query} />
           </View>
           <DrugBadges drug={drug} />
         </View>
@@ -30,16 +30,16 @@ export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardP
           <View style={styles.facts}>
             <SmallFacts drug={drug} />
           </View>
-          <Button title="Add to Rx" label={addLabel(drug)} kind="primary" onPress={() => onAdd(drug)} />
+          <Button title="Add to Rx" label={addLabel(drug)} kind="primary" size="small" onPress={() => onAdd(drug)} />
         </View>
       </Card>
     </View>
   );
 });
 
-const useStyles = themed(() => ({
+const useStyles = themed((c) => ({
   card: { gap: space.s },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.m },
   facts: { flex: 1, minWidth: 0, gap: 2 },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingTop: space.s, borderTopWidth: 1, borderColor: c.line },
 }));

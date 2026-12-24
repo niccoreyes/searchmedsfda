@@ -18,7 +18,7 @@ export function PatientSection() {
   const { fontScale } = useWindowDimensions();
   const date = useForm((rx) => rx.date);
   return (
-    <Section title="Patient">
+    <Section bare title="Patient">
       <FieldGroup>
         <FormField name="patientName" next="patientAge" label="Patient name" autoComplete="off" autoCapitalize="words" box={line} />
         {/* The date, then the choice, move to a line of their own when there is too little room. */}

@@ -35,13 +35,13 @@ export function SignatureSection() {
     flushDraft();
   };
   return (
-    <Section title="Signature">
+    <Section bare title="Signature">
       <View style={[styles.box, signature && styles.paper]}>
-        {signature ? <SignatureView signature={signature} /> : <Text tone="inkMuted">No signature yet</Text>}
+        {signature ? <SignatureView signature={signature} /> : <Text variant="small" tone="inkFaint" style={{ paddingVertical: space.xl }}>No signature yet</Text>}
       </View>
       <View style={styles.actions}>
-        <Button title={signature ? 'Sign again' : 'Sign'} icon="pen" disabled={reading} onPress={() => setSigning(true)} />
-        <Button title={reading ? 'Reading photo…' : 'Upload photo'} icon="upload" disabled={reading} onPress={upload} />
+        <Button title={signature ? 'Sign again' : 'Sign'} kind="ghost" icon="pen" disabled={reading} onPress={() => setSigning(true)} />
+        <Button title={reading ? 'Reading photo…' : 'Upload photo'} kind="ghost" icon="upload" disabled={reading} onPress={upload} />
         {signature && <Button title="Remove" label="Remove signature" icon="trash" kind="danger" disabled={reading} onPress={remove} />}
       </View>
       {photo.host}
@@ -51,7 +51,7 @@ export function SignatureSection() {
 }
 
 const useStyles = themed((c) => ({
-  box: { minHeight: 120, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: radius.control, backgroundColor: c.page },
-  paper: { alignItems: 'stretch', backgroundColor: '#ffffff' },
+  box: { overflow: 'hidden', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: radius.card, backgroundColor: c.surface },
+  paper: { minHeight: 120, alignItems: 'stretch', backgroundColor: '#ffffff' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
 }));

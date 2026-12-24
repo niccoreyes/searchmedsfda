@@ -130,7 +130,7 @@ export function UnlockSheet({ purpose, onDone }: UnlockSheetProps) {
           )}
         </View>
       </PassphraseForm>
-      {!isNew && <Button title="Forgot the passphrase?" disabled={busy} onPress={() => void forgotten()} />}
+      {!isNew && <Button title="Forgot the passphrase?" kind="ghost" disabled={busy} onPress={() => void forgotten()} />}
     </Sheet>
   );
 }

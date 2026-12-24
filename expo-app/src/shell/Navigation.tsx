@@ -61,9 +61,9 @@ function TabButton({ tab, title, icon, chosen, count, shape, go }: TabButtonProp
   return (
     <Pressable {...platform} aria-label={label} style={[styles.tab, shape === 'rail' && styles.railTab, beside && styles.beside]}>
       {/* Without a view of its own, Android draws the marker without round corners once it is chosen. */}
-      <View collapsable={false} style={[styles.indicator, beside && styles.besideIndicator, chosen && Platform.OS !== 'ios' && styles.chosen]}>
+      <View collapsable={false} style={[styles.indicator, beside && styles.besideIndicator]}>
         <View>
-          <Icon name={icon} size={24} color={chosen ? c.accent : c.inkMuted} />
+          <Icon name={icon} size={24} color={chosen ? c.accent : c.inkFaint} />
           {count > 0 && <CountBadge count={count} />}
         </View>
         {beside && <TabTitle {...{ title, chosen }} />}
@@ -75,7 +75,7 @@ function TabButton({ tab, title, icon, chosen, count, shape, go }: TabButtonProp
 
 const TabTitle = ({ title, chosen }: { title: string; chosen: boolean }) => (
   // Larger text would push the labels out of the bar. The spoken label is not affected.
-  <Text variant="caption" tone={chosen ? 'accent' : 'inkMuted'} maxFontSizeMultiplier={1.5} style={chosen && { fontWeight: '700' }}>
+  <Text variant="caption" tone={chosen ? 'accent' : 'inkFaint'} maxFontSizeMultiplier={1.5} style={chosen && { fontWeight: '600' }}>
     {title}
   </Text>
 );
@@ -83,10 +83,9 @@ const TabTitle = ({ title, chosen }: { title: string; chosen: boolean }) => (
 const useStyles = themed((c) => ({
   bar: { flexDirection: 'row', backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.line },
   rail: { width: 88, paddingTop: space.l, gap: space.m, backgroundColor: c.surface, borderRightWidth: 1, borderColor: c.line },
-  tab: { flex: 1, minHeight: 60, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', gap: 2, textDecorationLine: 'none' },
+  tab: { flex: 1, minHeight: 54, paddingVertical: 4, alignItems: 'center', justifyContent: 'center', gap: 2, textDecorationLine: 'none' },
   railTab: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   beside: { minHeight: 56 },
-  indicator: { minWidth: 56, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
+  indicator: { minWidth: 56, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
   besideIndicator: { minHeight: TOUCH - 8, height: 'auto', flexDirection: 'row', gap: space.s, paddingHorizontal: space.l },
-  chosen: { backgroundColor: c.accentSoft },
 }));

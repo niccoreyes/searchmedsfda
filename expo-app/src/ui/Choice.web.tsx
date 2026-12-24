@@ -1,9 +1,10 @@
 import { unstable_createElement } from 'react-native';
 
 import type { ChoiceProps } from './Choice.types';
+import { TOUCH } from './tokens';
 
 /** A real checkbox or radio button lies invisibly over `children`, so every key works as usual. */
-export const Choice = ({ type, group, label, checked, onPress, style, children }: ChoiceProps) =>
+export const Choice = ({ type, group, label, checked, onPress, height = TOUCH, style, children }: ChoiceProps) =>
   unstable_createElement('label', {
     style: [{ boxSizing: 'border-box', position: 'relative', display: 'flex', cursor: 'pointer' }, style],
     dataSet: { focusring: '' },
@@ -15,7 +16,7 @@ export const Choice = ({ type, group, label, checked, onPress, style, children }
           aria-label={label}
           checked={checked}
           onChange={onPress}
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', margin: 0, zIndex: 1, opacity: 0, cursor: 'pointer' }}
+          style={{ position: 'absolute', left: 0, top: -Math.ceil((TOUCH - height) / 2), width: '100%', height: `calc(100% + ${TOUCH - height}px)`, margin: 0, zIndex: 1, opacity: 0, cursor: 'pointer' }}
         />
         {children}
       </>

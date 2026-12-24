@@ -27,11 +27,17 @@ export function LivePreviewSection() {
   };
 
   return (
-    <Section title="Live preview" action={<Button title={open ? 'Hide' : 'Show'} label={`${open ? 'Hide' : 'Show'} preview`} expanded={open} onPress={() => setChosen(!open)} />}>
+    <Section
+      bare
+      title="Live preview"
+      action={
+        <View style={{ flexDirection: 'row', gap: space.s }}>
+          <Button title="Copy" label="Copy as text" kind="ghost" size="small" icon="copy" onPress={copy} />
+          <Button title={open ? 'Hide' : 'Show'} label={`${open ? 'Hide' : 'Show'} preview`} kind="ghost" size="small" expanded={open} onPress={() => setChosen(!open)} />
+        </View>
+      }
+    >
       {open && <Lines />}
-      <View style={{ flexDirection: 'row' }}>
-        <Button title="Copy as text" icon="copy" onPress={copy} />
-      </View>
     </Section>
   );
 }
@@ -59,6 +65,6 @@ function Lines() {
 }
 
 const useStyles = themed((c) => ({
-  box: { gap: space.s, padding: space.m, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.page },
+  box: { gap: space.s, padding: space.m, borderRadius: radius.card, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
   sig: { paddingLeft: space.l },
 }));

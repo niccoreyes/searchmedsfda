@@ -50,17 +50,19 @@ export function ListStatus({ found, perPage }: { found: Found | undefined; perPa
       {info?.source === 'file' && <Banner tone="warning" text={`Using your file ${info.name}, not the app's drug list.`} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <View role="status" aria-live="polite" style={{ flex: 1 }}>
-          <Text variant="small" tone="inkMuted">
+          <Text variant="meta" tone="inkMuted">
             {text}
           </Text>
           {!searching && REFRESH_TEXT[refresh] ? (
-            <Text variant="small" tone="inkMuted">
+            <Text variant="meta" tone="inkFaint">
               {REFRESH_TEXT[refresh]}
             </Text>
           ) : null}
         </View>
         <Button
           title="Drug list"
+          kind="ghost"
+          size="small"
           icon="page"
           disabled={!info}
           onPress={() => {

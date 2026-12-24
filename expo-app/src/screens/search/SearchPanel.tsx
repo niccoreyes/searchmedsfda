@@ -11,10 +11,10 @@ import { setSearchOptions, useSearchOptions } from './options';
 import type { Found } from './useDrugSearch';
 
 const FIELDS: { value: SearchField; title: string }[] = [
-  { value: 'all', title: 'All fields' },
-  ...SEARCHED.map((value) => ({ value, title: COLUMN_TITLES[value] })),
+  { value: 'all', title: 'Search all fields' },
+  ...SEARCHED.map((value) => ({ value, title: `Search ${COLUMN_TITLES[value].toLowerCase()}` })),
 ];
-const SORTS = SORTABLE.map((value) => ({ value, title: COLUMN_TITLES[value] }));
+const SORTS = SORTABLE.map((value) => ({ value, title: `Sort by ${COLUMN_TITLES[value].toLowerCase()}` }));
 
 /** Filters, choices and the count. Scrolls away with the results. */
 export function SearchPanel({ found, table }: { found: Found | undefined; table: boolean }) {
@@ -23,33 +23,37 @@ export function SearchPanel({ found, table }: { found: Found | undefined; table:
   return (
     <View style={{ gap: space.m }}>
       <Filters />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: space.m }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
         <Select
           id="search-field"
           label="Search in"
-          box={{ flexGrow: 1, flexBasis: 140 }}
+          hideLabel
+          slim
+          box={{ flexGrow: 1, flexShrink: 1 }}
           options={FIELDS}
           value={field}
           onChange={(field) => setSearchOptions({ field })}
         />
-        <View style={{ flexGrow: 1, flexBasis: 180 }}>
-          <Segmented
-            id="view"
-            label="View"
-            hideLabel
-            options={[
-              { value: 'cards', title: 'Cards', icon: 'cards' },
-              { value: 'table', title: narrow ? 'List' : 'Table', icon: 'table' },
-            ]}
-            value={view}
-            onChange={(view) => setSearchOptions({ view })}
-          />
-        </View>
+        <Segmented
+          id="view"
+          label="View"
+          hideLabel
+          size="small"
+          brief={narrow}
+          options={[
+            { value: 'cards', title: 'Cards', icon: 'cards' },
+            { value: 'table', title: narrow ? 'List' : 'Table', icon: 'table' },
+          ]}
+          value={view}
+          onChange={(view) => setSearchOptions({ view })}
+        />
       </View>
       {view === 'table' && !table && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: space.m }}>
-          <Select id="sort" label="Sort by" box={{ flexGrow: 1, flexBasis: 140 }} options={SORTS} value={sort!} onChange={(sort) => setSearchOptions({ sort })} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+          <Select id="sort" label="Sort by" hideLabel slim box={{ flexGrow: 1, flexShrink: 1 }} options={SORTS} value={sort!} onChange={(sort) => setSearchOptions({ sort })} />
           <Button
+            kind="ghost"
+            size="small"
             title={descending ? 'Descending' : 'Ascending'}
             label={`${descending ? 'Descending' : 'Ascending'}, reverse the order`}
             icon={descending ? 'arrow-down' : 'arrow-up'}

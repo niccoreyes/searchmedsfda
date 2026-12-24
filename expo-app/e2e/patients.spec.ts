@@ -44,7 +44,7 @@ async function toForm(page: Page) {
 async function write(page: Page, name: string, medicine = 'Zinc oxide') {
   await field(page, 'Patient name').fill(name);
   await field(page, 'Patient address').fill('12 Example Street');
-  await button(page, 'Add custom medicine').click();
+  await button(page, 'Custom medicine, not in the list').click();
   await field(page, 'Generic name 1').fill(medicine);
 }
 
@@ -173,7 +173,7 @@ test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings
   expect(before.found.filter((place) => !place.startsWith('localStorage rx-expo-draft'))).toEqual([]);
 
   await field(page, 'Date').fill('2030-01-31');
-  await button(page, 'Add custom medicine').click();
+  await button(page, 'Custom medicine, not in the list').click();
   await field(page, 'Generic name 2').fill('Zinc oxide');
   await button(page, 'Remove medicine 2').click();
   await button(page, 'Lock saved patients').click();
@@ -401,7 +401,7 @@ test('search, and delete one prescription, one patient or everything', async ({ 
   await saveFirst(page, 'Maria Santos-Patiño');
   await button(page, 'Saved patients').click();
   await button(page, 'New prescription for Maria Santos-Patiño').click();
-  await button(page, 'Add custom medicine').click();
+  await button(page, 'Custom medicine, not in the list').click();
   await field(page, 'Generic name 1').fill('Cetirizine');
   await button(page, 'Save').click();
   await expect(page.getByText(/^Saved on this device/)).toBeVisible();

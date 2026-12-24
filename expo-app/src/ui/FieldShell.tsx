@@ -1,10 +1,10 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { Platform, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, useWindowDimensions, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
 import { Icon } from './Icon';
 import { Label } from './Label';
 import { Text } from './Text';
-import { FIELD, inputText, radius, space, themed, TOUCH, useColors } from './tokens';
+import { HEIGHT, inputText, radius, space, themed, useColors } from './tokens';
 
 export interface FieldShellProps {
   id: string;
@@ -18,23 +18,28 @@ export interface FieldShellProps {
   box?: StyleProp<ViewStyle>;
 }
 
-type Fill = 'page' | 'surface';
-const Group = createContext<Fill | undefined>(undefined);
+const Group = createContext(false);
 
 /**
  * Fields that belong together, as one panel divided by thin lines. They sit side by side while each
  * keeps the width asked for in its `box`, which must be able to grow so that no gap is left.
  */
-export function FieldGroup({ fill = 'page', children }: { fill?: Fill; children: ReactNode }) {
+export function FieldGroup({ children }: { children: ReactNode }) {
   const styles = useFieldStyles();
   return (
-    <Group.Provider value={fill}>
+    <Group.Provider value>
       <View style={[fieldRow, styles.group]} {...data('fieldgroup')}>
         {children}
       </View>
     </Group.Provider>
   );
 }
+/** A line of a `FieldGroup` that holds something else, such as a heading or buttons. */
+export function GroupLine({ style, ...props }: ViewProps) {
+  const styles = useFieldStyles();
+  return <View style={[styles.inGroup, styles.line, style]} {...props} />;
+}
+
 /** For fields within a group that share a line. The line colour shows through the gaps. */
 export const fieldRow = { flexDirection: 'row', flexWrap: 'wrap', gap: 1 } as const;
 
@@ -66,7 +71,7 @@ export function FieldShell({ id, label, shortLabel, hideLabel, hint, error, box,
     </Text>
   ) : null;
   return (
-    <View style={[group && { backgroundColor: c[group] }, box]}>
+    <View style={[group && styles.inGroup, box]}>
       <View style={[styles.frame, group ? styles.cell : styles.alone, error ? styles.invalid : null]} {...data('field')} {...(ring && data('focusring', 'field'))}>
         {children}
         {!hideLabel && (
@@ -94,15 +99,17 @@ export const FieldLabel = ({ children }: { children: string }) => (
 export function useLabelRoom(hideLabel = false) {
   const { fontScale } = useWindowDimensions();
   if (hideLabel) return null;
-  return { minHeight: FIELD, paddingTop: Platform.OS === 'web' ? ('1.5rem' as unknown as number) : space.s + 16 * fontScale, paddingBottom: 6 };
+  return { minHeight: HEIGHT.field, paddingTop: Platform.OS === 'web' ? ('1.4375rem' as unknown as number) : 7 + 16 * fontScale, paddingBottom: 5 };
 }
 
 export const useFieldStyles = themed((c) => ({
-  group: { overflow: 'hidden', borderWidth: 1, borderColor: c.line, borderRadius: radius.control, backgroundColor: c.line },
+  group: { overflow: 'hidden', borderWidth: 1, borderColor: c.line, borderRadius: radius.card, backgroundColor: c.line },
+  line: { flexBasis: '100%', paddingHorizontal: space.m, paddingVertical: space.s },
+  inGroup: { backgroundColor: c.surface },
   frame: { flexDirection: 'row', alignItems: 'stretch' },
   cell: { flexGrow: 1 },
-  alone: { borderWidth: 1, borderColor: c.line, borderRadius: radius.control, backgroundColor: c.page },
-  label: { position: 'absolute', top: 7, left: space.m, right: space.s, pointerEvents: 'none' },
+  alone: { borderWidth: 1, borderColor: c.line, borderRadius: radius.control, backgroundColor: c.surface },
+  label: { position: 'absolute', top: 6, left: space.m, right: space.s, pointerEvents: 'none' },
   inside: { marginTop: 0, paddingHorizontal: space.m, paddingBottom: space.s },
   focused: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderWidth: 2, borderColor: c.accent, borderRadius: radius.control - 1, pointerEvents: 'none' },
   invalid: { borderColor: c.danger },
@@ -110,7 +117,7 @@ export const useFieldStyles = themed((c) => ({
   input: {
     flex: 1,
     minWidth: 0,
-    minHeight: TOUCH - 2,
+    minHeight: HEIGHT.large - 2,
     paddingHorizontal: space.m,
     paddingVertical: space.s,
     color: c.ink,
@@ -120,6 +127,6 @@ export const useFieldStyles = themed((c) => ({
     ...inputText,
   },
   /** A field that is pressed rather than typed in. */
-  press: { flex: 1, minHeight: TOUCH - 2, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m },
-  tall: { minHeight: 80, textAlignVertical: 'top', paddingVertical: space.m },
+  press: { flex: 1, minHeight: HEIGHT.large - 2, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m },
+  tall: { minHeight: 72, textAlignVertical: 'top', paddingVertical: space.m },
 }));

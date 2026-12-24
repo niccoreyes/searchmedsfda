@@ -30,10 +30,11 @@ export function RxActions({ onPreview }: { onPreview: () => void }) {
   };
   return (
     <ActionBar>
-      <Button title="Save" icon="save" disabled={saving} onPress={save} style={GROW} />
-      <Button title="View page" icon="page" kind="primary" onPress={onPreview} style={GROW} />
+      <Button title="Save" size="large" icon="save" disabled={saving} onPress={save} style={GROW} />
+      <Button title="View page" size="large" icon="page" kind="primary" onPress={onPreview} style={MAIN} />
     </ActionBar>
   );
 }
 
-const GROW = { flexGrow: 1, maxWidth: 320 };
+const GROW = { flexGrow: 1, flexBasis: 100, maxWidth: 240 };
+const MAIN = { flexGrow: 2, flexBasis: 160, maxWidth: 360 };

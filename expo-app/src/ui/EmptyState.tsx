@@ -15,10 +15,10 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ icon, title, text, action }: EmptyStateProps) {
-  const { inkMuted } = useColors();
+  const { inkFaint } = useColors();
   return (
     <View style={{ alignItems: 'center', gap: space.s, padding: space.xl }}>
-      <Icon name={icon} size={40} color={inkMuted} />
+      <Icon name={icon} size={36} color={inkFaint} />
       <Text variant="strong" style={{ textAlign: 'center' }}>
         {title}
       </Text>

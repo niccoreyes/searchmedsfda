@@ -6,9 +6,10 @@ import type { PrescriptionItem } from '../../prescription';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { confirm } from '../../ui/ConfirmSheet';
-import { EmptyState } from '../../ui/EmptyState';
+import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { radius, space, themed } from '../../ui/tokens';
+import { QuickAdd } from './QuickAdd';
 import { MedicineCard, type CardFocus } from './MedicineCard';
 
 const nameOf = (item: PrescriptionItem) => item.generic || item.brand || 'the new medicine';
@@ -90,9 +91,12 @@ export function MedicinesSection() {
     },
     [say],
   );
-  const addCustom = () => {
+  const addCustom = (name: string) => {
     setRemoved(undefined);
-    setFocus({ key: form.addCustom(), on: 'generic' });
+    const key = form.addCustom(name);
+    // Without a name that is what to type next.
+    if (name) showSnackbar({ text: `Added ${name} as typed.`, tone: 'success' });
+    else setFocus({ key, on: 'generic' });
   };
   const clear = async () => {
     const yes = await confirm({
@@ -126,16 +130,20 @@ export function MedicinesSection() {
       0,
       <View key="removed" style={styles.removed}>
         <Text style={styles.removedText}>Removed {gone.name}.</Text>
-        <Button ref={undoButton} title="Undo" label={`Undo removing ${gone.name}`} onPress={gone.undo} />
+        <Button ref={undoButton} title="Undo" size="small" label={`Undo removing ${gone.name}`} onPress={gone.undo} />
       </View>,
     );
   }
 
   return (
-    <Section title="Medicines" action={items.length > 0 ? <Button title="Clear all" label="Clear all medicines" kind="danger" onPress={clear} /> : null}>
-      {items.length === 0 && <EmptyState icon="logo" title="No medicines yet" text="Find a drug in Search and press Add, or add your own." />}
+    <Section bare title="Medicines" action={items.length > 0 ? <Button title="Clear all" label="Clear all medicines" kind="danger" size="small" onPress={clear} /> : null}>
+      <QuickAdd onCustom={addCustom} button={addButton} />
+      {items.length === 0 && (
+        <Text variant="small" tone="inkFaint" style={styles.none}>
+          No medicines yet. Add one here or from Search.
+        </Text>
+      )}
       {rows}
-      <Button ref={addButton} title="Add custom medicine" icon="plus" onPress={addCustom} />
       <Text role="status" aria-live="polite" style={styles.said}>
         {said}
       </Text>
@@ -156,6 +164,7 @@ const useStyles = themed((c) => ({
     borderStyle: 'dashed',
     borderColor: c.edge,
   },
+  none: { textAlign: 'center', paddingVertical: space.m },
   removedText: { flexGrow: 1, flexShrink: 1 },
   /** Heard by screen readers, not seen. */
   said: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },

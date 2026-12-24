@@ -20,6 +20,9 @@ const on = (background: Name[], ...front: Name[]) => background.flatMap((b) => f
 /** Every pair of text and background the components use. */
 const TEXT = [
   ...on(['page', 'surface', 'sunken'], 'ink', 'inkMuted', 'accent', 'danger'),
+  ...on(['page', 'surface'], 'inkFaint'),
+  ...on(['sunken', 'line'], 'inkButton'),
+  ...on(['thumb'], 'accent'),
   ...on(['line'], 'ink', 'danger'),
   ...on(['primary', 'primaryPressed'], 'onPrimary'),
   ...on(['accentSoft'], 'accent'),
@@ -27,7 +30,7 @@ const TEXT = [
   ...on(['warningSoft'], 'warning'),
   ...on(['successSoft'], 'success'),
   ...on(['infoSoft'], 'info'),
-  ...on(['headerFrom', 'headerTo', 'headerButton'], 'onHeader'),
+  ...on(['headerFrom', 'headerTo'], 'onHeader'),
   ...on(['online'], 'onOnline'),
   ...on(['count'], 'onCount'),
   // The close and Undo buttons in messages.

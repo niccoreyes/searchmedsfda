@@ -26,14 +26,14 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
     <FieldShell {...{ id, label, shortLabel, hideLabel, hint, error, box, focused }}>
         {icon && (
           <View style={styles.icon}>
-            <Icon name={icon} color={c.inkMuted} />
+            <Icon name={icon} color={c.inkFaint} />
           </View>
         )}
         <TextInput
           ref={ref}
           id={id}
           aria-label={label}
-          placeholderTextColor={c.inkMuted}
+          placeholderTextColor={c.inkFaint}
           selectionColor={c.accent}
           onFocus={(event) => {
             setFocused(true);
@@ -48,7 +48,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
           {...(error && { 'aria-invalid': true })}
           {...input}
         />
-        {onClear && input.value ? <IconButton plain icon="close" label={`Clear ${label.toLowerCase()}`} onPress={onClear} /> : null}
+        {onClear && input.value ? <IconButton plain size="normal" icon="close" label={`Clear ${label.toLowerCase()}`} onPress={onClear} /> : null}
     </FieldShell>
   );
 }

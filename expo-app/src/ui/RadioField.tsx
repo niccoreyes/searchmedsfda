@@ -34,7 +34,7 @@ export function RadioField<T extends string>({ options, value, onChange, ...shel
 
 const useStyles = themed((c) => ({
   choices: { flex: 1, flexDirection: 'row' },
-  choice: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: space.s - 2, paddingHorizontal: space.m },
+  choice: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.m },
   circle: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: c.edge, borderRadius: radius.full },
   chosen: { borderColor: c.accent },
   dot: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: c.accent },

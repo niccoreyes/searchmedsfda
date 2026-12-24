@@ -4,7 +4,7 @@ import { useWindowDimensions, View } from 'react-native';
 import { form } from '../../form';
 import type { PrescriptionItem } from '../../prescription';
 import { Button, IconButton } from '../../ui/Button';
-import { FieldGroup, fieldRow } from '../../ui/FieldShell';
+import { FieldGroup, fieldRow, GroupLine } from '../../ui/FieldShell';
 import { Text } from '../../ui/Text';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed } from '../../ui/tokens';
@@ -70,24 +70,36 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
 
   return (
     <View ref={card} tabIndex={-1} role="group" aria-label={`Medicine ${number}`} style={styles.card}>
-      <View style={styles.head}>
-        <View style={styles.number}>
-          <Text variant="label" tone="onPrimary" maxFontSizeMultiplier={1.3}>
-            {number}
-          </Text>
-        </View>
-        <View style={styles.name}>
-          <Text variant="strong" tone={item.generic || item.brand ? 'ink' : 'inkMuted'} selectable>
-            {item.generic}
-            {item.brand ? ` (${item.brand})` : item.generic ? '' : 'New medicine'}
-          </Text>
-          <Text variant="small" tone="inkMuted" selectable>
-            {[item.strength, item.form].filter(Boolean).join(' · ')}
-          </Text>
-        </View>
-        <Button title={editing ? 'Close' : 'Edit'} label={`${editing ? 'Close' : 'Edit'} name and strength of medicine ${number}`} expanded={editing} onPress={() => setEditing(!editing)} />
-      </View>
-      <FieldGroup fill="surface">
+      <FieldGroup>
+        <GroupLine style={styles.head}>
+          <View style={styles.number}>
+            <Text variant="caption" tone="onPrimary" maxFontSizeMultiplier={1.3} style={{ fontWeight: '600' }}>
+              {number}
+            </Text>
+          </View>
+          <View style={styles.name}>
+            <Text variant="strong" tone={item.generic || item.brand ? 'ink' : 'inkFaint'} selectable>
+              {item.generic || item.brand || 'New medicine'}
+            </Text>
+            {item.generic && item.brand ? (
+              <Text variant="label" tone="accent" selectable>
+                {item.brand}
+              </Text>
+            ) : null}
+            {item.strength || item.form ? (
+              <Text variant="small" tone="inkMuted" selectable>
+                <Text variant="button">{item.strength}</Text>
+                {item.strength && item.form ? '  ' : ''}
+                {item.form}
+              </Text>
+            ) : null}
+            {form.wasReworded(item.key) && !item.reg && (
+              <Text variant="meta" tone="inkMuted" role="status">
+                Wording changed, so the registration number and drug code were removed.
+              </Text>
+            )}
+          </View>
+        </GroupLine>
         {editing && (
           <>
             {wording('generic', 'Generic name', 'brand')}
@@ -108,26 +120,23 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
             {...field('sig')}
           />
         </View>
+        <GroupLine style={styles.actions}>
+          <IconButton plain size="small" ref={up} icon="arrow-up" label={`Move medicine ${number} up`} disabled={index === 0} onPress={() => onMove(item.key, -1)} />
+          <IconButton plain size="small" ref={down} icon="arrow-down" label={`Move medicine ${number} down`} disabled={index === count - 1} onPress={() => onMove(item.key, 1)} />
+          <IconButton plain size="small" icon="copy" label={`Duplicate medicine ${number}`} onPress={() => onDuplicate(item.key)} />
+          <View style={{ flexGrow: 1 }} />
+          <Button title={editing ? 'Close' : 'Edit'} label={`${editing ? 'Close' : 'Edit'} name and strength of medicine ${number}`} kind="ghost" size="small" expanded={editing} onPress={() => setEditing(!editing)} />
+          <Button title="Remove" label={`Remove medicine ${number}`} kind="danger" size="small" onPress={() => onRemove(item.key)} />
+        </GroupLine>
       </FieldGroup>
-      {form.wasReworded(item.key) && !item.reg && (
-        <Text variant="small" tone="inkMuted" role="status">
-          Wording changed, so the registration number and drug code were removed.
-        </Text>
-      )}
-      <View style={styles.actions}>
-        <IconButton ref={up} icon="arrow-up" label={`Move medicine ${number} up`} disabled={index === 0} onPress={() => onMove(item.key, -1)} />
-        <IconButton ref={down} icon="arrow-down" label={`Move medicine ${number} down`} disabled={index === count - 1} onPress={() => onMove(item.key, 1)} />
-        <IconButton icon="copy" label={`Duplicate medicine ${number}`} onPress={() => onDuplicate(item.key)} />
-        <Button title="Remove" label={`Remove medicine ${number}`} icon="trash" kind="danger" onPress={() => onRemove(item.key)} />
-      </View>
     </View>
   );
 });
 
 const useStyles = themed((c) => ({
-  card: { gap: space.m, padding: space.m, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.page },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.m },
-  number: { minWidth: 28, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: c.primary },
+  card: { borderRadius: radius.card },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 10 },
+  number: { minWidth: 22, height: 22, marginTop: 1, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: c.primary },
   name: { flex: 1, minWidth: 0 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: space.s },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s, paddingLeft: space.xs },
 }));
