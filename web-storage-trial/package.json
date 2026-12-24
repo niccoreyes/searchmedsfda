@@ -1,0 +1,17 @@
+{
+  "name": "encrypted-patient-storage-trial",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p .",
+    "build": "node build.mjs",
+    "test": "npm run check && npm run build && node test/run.mjs",
+    "bench": "npm run build && node test/bench.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "sqlite-wasm-worker",
+  "version": "0.1.0",
+  "description": "Encrypted drop-in for the worker module the OHS Kotlin FHIR engine expects",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module"
+}
