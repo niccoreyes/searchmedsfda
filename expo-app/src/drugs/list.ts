@@ -38,6 +38,6 @@ export async function loadListFile(name: string, text: string): Promise<boolean>
   return kept;
 }
 
-export async function useShippedList(): Promise<void> {
-  state.set({ info: await drugClient.useShipped(), failed: false, refresh: 'idle' });
+export async function restoreShippedList(): Promise<void> {
+  state.set({ info: await drugClient.restoreShipped(), failed: false, refresh: 'idle' });
 }

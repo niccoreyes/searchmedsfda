@@ -26,5 +26,5 @@ export interface DrugClient {
   /** Uses a CSV file from now on. `kept` is false when it could not be stored for next time. */
   loadFile(name: string, text: string): Promise<{ info: DrugListInfo; kept: boolean }>;
   /** Forgets any loaded or downloaded list. */
-  useShipped(): Promise<DrugListInfo>;
+  restoreShipped(): Promise<DrugListInfo>;
 }

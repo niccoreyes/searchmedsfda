@@ -11,7 +11,7 @@ export type WorkerRequest =
   | { type: 'search'; query: string; options?: Partial<SearchOptions> | undefined }
   | { type: 'refresh'; force: boolean }
   | { type: 'loadFile'; name: string; text: string }
-  | { type: 'useShipped'; shipped: ArrayBuffer };
+  | { type: 'restoreShipped'; shipped: ArrayBuffer };
 
 interface StoredPack {
   version: string;
@@ -54,7 +54,7 @@ async function handle(request: WorkerRequest) {
       );
       return { info: info(), kept };
     }
-    case 'useShipped': {
+    case 'restoreShipped': {
       const next = new DrugEngine(new Pack(await gunzip(request.shipped)));
       use(next, { source: 'shipped' });
       await writeStored(undefined).catch(() => {});

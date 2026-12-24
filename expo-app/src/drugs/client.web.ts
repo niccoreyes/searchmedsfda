@@ -55,9 +55,9 @@ export const drugClient: DrugClient = {
     await this.ready();
     return ask({ type: 'loadFile', name, text });
   },
-  async useShipped() {
+  async restoreShipped() {
     await this.ready();
     const shipped = await fetchShipped();
-    return ask({ type: 'useShipped', shipped }, [shipped]);
+    return ask({ type: 'restoreShipped', shipped }, [shipped]);
   },
 };

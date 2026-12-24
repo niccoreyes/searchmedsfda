@@ -56,7 +56,7 @@ export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: Drug
           {rows.map((drug) => (
             <tr key={drug.reg}>
               {SORTABLE.map((column) => (
-                <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 220 }}>
+                <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 240, ...(column === 'generic' && { minWidth: 200 }) }}>
                   {column === 'classification' ? (
                     <ClassBadge classification={drug.classification} />
                   ) : HIGHLIGHTED.has(column) ? (

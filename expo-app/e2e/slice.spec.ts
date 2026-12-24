@@ -200,7 +200,7 @@ test('typing keeps every letter and the focus', async ({ page }) => {
   await expect(search).toBeFocused();
   await expect(page.getByText(/\d+ found/)).toBeVisible();
   // Smaller text makes iPhones zoom the page in when a field gets the cursor.
-  const sizes = await page.locator('input:not([type=radio])').evaluateAll((all) => all.map((i) => parseFloat(getComputedStyle(i).fontSize)));
+  const sizes = await page.locator('input:not([type=radio], [type=checkbox])').evaluateAll((all) => all.map((i) => parseFloat(getComputedStyle(i).fontSize)));
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await toForm(page);

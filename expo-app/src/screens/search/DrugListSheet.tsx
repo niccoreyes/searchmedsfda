@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import type { DrugListInfo } from '../../drugs/client.types';
-import { checkForNewerList, useDrugList, useShippedList } from '../../drugs/list';
+import { checkForNewerList, useDrugList, restoreShippedList } from '../../drugs/list';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
@@ -56,7 +56,7 @@ export function DrugListSheet({ visible, onClose }: { visible: boolean; onClose:
 
   const restore = () =>
     work(async () => {
-      await useShippedList();
+      await restoreShippedList();
       return { tone: 'success', text: "Back to the app's drug list." };
     });
 

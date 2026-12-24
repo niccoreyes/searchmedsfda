@@ -104,7 +104,7 @@ export const drugClient: DrugClient = {
     }
     return { info: info(), kept };
   },
-  async useShipped() {
+  async restoreShipped() {
     await this.ready();
     engine = await shippedEngine();
     generation++;
