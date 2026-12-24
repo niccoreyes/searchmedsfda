@@ -1,0 +1,359 @@
+[
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "create, read, search, update, delete, count",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "data survives a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "wrong passphrase refused, data intact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "change passphrase without rewriting data",
+  "ok": true,
+  "detail": "61 ms"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "rotate the data key",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "rotation interrupted before the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "rotation interrupted after the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "no name, passphrase or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "75 files, 48.3 MB scanned"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "200 interleaved writes from both tabs kept; rotation refused until the other tab closed"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs",
+  "name": "forgotten passphrase: wipe leaves nothing and allows a fresh start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "create, read, search, update, delete, count",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "data survives a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "wrong passphrase refused, data intact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "change passphrase without rewriting data",
+  "ok": true,
+  "detail": "63 ms"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "rotate the data key",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "rotation interrupted before the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "rotation interrupted after the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "no name, passphrase or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "80 files, 48.3 MB scanned"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "second tab refused (page.evaluate: sqlite3 result code 14: No modification allowed); works after the first closes"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/opfs-sahpool",
+  "name": "forgotten passphrase: wipe leaves nothing and allows a fresh start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "create, read, search, update, delete, count",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "data survives a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "wrong passphrase refused, data intact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "change passphrase without rewriting data",
+  "ok": true,
+  "detail": "63 ms"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "rotate the data key",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "rotation interrupted before the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "rotation interrupted after the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "no name, passphrase or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "75 files, 48.0 MB scanned"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "200 interleaved writes from both tabs kept; rotation refused until the other tab closed"
+ },
+ {
+  "engine": "firefox",
+  "area": "store/idb",
+  "name": "forgotten passphrase: wipe leaves nothing and allows a fresh start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "files",
+  "name": "rollback journal and temp files hold no plaintext while a transaction is open",
+  "ok": true,
+  "detail": "{\"journal\":\"delete\",\"files\":{\"files.db\":1327104,\"files.db-journal\":1970176,\"iWSYOYzewUOXxXd7\":1312000}}"
+ },
+ {
+  "engine": "firefox",
+  "area": "files",
+  "name": "WAL and temp files hold no plaintext while a transaction is open",
+  "ok": true,
+  "detail": "{\"journal\":0,\"files\":{\"files.db\":8192,\"files.db-wal\":2670232,\"dbiK6KyM9TgxfiqZ\":1312000}}"
+ },
+ {
+  "engine": "firefox",
+  "area": "files",
+  "name": "control: the scan does find plaintext written without encryption",
+  "ok": true,
+  "detail": "2 files found"
+ },
+ {
+  "engine": "firefox",
+  "area": "durability",
+  "name": "storage full: opfs write fails cleanly, old data stays readable",
+  "ok": true,
+  "detail": "page.evaluate: SQLITE_IOERR_WRITE: sqlite3 result code 778: disk I/O error"
+ },
+ {
+  "engine": "firefox",
+  "area": "durability",
+  "name": "storage full: opfs-sahpool write fails cleanly, old data stays readable",
+  "ok": true,
+  "detail": "page.evaluate: SQLITE_IOERR: sqlite3 result code 10: disk I/O error"
+ },
+ {
+  "engine": "firefox",
+  "area": "durability",
+  "name": "storage full: idb write fails cleanly, old data stays readable",
+  "ok": true,
+  "detail": "page.evaluate: The current transaction exceeded its quota limitations."
+ },
+ {
+  "engine": "firefox",
+  "area": "worker",
+  "name": "locked, wrong key, tampered file, and no key channel are all refused",
+  "ok": true,
+  "detail": "{\"info\":{\"vfs\":\"multipleciphers-opfs\",\"sqlite\":\"3.54.1\",\"cipher\":\"SQLite3 Multiple Ciphers 2.8.0\",\"open\":[{\"fileName\":\"x.db\",\"journalMode\":\"delete\",\"tempStore\":2,\"cipherName\":\"chacha20\"}]},\"locked\":\"sqlite3 result code 23: storage is locked\",\"wrong\":\"sqlite3 result code 26: wrong key, or the file is damaged or not encrypted\",\"tampered\":\"SQLITE_CORRUPT: sqlite3 result code 11: database disk image is malformed\",\"noChannel\":\"sqlite3 result code 23: no key channel: install the key handoff before the engine starts\"}"
+ },
+ {
+  "engine": "firefox",
+  "area": "crash safety",
+  "name": "opfs, page size default: rollback and a killed worker both leave the old data",
+  "ok": true,
+  "detail": "page size 8192"
+ },
+ {
+  "engine": "firefox",
+  "area": "crash safety",
+  "name": "opfs, page size 4096: rollback and a killed worker both leave the old data",
+  "ok": true,
+  "detail": "page size 4096"
+ },
+ {
+  "engine": "firefox",
+  "area": "crash safety",
+  "name": "opfs-sahpool, page size default: rollback and a killed worker both leave the old data",
+  "ok": true,
+  "detail": "page size 8192"
+ },
+ {
+  "engine": "firefox",
+  "area": "crash safety",
+  "name": "opfs-sahpool, page size 4096: rollback and a killed worker both leave the old data",
+  "ok": true,
+  "detail": "page size 4096"
+ },
+ {
+  "engine": "firefox",
+  "area": "worker",
+  "name": "a writer waits for another tab that holds the lock, instead of crashing",
+  "ok": true,
+  "detail": "waited 3053 ms"
+ },
+ {
+  "engine": "firefox",
+  "area": "private window",
+  "name": "automatic choice, page isolated",
+  "ok": true,
+  "detail": "{\"chosen\":\"opfs\",\"opfs\":\"ok\",\"persisted\":false,\"asked\":\"no answer (permission prompt)\"}"
+ },
+ {
+  "engine": "firefox",
+  "area": "private window",
+  "name": "automatic choice, page plain",
+  "ok": true,
+  "detail": "{\"chosen\":\"idb\",\"opfs\":\"ok\",\"persisted\":false,\"asked\":\"no answer (permission prompt)\"}"
+ },
+ {
+  "engine": "firefox",
+  "area": "no OPFS",
+  "name": "falls back to IndexedDB when the browser has no OPFS",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "firefox",
+  "area": "EHR iframe",
+  "name": "parent without COOP/COEP, app without",
+  "ok": true,
+  "detail": "{\"isolated\":false,\"opfs\":\"frame.evaluate: sqlite3 result code 14: browser storage 'opfs' is not available here\",\"opfs-sahpool\":\"ok\",\"idb\":\"ok\",\"afterReload\":{\"opfs-sahpool\":10,\"idb\":10},\"sharedWithOwnTab\":true}"
+ },
+ {
+  "engine": "firefox",
+  "area": "EHR iframe",
+  "name": "parent without COOP/COEP, app with",
+  "ok": true,
+  "detail": "{\"isolated\":false,\"opfs\":\"frame.evaluate: sqlite3 result code 14: browser storage 'opfs' is not available here\",\"opfs-sahpool\":\"ok\",\"idb\":\"ok\",\"afterReload\":{\"opfs-sahpool\":10,\"idb\":10},\"sharedWithOwnTab\":true}"
+ },
+ {
+  "engine": "firefox",
+  "area": "EHR iframe",
+  "name": "parent with COOP/COEP, no iframe permission",
+  "ok": true,
+  "detail": "{\"isolated\":true,\"opfs\":\"ok\",\"opfs-sahpool\":\"ok\",\"idb\":\"ok\",\"afterReload\":{\"opfs\":10,\"opfs-sahpool\":10,\"idb\":10}}"
+ },
+ {
+  "engine": "firefox",
+  "area": "EHR iframe",
+  "name": "parent with COOP/COEP and allow=\"cross-origin-isolated\"",
+  "ok": true,
+  "detail": "{\"isolated\":true,\"opfs\":\"ok\",\"opfs-sahpool\":\"ok\",\"idb\":\"ok\",\"afterReload\":{\"opfs\":10,\"opfs-sahpool\":10,\"idb\":10}}"
+ },
+ {
+  "engine": "firefox",
+  "area": "EHR iframe",
+  "name": "what is left after the browser restarts (parent without COOP/COEP)",
+  "ok": true,
+  "detail": "{\"opfs-sahpool\":10,\"idb\":10,\"opfsFiles\":6}"
+ },
+ {
+  "engine": "firefox",
+  "area": "durability",
+  "name": "persist() in a normal profile",
+  "ok": true,
+  "detail": "{\"before\":false,\"asked\":\"no answer (permission prompt)\",\"quotaGB\":10.7}"
+ }
+]

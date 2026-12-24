@@ -1,0 +1,163 @@
+[
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "create, read, search, update, delete",
+  "ok": true,
+  "detail": "{\"cipher\":\"chacha20\",\"vfs\":\"multipleciphers-opfs\",\"connections\":[\"resources.db journal=delete\"]}"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "data survives a page reload and a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "locked: the engine gets an error, then works after unlocking without a reload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "wrong key: the engine gets an error and the data is untouched",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "rotate the data key, reload, and keep all data",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "lock closes the database at once",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "60 interleaved writes from both tabs kept"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "no patient text or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "18 files, 2.1 MB scanned"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "create, read, search, update, delete",
+  "ok": true,
+  "detail": "{\"cipher\":\"chacha20\",\"vfs\":\"multipleciphers-opfs-sahpool\",\"connections\":[\"resources.db journal=delete\"]}"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "data survives a page reload and a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "locked: the engine gets an error, then works after unlocking without a reload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "wrong key: the engine gets an error and the data is untouched",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "rotate the data key, reload, and keep all data",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "lock closes the database at once",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "refused: page.evaluate: Error: SQLiteException: Error code: 14, message: The object is in an invalid state."
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "no patient text or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "23 files, 1.9 MB scanned"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/iframe",
+  "name": "runs inside another site without COOP/COEP, with opfs-sahpool",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "what the first bytes of the file show",
+  "ok": true,
+  "detail": "{\"salt\":\"665789a2a340a0c6d5c14d5674e62f53\",\"clear16to23\":\"2000010120402020\"}"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "wipe while the engine has the database open",
+  "ok": true,
+  "detail": "{\"wipe\":\"ok \",\"left\":[],\"vault\":\"empty\",\"engineAfter\":\"Error: SQLiteException: Error code: 1, message: no such table: ResourceEntity\",\"leftAfter\":[\"resources.db\"]}"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs",
+  "name": "lock, wipe, reload: nothing is left and the engine starts empty",
+  "ok": true,
+  "detail": "already empty before the reload"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "wipe while the engine has the database open",
+  "ok": true,
+  "detail": "{\"wipe\":\"NoModificationAllowedError: The object can not be modified.\",\"left\":[\".rx-sahpool/.opaque/ghn0o4tmgdt\",\".rx-sahpool/.opaque/7tamvrs88h2\",\".rx-sahpool/.opaque/nu3wndboa\",\".rx-sahpool/.opaque/iov4d3ovgol\",\".rx-sahpool/.opaque/h1u4f1vqsm\",\".rx-sahpool/.opaque/rtcbxffsyhn\"],\"vault\":\"empty\",\"engineAfter\":\"ok 20\",\"leftAfter\":[\".rx-sahpool/.opaque/ghn0o4tmgdt\",\".rx-sahpool/.opaque/7tamvrs88h2\",\".rx-sahpool/.opaque/nu3wndboa\",\".rx-sahpool/.opaque/iov4d3ovgol\",\".rx-sahpool/.opaque/h1u4f1vqsm\",\".rx-sahpool/.opaque/rtcbxffsyhn\"]}"
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/opfs-sahpool",
+  "name": "lock, wipe, reload: nothing is left and the engine starts empty",
+  "ok": true,
+  "detail": "before the reload: NoModificationAllowedError: The object can not be modified."
+ },
+ {
+  "engine": "webkit",
+  "area": "engine/stock",
+  "name": "control: with the engine's own worker the same scan finds patient text",
+  "ok": true,
+  "detail": "resources.db"
+ }
+]

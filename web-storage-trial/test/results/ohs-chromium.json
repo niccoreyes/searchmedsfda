@@ -1,0 +1,163 @@
+[
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "create, read, search, update, delete",
+  "ok": true,
+  "detail": "{\"cipher\":\"chacha20\",\"vfs\":\"multipleciphers-opfs\",\"connections\":[\"resources.db journal=delete\"]}"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "data survives a page reload and a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "locked: the engine gets an error, then works after unlocking without a reload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "wrong key: the engine gets an error and the data is untouched",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "rotate the data key, reload, and keep all data",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "lock closes the database at once",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "60 interleaved writes from both tabs kept"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "no patient text or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "96 files, 19.2 MB scanned"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "create, read, search, update, delete",
+  "ok": true,
+  "detail": "{\"cipher\":\"chacha20\",\"vfs\":\"multipleciphers-opfs-sahpool\",\"connections\":[\"resources.db journal=delete\"]}"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "data survives a page reload and a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "locked: the engine gets an error, then works after unlocking without a reload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "wrong key: the engine gets an error and the data is untouched",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "rotate the data key, reload, and keep all data",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "lock closes the database at once",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "refused: page.evaluate: Error: SQLiteException: Error code: 14, message: Failed to execute 'createSyncAccessHandle' on 'FileSyste"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "no patient text or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "93 files, 7.1 MB scanned"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/iframe",
+  "name": "runs inside another site without COOP/COEP, with opfs-sahpool",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "what the first bytes of the file show",
+  "ok": true,
+  "detail": "{\"salt\":\"70e97b429bb5e564111e4bebfad9d03a\",\"clear16to23\":\"2000010120402020\"}"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "wipe while the engine has the database open",
+  "ok": true,
+  "detail": "{\"wipe\":\"ok \",\"left\":[],\"vault\":\"empty\",\"engineAfter\":\"Error: SQLiteException: Error code: 14, message: unable to open database file\",\"leftAfter\":[]}"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs",
+  "name": "lock, wipe, reload: nothing is left and the engine starts empty",
+  "ok": true,
+  "detail": "already empty before the reload"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "wipe while the engine has the database open",
+  "ok": true,
+  "detail": "{\"wipe\":\"NoModificationAllowedError: Failed to execute 'removeEntry' on 'FileSystemDirectoryHandle': An attempt was made to modify an object where mo\",\"left\":[\".rx-sahpool/.opaque/zbios2fyr4e\",\".rx-sahpool/.opaque/x26yevty4t\",\".rx-sahpool/.opaque/tpk8sgtqqg\",\".rx-sahpool/.opaque/s0qk4od0dg\",\".rx-sahpool/.opaque/qrxgbdjvbbd\",\".rx-sahpool/.opaque/4k7580cy9ot\"],\"vault\":\"empty\",\"engineAfter\":\"ok 20\",\"leftAfter\":[\".rx-sahpool/.opaque/zbios2fyr4e\",\".rx-sahpool/.opaque/x26yevty4t\",\".rx-sahpool/.opaque/tpk8sgtqqg\",\".rx-sahpool/.opaque/s0qk4od0dg\",\".rx-sahpool/.opaque/qrxgbdjvbbd\",\".rx-sahpool/.opaque/4k7580cy9ot\"]}"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/opfs-sahpool",
+  "name": "lock, wipe, reload: nothing is left and the engine starts empty",
+  "ok": true,
+  "detail": "before the reload: NoModificationAllowedError: Failed to execute 'removeEntry' on 'FileSystemDirectoryHandle': An attempt was made to modify an object where modification"
+ },
+ {
+  "engine": "chromium",
+  "area": "engine/stock",
+  "name": "control: with the engine's own worker the same scan finds patient text",
+  "ok": true,
+  "detail": "00000000"
+ }
+]

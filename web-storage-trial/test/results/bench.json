@@ -1,0 +1,508 @@
+{
+ "cpu": "Apple M4",
+ "load": [
+  6.4,
+  43.8,
+  66
+ ],
+ "rounds": 3,
+ "results": [
+  {
+   "engine": "chromium",
+   "n": 1000,
+   "kind": "opfs/encrypted",
+   "runs": 3,
+   "open": 61,
+   "insert": 74,
+   "get": 0.65,
+   "search": 3
+  },
+  {
+   "engine": "chromium",
+   "n": 1000,
+   "kind": "opfs/plain",
+   "runs": 3,
+   "open": 50,
+   "insert": 48,
+   "get": 0.55,
+   "search": 3
+  },
+  {
+   "engine": "chromium",
+   "n": 1000,
+   "kind": "opfs-sahpool/encrypted",
+   "runs": 3,
+   "open": 52,
+   "insert": 36,
+   "get": 0.09,
+   "search": 2
+  },
+  {
+   "engine": "chromium",
+   "n": 1000,
+   "kind": "opfs-sahpool/plain",
+   "runs": 3,
+   "open": 68,
+   "insert": 36,
+   "get": 0.07,
+   "search": 3
+  },
+  {
+   "engine": "chromium",
+   "n": 1000,
+   "kind": "idb/encrypted",
+   "runs": 3,
+   "open": 0,
+   "insert": 65,
+   "get": 0.04,
+   "search": 12
+  },
+  {
+   "engine": "chromium",
+   "n": 1000,
+   "kind": "idb-plain",
+   "runs": 3,
+   "open": 0,
+   "insert": 34,
+   "get": 0.04,
+   "search": 4
+  },
+  {
+   "engine": "chromium",
+   "n": 1000,
+   "kind": "engine/encrypted",
+   "runs": 3,
+   "open": 94,
+   "insert": 5698,
+   "get": 0.54,
+   "search": 2
+  },
+  {
+   "engine": "chromium",
+   "n": 1000,
+   "kind": "engine/plain",
+   "runs": 3,
+   "open": 121,
+   "insert": 6329,
+   "get": 0.79,
+   "search": 3
+  },
+  {
+   "engine": "chromium",
+   "n": 10000,
+   "kind": "opfs/encrypted",
+   "runs": 3,
+   "open": 62,
+   "insert": 1163,
+   "get": 0.74,
+   "search": 24
+  },
+  {
+   "engine": "chromium",
+   "n": 10000,
+   "kind": "opfs/plain",
+   "runs": 3,
+   "open": 65,
+   "insert": 1032,
+   "get": 0.55,
+   "search": 18
+  },
+  {
+   "engine": "chromium",
+   "n": 10000,
+   "kind": "opfs-sahpool/encrypted",
+   "runs": 3,
+   "open": 57,
+   "insert": 324,
+   "get": 0.09,
+   "search": 16
+  },
+  {
+   "engine": "chromium",
+   "n": 10000,
+   "kind": "opfs-sahpool/plain",
+   "runs": 3,
+   "open": 64,
+   "insert": 271,
+   "get": 0.07,
+   "search": 12
+  },
+  {
+   "engine": "chromium",
+   "n": 10000,
+   "kind": "idb/encrypted",
+   "runs": 3,
+   "open": 0,
+   "insert": 508,
+   "get": 0.06,
+   "search": 118
+  },
+  {
+   "engine": "chromium",
+   "n": 10000,
+   "kind": "idb-plain",
+   "runs": 3,
+   "open": 0,
+   "insert": 426,
+   "get": 0.05,
+   "search": 42
+  },
+  {
+   "engine": "chromium",
+   "n": 10000,
+   "kind": "engine/encrypted",
+   "runs": 1,
+   "open": 107,
+   "insert": 69794,
+   "get": 0.58,
+   "search": 5
+  },
+  {
+   "engine": "chromium",
+   "n": 10000,
+   "kind": "engine/plain",
+   "runs": 1,
+   "open": 157,
+   "insert": 68514,
+   "get": 0.64,
+   "search": 5
+  },
+  {
+   "engine": "webkit",
+   "n": 1000,
+   "kind": "opfs/encrypted",
+   "runs": 3,
+   "open": 56,
+   "insert": 63,
+   "get": 0.91,
+   "search": 7
+  },
+  {
+   "engine": "webkit",
+   "n": 1000,
+   "kind": "opfs/plain",
+   "runs": 3,
+   "open": 58,
+   "insert": 51,
+   "get": 1.21,
+   "search": 6
+  },
+  {
+   "engine": "webkit",
+   "n": 1000,
+   "kind": "opfs-sahpool/encrypted",
+   "runs": 3,
+   "open": 40,
+   "insert": 23,
+   "get": 0.1,
+   "search": 2
+  },
+  {
+   "engine": "webkit",
+   "n": 1000,
+   "kind": "opfs-sahpool/plain",
+   "runs": 3,
+   "open": 47,
+   "insert": 20,
+   "get": 0.09,
+   "search": 1
+  },
+  {
+   "engine": "webkit",
+   "n": 1000,
+   "kind": "idb/encrypted",
+   "runs": 3,
+   "open": 5,
+   "insert": 37,
+   "get": 0.25,
+   "search": 9
+  },
+  {
+   "engine": "webkit",
+   "n": 1000,
+   "kind": "idb-plain",
+   "runs": 3,
+   "open": 4,
+   "insert": 25,
+   "get": 0.21,
+   "search": 4
+  },
+  {
+   "engine": "webkit",
+   "n": 1000,
+   "kind": "engine/encrypted",
+   "runs": 3,
+   "open": 89,
+   "insert": 6006,
+   "get": 1.43,
+   "search": 3
+  },
+  {
+   "engine": "webkit",
+   "n": 1000,
+   "kind": "engine/plain",
+   "runs": 3,
+   "open": 59,
+   "insert": 5390,
+   "get": 0.84,
+   "search": 3
+  },
+  {
+   "engine": "webkit",
+   "n": 10000,
+   "kind": "opfs/encrypted",
+   "runs": 3,
+   "open": 56,
+   "insert": 1075,
+   "get": 1.14,
+   "search": 55
+  },
+  {
+   "engine": "webkit",
+   "n": 10000,
+   "kind": "opfs/plain",
+   "runs": 3,
+   "open": 62,
+   "insert": 1204,
+   "get": 1.52,
+   "search": 49
+  },
+  {
+   "engine": "webkit",
+   "n": 10000,
+   "kind": "opfs-sahpool/encrypted",
+   "runs": 3,
+   "open": 53,
+   "insert": 238,
+   "get": 0.15,
+   "search": 21
+  },
+  {
+   "engine": "webkit",
+   "n": 10000,
+   "kind": "opfs-sahpool/plain",
+   "runs": 3,
+   "open": 62,
+   "insert": 177,
+   "get": 0.11,
+   "search": 8
+  },
+  {
+   "engine": "webkit",
+   "n": 10000,
+   "kind": "idb/encrypted",
+   "runs": 3,
+   "open": 10,
+   "insert": 595,
+   "get": 0.25,
+   "search": 114
+  },
+  {
+   "engine": "webkit",
+   "n": 10000,
+   "kind": "idb-plain",
+   "runs": 3,
+   "open": 14,
+   "insert": 406,
+   "get": 0.22,
+   "search": 37
+  },
+  {
+   "engine": "webkit",
+   "n": 10000,
+   "kind": "engine/encrypted",
+   "runs": 1,
+   "open": 86,
+   "insert": 108320,
+   "get": 4.03,
+   "search": 90
+  },
+  {
+   "engine": "webkit",
+   "n": 10000,
+   "kind": "engine/plain",
+   "runs": 1,
+   "open": 176,
+   "insert": 86808,
+   "get": 0.89,
+   "search": 7
+  },
+  {
+   "engine": "firefox",
+   "n": 1000,
+   "kind": "opfs/encrypted",
+   "runs": 3,
+   "open": 88,
+   "insert": 183,
+   "get": 2.67,
+   "search": 12
+  },
+  {
+   "engine": "firefox",
+   "n": 1000,
+   "kind": "opfs/plain",
+   "runs": 3,
+   "open": 139,
+   "insert": 359,
+   "get": 4.35,
+   "search": 8
+  },
+  {
+   "engine": "firefox",
+   "n": 1000,
+   "kind": "opfs-sahpool/encrypted",
+   "runs": 3,
+   "open": 105,
+   "insert": 64,
+   "get": 0.2,
+   "search": 3
+  },
+  {
+   "engine": "firefox",
+   "n": 1000,
+   "kind": "opfs-sahpool/plain",
+   "runs": 3,
+   "open": 191,
+   "insert": 104,
+   "get": 1.88,
+   "search": 45
+  },
+  {
+   "engine": "firefox",
+   "n": 1000,
+   "kind": "idb/encrypted",
+   "runs": 3,
+   "open": 5,
+   "insert": 182,
+   "get": 0.27,
+   "search": 25
+  },
+  {
+   "engine": "firefox",
+   "n": 1000,
+   "kind": "idb-plain",
+   "runs": 3,
+   "open": 3,
+   "insert": 153,
+   "get": 0.11,
+   "search": 11
+  },
+  {
+   "engine": "firefox",
+   "n": 1000,
+   "kind": "engine/encrypted",
+   "runs": 3,
+   "open": 441,
+   "insert": 88810,
+   "get": 5.73,
+   "search": 8
+  },
+  {
+   "engine": "firefox",
+   "n": 1000,
+   "kind": "engine/plain",
+   "runs": 3,
+   "open": 249,
+   "insert": 66766,
+   "get": 7.27,
+   "search": 6
+  },
+  {
+   "engine": "firefox",
+   "n": 10000,
+   "kind": "opfs/encrypted",
+   "runs": 3,
+   "open": 68,
+   "insert": 3057,
+   "get": 1.09,
+   "search": 30
+  },
+  {
+   "engine": "firefox",
+   "n": 10000,
+   "kind": "opfs/plain",
+   "runs": 3,
+   "open": 69,
+   "insert": 3852,
+   "get": 1.62,
+   "search": 23
+  },
+  {
+   "engine": "firefox",
+   "n": 10000,
+   "kind": "opfs-sahpool/encrypted",
+   "runs": 3,
+   "open": 86,
+   "insert": 459,
+   "get": 0.15,
+   "search": 23
+  },
+  {
+   "engine": "firefox",
+   "n": 10000,
+   "kind": "opfs-sahpool/plain",
+   "runs": 3,
+   "open": 64,
+   "insert": 272,
+   "get": 0.09,
+   "search": 15
+  },
+  {
+   "engine": "firefox",
+   "n": 10000,
+   "kind": "idb/encrypted",
+   "runs": 3,
+   "open": 21,
+   "insert": 828,
+   "get": 0.09,
+   "search": 129
+  },
+  {
+   "engine": "firefox",
+   "n": 10000,
+   "kind": "idb-plain",
+   "runs": 3,
+   "open": 11,
+   "insert": 210,
+   "get": 0.05,
+   "search": 57
+  },
+  {
+   "engine": "firefox",
+   "n": 10000,
+   "kind": "engine/encrypted",
+   "runs": 1,
+   "open": 99,
+   "insert": 144610,
+   "get": 1.71,
+   "search": 6
+  },
+  {
+   "engine": "firefox",
+   "n": 10000,
+   "kind": "engine/plain",
+   "runs": 1,
+   "open": 107,
+   "insert": 167801,
+   "get": 1.1,
+   "search": 4
+  }
+ ],
+ "sizes": {
+  "TypeScript module (storage.js)": {
+   "raw": 16,
+   "gzip": 6,
+   "brotli": 5
+  },
+  "encrypted SQLite (worker + library)": {
+   "raw": 1581,
+   "gzip": 600,
+   "brotli": 509
+  },
+  "stock SQLite in the engine (worker + library)": {
+   "raw": 1070,
+   "gzip": 456,
+   "brotli": 394
+  }
+ }
+}

@@ -1,0 +1,338 @@
+[
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "create, read, search, update, delete, count",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "data survives a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "wrong passphrase refused, data intact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "change passphrase without rewriting data",
+  "ok": true,
+  "detail": "186 ms"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "rotate the data key",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "rotation interrupted before the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "rotation interrupted after the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "no name, passphrase or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "18 files, 0.7 MB scanned"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "200 interleaved writes from both tabs kept; rotation refused until the other tab closed"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs",
+  "name": "forgotten passphrase: wipe leaves nothing and allows a fresh start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "create, read, search, update, delete, count",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "data survives a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "wrong passphrase refused, data intact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "change passphrase without rewriting data",
+  "ok": true,
+  "detail": "185 ms"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "rotate the data key",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "rotation interrupted before the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "rotation interrupted after the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "no name, passphrase or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "23 files, 0.8 MB scanned"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "second tab refused (page.evaluate: Error: sqlite3 result code 14: The object is in an invalid state.); works after the first closes"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/opfs-sahpool",
+  "name": "forgotten passphrase: wipe leaves nothing and allows a fresh start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "create, read, search, update, delete, count",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "data survives a browser restart",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "wrong passphrase refused, data intact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "change passphrase without rewriting data",
+  "ok": true,
+  "detail": "184 ms"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "rotate the data key",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "rotation interrupted before the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "rotation interrupted after the data moved, then resumed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "no name, passphrase or key anywhere in the browser profile on disk",
+  "ok": true,
+  "detail": "20 files, 1.1 MB scanned"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "two tabs",
+  "ok": true,
+  "detail": "200 interleaved writes from both tabs kept; rotation refused until the other tab closed"
+ },
+ {
+  "engine": "webkit",
+  "area": "store/idb",
+  "name": "forgotten passphrase: wipe leaves nothing and allows a fresh start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "files",
+  "name": "rollback journal and temp files hold no plaintext while a transaction is open",
+  "ok": true,
+  "detail": "{\"journal\":\"delete\",\"files\":{\"files.db-journal\":1970176,\"files.db\":1327104,\"caWLRilzlDzZl0O3\":1312000}}"
+ },
+ {
+  "engine": "webkit",
+  "area": "files",
+  "name": "WAL and temp files hold no plaintext while a transaction is open",
+  "ok": true,
+  "detail": "{\"journal\":0,\"files\":{\"files.db-wal\":2670232,\"wWqjCL0ITyA12crD\":1312000,\"files.db\":8192}}"
+ },
+ {
+  "engine": "webkit",
+  "area": "files",
+  "name": "control: the scan does find plaintext written without encryption",
+  "ok": true,
+  "detail": "2 files found"
+ },
+ {
+  "engine": "webkit",
+  "area": "worker",
+  "name": "locked, wrong key, tampered file, and no key channel are all refused",
+  "ok": true,
+  "detail": "{\"info\":{\"vfs\":\"multipleciphers-opfs\",\"sqlite\":\"3.54.1\",\"cipher\":\"SQLite3 Multiple Ciphers 2.8.0\",\"open\":[{\"fileName\":\"x.db\",\"journalMode\":\"delete\",\"tempStore\":2,\"cipherName\":\"chacha20\"}]},\"locked\":\"sqlite3 result code 23: storage is locked\",\"wrong\":\"sqlite3 result code 26: wrong key, or the file is damaged or not encrypted\",\"tampered\":\"SQLITE_CORRUPT: sqlite3 result code 11: database disk image is malformed\",\"noChannel\":\"sqlite3 result code 23: no key channel: install the key handoff before the engine starts\"}"
+ },
+ {
+  "engine": "webkit",
+  "area": "crash safety",
+  "name": "opfs, page size default: rollback and a killed worker both leave the old data",
+  "ok": true,
+  "detail": "page size 8192"
+ },
+ {
+  "engine": "webkit",
+  "area": "crash safety",
+  "name": "opfs, page size 4096: rollback and a killed worker both leave the old data",
+  "ok": true,
+  "detail": "page size 4096"
+ },
+ {
+  "engine": "webkit",
+  "area": "crash safety",
+  "name": "opfs-sahpool, page size default: rollback and a killed worker both leave the old data",
+  "ok": true,
+  "detail": "page size 8192"
+ },
+ {
+  "engine": "webkit",
+  "area": "crash safety",
+  "name": "opfs-sahpool, page size 4096: rollback and a killed worker both leave the old data",
+  "ok": true,
+  "detail": "page size 4096"
+ },
+ {
+  "engine": "webkit",
+  "area": "worker",
+  "name": "a writer waits for another tab that holds the lock, instead of crashing",
+  "ok": true,
+  "detail": "waited 3023 ms"
+ },
+ {
+  "engine": "webkit",
+  "area": "private window",
+  "name": "automatic choice, page isolated",
+  "ok": true,
+  "detail": "{\"chosen\":\"idb\",\"opfs\":\"page.evaluate: UnknownError: The operation failed for an unknown transient reason (e.g. out of memory).\",\"persisted\":false,\"asked\":false}"
+ },
+ {
+  "engine": "webkit",
+  "area": "private window",
+  "name": "automatic choice, page plain",
+  "ok": true,
+  "detail": "{\"chosen\":\"idb\",\"opfs\":\"page.evaluate: UnknownError: The operation failed for an unknown transient reason (e.g. out of memory).\",\"persisted\":false,\"asked\":false}"
+ },
+ {
+  "engine": "webkit",
+  "area": "no OPFS",
+  "name": "falls back to IndexedDB when the browser has no OPFS",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "engine": "webkit",
+  "area": "EHR iframe",
+  "name": "parent without COOP/COEP, app without",
+  "ok": true,
+  "detail": "{\"isolated\":false,\"opfs\":\"frame.evaluate: Error: sqlite3 result code 14: browser storage 'opfs' is not available here\",\"opfs-sahpool\":\"ok\",\"idb\":\"ok\",\"afterReload\":{\"opfs-sahpool\":10,\"idb\":10},\"sharedWithOwnTab\":false}"
+ },
+ {
+  "engine": "webkit",
+  "area": "EHR iframe",
+  "name": "parent without COOP/COEP, app with",
+  "ok": true,
+  "detail": "{\"isolated\":false,\"opfs\":\"frame.evaluate: Error: sqlite3 result code 14: browser storage 'opfs' is not available here\",\"opfs-sahpool\":\"ok\",\"idb\":\"ok\",\"afterReload\":{\"opfs-sahpool\":10,\"idb\":10},\"sharedWithOwnTab\":false}"
+ },
+ {
+  "engine": "webkit",
+  "area": "EHR iframe",
+  "name": "parent with COOP/COEP, no iframe permission",
+  "ok": true,
+  "detail": "{\"isolated\":false,\"opfs\":\"ok\",\"opfs-sahpool\":\"ok\",\"idb\":\"ok\",\"afterReload\":{\"opfs\":10,\"opfs-sahpool\":10,\"idb\":10},\"sharedWithOwnTab\":false}"
+ },
+ {
+  "engine": "webkit",
+  "area": "EHR iframe",
+  "name": "parent with COOP/COEP and allow=\"cross-origin-isolated\"",
+  "ok": true,
+  "detail": "{\"isolated\":true,\"opfs\":\"ok\",\"opfs-sahpool\":\"ok\",\"idb\":\"ok\",\"afterReload\":{\"opfs\":10,\"opfs-sahpool\":10,\"idb\":10},\"sharedWithOwnTab\":false}"
+ },
+ {
+  "engine": "webkit",
+  "area": "EHR iframe",
+  "name": "what is left after the browser restarts (parent without COOP/COEP)",
+  "ok": true,
+  "detail": "{\"opfs-sahpool\":10,\"idb\":10,\"opfsFiles\":6}"
+ },
+ {
+  "engine": "webkit",
+  "area": "durability",
+  "name": "persist() in a normal profile",
+  "ok": true,
+  "detail": "{\"before\":false,\"asked\":false,\"quotaGB\":20.6}"
+ }
+]

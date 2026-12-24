@@ -1,0 +1,170 @@
+[
+ {
+  "engine": "chromium",
+  "kind": "encrypted opfs",
+  "n": 2000,
+  "load": "8.4",
+  "oneCall": {
+   "ms": 13537,
+   "waitedForWorkerMs": 7594,
+   "messages": {
+    "prepare": 110003,
+    "step": 110002,
+    "close": 110002
+   },
+   "sql": {
+    "BEGIN IMMEDIATE TRANSACTION": 2,
+    "SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `ResourceEntity`": 2000,
+    "RELEASE SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `StringIndexEntity`": 18000,
+    "INSERT OR REPLACE INTO `TokenIndexEntity`": 10000,
+    "INSERT OR REPLACE INTO `DateIndexEntity`": 2000,
+    "SAVEPOINT '2'": 2000,
+    "INSERT OR REPLACE INTO `LocalChangeEntity`": 2000,
+    "SELECT changes()": 2000,
+    "SELECT last_insert_rowid()": 2000,
+    "RELEASE SAVEPOINT '2'": 2000,
+    "END TRANSACTION": 1
+   }
+  },
+  "manyCalls": {
+   "ms": 161485,
+   "waitedForWorkerMs": 151360,
+   "messages": {
+    "step": 120000,
+    "close": 120000,
+    "prepare": 120000
+   },
+   "sql": {
+    "SELECT * FROM room_table_modification_log WHERE": 2000,
+    "END TRANSACTION": 4000,
+    "BEGIN IMMEDIATE TRANSACTION": 4000,
+    "SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `ResourceEntity`": 2000,
+    "RELEASE SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `StringIndexEntity`": 18000,
+    "INSERT OR REPLACE INTO `TokenIndexEntity`": 10000,
+    "INSERT OR REPLACE INTO `DateIndexEntity`": 2000,
+    "SAVEPOINT '2'": 2000,
+    "INSERT OR REPLACE INTO `LocalChangeEntity`": 2000,
+    "SELECT changes()": 2000,
+    "SELECT last_insert_rowid()": 2000,
+    "RELEASE SAVEPOINT '2'": 2000
+   }
+  },
+  "emptyRoundTripMs": 0.064
+ },
+ {
+  "engine": "chromium",
+  "kind": "encrypted opfs-sahpool",
+  "n": 2000,
+  "load": "9.7",
+  "oneCall": {
+   "ms": 13282,
+   "waitedForWorkerMs": 7515,
+   "messages": {
+    "prepare": 110003,
+    "step": 110002,
+    "close": 110002
+   },
+   "sql": {
+    "BEGIN IMMEDIATE TRANSACTION": 2,
+    "SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `ResourceEntity`": 2000,
+    "RELEASE SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `StringIndexEntity`": 18000,
+    "INSERT OR REPLACE INTO `TokenIndexEntity`": 10000,
+    "INSERT OR REPLACE INTO `DateIndexEntity`": 2000,
+    "SAVEPOINT '2'": 2000,
+    "INSERT OR REPLACE INTO `LocalChangeEntity`": 2000,
+    "SELECT changes()": 2000,
+    "SELECT last_insert_rowid()": 2000,
+    "RELEASE SAVEPOINT '2'": 2000,
+    "END TRANSACTION": 1
+   }
+  },
+  "manyCalls": {
+   "ms": 42949,
+   "waitedForWorkerMs": 35829,
+   "messages": {
+    "step": 120000,
+    "close": 120000,
+    "prepare": 120000
+   },
+   "sql": {
+    "SELECT * FROM room_table_modification_log WHERE": 2000,
+    "END TRANSACTION": 4000,
+    "BEGIN IMMEDIATE TRANSACTION": 4000,
+    "SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `ResourceEntity`": 2000,
+    "RELEASE SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `StringIndexEntity`": 18000,
+    "INSERT OR REPLACE INTO `TokenIndexEntity`": 10000,
+    "INSERT OR REPLACE INTO `DateIndexEntity`": 2000,
+    "SAVEPOINT '2'": 2000,
+    "INSERT OR REPLACE INTO `LocalChangeEntity`": 2000,
+    "SELECT changes()": 2000,
+    "SELECT last_insert_rowid()": 2000,
+    "RELEASE SAVEPOINT '2'": 2000
+   }
+  },
+  "emptyRoundTripMs": 0.099
+ },
+ {
+  "engine": "chromium",
+  "kind": "stock opfs",
+  "n": 2000,
+  "load": "8.8",
+  "oneCall": {
+   "ms": 13188,
+   "waitedForWorkerMs": 7482,
+   "messages": {
+    "prepare": 110003,
+    "step": 110002,
+    "close": 110002
+   },
+   "sql": {
+    "BEGIN IMMEDIATE TRANSACTION": 2,
+    "SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `ResourceEntity`": 2000,
+    "RELEASE SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `StringIndexEntity`": 18000,
+    "INSERT OR REPLACE INTO `TokenIndexEntity`": 10000,
+    "INSERT OR REPLACE INTO `DateIndexEntity`": 2000,
+    "SAVEPOINT '2'": 2000,
+    "INSERT OR REPLACE INTO `LocalChangeEntity`": 2000,
+    "SELECT changes()": 2000,
+    "SELECT last_insert_rowid()": 2000,
+    "RELEASE SAVEPOINT '2'": 2000,
+    "END TRANSACTION": 1
+   }
+  },
+  "manyCalls": {
+   "ms": 171715,
+   "waitedForWorkerMs": 161799,
+   "messages": {
+    "step": 120000,
+    "close": 120000,
+    "prepare": 120000
+   },
+   "sql": {
+    "SELECT * FROM room_table_modification_log WHERE": 2000,
+    "END TRANSACTION": 4000,
+    "BEGIN IMMEDIATE TRANSACTION": 4000,
+    "SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `ResourceEntity`": 2000,
+    "RELEASE SAVEPOINT '1'": 34000,
+    "INSERT OR REPLACE INTO `StringIndexEntity`": 18000,
+    "INSERT OR REPLACE INTO `TokenIndexEntity`": 10000,
+    "INSERT OR REPLACE INTO `DateIndexEntity`": 2000,
+    "SAVEPOINT '2'": 2000,
+    "INSERT OR REPLACE INTO `LocalChangeEntity`": 2000,
+    "SELECT changes()": 2000,
+    "SELECT last_insert_rowid()": 2000,
+    "RELEASE SAVEPOINT '2'": 2000
+   }
+  },
+  "emptyRoundTripMs": 0.129
+ }
+]
