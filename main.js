@@ -1409,8 +1409,13 @@
 
     // Set default date
     const rxDate = $('#rxDate');
-    if (rxDate && !rxDate.value) {
-      rxDate.valueAsDate = new Date();
+    if (rxDate) {
+      setRxDateToToday();
+      // The app is often left open and resumed later, so refresh the date then too
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshRxDateIfUnedited();
+      });
+      window.addEventListener('pageshow', refreshRxDateIfUnedited);
     }
 
     // Quick add search with debounce
@@ -1827,6 +1832,31 @@
     };
   }
 
+  /** Today's date in the device's own time zone, as YYYY-MM-DD */
+  function getLocalToday() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  // Last date filled in by the app; a different value means the user chose it
+  let autoRxDate = '';
+
+  function setRxDateToToday() {
+    const rxDate = $('#rxDate');
+    if (!rxDate) return;
+    autoRxDate = getLocalToday();
+    rxDate.value = autoRxDate;
+  }
+
+  function refreshRxDateIfUnedited() {
+    const rxDate = $('#rxDate');
+    if (rxDate && (!rxDate.value || rxDate.value === autoRxDate)) {
+      setRxDateToToday();
+    }
+  }
+
   function saveLocal() {
     const fields = getFormFields();
 
@@ -1858,8 +1888,10 @@
       const fields = getFormFields();
 
       Object.entries(data.meta || {}).forEach(([k, v]) => {
-        if (fields[k]) fields[k].value = v;
+        // A loaded draft is a new prescription, so it never brings back its old date
+        if (fields[k] && k !== 'rxDate') fields[k].value = v;
       });
+      setRxDateToToday();
 
       const rxItems = $('#rxItems');
       const hasExistingItems = rxItems.querySelector('.rx-item') !== null;
@@ -1981,7 +2013,7 @@
 
     $('#pPtAddr').textContent = fields.ptAddr?.value || '';
     $('#pDate').textContent =
-      fields.rxDate?.value || new Date().toISOString().slice(0, 10);
+      fields.rxDate?.value || getLocalToday();
     $('#pDoc2').textContent = fields.docName?.value || '';
 
     // Populate signature block licenses (stacked)
@@ -2106,7 +2138,7 @@
       // Create download link
       const link = document.createElement('a');
       const patientName = fields.ptName?.value?.trim() || 'prescription';
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const dateStr = getLocalToday();
       link.download = `rx-${patientName.replace(/\s+/g, '_')}-${dateStr}.png`;
       link.href = dataUrl;
       link.click();

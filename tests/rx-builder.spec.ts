@@ -107,3 +107,43 @@ test('image export preserves layout for long medication values', async ({ page }
   expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
   expect(metrics.captureWidth).toBe(800);
 });
+
+test.describe('prescription date', () => {
+  test.use({ timezoneId: 'Asia/Manila' });
+
+  test('uses the local date, before 8 AM in Manila', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-24T22:30:00Z') }); // 6:30 AM on Dec 25
+    await openPrescription(page);
+    await expect(page.locator('#rxDate')).toHaveValue('2026-12-25');
+  });
+
+  test('loading a draft uses the present date', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T02:00:00Z') });
+    await openPrescription(page, {
+      meta: { ptName: 'Loaded Patient', rxDate: '2026-10-30' },
+      items: [],
+      signature: '',
+    });
+    await page.locator('#loadLocal').click();
+    await expect(page.locator('#ptName')).toHaveValue('Loaded Patient');
+    await expect(page.locator('#rxDate')).toHaveValue('2026-12-25');
+  });
+
+  test('resuming on a later day updates the date unless the user chose one', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T02:00:00Z') });
+    await openPrescription(page);
+    const resume = () => page.evaluate(() => {
+      const doc = (globalThis as any).document;
+      doc.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await page.clock.setSystemTime(new Date('2026-12-26T02:00:00Z'));
+    await resume();
+    await expect(page.locator('#rxDate')).toHaveValue('2026-12-26');
+
+    await page.locator('#rxDate').fill('2026-12-20');
+    await page.clock.setSystemTime(new Date('2026-12-27T02:00:00Z'));
+    await resume();
+    await expect(page.locator('#rxDate')).toHaveValue('2026-12-20');
+  });
+});
