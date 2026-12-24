@@ -39,17 +39,18 @@ async function addMedicine(page: Page, medicine: Medicine) {
   for (const [field, value] of Object.entries(medicine)) await item.locator(`.rx-${field}`).fill(value);
 }
 
-/** A made-up scribble drawn on the signature pad with the mouse. */
+/** A made-up scribble drawn in the signing dialog with the mouse. */
 async function drawSignature(page: Page) {
-  const pad = page.locator('#signatureCanvas');
-  // Centre it, clear of the fixed bottom navigation.
-  await pad.evaluate((el: any) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.locator('#openSignature').click();
+  const pad = page.locator('.signature-dialog canvas');
   const box = (await pad.boundingBox())!;
   const points = [[0.38, 0.95], [0.4, 0.05], [0.55, 0.2], [0.42, 0.5], [0.55, 0.85], [0.6, 0.45], [0.66, 0.65]];
   await page.mouse.move(box.x + box.width * points[0][0], box.y + box.height * points[0][1]);
   await page.mouse.down();
   for (const [x, y] of points) await page.mouse.move(box.x + box.width * x, box.y + box.height * y, { steps: 8 });
   await page.mouse.up();
+  await page.getByRole('button', { name: 'Use signature' }).click();
+  await expect(page.locator('#signaturePreview')).toBeVisible();
 }
 
 /** Click "Save as Image" and return every downloaded file. */
@@ -188,6 +189,8 @@ test('an unsigned prescription is only exported on purpose', async ({ page }) =>
   await page.getByRole('button', { name: 'Add signature' }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   expect(downloads).toBe(0);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
 
   await page.locator('#saveImageRx').click();
   const download = page.waitForEvent('download');
@@ -196,22 +199,71 @@ test('an unsigned prescription is only exported on purpose', async ({ page }) =>
   expect(info.dark).toBe(0);
 });
 
-test('a cancelled touch keeps the signature, and a reload keeps it too', async ({ page }) => {
-  await openPrescription(page);
-  await page.locator('#signatureCanvas').evaluate((pad: any) => {
+/** Run a touch or pen stroke through the pad; ends with `end`. */
+async function stroke(page: Page, points: number[][], end = 'pointerup') {
+  await page.locator('.signature-dialog canvas').evaluate((pad: any, { points, end }) => {
     const w = pad.ownerDocument.defaultView;
     const box = pad.getBoundingClientRect();
-    const send = (type: string, x: number, y: number) => {
-      const event = new w.Event(type, { bubbles: true, cancelable: true });
-      Object.defineProperty(event, 'touches', { value: [{ clientX: box.left + box.width * x, clientY: box.top + box.height * y }] });
-      pad.dispatchEvent(event);
-    };
-    send('touchstart', 0.2, 0.8);
-    send('touchmove', 0.4, 0.2);
-    send('touchmove', 0.7, 0.7);
-    send('touchcancel', 0.7, 0.7);
-  });
-  await expect.poll(() => page.evaluate(() => (globalThis as any).localStorage.getItem('rxSignatureData'))).toContain('data:image/png');
+    const send = (type: string, [x, y]: number[], buttons: number) => pad.dispatchEvent(new w.PointerEvent(type, {
+      bubbles: true, cancelable: true, pointerId: 5, pointerType: 'touch', buttons, clientX: box.left + box.width * x, clientY: box.top + box.height * y,
+    }));
+    send('pointerdown', points[0], 1);
+    for (const point of points) send('pointermove', point, 1);
+    send(end, points[points.length - 1], 0);
+  }, { points, end });
+}
+
+const storedSignature = (page: Page) => page.evaluate(() => (globalThis as any).localStorage.getItem('rxSignatureData'));
+
+test('touching the signature on the page never changes it', async ({ page }) => {
+  await openPrescription(page);
+  await drawSignature(page);
+  const before = await storedSignature(page);
+  const card = page.locator('.signature-card');
+  await card.scrollIntoViewIfNeeded();
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 20, box.y + box.height - 20, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await storedSignature(page)).toBe(before);
+});
+
+test('cancelling or a stray dot keeps the old signature; undo removes one stroke', async ({ page }) => {
+  await openPrescription(page);
+  await drawSignature(page);
+  const before = await storedSignature(page);
+
+  await page.locator('#openSignature').click();
+  await expect(page.getByRole('button', { name: 'Use signature' })).toBeDisabled();
+  await stroke(page, [[0.5, 0.5]]);
+  await page.getByRole('button', { name: 'Use signature' }).click();
+  await expect(page.getByRole('dialog')).toContainText('too small');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: 'Use signature' })).toBeDisabled();
+  await stroke(page, [[0.2, 0.2], [0.5, 0.8], [0.8, 0.2]]);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await storedSignature(page)).toBe(before);
+});
+
+test('a small signature is stored at print resolution', async ({ page }) => {
+  await openPrescription(page);
+  await page.locator('#openSignature').click();
+  await stroke(page, [[0.4, 0.6], [0.43, 0.4], [0.46, 0.6], [0.5, 0.42], [0.55, 0.55]]);
+  await page.getByRole('button', { name: 'Use signature' }).click();
+  await expect(page.locator('#signaturePreview')).toBeVisible();
+  const size = await page.locator('#signaturePreview').evaluate((img: any) => Math.max(img.naturalWidth, img.naturalHeight));
+  expect(size).toBeGreaterThan(1000);
+});
+
+test('a cancelled touch keeps the signature, and a reload keeps it too', async ({ page }) => {
+  await openPrescription(page);
+  await page.locator('#openSignature').click();
+  await stroke(page, [[0.2, 0.8], [0.3, 0.3], [0.45, 0.2], [0.55, 0.6], [0.7, 0.7]], 'pointercancel');
+  await page.getByRole('button', { name: 'Use signature' }).click();
+  await expect.poll(() => storedSignature(page)).toContain('data:image/png');
 
   await page.reload();
   await page.locator('[data-tab="rx"]').click();
@@ -253,9 +305,9 @@ test('an uploaded photo is trimmed to its ink and loses its paper background', a
     ctx.drawImage(img, 0, 0);
     return { width: img.width, height: img.height, centreAlpha: ctx.getImageData(img.width / 2, img.height / 2, 1, 1).data[3] };
   });
-  expect(result.width).toBeGreaterThan(205);
-  expect(result.width).toBeLessThan(230);
-  expect(result.height).toBeLessThan(150);
+  // Trimmed to the 214 x 134 ink, then enlarged to fill its place on the page.
+  expect(result.width / result.height).toBeCloseTo(214 / 134, 1);
+  expect(result.height).toBeGreaterThan(340);
   expect(result.centreAlpha).toBe(0);
 });
 
