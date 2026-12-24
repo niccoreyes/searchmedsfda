@@ -5,6 +5,7 @@ import { missingForSave, savePrescription } from '../../save';
 import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
 import { showSnackbar } from '../../ui/Snackbar';
+import { askToUnlock } from '../unlock/unlock';
 
 export function RxActions({ onPreview }: { onPreview: () => void }) {
   const [saving, setSaving] = useState(false);
@@ -16,6 +17,7 @@ export function RxActions({ onPreview }: { onPreview: () => void }) {
     if (missing) return showSnackbar({ text: missing, tone: 'danger' });
     setSaving(true);
     try {
+      if (!(await askToUnlock('save'))) return showSnackbar({ text: 'Not saved. The form is still here.' });
       const rx = form.get();
       await savePrescription(rx);
       const medicines = `${rx.items.length} ${rx.items.length === 1 ? 'medicine' : 'medicines'}`;

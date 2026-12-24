@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import type {} from '../src/bench.web';
+import { setPassphrase, unlock } from './passphrase';
 
 const SERVER = 'https://tx.fhirlab.net/**';
 /** A date the doctor chose, unlike the day the tests run on. */
@@ -101,6 +102,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await fill(page);
   await shot(page, '2-form');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await setPassphrase(page);
   await expect(page.getByText('Saved on this device.')).toBeVisible();
 
   await page.getByRole('button', { name: 'View page' }).click();
@@ -135,6 +137,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
   await tab(page, 'Rx').click();
   await toSaved(page);
+  await unlock(page);
   await expect(page.getByText('Maria Santos Patiño')).toBeVisible();
   await page.getByRole('button', { name: /^Repeat Maria Santos Patiño/ }).click();
   await expect(page.getByLabel('Sig 1')).toHaveValue('1 tablet once a day');
@@ -149,6 +152,7 @@ test('works after a reload with the server gone', async ({ page, context }) => {
   await open(page);
   await fill(page);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await setPassphrase(page);
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready);
   // Every request that still reaches the network fails, including those the worker makes.
@@ -160,6 +164,7 @@ test('works after a reload with the server gone', async ({ page, context }) => {
   await toForm(page);
   await expect(page.getByLabel('Patient name')).toHaveValue('Maria Santos Patiño');
   await toSaved(page);
+  await unlock(page);
   await page.getByRole('button', { name: /^Repeat Maria Santos Patiño/ }).click();
   await page.getByRole('button', { name: 'View page' }).click();
   await expect(page.locator('iframe').contentFrame().getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
@@ -168,6 +173,9 @@ test('works after a reload with the server gone', async ({ page, context }) => {
 
 test('measurement hooks', async ({ page }) => {
   await open(page);
+  await fill(page);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await setPassphrase(page);
   const outcome = await page.evaluate(async (queries) => {
     const bench = window.__rxBench!;
     const searches: Record<string, { ms: number; total: number; first: string[] }> = {};

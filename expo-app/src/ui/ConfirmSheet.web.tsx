@@ -23,6 +23,9 @@ export function confirm(question: Question): Promise<boolean> {
   });
 }
 
+/** Takes an open question off the screen, as Cancel does. */
+export const dismissQuestion = () => open.get()?.answer(false);
+
 export function ConfirmHost() {
   const question = open.use((question) => question);
   const dialog = useRef<HTMLDialogElement>(null);

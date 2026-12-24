@@ -5,7 +5,6 @@ import app from '../../../app.json';
 import { useDrugList } from '../../drugs/list';
 import type { DrugListInfo } from '../../drugs/client.types';
 import { checkForUpdate } from '../../lifecycle';
-import { store } from '../../store/store';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { Heading, Text } from '../../ui/Text';
@@ -46,11 +45,7 @@ export function AboutScreen() {
       </Section>
       <Section title="Privacy">
         <Text>Patients and prescriptions stay on this device and are never sent to a server.</Text>
-        <Text>
-          {store.protection === 'encrypted'
-            ? 'They are encrypted.'
-            : 'They are not encrypted: anyone who can use this browser can read them. Clearing the browser’s data deletes them.'}
-        </Text>
+        <Text>Saved patients are encrypted. The form you have not finished yet is not, until you lock the app. Clearing the browser’s data deletes everything.</Text>
       </Section>
       <InstallSection />
       <Section title="This app">

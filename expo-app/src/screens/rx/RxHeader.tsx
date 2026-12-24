@@ -1,12 +1,15 @@
 import { View } from 'react-native';
 
 import { form } from '../../form';
+import { useKeepingNote } from '../../store/keeping';
 import { Button } from '../../ui/Button';
 import { confirm } from '../../ui/ConfirmSheet';
 import { Heading, Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
+import { LockButton } from '../unlock/unlock';
 
 export function RxHeader({ onSaved }: { onSaved: () => void }) {
+  const note = useKeepingNote();
   const startNew = async () => {
     const { patientName, patientAge, patientAddress, items, notes } = form.get();
     const empty = !patientName && !patientAge && !patientAddress && !notes && !items.length;
@@ -24,9 +27,12 @@ export function RxHeader({ onSaved }: { onSaved: () => void }) {
         <Button title="Saved" label="Saved patients" icon="person" onPress={onSaved} />
         <Button title="New" label="New prescription" icon="plus" onPress={startNew} />
       </View>
-      <Text variant="small" tone="inkMuted" style={{ width: '100%' }}>
-        This form is kept by itself. Save adds it to Saved.
-      </Text>
+      <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+        <Text variant="small" tone="inkMuted" style={{ flex: 1 }}>
+          {note}
+        </Text>
+        <LockButton />
+      </View>
     </View>
   );
 }

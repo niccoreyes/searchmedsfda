@@ -3,8 +3,8 @@ import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
 import type { MedicationRequest, Patient } from 'fhir/r4';
 
-import type { Prescription } from '../prescription';
-import { patientReference, type FhirStore } from './types';
+import { observable } from '../observable';
+import { patientReference, type FhirStore, type KeptForm, type StoreState } from './types';
 
 const KEY_NAME = 'rx-expo-database-key';
 
@@ -44,7 +44,7 @@ const database = () => {
 };
 
 export const store: FhirStore = {
-  protection: 'encrypted',
+  state: observable<StoreState>('unlocked'),
   async save({ patient, requests }) {
     const db = await database();
     // Not the "exclusive" variant: that opens a second connection, which would lack the key.
@@ -73,7 +73,7 @@ export const store: FhirStore = {
     const rows = await (await database()).getAllAsync<{ resource: string }>(
       'SELECT resource FROM patient ORDER BY updated DESC',
     );
-    return rows.map((row) => JSON.parse(row.resource) as Patient);
+    return { patients: rows.map((row) => JSON.parse(row.resource) as Patient), damaged: 0 };
   },
   async requestsFor(patientId) {
     const rows = await (await database()).getAllAsync<{ resource: string }>(
@@ -88,14 +88,31 @@ export const store: FhirStore = {
     );
     return row?.n ?? 0;
   },
+  async deletePrescription(id) {
+    await (await database()).runAsync('DELETE FROM medication_request WHERE grouping = ?', id);
+  },
+  async deletePatient(id) {
+    const db = await database();
+    await db.withTransactionAsync(async () => {
+      await db.runAsync('DELETE FROM medication_request WHERE subject = ?', patientReference(id));
+      await db.runAsync('DELETE FROM patient WHERE id = ?', id);
+    });
+  },
+  async deleteAll() {
+    const db = await database();
+    await db.withTransactionAsync(async () => {
+      await db.runAsync('DELETE FROM medication_request');
+      await db.runAsync('DELETE FROM patient');
+    });
+  },
   async readDraft() {
     const row = await (await database()).getFirstAsync<{ body: string }>('SELECT body FROM draft');
-    return row ? (JSON.parse(row.body) as Prescription) : undefined;
+    return row ? (JSON.parse(row.body) as KeptForm) : undefined;
   },
-  async writeDraft(draft) {
+  async writeDraft(form) {
     await (await database()).runAsync(
       'INSERT OR REPLACE INTO draft VALUES (1, ?)',
-      JSON.stringify(draft),
+      JSON.stringify(form),
     );
   },
 };
