@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>app</title>
+<script type="module">
+  // Runs the storage checks by itself and reports to the test server, for frames the test tool cannot reach.
+  // First visit: fills each storage. Later visits: counts what is there.
+  await import('./page.js');
+  const out = { isolated: crossOriginIsolated };
+  for (const b of ['opfs', 'opfs-sahpool', 'idb']) {
+    try {
+      const vault = await t.S.Vault.open('frame-' + b);
+      const first = vault.state === 'empty';
+      if (first) await vault.create('correct horse battery');
+      else await vault.unlock('correct horse battery');
+      const store = await t.S.openStore({ vault, backend: b, workerUrl: new URL('worker.js', location.href) });
+      if (first) for (let i = 0; i < 10; i++) await store.put({ resourceType: 'Patient', id: 'p' + i, name: [{ family: 'Test' + i }] });
+      out[b] = first ? 'ok' : await store.count('Patient');
+      await store.close();
+    } catch (e) {
+      out[b] = String(e.message).slice(0, 160);
+    }
+  }
+  await fetch('/report', { method: 'POST', body: JSON.stringify(out) });
+</script>

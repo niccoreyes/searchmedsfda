@@ -10,4 +10,4 @@ cpSync('vendor/sqlite3mc', 'dist/sqlite3mc', { recursive: true });
 // The test site is dist plus a page script that drives it.
 rmSync('build/site', { recursive: true, force: true });
 cpSync('dist', 'build/site', { recursive: true });
-cpSync('test/page.js', 'build/site/page.js');
+for (const f of ['page.js', 'frame.html']) cpSync('test/' + f, 'build/site/' + f);

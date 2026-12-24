@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { APP, EHR, MARK, ROOT, assert, engines, eq, launch, newProfile, patient, patients, persistent, rejects, remove, reporter, scan, serve } from './lib.mjs';
+import { APP, EHR, MARK, ROOT, assert, engines, eq, launch, newProfile, patient, patients, persistent, rejects, remove, reporter, reports, scan, serve } from './lib.mjs';
 
 const { rows, check } = reporter();
 const stop = await serve({ s: path.join(ROOT, 'build/site') });
@@ -325,6 +325,57 @@ for (const engine of engines) {
     return out;
   });
 
+  for (const vfs of ['opfs', 'opfs-sahpool']) {
+    for (const pageSize of ['default', 4096]) {
+      // Upstream issue 302: before 2.7.1 an interrupted or rolled back transaction stayed half applied.
+      await check(engine, 'crash safety', `${vfs}, page size ${pageSize}: rollback and a killed worker both leave the old data`, async () => {
+        const dir = newProfile();
+        const ctx = await persistent(engine, dir);
+        const page = await load(await ctx.newPage(), ISO);
+        await page.evaluate(() => t.unlock());
+        const out = await page.evaluate(async ([vfs, pageSize]) => {
+          let r = await t.worker(vfs);
+          await r.open('crash.db');
+          if (pageSize !== 'default') await r.sql(`PRAGMA page_size=${pageSize}`);
+          await r.sql('PRAGMA cache_size=10');
+          await r.sql('CREATE TABLE a(id INTEGER PRIMARY KEY, k INTEGER, v BLOB)');
+          await r.sql('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<400) INSERT INTO a SELECT i,i,randomblob(3000) FROM n');
+          const change = 'UPDATE a SET k=k+1000000, v=randomblob(3000)';
+          const wrong = async () => (await r.sql('SELECT count(*) FROM a WHERE k<>id'))[0][0];
+          const out = { size: (await r.sql('PRAGMA page_size'))[0][0] };
+          for (let i = 0; i < 2; i++) {
+            await r.sql('BEGIN');
+            await r.sql(change);
+            await r.sql('ROLLBACK');
+          }
+          out.afterRollback = await wrong();
+          await r.sql('BEGIN');
+          await r.sql(change);
+          r.w.terminate(); // no commit, no close: as when the tab crashes
+          for (let tries = 0; ; tries++) {
+            await new Promise((ok) => setTimeout(ok, 500));
+            r = await t.worker(vfs);
+            try {
+              await r.open('crash.db');
+              break;
+            } catch (e) {
+              r.w.terminate(); // the browser has not released the dead worker's file handle yet
+              if (tries > 20) throw e;
+            }
+          }
+          out.afterCrash = await wrong();
+          out.rows = (await r.sql('SELECT count(*) FROM a'))[0][0];
+          out.integrity = (await r.sql('PRAGMA integrity_check'))[0][0];
+          return out;
+        }, [vfs, pageSize]);
+        await ctx.close();
+        remove(dir);
+        eq([out.afterRollback, out.afterCrash, out.rows, out.integrity], [0, 0, 400, 'ok'], JSON.stringify(out));
+        return `page size ${out.size}`;
+      });
+    }
+  }
+
   await check(engine, 'worker', 'a writer waits for another tab that holds the lock, instead of crashing', async () => {
     const dir = newProfile();
     const ctx = await persistent(engine, dir);
@@ -356,7 +407,7 @@ for (const engine of engines) {
   });
 
   // ---- Private browsing: a context with no profile on disk ---------------------------------------
-  const browser = await launch(engine);
+  let browser = await launch(engine);
   for (const [mode, url] of [['isolated', ISO], ['plain', PLAIN]]) {
     await check(engine, 'private window', `automatic choice, page ${mode}`, async () => {
       const ctx = await browser.newContext();
@@ -404,6 +455,27 @@ for (const engine of engines) {
       // WebKit has no OPFS in private windows, so use a normal profile where Playwright allows it.
       const dir = newProfile();
       const ctx = engine === 'chromium' ? await browser.newContext() : await persistent(engine, dir);
+      if (engine === 'firefox' && parent === '/iso') {
+        // Playwright cannot attach to this frame in Firefox (it runs in another process), so the page tests itself.
+        const visit = async () => {
+          reports.length = 0;
+          const p = await ctx.newPage();
+          const src = `${EHR}${parent}?src=${encodeURIComponent(app.replace('blank', 'frame'))}${allow ? '&allow=1' : ''}`;
+          await p.goto(src, { waitUntil: 'commit' });
+          for (let i = 0; !reports.length; i++) {
+            assert(i < 120, 'the frame did not report within 60 s');
+            await new Promise((r) => setTimeout(r, 500));
+          }
+          await p.close();
+          return reports[0];
+        };
+        const out = await visit();
+        const { isolated: _, ...afterReload } = await visit();
+        await ctx.close();
+        remove(dir);
+        eq([out.idb, afterReload.idb], ['ok', 10], 'the fallback');
+        return { ...out, afterReload };
+      }
       const page = await ctx.newPage();
       const src = `${EHR}${parent}?src=${encodeURIComponent(app)}${allow ? '&allow=1' : ''}`;
       const enter = async () => {
@@ -444,6 +516,55 @@ for (const engine of engines) {
       return out;
     });
   }
+
+  await check(engine, 'EHR iframe', 'what is left after the browser restarts (parent without COOP/COEP)', async () => {
+    const dir = newProfile();
+    const open = async () => {
+      if (engine !== 'chromium') return persistent(engine, dir);
+      const b = await launch(engine, { dir, keep: true });
+      const c = b.contexts()[0];
+      c.close = () => b.close();
+      return c;
+    };
+    const visit = async (ctx) => {
+      const page = await ctx.newPage();
+      await page.goto(`${EHR}/plain?src=${encodeURIComponent(PLAIN)}`);
+      return load(page.frame('app'));
+    };
+    const kinds = ['opfs-sahpool', 'idb'];
+    if (engine === 'chromium') await browser.close(); // one debugging port
+    let ctx = await open();
+    let f = await visit(ctx);
+    await f.evaluate(async ([kinds, rows]) => {
+      for (const b of kinds) {
+        const vault = await t.S.Vault.open('frame-' + b);
+        await vault.create('correct horse battery');
+        const s = await t.S.openStore({ vault, backend: b, workerUrl: new URL('worker.js', location.href) });
+        await s.put(...rows);
+        await s.close();
+      }
+    }, [kinds, patients(10)]);
+    await new Promise((r) => setTimeout(r, 1000));
+    await ctx.close();
+    ctx = await open();
+    f = await visit(ctx);
+    const out = await f.evaluate(async (kinds) => {
+      const res = {};
+      for (const b of kinds) {
+        const vault = await t.S.Vault.open('frame-' + b);
+        if (vault.state === 'empty') { res[b] = 'gone'; continue; }
+        await vault.unlock('correct horse battery');
+        const s = await t.S.openStore({ vault, workerUrl: new URL('worker.js', location.href) });
+        res[b] = await s.count('Patient');
+        await s.close();
+      }
+      return { ...res, opfsFiles: Object.keys(await t.opfsFiles().catch(() => ({}))).length };
+    }, kinds);
+    await ctx.close();
+    remove(dir);
+    if (engine === 'chromium') browser = await launch(engine);
+    return out;
+  });
 
   // ---- Durability --------------------------------------------------------------------------------
   await check(engine, 'durability', 'persist() in a normal profile', async () => {
@@ -524,7 +645,9 @@ for (const engine of engines) {
 
 stop();
 fs.mkdirSync(path.join(ROOT, 'test/results'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'test/results/store.json'), JSON.stringify(rows, null, 1));
+for (const e of engines) {
+  fs.writeFileSync(path.join(ROOT, `test/results/store-${e}.json`), JSON.stringify(rows.filter((r) => r.engine === e), null, 1));
+}
 const failed = rows.filter((r) => !r.ok).length;
 console.log(`\n${rows.length - failed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

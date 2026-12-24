@@ -14,8 +14,14 @@ const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'a
  * App origin: /iso/<dir>/... sends COOP+COEP, /plain/<dir>/... does not. Same files, same origin.
  * EHR origin: /iso?src= and /plain?src= embed src with and without COOP+COEP on the parent.
  */
+export const reports = []; // what test/frame.html posted
 export function serve(dirs) {
   const app = http.createServer((q, r) => {
+    if (q.method === 'POST') {
+      let body = '';
+      q.on('data', (d) => (body += d)).on('end', () => (reports.push(JSON.parse(body)), r.writeHead(204).end()));
+      return;
+    }
     const [, mode, dir, ...rest] = decodeURIComponent(q.url.split('?')[0]).split('/');
     const root = dirs[dir];
     const file = root && path.join(root, rest.join('/') || 'index.html');
@@ -69,8 +75,7 @@ export const persistent = (engine, dir, options = {}) =>
  * Playwright starts Chromium with third-party storage partitioning switched off, which would make the
  * iframe results wrong. So Chromium is started here with its normal settings instead.
  */
-export async function launch(engine, options = {}) {
-  const dir = newProfile();
+export async function launch(engine, { dir = newProfile(), keep = false, ...options } = {}) {
   if (engine !== 'chromium') return playwright[engine].launch({ ...options, env: privateHome(dir) });
   const flags = ['--headless', '--remote-debugging-port=4235', `--user-data-dir=${dir}`, '--no-first-run', 'about:blank'];
   const child = spawn(playwright.chromium.executablePath(), flags, { stdio: 'ignore' });
@@ -79,11 +84,11 @@ export async function launch(engine, options = {}) {
       const browser = await playwright.chromium.connectOverCDP('http://127.0.0.1:4235');
       const close = browser.close.bind(browser);
       browser.close = async () => {
-        await close();
         const gone = new Promise((r) => child.once('exit', r));
-        child.kill();
+        if (keep) await (await browser.newBrowserCDPSession()).send('Browser.close').catch(() => {}); // a clean shutdown
+        else await close().then(() => child.kill());
         await gone;
-        remove(dir);
+        if (!keep) remove(dir);
       };
       return browser;
     } catch (e) {
