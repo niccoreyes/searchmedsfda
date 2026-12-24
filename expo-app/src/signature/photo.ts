@@ -90,8 +90,8 @@ function enlarge(ink: Canvas): Canvas {
   large.context.imageSmoothingQuality = 'high';
   large.context.drawImage(ink.canvas, 0, 0, large.canvas.width, large.canvas.height);
   const image = large.context.getImageData(0, 0, large.canvas.width, large.canvas.height);
-  // The soft edge is about `scale` pixels wide; make it about one.
-  for (let i = 3; i < image.data.length; i += 4) image.data[i] = (image.data[i]! / 255 - 0.4) * scale * 255 + 0.5 * 255;
+  // The soft edge is about `scale` pixels wide; make it about one. Clear stays clear and full stays full.
+  for (let i = 3; i < image.data.length; i += 4) image.data[i] = ((image.data[i]! / 255 - 0.4) * scale + 0.4) * 255;
   large.context.putImageData(image, 0, 0);
   release(ink);
   return large;

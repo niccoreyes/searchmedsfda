@@ -6,7 +6,7 @@ import type { Prescription } from '../prescription';
 import { fileNames } from './names';
 import type { Ask } from './PhonePage';
 
-/** expo-print lays pages out at 72 dots per inch: Letter is 612 x 792. */
+/** Letter paper in points. */
 const LETTER = { width: 612, height: 792, margins: { top: 0, right: 0, bottom: 0, left: 0 } };
 
 export const canSharePdf = true;
@@ -21,7 +21,7 @@ const ask: Ask = (request) => {
   return page(request);
 };
 
-const printDocument = (rx: Prescription) => ask<string>({ type: 'document', rx, width: LETTER.width });
+const printDocument = (rx: Prescription) => ask<string>({ type: 'document', rx });
 
 export async function printPrescription(rx: Prescription): Promise<void> {
   await Print.printAsync({ html: await printDocument(rx), ...LETTER });

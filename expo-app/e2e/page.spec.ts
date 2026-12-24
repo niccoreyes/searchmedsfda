@@ -8,7 +8,7 @@ const test = base.extend<{ watched: void }>({
       const problems: string[] = [];
       page.on('pageerror', (error) => problems.push(String(error)));
       page.on('console', (message) => {
-        if (message.type() === 'error' && !/ERR_|Failed to load resource|access control|Load failed/i.test(message.text())) problems.push(message.text());
+        if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(message.text())) problems.push(message.text());
       });
       await context.route('https://tx.fhirlab.net/**', (route) => route.abort());
       await use();
@@ -273,7 +273,7 @@ test('there is room to sign, also after turning the phone', async ({ page }) => 
 
 test('a photo loses its paper and is cut to the ink, removing asks first', async ({ page }) => {
   await open(page);
-  const photo = (ink: boolean) => page.evaluate((ink) => {
+  const photo = (inkWidth: number) => page.evaluate((inkWidth) => {
     const canvas = document.createElement('canvas');
     canvas.width = 900;
     canvas.height = 700;
@@ -285,17 +285,17 @@ test('a photo loses its paper and is cut to the ink, removing asks first', async
     context.fillRect(0, 0, 900, 700);
     context.lineWidth = 14;
     context.strokeStyle = '#14141e';
-    if (ink) context.strokeRect(300, 250, 200, 120);
+    if (inkWidth) context.strokeRect(150, 250, inkWidth, 120);
     return canvas.toDataURL('image/jpeg', 0.9).split(',')[1]!;
-  }, ink);
+  }, inkWidth);
   const upload = async (base64: string) => {
     const chooser = page.waitForEvent('filechooser');
     await button(page, 'Upload photo').click();
     await (await chooser).setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(base64, 'base64') });
   };
-  await upload(await photo(true));
+  await upload(await photo(200));
   await expect(page.getByText('Signature uploaded.')).toBeVisible();
-  const found = await page.evaluate(async () => {
+  const read = () => page.evaluate(async () => {
     const image = new Image();
     image.src = JSON.parse(localStorage.getItem('rx-expo-draft')!).signature.png;
     await image.decode();
@@ -306,13 +306,18 @@ test('a photo loses its paper and is cut to the ink, removing asks first', async
     context.drawImage(image, 0, 0);
     return { width: image.width, height: image.height, middle: context.getImageData(image.width / 2, image.height / 2, 1, 1).data[3] };
   });
+  const found = await read();
   // Cut to the 214 x 134 ink, then enlarged to fill its place on the page.
   expect(found.width / found.height).toBeCloseTo(214 / 134, 1);
   expect(found.height).toBeGreaterThan(340);
   expect(found.middle).toBe(0);
+  // Ink that needs only a little enlarging loses its paper just as well.
+  await upload(await photo(580));
+  await expect.poll(async () => (await read()).width).toBe(680);
+  expect((await read()).middle).toBe(0);
 
   const before = await signature(page);
-  await upload(await photo(false));
+  await upload(await photo(0));
   await expect(page.getByText(/No signature found/)).toBeVisible();
   expect(await signature(page)).toBe(before);
 

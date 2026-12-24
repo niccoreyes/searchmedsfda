@@ -19,8 +19,8 @@ export type PhoneRequest =
   | { type: 'show'; rx: Prescription }
   /** Answers one page as a base64 PNG. */
   | { type: 'picture'; rx: Prescription; page: number }
-  /** Answers a document for the phone's print service. */
-  | { type: 'document'; rx: Prescription; width: number }
+  /** Answers a document for the phone's print service. Its sheets fill the paper, whose width in pixels differs per phone. */
+  | { type: 'document'; rx: Prescription }
   /** Answers the ink of a photo as a PNG data address, or null. */
   | { type: 'photo'; source: string };
 
@@ -31,6 +31,8 @@ declare global {
     rxFonts?: PhoneFont[];
   }
 }
+
+document.head.append(Object.assign(document.createElement('style'), { textContent: PAGE_CSS }));
 
 const fonts = window.rxFonts ?? [];
 const fontsReady = addFonts(
@@ -68,8 +70,8 @@ async function answer(request: PhoneRequest): Promise<unknown> {
           `@font-face{font-family:"${family}";font-weight:${weight};unicode-range:${range};font-display:block;src:url(data:font/woff2;base64,${base64}) format("woff2")}`,
       );
       const sheets = pages.map((page) => new XMLSerializer().serializeToString(sheetFor(pageSvg(page, ink))));
-      return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=${request.width}">
-<style>${faces.join('')}html,body{margin:0}${PAGE_CSS}${printCss(request.width)}</style></head><body>${sheets.join('')}</body></html>`;
+      return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>${faces.join('')}html,body{margin:0}${PAGE_CSS}${printCss('100%')}</style></head><body>${sheets.join('')}</body></html>`;
     }
   }
 }

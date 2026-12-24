@@ -7,7 +7,7 @@ import { Sheet } from '../ui/Sheet';
 import { showSnackbar } from '../ui/Snackbar';
 import { Text } from '../ui/Text';
 import { space } from '../ui/tokens';
-import { fitDrawing, isTooSmall, type Drawing } from './ink';
+import { fitSketch, isTooSmall, type Drawing, type Sketch } from './ink';
 import { SignaturePad } from './SignaturePad';
 
 /** Keeps a new signature at once, so that closing the app cannot lose it. */
@@ -22,7 +22,7 @@ export const SignatureSheet = ({ visible, onClose }: { visible: boolean; onClose
   visible ? <Signing onClose={onClose} /> : null;
 
 function Signing({ onClose }: { onClose: () => void }) {
-  const [drawing, setDrawing] = useState<Drawing>();
+  const [drawing, setDrawing] = useState<Sketch>();
   const [tooSmall, setTooSmall] = useState(false);
   const strokes = drawing?.strokes ?? [];
   const change = (edit: (strokes: Drawing['strokes']) => Drawing['strokes']) => {
@@ -31,7 +31,8 @@ function Signing({ onClose }: { onClose: () => void }) {
   };
   const use = () => {
     if (!drawing || isTooSmall(strokes)) return setTooSmall(true);
-    keepSignature({ kind: 'strokes', ...drawing }, 'Signature saved.');
+    const { width, height } = drawing;
+    keepSignature({ kind: 'strokes', width, height, strokes }, 'Signature saved.');
     onClose();
   };
   return (
@@ -40,7 +41,7 @@ function Signing({ onClose }: { onClose: () => void }) {
         strokes={strokes}
         onStart={() => setTooSmall(false)}
         onStroke={(stroke) => change((all) => [...all, stroke])}
-        onSize={(size) => setDrawing((now) => (now ? fitDrawing(now, size) : { ...size, strokes: [] }))}
+        onSize={(size) => setDrawing((now) => (now ? fitSketch(now, size) : { ...size, strokes: [], shrunk: 1 }))}
       />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
         <Text variant="small" role="status" tone={tooSmall ? 'danger' : 'inkMuted'} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 140 }}>

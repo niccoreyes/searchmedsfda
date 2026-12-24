@@ -1,7 +1,7 @@
 import { layOut, type Measure } from '../src/rx-page/layout';
 import { SIGNATURE } from '../src/rx-page/page';
 import { blankPrescription, type InkPoint, type Prescription, type PrescriptionItem } from '../src/prescription';
-import { fitDrawing, isTooSmall, outline, signatureOutline } from '../src/signature/ink';
+import { fitSketch, isTooSmall, outline, signatureOutline } from '../src/signature/ink';
 import { strokesToSvg, svgToStrokes } from '../src/signature/svg';
 
 /** Every character half as wide as the text is high. */
@@ -91,12 +91,21 @@ test('the outline surrounds the strokes, and the pen is wider for a large drawin
   expect(share([large])).toBeCloseTo(share([wave]), 1);
 });
 
-test('turning the phone keeps the whole drawing and its shape', () => {
-  const turned = fitDrawing({ width: 300, height: 600, strokes: [wave] }, { width: 600, height: 200 });
-  expect(turned).toMatchObject({ width: 600, height: 200 });
-  const [first, last] = [turned.strokes[0]![0]!, turned.strokes[0]![39]!];
-  expect(last[0] - first[0]).toBeCloseTo((206 - 50) / 3);
-  for (const [x, y] of turned.strokes[0]!) expect(x >= 0 && x <= 600 && y >= 0 && y <= 200).toBe(true);
+test('turning the phone and back keeps the whole drawing at its size', () => {
+  const tall = { width: 358, height: 600 };
+  const wide = { width: 700, height: 160 };
+  const high = wave.map(([x, y, ms]): InkPoint => [x, y * 4 - 100, ms]);
+  const height = (strokes: InkPoint[][]) => Math.max(...strokes[0]!.map(([, y]) => y)) - Math.min(...strokes[0]!.map(([, y]) => y));
+  let sketch = { ...tall, strokes: [high], shrunk: 1 };
+  for (let turn = 0; turn < 3; turn++) {
+    sketch = fitSketch(sketch, wide);
+    for (const [x, y] of sketch.strokes[0]!) expect(x >= 0 && x <= wide.width && y >= 0 && y <= wide.height).toBe(true);
+    sketch = fitSketch(sketch, tall);
+  }
+  expect(height(sketch.strokes)).toBeCloseTo(height([high]));
+  expect(fitSketch(sketch, tall)).toBe(sketch);
+  const fits = fitSketch({ ...tall, strokes: [wave], shrunk: 1 }, wide);
+  expect(height(fits.strokes)).toBeCloseTo(height([wave]));
 });
 
 test('strokes survive being saved as a drawing', () => {

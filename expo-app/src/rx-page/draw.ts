@@ -51,9 +51,9 @@ function signatureSvg(box: NonNullable<Page['signature']>, ink: Ink) {
 export const PAGE_CSS = `.rx-page{display:block;width:100%;text-rendering:geometricPrecision;letter-spacing:normal;-webkit-font-smoothing:antialiased}
 .rx-page text{white-space:pre}`;
 
-/** Prints one Letter sheet per page. `width` is how many CSS pixels a sheet has across. */
-export const printCss = (width: number) => `@page{size:letter;margin:0}
-.rx-sheet{width:${width}px;height:${Math.floor((width * 11) / 8.5) - 1}px;overflow:hidden;break-after:page}
+/** Prints one Letter sheet per page. A sheet is slightly short, or rounding would add empty pages. */
+export const printCss = (width: string) => `@page{size:letter;margin:0}
+.rx-sheet{width:${width};aspect-ratio:${PAGE.width}/${PAGE.height - 3};overflow:hidden;break-inside:avoid;break-after:page}
 .rx-sheet:last-child{break-after:auto}`;
 
 export function sheetFor(svg: Element): HTMLElement {

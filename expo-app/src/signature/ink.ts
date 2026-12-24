@@ -13,6 +13,8 @@ const PRINTED = { width: 340, height: 178 };
 const MIN_INK = 40;
 /** Points closer together than this only add jitter. */
 const MIN_DISTANCE = 2;
+/** Room kept free around a drawing that is moved to another pad. */
+const EDGE = 6;
 
 /** Adds a point where the pen is, kept inside the pad. Points too close to the last are left out. */
 export function addPoint(stroke: InkPoint[], x: number, y: number, ms: number, pad: { width: number; height: number }): InkPoint[] {
@@ -22,12 +24,28 @@ export function addPoint(stroke: InkPoint[], x: number, y: number, ms: number, p
   return last && Math.hypot(point[0] - last[0], point[1] - last[1]) < MIN_DISTANCE ? stroke : [...stroke, point];
 }
 
-/** Moves the drawing to a pad of another size, for when the phone is turned. */
-export function fitDrawing({ width, height, strokes }: Drawing, pad: { width: number; height: number }): Drawing {
-  const scale = Math.min(pad.width / width, pad.height / height);
-  const left = (pad.width - width * scale) / 2;
-  const top = (pad.height - height * scale) / 2;
-  return { ...pad, strokes: strokes.map((stroke) => stroke.map(([x, y, ms]): InkPoint => [x * scale + left, y * scale + top, ms])) };
+/** A drawing in progress. `shrunk` says how much smaller it is shown than it was drawn. */
+export type Sketch = Drawing & { shrunk: number };
+
+/**
+ * Moves the drawing to a pad of another size, for when the phone is turned. It gets smaller only if
+ * it would not fit, and its own size again once it does.
+ */
+export function fitSketch(sketch: Sketch, pad: { width: number; height: number }): Sketch {
+  if (sketch.width === pad.width && sketch.height === pad.height) return sketch;
+  if (!sketch.strokes.length) return { ...pad, strokes: [], shrunk: 1 };
+  const ink = pointBounds(sketch.strokes);
+  const room = { width: pad.width - 2 * EDGE, height: pad.height - 2 * EDGE };
+  const shrunk = Math.min(1, (room.width / ink.width) * sketch.shrunk, (room.height / ink.height) * sketch.shrunk);
+  const scale = shrunk / sketch.shrunk;
+  // Around the middle of the pad, but never past its edge.
+  const place = (start: number, length: number, before: number, after: number) => {
+    const wanted = (start - before / 2) * scale + after / 2;
+    return Math.max(EDGE, Math.min(wanted, after - EDGE - length * scale)) - start * scale;
+  };
+  const moveX = place(ink.left, ink.width, sketch.width, pad.width);
+  const moveY = place(ink.top, ink.height, sketch.height, pad.height);
+  return { ...pad, shrunk, strokes: sketch.strokes.map((stroke) => stroke.map(([x, y, ms]): InkPoint => [x * scale + moveX, y * scale + moveY, ms])) };
 }
 
 function pointBounds(strokes: InkPoint[][]) {
@@ -38,7 +56,7 @@ function pointBounds(strokes: InkPoint[][]) {
     top = Math.min(top, y);
     bottom = Math.max(bottom, y);
   }
-  return left > right ? { width: 0, height: 0 } : { width: right - left, height: bottom - top };
+  return left > right ? { left: 0, top: 0, width: 0, height: 0 } : { left, top, width: right - left, height: bottom - top };
 }
 
 export function isTooSmall(strokes: InkPoint[][]): boolean {
