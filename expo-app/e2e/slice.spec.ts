@@ -105,7 +105,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await expect(page.getByText('Saved on this device.')).toBeVisible();
 
   await page.getByRole('button', { name: 'View page' }).click();
-  await expect(page.getByRole('main').getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('JUAN DELA CRUZ, MD', { exact: true }).first()).toBeVisible();
   const frame = (await page.getByRole('group', { name: 'Prescription page' }).boundingBox())!;
   expect(frame.height / frame.width).toBeCloseTo(1999 / 1545, 2);
   await shot(page, '3-page');
@@ -123,7 +123,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await page.getByRole('button', { name: 'Print' }).click();
   await page.waitForFunction(() => (window as { printed?: boolean }).printed);
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('#rx-print').getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
+  await expect(page.locator('#rx-print').getByText('JUAN DELA CRUZ, MD', { exact: true }).first()).toBeVisible();
   await expect(page.locator('#root')).toBeHidden();
   if (test.info().project.name === 'chromium-desktop') {
     const pdf = await page.pdf({ path: 'e2e/screenshots/print.pdf', preferCSSPageSize: true });
@@ -163,7 +163,7 @@ test('works after a reload with the server gone', async ({ page, context }) => {
   await toSaved(page);
   await page.getByRole('button', { name: 'Open Maria Santos Patiño' }).click();
   await page.getByRole('button', { name: 'View page' }).click();
-  await expect(page.getByRole('main').getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('JUAN DELA CRUZ, MD', { exact: true }).first()).toBeVisible();
   await shot(page, '5-offline');
 });
 

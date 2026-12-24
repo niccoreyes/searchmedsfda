@@ -25,9 +25,9 @@ function Signing({ onClose }: { onClose: () => void }) {
   const [drawing, setDrawing] = useState<Drawing>();
   const [tooSmall, setTooSmall] = useState(false);
   const strokes = drawing?.strokes ?? [];
-  const setStrokes = (next: Drawing['strokes']) => {
+  const change = (edit: (strokes: Drawing['strokes']) => Drawing['strokes']) => {
     setTooSmall(false);
-    setDrawing((now) => now && { ...now, strokes: next });
+    setDrawing((now) => now && { ...now, strokes: edit(now.strokes) });
   };
   const use = () => {
     if (!drawing || isTooSmall(strokes)) return setTooSmall(true);
@@ -39,15 +39,15 @@ function Signing({ onClose }: { onClose: () => void }) {
       <SignaturePad
         strokes={strokes}
         onStart={() => setTooSmall(false)}
-        onStroke={(stroke) => setStrokes([...strokes, stroke])}
+        onStroke={(stroke) => change((all) => [...all, stroke])}
         onSize={(size) => setDrawing((now) => (now ? fitDrawing(now, size) : { ...size, strokes: [] }))}
       />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
         <Text variant="small" role="status" tone={tooSmall ? 'danger' : 'inkMuted'} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 140 }}>
           {tooSmall ? 'That is too small to be a signature. Please sign again.' : 'Use your finger, a stylus or a mouse.'}
         </Text>
-        <Button title="Undo" label="Undo last stroke" disabled={!strokes.length} onPress={() => setStrokes(strokes.slice(0, -1))} />
-        <Button title="Clear" disabled={!strokes.length} onPress={() => setStrokes([])} />
+        <Button title="Undo" label="Undo last stroke" disabled={!strokes.length} onPress={() => change((all) => all.slice(0, -1))} />
+        <Button title="Clear" disabled={!strokes.length} onPress={() => change(() => [])} />
       </View>
     </Sheet>
   );

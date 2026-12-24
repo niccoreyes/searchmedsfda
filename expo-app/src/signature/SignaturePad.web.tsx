@@ -66,6 +66,9 @@ export function SignaturePad({ strokes, onStart, onStroke, onSize }: SignaturePa
           }
           drawing.current = { pointer: event.pointerId, start: event.timeStamp, points: [] };
           setTouched(true);
+          // A quick hand can start before the first measurement above.
+          const { width, height } = event.currentTarget.getBoundingClientRect();
+          onSize({ width, height });
           onStart();
           add([event]);
         }}
