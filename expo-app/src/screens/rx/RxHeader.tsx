@@ -20,8 +20,10 @@ export function RxHeader({ onSaved }: { onSaved: () => void }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
       <Heading style={{ flexGrow: 1 }}>Prescription</Heading>
-      <Button title="Saved" label="Saved patients" icon="person" onPress={onSaved} />
-      <Button title="New" label="New prescription" icon="plus" onPress={startNew} />
+      <View style={{ flexDirection: 'row', gap: space.s }}>
+        <Button title="Saved" label="Saved patients" icon="person" onPress={onSaved} />
+        <Button title="New" label="New prescription" icon="plus" onPress={startNew} />
+      </View>
     </View>
   );
 }

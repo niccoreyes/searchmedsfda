@@ -1,4 +1,4 @@
-import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StatusBar, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { KeyboardSpace } from './keyboard';
@@ -13,6 +13,7 @@ export function Sheet({ visible, title, onClose, done, full = false, children }:
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const card = Platform.OS === 'ios' && !full;
+  const dark = useColorScheme() === 'dark';
   const bottom = Platform.OS === 'android' && !full;
   const body = (
     <>
@@ -58,6 +59,7 @@ export function Sheet({ visible, title, onClose, done, full = false, children }:
             },
           ]}
         >
+          {full && <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />}
           {body}
         </View>
       )}

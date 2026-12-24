@@ -17,7 +17,7 @@ export function Header() {
     <View role="banner" style={[styles.header, { paddingTop: insets.top, paddingLeft: insets.left + space.l, paddingRight: insets.right + space.l }]}>
       <View style={styles.row}>
         <Icon name="logo" size={28} color={c.onHeader} />
-        <Heading level={1} tone="onHeader" style={styles.name}>
+        <Heading level={1} tone="onHeader" maxFontSizeMultiplier={1.3} style={styles.name}>
           Rx Builder
         </Heading>
         <ListStatus />

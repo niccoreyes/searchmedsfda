@@ -76,7 +76,7 @@ const useStyles = themed((c) => ({
     gap: space.xs,
     borderRadius: radius.control - 1,
   },
-  divided: Platform.OS === 'ios' ? {} : { borderLeftWidth: 1, borderColor: c.edge },
+  divided: Platform.OS === 'ios' ? {} : { borderLeftWidth: 1, borderColor: c.edge, borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
   chosen: Platform.select({
     ios: { backgroundColor: c.surface, margin: 2, minHeight: TOUCH - 4, ...elevation.card },
     default: { backgroundColor: c.accentSoft, outlineWidth: 1, outlineStyle: 'solid', outlineColor: c.accent },

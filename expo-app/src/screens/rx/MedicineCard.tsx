@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { form } from '../../form';
 import type { PrescriptionItem } from '../../prescription';
@@ -17,6 +17,7 @@ interface MedicineCardProps {
 
 export const MedicineCard = memo(function MedicineCard({ item, index, count }: MedicineCardProps) {
   const styles = useStyles();
+  const { fontScale } = useWindowDimensions();
   const number = index + 1;
   const remove = () => {
     const undo = form.removeItem(item.key);
@@ -26,7 +27,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count }: M
     <View role="group" aria-label={`Medicine ${number}`} style={styles.card}>
       <View style={styles.head}>
         <View style={styles.number}>
-          <Text variant="label" tone="onPrimary">
+          <Text variant="label" tone="onPrimary" maxFontSizeMultiplier={1.3}>
             {number}
           </Text>
         </View>
@@ -44,7 +45,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count }: M
         <TextField
           id={`quantity-${item.key}`}
           label={`Quantity ${number}`}
-          box={{ width: 104 }}
+          box={{ width: 104 * fontScale }}
           autoComplete="off"
           enterKeyHint="next"
           value={item.quantity}
@@ -53,7 +54,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count }: M
         <TextField
           id={`sig-${item.key}`}
           label={`Sig ${number}`}
-          box={styles.sig}
+          box={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 * fontScale }}
           placeholder="1 tablet twice a day"
           autoComplete="off"
           enterKeyHint="done"
@@ -76,7 +77,6 @@ const useStyles = themed((c) => ({
   head: { flexDirection: 'row', gap: space.m },
   number: { minWidth: 28, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: c.primary },
   name: { flex: 1, minWidth: 0 },
-  fields: { flexDirection: 'row', gap: space.m },
-  sig: { flex: 1, minWidth: 0 },
+  fields: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: space.s },
 }));

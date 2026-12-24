@@ -14,7 +14,7 @@ import { SwipeBack } from './shell/SwipeBack';
 import { Banner } from './ui/Banner';
 import { Button } from './ui/Button';
 import { ConfirmHost } from './ui/ConfirmSheet';
-import { KeyboardSpace, useKeyboardShown } from './ui/keyboard';
+import { KeyboardSpace, useKeyboardHeight } from './ui/keyboard';
 import { SnackbarHost } from './ui/Snackbar';
 import { Text } from './ui/Text';
 import { breakpoint, space, themed } from './ui/tokens';
@@ -42,7 +42,7 @@ function Shell() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const update = useLifecycle();
-  const typing = useKeyboardShown();
+  const typing = useKeyboardHeight() > 0;
   const styles = useStyles();
   const expanded = width >= breakpoint.expanded;
 

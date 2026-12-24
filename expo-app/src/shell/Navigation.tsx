@@ -60,9 +60,12 @@ function TabButton({ tab, title, icon, chosen, count, shape, go }: TabButtonProp
       : ({ role: 'tab', 'aria-selected': chosen, onPress: () => go(tab) } as const);
   return (
     <Pressable {...platform} aria-label={label} style={[styles.tab, shape === 'rail' && styles.railTab, beside && styles.beside]}>
-      <View style={[styles.indicator, beside && styles.besideIndicator, chosen && Platform.OS !== 'ios' && styles.chosen]}>
-        <Icon name={icon} size={24} color={chosen ? c.accent : c.inkMuted} />
-        {count > 0 && <CountBadge count={count} />}
+      {/* Without a view of its own, Android draws the marker without round corners once it is chosen. */}
+      <View collapsable={false} style={[styles.indicator, beside && styles.besideIndicator, chosen && Platform.OS !== 'ios' && styles.chosen]}>
+        <View>
+          <Icon name={icon} size={24} color={chosen ? c.accent : c.inkMuted} />
+          {count > 0 && <CountBadge count={count} />}
+        </View>
         {beside && <TabTitle {...{ title, chosen }} />}
       </View>
       {!beside && <TabTitle {...{ title, chosen }} />}

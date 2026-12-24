@@ -15,7 +15,7 @@ export function Badge({ text, tone = 'neutral' }: { text: string; tone?: 'warnin
   );
 }
 
-/** How many, on a navigation icon. The navigation button speaks the number. */
+/** How many, on the top right of a navigation icon, inside a view that holds only that icon. The navigation button speaks the number. */
 export function CountBadge({ count }: { count: number }) {
   const styles = useStyles();
   return (
@@ -36,8 +36,8 @@ const useStyles = themed((c) => ({
   neutral: { backgroundColor: c.sunken },
   count: {
     position: 'absolute',
-    top: -2,
-    left: '54%',
+    top: -6,
+    left: 14,
     minWidth: 18,
     paddingHorizontal: space.xs,
     alignItems: 'center',

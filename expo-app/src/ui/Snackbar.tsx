@@ -4,6 +4,7 @@ import { AccessibilityInfo, Platform, View } from 'react-native';
 import { observable } from '../observable';
 import { Button, IconButton } from './Button';
 import { Icon } from './Icon';
+import { useKeyboardHeight } from './keyboard';
 import { Text } from './Text';
 import { elevation, radius, space, themed, useColors } from './tokens';
 
@@ -30,7 +31,10 @@ export const hideSnackbar = () => current.set(undefined);
 /** The app shell holds the only one. Screen readers hear changes because this view is always there. */
 export function SnackbarHost() {
   const message = current.use((message) => message);
-  const bottom = barHeight.use((height) => height + space.m);
+  const bar = barHeight.use((height) => height);
+  const keyboard = useKeyboardHeight();
+  // On iPhone the keyboard lies over the screen; elsewhere the screen shrinks above it.
+  const bottom = Math.max(bar, Platform.OS === 'ios' ? keyboard : 0) + space.m;
   const styles = useStyles();
   const c = useColors();
 
