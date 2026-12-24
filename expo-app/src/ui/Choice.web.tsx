@@ -15,7 +15,7 @@ export const Choice = ({ type, group, label, checked, onPress, style, children }
           aria-label={label}
           checked={checked}
           onChange={onPress}
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', margin: 0, opacity: 0, cursor: 'pointer' }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', margin: 0, zIndex: 1, opacity: 0, cursor: 'pointer' }}
         />
         {children}
       </>

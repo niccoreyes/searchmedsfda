@@ -1,1 +1,2 @@
 - Done: 1 components, 2 app shell, 3 screens, 4 data model, 5 date rule. Next: 6, e2e tests; then 7, DESIGN.md; then the checks on phones.
+- Done: 6 e2e tests on the new screens, 32 of 32 in Chromium and WebKit. Next: 7, DESIGN.md; then the checks on phones.

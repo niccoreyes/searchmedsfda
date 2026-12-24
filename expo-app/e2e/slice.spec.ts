@@ -6,6 +6,8 @@ import type { AddressInfo } from 'node:net';
 import type {} from '../src/bench.web';
 
 const SERVER = 'https://tx.fhirlab.net/**';
+/** A date the doctor chose, unlike the day the tests run on. */
+const PICKED = '2030-01-31';
 const QUERIES = ['para', 'amox', 'amlo exfo', 'losartan 50', 'neozep', 'cefuroxime', 'met', 'insulin', 'zzzz', 'salbutamol neb'];
 
 const summary = (version: string, count: number) => ({
@@ -33,7 +35,7 @@ const test = base.extend<{ watched: void }>({
   ],
 });
 
-const isPhone = (page: Page) => page.viewportSize()!.width < 960;
+const isPhone = (page: Page) => page.viewportSize()!.width < 840;
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-${name}.png` });
 
@@ -42,46 +44,58 @@ async function open(page: Page) {
   await expect(page.getByText(/65,475 drugs/)).toBeVisible();
 }
 
+/** Tabs are links; the Rx one also speaks how many medicines there are. */
+const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${name}`) });
+
 async function toForm(page: Page) {
-  if (isPhone(page)) await page.getByRole('button', { name: /^Prescription/ }).click();
+  if (isPhone(page)) await tab(page, 'Rx').click();
   await expect(page.getByLabel('Patient name')).toBeVisible();
 }
 
+async function toSaved(page: Page) {
+  await toForm(page);
+  await page.getByRole('button', { name: 'Saved patients' }).click();
+}
+
 async function fill(page: Page) {
-  await page.getByLabel('Search drugs').fill('amlo exfo');
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('amlo exfo');
   await page.getByRole('button', { name: /^Add / }).first().click();
-  await page.getByLabel('Search drugs').fill('salbutamol neb');
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('salbutamol neb');
   await expect(page.getByText(/found/)).toBeVisible();
-  await page.getByRole('button', { name: /^Add Salbutamol/i }).first().click();
+  await page.getByRole('button', { name: /^Add to Rx: Salbutamol/i }).first().click();
   await toForm(page);
   for (const [label, value] of Object.entries({
-    'Patient name': 'Sample Patiño', Age: '34', 'Patient address': '12 Example Street, Sample City',
+    'Patient name': 'Maria Santos Patiño', Age: '34', 'Patient address': '12 Example Street, Sample City',
     'Quantity 1': '30', 'Sig 1': '1 tablet once a day', 'Quantity 2': '10', 'Sig 2': '1 nebule every 6 hours as needed',
-    'Doctor name': 'Juana Sample, MD', Specialty: 'General Medicine', 'Clinic address': '1 Example Clinic, Sample City',
-    Email: 'doctor@example.com', Phone: '000 000 0000', 'Licence number': '0012345', 'PTR number': '0067890',
+    'Prescriber name': 'Juan Dela Cruz, MD', Specialty: 'General Medicine', 'Clinic name': 'Example Clinic', 'Clinic address': '1 Example Clinic, Sample City',
+    Email: 'doctor@example.com', Phone: '000 000 0000', 'PRC number': '0012345', 'PTR number': '0067890', 'S2 number': 'S2-01',
   })) await page.getByLabel(label, { exact: true }).fill(value);
-  await page.getByRole('radio', { name: 'Female' }).click();
+  await page.getByRole('radio', { name: 'Female' }).check();
   await expect(page.getByRole('radio', { name: 'Female' })).toBeChecked();
-  await page.getByLabel('Date').fill('2026-12-24');
+  await page.getByLabel('Date').fill(PICKED);
   await sign(page);
 }
 
 async function sign(page: Page) {
-  const pad = page.getByRole('img', { name: /Signature pad/ });
-  await pad.scrollIntoViewIfNeeded();
-  const box = (await pad.boundingBox())!;
+  await page.getByRole('button', { name: 'Sign', exact: true }).click();
+  const panel = page.getByRole('dialog', { name: 'Sign' });
+  await expect(panel.getByRole('button', { name: 'Use' })).toBeDisabled();
+  const box = (await panel.getByRole('img', { name: 'Signature pad, empty' }).boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.6);
   await page.mouse.down();
   for (let i = 1; i <= 40; i++) {
     await page.mouse.move(box.x + box.width * (0.2 + i * 0.014), box.y + box.height * (0.55 + 0.3 * Math.sin(i / 2.5)));
   }
   await page.mouse.up();
-  await expect(page.getByRole('img', { name: 'Signature pad, signed' })).toBeVisible();
+  await expect(panel.getByRole('img', { name: 'Signature pad, signed' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Use' }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole('img', { name: 'Your signature' })).toBeVisible();
 }
 
 test('searches, writes, saves, prints and exports a prescription', async ({ page }) => {
   await open(page);
-  await page.getByLabel('Search drugs').fill('para');
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('para');
   await expect(page.getByText(/found, first 50 shown/)).toBeVisible();
   await shot(page, '1-search');
   await fill(page);
@@ -90,7 +104,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await expect(page.getByText('Saved on this device.')).toBeVisible();
 
   await page.getByRole('button', { name: 'View page' }).click();
-  await expect(page.locator('iframe').contentFrame().getByText('JUANA SAMPLE, MD', { exact: true })).toBeVisible();
+  await expect(page.locator('iframe').contentFrame().getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
   const frame = (await page.locator('iframe').boundingBox())!;
   expect(frame.height / frame.width).toBeCloseTo(1999 / 1545, 2);
   await shot(page, '3-page');
@@ -98,7 +112,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save picture' }).click();
   const picture = await download;
-  expect(picture.suggestedFilename().normalize()).toBe('rx-Sample_Patiño-2026-12-24.png');
+  expect(picture.suggestedFilename().normalize()).toBe('rx-Maria_Santos_Patiño-2030-01-31.png');
   const path = `e2e/screenshots/${test.info().project.name}-4-export.png`;
   await picture.saveAs(path);
   const png = readFileSync(path);
@@ -108,7 +122,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await page.getByRole('button', { name: 'Print' }).click();
   await page.waitForFunction(() => (window as { printed?: boolean }).printed);
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('#rx-print').getByText('JUANA SAMPLE, MD', { exact: true })).toBeVisible();
+  await expect(page.locator('#rx-print').getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
   await expect(page.locator('#root')).toBeHidden();
   if (test.info().project.name === 'chromium-desktop') {
     const pdf = await page.pdf({ path: 'e2e/screenshots/print.pdf', preferCSSPageSize: true });
@@ -117,11 +131,18 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await page.emulateMedia({ media: null });
 
   await page.reload();
-  await page.getByRole('button', { name: 'Saved', exact: true }).click();
-  await expect(page.getByText('Sample Patiño')).toBeVisible();
-  await page.getByRole('button', { name: 'Open Sample Patiño' }).click();
+  // Opening the app again starts from today, and the prescriber is one line.
+  const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
+  await tab(page, 'Rx').click();
+  await toSaved(page);
+  await expect(page.getByText('Maria Santos Patiño')).toBeVisible();
+  await page.getByRole('button', { name: 'Open Maria Santos Patiño' }).click();
   await expect(page.getByLabel('Sig 1')).toHaveValue('1 tablet once a day');
-  await expect(page.getByLabel('Doctor name')).toHaveValue('Juana Sample, MD');
+  await expect(page.getByLabel('Date')).toHaveValue(today);
+  await expect(page.getByText('Example Clinic · PRC 0012345')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit prescriber' }).click();
+  await expect(page.getByLabel('Prescriber name')).toHaveValue('Juan Dela Cruz, MD');
+  await expect(page.getByLabel('S2 number')).toHaveValue('S2-01');
 });
 
 test('works after a reload with the server gone', async ({ page, context }) => {
@@ -134,14 +155,14 @@ test('works after a reload with the server gone', async ({ page, context }) => {
   await context.setOffline(true);
   await page.goto('/');
   await expect(page.getByText(/65,475 drugs/)).toBeVisible();
-  await page.getByLabel('Search drugs').fill('neozep');
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
   await expect(page.getByText(/\d+ found/)).toBeVisible();
   await toForm(page);
-  await expect(page.getByLabel('Patient name')).toHaveValue('Sample Patiño');
-  await page.getByRole('button', { name: 'Saved', exact: true }).click();
-  await page.getByRole('button', { name: 'Open Sample Patiño' }).click();
+  await expect(page.getByLabel('Patient name')).toHaveValue('Maria Santos Patiño');
+  await toSaved(page);
+  await page.getByRole('button', { name: 'Open Maria Santos Patiño' }).click();
   await page.getByRole('button', { name: 'View page' }).click();
-  await expect(page.locator('iframe').contentFrame().getByText('JUANA SAMPLE, MD', { exact: true })).toBeVisible();
+  await expect(page.locator('iframe').contentFrame().getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
   await shot(page, '5-offline');
 });
 
@@ -171,7 +192,7 @@ test('measurement hooks', async ({ page }) => {
 
 test('typing keeps every letter and the focus', async ({ page }) => {
   await open(page);
-  const search = page.getByLabel('Search drugs');
+  const search = page.getByRole('searchbox', { name: 'Search drugs' });
   await search.tap?.().catch(() => search.click());
   await search.focus();
   await page.keyboard.type('losartan 50', { delay: 15 });
@@ -179,7 +200,7 @@ test('typing keeps every letter and the focus', async ({ page }) => {
   await expect(search).toBeFocused();
   await expect(page.getByText(/\d+ found/)).toBeVisible();
   // Smaller text makes iPhones zoom the page in when a field gets the cursor.
-  const sizes = await page.locator('input').evaluateAll((all) => all.map((i) => parseFloat(getComputedStyle(i).fontSize)));
+  const sizes = await page.locator('input:not([type=radio])').evaluateAll((all) => all.map((i) => parseFloat(getComputedStyle(i).fontSize)));
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await toForm(page);
@@ -196,6 +217,68 @@ test('typing keeps every letter and the focus', async ({ page }) => {
   // The unfinished form survives a reload.
   await page.reload();
   await expect(page.getByLabel('Patient name')).toHaveValue('Sample Person');
+});
+
+test('Back in the browser and the tabs lead where they say', async ({ page }) => {
+  await open(page);
+  await tab(page, 'About').click();
+  await expect(page.getByRole('heading', { name: 'About Rx Builder' })).toBeVisible();
+  await expect(tab(page, 'About')).toHaveAttribute('aria-current', 'page');
+  await tab(page, 'Rx').click();
+  await page.getByRole('button', { name: 'Saved patients' }).click();
+  await expect(page.getByRole('heading', { name: 'Saved patients' })).toBeVisible();
+  await expect(tab(page, 'Rx')).toHaveAttribute('aria-current', 'page');
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Prescription', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'About Rx Builder' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
+});
+
+test('removing can be undone, starting over asks first', async ({ page }) => {
+  await open(page);
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
+  await page.getByRole('button', { name: /^Add / }).first().click();
+  await expect(page.getByRole('status').getByText(/^Added /)).toBeVisible();
+  await toForm(page);
+  await page.getByLabel('Sig 1').fill('1 tablet daily');
+  await page.getByRole('button', { name: 'Remove medicine 1' }).click();
+  await expect(page.getByText('No medicines yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('Sig 1')).toHaveValue('1 tablet daily');
+
+  const ask = page.getByRole('button', { name: 'New prescription' });
+  const question = page.getByRole('alertdialog', { name: 'Start a new prescription?' });
+  await ask.click();
+  await expect(question.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(question).toBeHidden();
+  await expect(page.getByLabel('Sig 1')).toBeVisible();
+  await ask.click();
+  await question.getByRole('button', { name: 'Clear and start new' }).click();
+  await expect(page.getByText('No medicines yet')).toBeVisible();
+});
+
+test('large text, dark appearance and the keyboard all work', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open(page);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 23, 42)');
+  // What a reader who set their browser's text to 200% gets.
+  await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+  await toForm(page);
+  for (const name of ['search', 'rx', 'saved', 'page', 'about']) {
+    await page.goto(`/#${name}`);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name).toBe(true);
+    await shot(page, `6-large-dark-${name}`);
+  }
+  await page.goto('/#rx');
+  await page.getByRole('radio', { name: 'Female' }).focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('radio', { name: 'Female' })).toBeChecked();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Male', exact: true })).toBeChecked();
 });
 
 /** The app with its drug server swapped for one under test control, since WebKit cannot intercept a worker's requests. */
@@ -237,7 +320,7 @@ test('takes a newer drug list and keeps the old one when that fails', async ({ p
   state = 'complete';
   await page.reload();
   await expect(page.getByText('1 drugs, list 2027.1.1.0000')).toBeVisible({ timeout: 15_000 });
-  await page.getByLabel('Search drugs').fill('newbrand');
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('newbrand');
   await expect(page.getByText('1 found')).toBeVisible();
   state = 'down';
   await page.reload();
