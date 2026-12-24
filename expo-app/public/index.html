@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <title>%WEB_TITLE%</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Search Philippine FDA registered drugs and write a prescription, online or offline." />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192x192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Rx Builder" />
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body { overflow: hidden; background: #f1f5f9; }
+      #root { display: flex; height: 100%; flex: 1; }
+      @supports (height: 100dvh) { #root { height: 100dvh; } }
+      :focus-visible { outline: 3px solid #0ea5e9; outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <noscript>Rx Builder needs JavaScript.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
