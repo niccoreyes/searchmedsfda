@@ -156,3 +156,4 @@ the browser not to. That matters more once patients are saved, and this version 
 - Installing to the home screen, and the update button
 - Printing on paper
 - Phones with no connection, and a list update on phones
+- Typing, touch and the signature pad on iOS. On Android they were tried in an emulator

@@ -26,7 +26,7 @@ export function PageScreen({ onBack }: { onBack: () => void }) {
         <View style={styles.actions}>
           <Button title="Back" label="Back to the form" onPress={onBack} />
           <Button title="Print" kind="primary" style={styles.grow} onPress={() => run(printPrescription(form.get()))} />
-          <Button title="Save picture" style={styles.grow} onPress={() => run(savePng(form.get()))} />
+          <Button title="Picture" label="Save picture" style={styles.grow} onPress={() => run(savePng(form.get()))} />
           {canSharePdf && <Button title="PDF" label="Share as PDF" onPress={() => run(sharePdf(form.get()))} />}
         </View>
         <View role="status" aria-live="polite">
