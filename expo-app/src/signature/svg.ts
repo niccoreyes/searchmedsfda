@@ -1,15 +1,16 @@
 import type { InkPoint, Signature } from '../prescription';
+import { penScale } from './ink';
 
 type Strokes = Extract<Signature, { kind: 'strokes' }>;
 
-export const strokePath = (points: InkPoint[]) =>
+const strokePath = (points: InkPoint[]) =>
   // A single point still leaves a dot, because a round-capped line back to its start is drawn.
   `M${(points.length > 1 ? points : [points[0]!, points[0]!]).map(([x, y]) => `${x} ${y}`).join('L')}`;
 
 /** A picture any viewer can show. The times ride along in `data-ms`, so nothing drawn is lost. */
 export function strokesToSvg({ width, height, strokes }: Strokes): string {
   const paths = strokes.map((points) => `<path data-ms="${points.map((p) => p[2]).join(' ')}" d="${strokePath(points)}"/>`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><g fill="none" stroke="#000" stroke-width="${height / 50}" stroke-linecap="round" stroke-linejoin="round">${paths.join('')}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><g fill="none" stroke="#000" stroke-width="${Math.round(penScale(strokes) * 275) / 100}" stroke-linecap="round" stroke-linejoin="round">${paths.join('')}</g></svg>`;
 }
 
 /** Reads back what `strokesToSvg` wrote. Any other drawing gives nothing. */

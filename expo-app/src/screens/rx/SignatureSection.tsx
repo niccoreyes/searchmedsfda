@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { form, useForm } from '../../form';
-import { SignatureSheet } from '../../signature/SignatureSheet';
+import { flushDraft, form, useForm } from '../../form';
+import { keepSignature, SignatureSheet } from '../../signature/SignatureSheet';
 import { SignatureView } from '../../signature/SignatureView';
+import { usePhoto } from '../../signature/usePhoto';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
+import { confirm } from '../../ui/ConfirmSheet';
 import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { radius, space, themed } from '../../ui/tokens';
@@ -15,9 +17,22 @@ export function SignatureSection() {
   const styles = useStyles();
   const signature = useForm((rx) => rx.signature);
   const [signing, setSigning] = useState(false);
-  const remove = () => {
+  const [reading, setReading] = useState(false);
+  const photo = usePhoto();
+
+  const upload = async () => {
+    const source = await photo.choose();
+    if (!source) return;
+    setReading(true);
+    const png = await photo.findInk(source).catch(() => null);
+    setReading(false);
+    if (png) keepSignature({ kind: 'picture', png }, 'Signature uploaded.');
+    else showSnackbar({ text: 'No signature found in that picture. Try a clearer photo on white paper.', tone: 'danger' });
+  };
+  const remove = async () => {
+    if (!(await confirm({ title: 'Remove your saved signature?', confirm: 'Remove signature' }))) return;
     form.update({ signature: null });
-    showSnackbar({ text: 'Signature removed.', action: { title: 'Undo', onPress: () => form.update({ signature }) } });
+    flushDraft();
   };
   return (
     <Section title="Signature">
@@ -25,9 +40,11 @@ export function SignatureSection() {
         {signature ? <SignatureView signature={signature} /> : <Text tone="inkMuted">No signature yet</Text>}
       </View>
       <View style={styles.actions}>
-        <Button title={signature ? 'Sign again' : 'Sign'} icon="pen" onPress={() => setSigning(true)} />
-        {signature && <Button title="Remove" label="Remove signature" icon="trash" kind="danger" onPress={remove} />}
+        <Button title={signature ? 'Sign again' : 'Sign'} icon="pen" disabled={reading} onPress={() => setSigning(true)} />
+        <Button title={reading ? 'Reading photo…' : 'Upload photo'} icon="upload" disabled={reading} onPress={upload} />
+        {signature && <Button title="Remove" label="Remove signature" icon="trash" kind="danger" disabled={reading} onPress={remove} />}
       </View>
+      {photo.host}
       <SignatureSheet visible={signing} onClose={() => setSigning(false)} />
     </Section>
   );

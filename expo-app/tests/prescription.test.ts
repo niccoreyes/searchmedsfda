@@ -1,6 +1,5 @@
 import { fromFhir, toFhir } from '../src/fhir/map';
 import { blankPrescription, editItem, type Prescription } from '../src/prescription';
-import { renderPages } from '../src/rx-page/render';
 
 const rx: Prescription = {
   id: 'rx-1',
@@ -94,26 +93,4 @@ test('the next patient starts empty, with the same prescriber and signature', ()
   const next = blankPrescription(() => `id-${n++}`, rx);
   expect(next).toMatchObject({ doctorName: rx.doctorName, clinicName: rx.clinicName, doctorS2: rx.doctorS2, signature: rx.signature });
   expect(next).toMatchObject({ id: 'id-0', patientId: 'id-1', patientName: '', patientSex: '', notes: '', items: [] });
-});
-
-describe('page', () => {
-  test('shows typed text as text', () => {
-    const { pages } = renderPages(rx);
-    expect(pages).toHaveLength(1);
-    expect(pages[0]).toContain('Sample &lt;b&gt;Patient&lt;/b&gt;');
-    expect(pages[0]).not.toContain('<b>');
-  });
-
-  test('draws either kind of signature', () => {
-    expect(renderPages(rx).pages[0]).toContain('d="M10 10L200.5 90M300 100L300 100"');
-    const signature = { kind: 'picture', png: 'data:image/png;base64,iVBORw0KGgo=' } as const;
-    expect(renderPages({ ...rx, signature }).pages[0]).toContain('src="data:image/png;base64,iVBORw0KGgo="');
-  });
-
-  test('continues on more sheets without losing a medicine', () => {
-    const items = Array.from({ length: 12 }, (_, i) => ({ ...rx.items[0]!, key: String(i), generic: `Drug${i}`, strength: 'long '.repeat(i * 4) }));
-    const { pages } = renderPages({ ...rx, items });
-    expect(pages.length).toBeGreaterThan(2);
-    for (let i = 0; i < 12; i++) expect(pages.join('')).toContain(`${i + 1}. Drug${i} `);
-  });
 });

@@ -36,6 +36,7 @@ const test = base.extend<{ watched: void }>({
 });
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 840;
+const localToday = (page: Page) => page.evaluate(() => new Date().toLocaleDateString('en-CA'));
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-${name}.png` });
 
@@ -79,16 +80,16 @@ async function fill(page: Page) {
 async function sign(page: Page) {
   await page.getByRole('button', { name: 'Sign', exact: true }).click();
   const panel = page.getByRole('dialog', { name: 'Sign' });
-  await expect(panel.getByRole('button', { name: 'Use' })).toBeDisabled();
-  const box = (await panel.getByRole('img', { name: 'Signature pad, empty' }).boundingBox())!;
+  await expect(panel.getByRole('button', { name: 'Use signature' })).toBeDisabled();
+  const box = (await panel.getByRole('img', { name: 'Signature area, empty' }).boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.6);
   await page.mouse.down();
   for (let i = 1; i <= 40; i++) {
     await page.mouse.move(box.x + box.width * (0.2 + i * 0.014), box.y + box.height * (0.55 + 0.3 * Math.sin(i / 2.5)));
   }
   await page.mouse.up();
-  await expect(panel.getByRole('img', { name: 'Signature pad, signed' })).toBeVisible();
-  await panel.getByRole('button', { name: 'Use' }).click();
+  await expect(panel.getByRole('img', { name: 'Signature area, signed' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Use signature' }).click();
   await expect(panel).toBeHidden();
   await expect(page.getByRole('img', { name: 'Your signature' })).toBeVisible();
 }
@@ -104,19 +105,19 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await expect(page.getByText('Saved on this device.')).toBeVisible();
 
   await page.getByRole('button', { name: 'View page' }).click();
-  await expect(page.locator('iframe').contentFrame().getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
-  const frame = (await page.locator('iframe').boundingBox())!;
+  await expect(page.getByRole('main').getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
+  const frame = (await page.getByRole('group', { name: 'Prescription page' }).boundingBox())!;
   expect(frame.height / frame.width).toBeCloseTo(1999 / 1545, 2);
   await shot(page, '3-page');
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save picture' }).click();
   const picture = await download;
-  expect(picture.suggestedFilename().normalize()).toBe('rx-Maria_Santos_Patiño-2030-01-31.png');
+  expect(picture.suggestedFilename().normalize()).toBe(`rx-Maria_Santos_Patiño-${await localToday(page)}.png`);
   const path = `e2e/screenshots/${test.info().project.name}-4-export.png`;
   await picture.saveAs(path);
   const png = readFileSync(path);
-  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1545, 1999]);
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([3090, 3998]);
 
   await page.evaluate(() => { window.print = () => { (window as { printed?: boolean }).printed = true; }; });
   await page.getByRole('button', { name: 'Print' }).click();
@@ -132,7 +133,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
 
   await page.reload();
   // Opening the app again starts from today, and the prescriber is one line.
-  const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
+  const today = await localToday(page);
   await tab(page, 'Rx').click();
   await toSaved(page);
   await expect(page.getByText('Maria Santos Patiño')).toBeVisible();
@@ -162,7 +163,7 @@ test('works after a reload with the server gone', async ({ page, context }) => {
   await toSaved(page);
   await page.getByRole('button', { name: 'Open Maria Santos Patiño' }).click();
   await page.getByRole('button', { name: 'View page' }).click();
-  await expect(page.locator('iframe').contentFrame().getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText('JUAN DELA CRUZ, MD', { exact: true })).toBeVisible();
   await shot(page, '5-offline');
 });
 
@@ -181,7 +182,7 @@ test('measurement hooks', async ({ page }) => {
   }, QUERIES);
   expect(outcome.marks.map((m) => m.length)).toEqual([1, 1]);
   expect(outcome.added).toBe(2);
-  expect(outcome.png).toMatchObject({ width: 1545, height: 1999 });
+  expect(outcome.png).toMatchObject({ width: 3090, height: 3998 });
   expect(outcome.searches.zzzz).toMatchObject({ total: 0, first: [] });
   expect(outcome.searches.para!.first).toHaveLength(50);
   console.log(test.info().project.name, JSON.stringify({

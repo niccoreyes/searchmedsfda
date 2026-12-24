@@ -1,34 +1,52 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { form } from '../form';
-import type { InkPoint } from '../prescription';
+import { flushDraft, form } from '../form';
 import { Button } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
+import { showSnackbar } from '../ui/Snackbar';
 import { Text } from '../ui/Text';
 import { space } from '../ui/tokens';
-import { PAD } from './ink';
+import { fitDrawing, isTooSmall, type Drawing } from './ink';
 import { SignaturePad } from './SignaturePad';
 
-/** The only place where a signature can be drawn. Nothing changes until Use is pressed. */
-export function SignatureSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const [strokes, setStrokes] = useState<InkPoint[][]>([]);
-  const close = () => {
-    setStrokes([]);
-    onClose();
+/** Keeps a new signature at once, so that closing the app cannot lose it. */
+export function keepSignature(signature: Parameters<typeof form.update>[0]['signature'] & {}, message: string) {
+  form.update({ signature });
+  flushDraft();
+  showSnackbar({ text: message, tone: 'success' });
+}
+
+/** The only place where a signature can be drawn. Nothing changes until Use signature is pressed. */
+export const SignatureSheet = ({ visible, onClose }: { visible: boolean; onClose: () => void }) =>
+  visible ? <Signing onClose={onClose} /> : null;
+
+function Signing({ onClose }: { onClose: () => void }) {
+  const [drawing, setDrawing] = useState<Drawing>();
+  const [tooSmall, setTooSmall] = useState(false);
+  const strokes = drawing?.strokes ?? [];
+  const setStrokes = (next: Drawing['strokes']) => {
+    setTooSmall(false);
+    setDrawing((now) => now && { ...now, strokes: next });
   };
   const use = () => {
-    form.update({ signature: { kind: 'strokes', ...PAD, strokes } });
-    close();
+    if (!drawing || isTooSmall(strokes)) return setTooSmall(true);
+    keepSignature({ kind: 'strokes', ...drawing }, 'Signature saved.');
+    onClose();
   };
   return (
-    <Sheet full visible={visible} title="Sign" onClose={close} done={{ title: 'Use', onPress: use, disabled: !strokes.length }}>
-      <Text variant="small" tone="inkMuted">
-        Draw with a finger, pen or mouse.
-      </Text>
-      <SignaturePad strokes={strokes} onStroke={(stroke) => setStrokes((all) => [...all, stroke])} />
-      <View style={{ flexDirection: 'row', gap: space.s }}>
-        <Button title="Undo" label="Undo last stroke" disabled={!strokes.length} onPress={() => setStrokes((all) => all.slice(0, -1))} />
+    <Sheet full visible title="Sign" onClose={onClose} done={{ title: 'Use signature', onPress: use, disabled: !strokes.length }}>
+      <SignaturePad
+        strokes={strokes}
+        onStart={() => setTooSmall(false)}
+        onStroke={(stroke) => setStrokes([...strokes, stroke])}
+        onSize={(size) => setDrawing((now) => (now ? fitDrawing(now, size) : { ...size, strokes: [] }))}
+      />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
+        <Text variant="small" role="status" tone={tooSmall ? 'danger' : 'inkMuted'} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 140 }}>
+          {tooSmall ? 'That is too small to be a signature. Please sign again.' : 'Use your finger, a stylus or a mouse.'}
+        </Text>
+        <Button title="Undo" label="Undo last stroke" disabled={!strokes.length} onPress={() => setStrokes(strokes.slice(0, -1))} />
         <Button title="Clear" disabled={!strokes.length} onPress={() => setStrokes([])} />
       </View>
     </Sheet>
