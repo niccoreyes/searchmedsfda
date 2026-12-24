@@ -1,22 +1,35 @@
-import { useMemo, useState } from 'react';
-import { unstable_createElement, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { View } from 'react-native';
 
-import type { Prescription } from '../prescription';
-import { PAGE_HEIGHT, PAGE_WIDTH, renderDocument, renderPages } from './render';
+import { PAGE_CSS, pageSvg } from './draw';
+import { loadPages } from './loadPages';
+import { PAGE } from './page';
+import type { PreviewProps } from './Preview.types';
+import { preparePrint } from './printSheets';
 
-export function Preview({ rx }: { rx: Prescription }) {
-  const [width, setWidth] = useState(0);
-  const html = useMemo(() => renderDocument(rx), [rx]);
-  const height = PAGE_HEIGHT * useMemo(() => renderPages(rx).pages.length, [rx]);
-  const scale = width / PAGE_WIDTH;
+export function Preview({ rx, onProblem }: PreviewProps) {
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let current = true;
+    let undoPrint: (() => void) | undefined;
+    loadPages(rx)
+      .then((finished) => {
+        if (!current) return;
+        place.current!.replaceChildren(...finished.pages.map((page) => pageSvg(page, finished.ink)));
+        // The browser's own Print command then prints the prescription too.
+        undoPrint = preparePrint(finished);
+        onProblem();
+      })
+      .catch((error: Error) => current && onProblem(error.message));
+    return () => {
+      current = false;
+      undoPrint?.();
+    };
+  }, [rx, onProblem]);
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: height * scale, overflow: 'hidden' }}>
-      {unstable_createElement('iframe', {
-        title: 'Prescription page',
-        srcDoc: html,
-        sandbox: '',
-        style: { flexShrink: 0, border: 0, width: PAGE_WIDTH, height, transform: `scale(${scale})`, transformOrigin: '0 0' },
-      })}
+    <View>
+      <style>{PAGE_CSS}</style>
+      <div ref={place} style={{ aspectRatio: `${PAGE.width} / ${PAGE.height}`, minHeight: 'min-content' }} />
     </View>
   );
 }

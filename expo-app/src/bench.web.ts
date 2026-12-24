@@ -58,9 +58,10 @@ const bench = {
   },
   countPatients: () => store.countPatients(),
   async exportPng() {
-    const { renderPngs } = await import('./rx-page/output.web');
-    const { ms, value } = await timed(() => renderPngs(form.get()));
-    return { ms, width: value[0]!.width, height: value[0]!.height };
+    const { makePictures } = await import('./rx-page/output.web');
+    const { ms, value } = await timed(() => makePictures(form.get()));
+    const { width, height } = await createImageBitmap(value[0]!);
+    return { ms, width, height };
   },
 };
 

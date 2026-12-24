@@ -40,9 +40,9 @@ yarn-error.*
 /ios
 /android
 
-# built from ../Combined_All_CPR.csv and node_modules by `npm run data`
+# built by `npm run data`
 /assets/data
-/src/rx-page/font.generated.ts
+/src/rx-page/phone.generated.ts
 
 # browser test output
 /test-results

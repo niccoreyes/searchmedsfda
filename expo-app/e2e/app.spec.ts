@@ -113,7 +113,7 @@ test('About says what the app does, where the list comes from and which version 
   await tab(page, 'About').click();
   await expect(page.getByText('65,475 drugs from the FDA Philippines drug products database, list 2026.12.10.0810 of 10 December 2026.')).toBeVisible();
   await expect(page.getByText(`Version ${version}. Developed by Thomas Reyes.`)).toBeVisible();
-  await expect(page.getByText(/not encrypted/)).toBeVisible();
+  await expect(page.getByText(/Saved patients are encrypted/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'FDA Philippines verification portal' })).toHaveAttribute('href', 'https://verification.fda.gov.ph/');
   await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('target', '_blank');
   await shot(page, 'about');

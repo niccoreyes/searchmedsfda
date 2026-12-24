@@ -1,8 +1,10 @@
-/** Packs ../Combined_All_CPR.csv into the drug list asset the app ships with. */
+/** Packs ../Combined_All_CPR.csv into the drug list asset the app ships with, and the page script for phones. */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+
+import { build } from 'esbuild';
 
 import { drugsFromCsv } from '../src/drugs/csv.ts';
 import { encodePack } from '../src/drugs/pack.ts';
@@ -29,11 +31,15 @@ console.log(
   `${drugs.length} drugs, version ${shipped.version}: ${text.length} characters, ${compressed.length} bytes gzipped`,
 );
 
-// The prescription page must carry its own font: printed and exported pages cannot load files.
-const font = readFileSync(
-  join(root, 'node_modules/@fontsource/roboto-condensed/files/roboto-condensed-latin-900-normal.woff2'),
-);
-writeFileSync(
-  join(root, 'src/rx-page/font.generated.ts'),
-  `/** Roboto Condensed Black, SIL Open Font License 1.1. */\nexport const CONDENSED_FONT = 'data:font/woff2;base64,${font.toString('base64')}';\n`,
-);
+// The part of the prescription page that runs inside the web view on phones, as one piece of text.
+const packed = await build({
+  entryPoints: [join(root, 'src/rx-page/phone.ts')],
+  bundle: true,
+  minify: true,
+  write: false,
+  target: ['chrome97', 'safari15.4'],
+});
+// "</script" would end the script it is placed in.
+const script = packed.outputFiles[0]!.text.replaceAll('</script', '<\\/script');
+writeFileSync(join(root, 'src/rx-page/phone.generated.ts'), `export const PHONE_SCRIPT = ${JSON.stringify(script)};\n`);
+console.log(`Page script for phones: ${script.length} characters`);
