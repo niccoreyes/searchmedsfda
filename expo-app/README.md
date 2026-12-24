@@ -20,8 +20,14 @@ outside it, because the build reads `../Combined_All_CPR.csv`.
 
 ## Where things are
 
+- `src/App.tsx`, `src/shell` – the header, tabs and which screens show at which width.
+- `src/screens` – one folder per screen, one file per part of it.
+- `src/ui` – colours, sizes and components. `DESIGN.md` says when to use which.
+- `src/prescription.ts`, `src/form.ts`, `src/rxDate.ts` – what a prescription holds, the one being written, and which date it gets.
+- `src/signature` – drawing and showing a signature.
+- `src/legacy` – reads the draft of today's app without changing it.
 - `src/drugs` – the drug list: packing, search, and the check for a newer list. In browsers it runs in `worker.ts`.
-- `src/fhir` – prescription to FHIR R4 `Patient` and `MedicationRequest`, and back.
+- `src/fhir` – prescription to FHIR R4 `Patient` and `MedicationRequest`, and back. The prescriber and clinic are contained in the request.
 - `src/store` – the only code that saves patients. Replace one file to change how.
 - `src/rx-page` – the printed page. Replace `render.ts` to change its look.
 - Files ending in `.web.ts` are used in browsers; the file without it is used on phones.

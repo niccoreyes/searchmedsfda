@@ -11,19 +11,19 @@
 
 ## Worse than today
 
-1. **The website's own code is about four times larger.** The first screen needs 126 KB compressed
+1. **The website's own code is about four times larger.** The first screen needs 130 KB compressed
    (Brotli), against 31 KB today, plus 15 KB for today's picture library. React Native for Web and React are
    most of it, and that part does not shrink as features are left out.
 2. **Search has no filters.** Veterinary products and devices appear among medicines, which today
    hides unless asked. "para" lists teriparatide and devices near the top.
 3. **You cannot add a medicine that is not in the list, or correct a name, strength or form.**
-4. **Clinic name, S2 number and notes have no fields**, so they are missing from the page.
+4. **Notes have no field, and clinic name and S2 number are not on the page yet.** They are kept with the prescription.
 5. **Search looks only at generic and brand names.** Today it also looks at manufacturer, category,
    classification, form and strength. "losartan 50" matches only when "50" is in a name.
 6. **On the website, lists scroll inside a pane.** A phone browser's address bar does not shrink away,
    and find-in-page misses results that are not on screen, because only nearby rows exist.
 7. **A signature can only be drawn.** Without upload, someone who cannot use a pointer cannot sign.
-   Today they can upload one.
+   Today they can upload one. A picture can already be kept, printed and mapped to FHIR; the button is missing.
 8. **Only the first 50 results can be reached.** There are no further pages.
 9. **It needs a build step and 27 pinned packages (10 of them only for building and testing).** Today's files can be edited and served as
    they are. Expo releases have to be followed to keep phone builds working.
@@ -46,16 +46,16 @@
 | --- | --- | --- |
 | Words in any order, any capitals | Works | Generic and brand only; same results as a plain scan of the whole list |
 | Search in 7 columns | Straightforward | The other columns are already in the list file. Searching more text costs some speed and memory |
-| Choose which column to search | Straightforward | A menu; React Native has no built-in one, so a [picker package](https://docs.expo.dev/versions/latest/sdk/picker/) or a row of buttons |
-| Highlight the matching words | Straightforward | Nested [`Text`](https://reactnative.dev/docs/text#nested-text) |
+| Choose which column to search | Straightforward | `Select` in `src/ui` is ready for it |
+| Highlight the matching words | Works | |
 | Lock to Rx only, OTC only, or generic only | Straightforward | The columns are in the list |
 | Hide veterinary, supplements and devices, with switches | Straightforward | Do this before anyone uses the app. Copy today's rules exactly |
-| Clear search, clear filters | Partly works | iOS shows a clear button; the website and Android do not |
+| Clear search, clear filters | Partly works | Search can be cleared. There are no filters yet |
 | Pages, and 25/50/100/200 per page | Straightforward | [`FlatList`](https://reactnative.dev/docs/flatlist) can load more on scrolling |
 | Total number of matches | Works | |
 | Cards view | Works | |
 | Table view, sorted by any column | Hard | There is no table in React Native. On the website, real `<table>` markup is needed for screen readers and for copying rows; phones need a different design |
-| Rx, OTC and household remedy labels | Straightforward | |
+| Rx, OTC and household remedy labels | Works | |
 | Expired and expiring-soon colours | Straightforward | The date is shown, without a warning |
 | Tap anywhere on a card to add it | Lost by choice | The Add button is the only target, so text can be selected |
 | Quick-add box beside the form, Enter adds the first match | Straightforward | On wide screens search sits beside the form; on phones it is another tab |
@@ -78,21 +78,21 @@
 
 | Today | Here | Notes |
 | --- | --- | --- |
-| Patient name, age, sex, address, date | Works | Date picker on the website. **Phones: typed as text**; [a picker package](https://docs.expo.dev/versions/latest/sdk/date-time-picker/) fixes it |
+| Patient name, age, sex, address, date | Works | The system's date picker everywhere. Starts from the present day whenever the app is opened, resumed or a prescription is loaded |
 | Doctor name, licence, PTR, clinic address | Works | Adds specialty, email and phone |
-| Clinic name, S2 number, notes | Straightforward | Fields, FHIR mapping and a place on the page |
+| Clinic name, S2 number, notes | Partly works | Kept, and mapped to FHIR. Missing: the notes field, and a place on the page |
 | Drop the bracketed part of a generic name and brand "None" | Works | |
 | Quantity and sig | Works | |
-| Edit name, brand, strength, form | Straightforward | |
-| Add a blank or custom medicine | Straightforward | FHIR allows a medicine with text and no code |
+| Edit name, brand, strength, form | Straightforward | The model allows it; the fields are missing |
+| Add a blank or custom medicine | Straightforward | The model and the FHIR mapping allow it; the button is missing |
 | Number, move up and down, duplicate, remove | Works | |
-| Clear all, with a question first | Partly works | "New" clears patient and medicines, keeps the doctor, and does **not** ask first |
+| Clear all, with a question first | Partly works | "New" asks, then clears patient and medicines and keeps the prescriber. There is no way to clear only the medicines |
 | Count on the tab | Works | |
 | Live text preview | Lost by choice | "View page" shows the real page |
 | Draw a signature, clear it, remember it | Works | Kept as lines, so it prints sharply |
-| Upload a signature picture | Straightforward | [`expo-image-picker`](https://docs.expo.dev/versions/latest/sdk/imagepicker/). The page and FHIR mapping accept only lines now, so both need a second kind |
+| Upload a signature picture | Straightforward | [`expo-image-picker`](https://docs.expo.dev/versions/latest/sdk/imagepicker/). The page and FHIR mapping already accept one |
 | Save draft and load draft | Replaced | The form is kept by itself; "Save" adds the patient to Saved |
-| Pop-up messages | Replaced | A status line that screen readers announce |
+| Pop-up messages | Works | Screen readers announce them. Removing a medicine or signature can be undone |
 
 ## Getting it out
 
@@ -125,8 +125,8 @@ Nothing is imported yet.
 
 | Stored today | What to do |
 | --- | --- |
-| `localStorage` `rxBuilderSave_v2`: the draft | Read once at first start. Most fields match. `clinic`, `s2` and `rxNotes` have nowhere to go until those fields exist, so add them first. `rxDate` is already `YYYY-MM-DD`; sex must be matched to `male` or `female` |
-| `localStorage` `rxSignatureData`, and `signature` in the draft: a PNG | Needs picture signatures first (see above). A drawing cannot be turned back into lines |
+| `localStorage` `rxBuilderSave_v2`: the draft | `readWebDraft` in `src/legacy` turns it into a prescription and is tested. Not used yet: call it once at first start |
+| `localStorage` `rxSignatureData`, and `signature` in the draft: a PNG | Read by the same function, as a picture. A drawing cannot be turned back into lines |
 | IndexedDB `rxBuilderDB`: the drug list | Do not import. Delete it after the first successful start, to free the space |
 | A CSV the user loaded, in the same database | It would be replaced by the shipped list. Say so on screen |
 | Caches named `rx-builder-*` | Already removed by the new `sw.js`, which replaces the old one at the same address |
