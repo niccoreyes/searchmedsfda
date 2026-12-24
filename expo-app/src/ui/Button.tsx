@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon } from './Icon';
@@ -13,6 +13,8 @@ interface BaseProps {
   kind?: Kind;
   disabled?: boolean;
   expanded?: boolean;
+  /** To move the focus here. */
+  ref?: Ref<ComponentRef<typeof View>>;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -47,13 +49,14 @@ export function IconButton({ label, icon, kind = 'secondary', plain, style, ...p
   );
 }
 
-function Base({ label, kind = 'secondary', disabled = false, expanded, onPress, style, children }: BaseProps & { label: string; children: ReactNode }) {
+function Base({ label, kind = 'secondary', disabled = false, expanded, ref, onPress, style, children }: BaseProps & { label: string; children: ReactNode }) {
   const styles = useStyles();
   const tone = useTone(kind);
   return (
     // The outer view keeps the ripple inside the rounded corners on Android.
     <View style={[styles.clip, style]}>
       <Pressable
+        ref={ref}
         role="button"
         aria-label={label}
         aria-expanded={expanded}

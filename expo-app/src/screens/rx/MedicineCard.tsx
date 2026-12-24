@@ -1,30 +1,70 @@
-import { memo } from 'react';
+import { memo, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
 import { form } from '../../form';
 import type { PrescriptionItem } from '../../prescription';
 import { Button, IconButton } from '../../ui/Button';
-import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
-import { TextField } from '../../ui/TextField';
+import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed } from '../../ui/tokens';
+
+export type CardFocus = 'card' | 'up' | 'down' | 'generic';
 
 interface MedicineCardProps {
   item: PrescriptionItem;
   index: number;
   count: number;
+  /** Set on the one card that should take the focus. */
+  focusOn: CardFocus | undefined;
+  onMove: (key: string, by: -1 | 1) => void;
+  onDuplicate: (key: string) => void;
+  onRemove: (key: string) => void;
+  onFocused: () => void;
 }
 
-export const MedicineCard = memo(function MedicineCard({ item, index, count }: MedicineCardProps) {
+/** What the medicine is, in the order the fields follow each other. */
+const WORDING = [
+  ['generic', 'Generic name'],
+  ['brand', 'Brand name'],
+  ['strength', 'Strength'],
+  ['form', 'Form'],
+] as const;
+
+type FieldName = (typeof WORDING)[number][0] | 'quantity' | 'sig';
+
+export const MedicineCard = memo(function MedicineCard({ item, index, count, focusOn, onMove, onDuplicate, onRemove, onFocused }: MedicineCardProps) {
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
   const number = index + 1;
-  const remove = () => {
-    const undo = form.removeItem(item.key);
-    showSnackbar({ text: `Removed ${item.generic || item.brand}.`, action: { title: 'Undo', onPress: undo } });
-  };
+  // Open for a medicine typed by hand; after that only the doctor opens and closes it.
+  const [editing, setEditing] = useState(() => !item.generic && !item.brand);
+  const card = useRef<ComponentRef<typeof View>>(null);
+  const up = useRef<ComponentRef<typeof View>>(null);
+  const down = useRef<ComponentRef<typeof View>>(null);
+  const fields = useRef<Partial<Record<FieldName, TextFieldRef | null>>>({});
+
+  useLayoutEffect(() => {
+    if (!focusOn) return;
+    const target = { card: card.current, up: up.current, down: down.current, generic: fields.current.generic }[focusOn];
+    target?.focus();
+    onFocused();
+  }, [focusOn, index, onFocused]);
+
+  const field = (name: FieldName, next?: FieldName) => ({
+    id: `${name}-${item.key}`,
+    ref: (input: TextFieldRef | null) => {
+      fields.current[name] = input;
+    },
+    value: item[name],
+    onChangeText: (text: string) => form.updateItem(item.key, { [name]: text }),
+    autoComplete: 'off' as const,
+    enterKeyHint: next ? ('next' as const) : ('done' as const),
+    submitBehavior: next ? ('submit' as const) : ('blurAndSubmit' as const),
+    onSubmitEditing: () => next && fields.current[next]?.focus(),
+  });
+
   return (
-    <View role="group" aria-label={`Medicine ${number}`} style={styles.card}>
+    <View ref={card} tabIndex={-1} role="group" aria-label={`Medicine ${number}`} style={styles.card}>
       <View style={styles.head}>
         <View style={styles.number}>
           <Text variant="label" tone="onPrimary" maxFontSizeMultiplier={1.3}>
@@ -32,41 +72,49 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count }: M
           </Text>
         </View>
         <View style={styles.name}>
-          <Text variant="strong" selectable>
+          <Text variant="strong" tone={item.generic || item.brand ? 'ink' : 'inkMuted'} selectable>
             {item.generic}
-            {item.brand ? ` (${item.brand})` : ''}
+            {item.brand ? ` (${item.brand})` : item.generic ? '' : 'New medicine'}
           </Text>
           <Text variant="small" tone="inkMuted" selectable>
             {[item.strength, item.form].filter(Boolean).join(' · ')}
           </Text>
         </View>
+        <Button title={editing ? 'Close' : 'Edit'} label={`${editing ? 'Close' : 'Edit'} name and strength of medicine ${number}`} expanded={editing} onPress={() => setEditing(!editing)} />
       </View>
+      {editing && (
+        <View style={styles.fields}>
+          {WORDING.map(([name, label], at) => (
+            <TextField
+              key={name}
+              label={`${label} ${number}`}
+              box={{ flexGrow: 1, flexShrink: 1, flexBasis: (at < 2 ? 220 : 120) * fontScale }}
+              autoCapitalize={name === 'strength' ? 'none' : 'sentences'}
+              autoCorrect={false}
+              {...field(name, WORDING[at + 1]?.[0] ?? 'quantity')}
+            />
+          ))}
+        </View>
+      )}
+      {form.wasReworded(item.key) && !item.reg && (
+        <Text variant="small" tone="inkMuted" role="status">
+          Wording changed, so the registration number and drug code were removed.
+        </Text>
+      )}
       <View style={styles.fields}>
+        <TextField label={`Quantity ${number}`} box={{ width: 112 * fontScale }} {...field('quantity', 'sig')} />
         <TextField
-          id={`quantity-${item.key}`}
-          label={`Quantity ${number}`}
-          box={{ width: 104 * fontScale }}
-          autoComplete="off"
-          enterKeyHint="next"
-          value={item.quantity}
-          onChangeText={(quantity) => form.updateItem(item.key, { quantity })}
-        />
-        <TextField
-          id={`sig-${item.key}`}
           label={`Sig ${number}`}
           box={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 * fontScale }}
           placeholder="1 tablet twice a day"
-          autoComplete="off"
-          enterKeyHint="done"
-          value={item.sig}
-          onChangeText={(sig) => form.updateItem(item.key, { sig })}
+          {...field('sig')}
         />
       </View>
       <View style={styles.actions}>
-        <IconButton icon="arrow-up" label={`Move medicine ${number} up`} disabled={index === 0} onPress={() => form.moveItem(item.key, -1)} />
-        <IconButton icon="arrow-down" label={`Move medicine ${number} down`} disabled={index === count - 1} onPress={() => form.moveItem(item.key, 1)} />
-        <IconButton icon="copy" label={`Duplicate medicine ${number}`} onPress={() => form.duplicateItem(item.key)} />
-        <Button title="Remove" label={`Remove medicine ${number}`} icon="trash" kind="danger" onPress={remove} />
+        <IconButton ref={up} icon="arrow-up" label={`Move medicine ${number} up`} disabled={index === 0} onPress={() => onMove(item.key, -1)} />
+        <IconButton ref={down} icon="arrow-down" label={`Move medicine ${number} down`} disabled={index === count - 1} onPress={() => onMove(item.key, 1)} />
+        <IconButton icon="copy" label={`Duplicate medicine ${number}`} onPress={() => onDuplicate(item.key)} />
+        <Button title="Remove" label={`Remove medicine ${number}`} icon="trash" kind="danger" onPress={() => onRemove(item.key)} />
       </View>
     </View>
   );
@@ -74,7 +122,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count }: M
 
 const useStyles = themed((c) => ({
   card: { gap: space.m, padding: space.m, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.page },
-  head: { flexDirection: 'row', gap: space.m },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.m },
   number: { minWidth: 28, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: c.primary },
   name: { flex: 1, minWidth: 0 },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },

@@ -38,7 +38,7 @@ export function PrescriberSection() {
       <Section title="Prescriber" action={editing && name && licence ? <Button title="Done" label="Done with prescriber" onPress={() => setEditing(false)} /> : null}>
         <View style={row}>
           <FormField name="doctorName" next="doctorSpecialty" label="Prescriber name" placeholder="Juan Dela Cruz, MD" autoComplete="name" autoCapitalize="words" box={wide} />
-          <FormField name="doctorSpecialty" next="clinicName" label="Specialty" placeholder="Family Medicine" autoCapitalize="words" box={wide} />
+          <FormField name="doctorSpecialty" next="clinicName" label="Specialty" placeholder="Family Medicine" autoComplete="organization-title" autoCapitalize="words" box={wide} />
           <FormField name="clinicName" next="clinicAddress" label="Clinic name" autoComplete="organization" autoCapitalize="words" box={wide} />
           <FormField name="clinicAddress" next="doctorEmail" label="Clinic address" autoComplete="street-address" autoCapitalize="words" box={wide} />
           <FormField name="doctorEmail" next="doctorPhone" label="Email" autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect={false} box={wide} />
@@ -47,7 +47,7 @@ export function PrescriberSection() {
         <View style={row}>
           <FormField name="doctorLicence" next="doctorPtr" label="PRC number" autoComplete="off" inputMode="numeric" box={narrow} />
           <FormField name="doctorPtr" next="doctorS2" label="PTR number" autoComplete="off" inputMode="numeric" box={narrow} />
-          <FormField name="doctorS2" label="S2 number" placeholder="If needed" autoComplete="off" autoCapitalize="characters" box={narrow} />
+          <FormField name="doctorS2" next="patientName" label="S2 number" placeholder="If needed" autoComplete="off" autoCapitalize="characters" box={narrow} />
         </View>
       </Section>
     </View>
