@@ -25,16 +25,41 @@
 
   // ==================== Fonts ====================
 
+  const fontFiles = new Map(); // url -> promise of the file, shared by screen and PNG
   let fontsPromise = null;
   let fontCssPromise = null;
 
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /** Download a font once, retrying because mobile connections drop requests. */
+  function fontFile(url) {
+    if (!fontFiles.has(url)) {
+      const download = async () => {
+        for (let attempt = 0; ; attempt += 1) {
+          try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`Font not available: ${url}`);
+            return await response.blob();
+          } catch (error) {
+            if (attempt >= 3) throw error;
+            await wait(250 * 2 ** attempt);
+          }
+        }
+      };
+      fontFiles.set(url, download().catch((error) => {
+        fontFiles.delete(url); // the next export starts afresh
+        throw error;
+      }));
+    }
+    return fontFiles.get(url);
+  }
+
   function loadFonts() {
     if (!fontsPromise) {
-      fontsPromise = Promise.all(window.RX_FONT_FACES.map(([family, weight, url, unicodeRange]) => {
-        const face = new FontFace(family, `url(${url})`, { weight, unicodeRange });
-        document.fonts.add(face);
-        return face.load();
-      })).catch((error) => {
+      fontsPromise = Promise.all(window.RX_FONT_FACES.map(async ([family, weight, url, unicodeRange]) => {
+        const data = await (await fontFile(url)).arrayBuffer();
+        return new FontFace(family, data, { weight, unicodeRange }).load();
+      })).then((faces) => faces.forEach((face) => document.fonts.add(face))).catch((error) => {
         fontsPromise = null;
         throw error;
       });
@@ -55,9 +80,7 @@
   function fontEmbedCss() {
     if (!fontCssPromise) {
       fontCssPromise = Promise.all(window.RX_FONT_FACES.map(async ([family, weight, url, range]) => {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`Font not available: ${url}`);
-        const data = await readAsDataURL(await response.blob());
+        const data = await readAsDataURL(await fontFile(url));
         return `@font-face{font-family:"${family}";font-weight:${weight};unicode-range:${range};src:url(${data}) format("woff2");}`;
       })).then((rules) => rules.join('\n')).catch((error) => {
         fontCssPromise = null;
@@ -299,7 +322,7 @@
       // Long names and addresses use two lines above the rule, so they stay readable.
       const size = Math.min(...halves.map((half) => fitSize(half, FONT.body, 30, width)));
       halves.forEach((half, index) => {
-        addText(page, half, { ...options, baseline: baseline + shift - 13 + index * 32, size });
+        addText(page, half, { ...options, baseline: baseline + shift - 22 + index * 29, size });
       });
     };
     const sex = { male: 'M', female: 'F' }[data.sex.toLowerCase()] || data.sex;

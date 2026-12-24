@@ -316,6 +316,40 @@ test('long header and patient values shrink onto one line', async ({ page }) => 
   }
 });
 
+test('a long patient address stays readable on two lines', async ({ page }) => {
+  await openPrescription(page);
+  const address = 'Unit 1203 Sample Tower, 45 Halimbawa Street, Barangay Sampaguita, Quezon City, Metro Manila 1100';
+  await page.locator('#ptAddr').fill(address);
+  await addMedicine(page, { generic: 'Paracetamol' });
+  await drawSignature(page);
+  await exportImages(page);
+  const lines = await page.locator('#rxPrint .pg-text').evaluateAll((els: any[]) => els
+    .map((el) => ({ text: el.textContent, size: parseFloat(el.style.fontSize), bottom: el.offsetTop + el.offsetHeight }))
+    .filter((line) => /Unit 1203|Metro Manila/.test(line.text)));
+  expect(lines.map((line) => line.text).join(' ')).toBe(address);
+  expect(lines).toHaveLength(2);
+  for (const line of lines) {
+    expect(line.size).toBeGreaterThanOrEqual(24);
+    expect(line.bottom).toBeLessThanOrEqual(495);
+  }
+});
+
+test('dropped font downloads are retried', async ({ page }) => {
+  const failed = new Set<string>();
+  await page.route('**/fonts/*.woff2', (route) => {
+    const url = route.request().url();
+    if (failed.has(url)) return route.continue();
+    failed.add(url);
+    return route.abort('connectionreset');
+  });
+  await openPrescription(page);
+  await addMedicine(page, { generic: 'Paracetamol' });
+  await drawSignature(page);
+  const [image] = await exportImages(page);
+  expect(failed.size).toBeGreaterThan(5);
+  expect((await inspectPng(page, image.data)).dark).toBeGreaterThan(300);
+});
+
 test('new prescriber fields are saved in drafts, old drafts still load, dates do not shift', async ({ page }) => {
   await openPrescription(page, {
     meta: { ptName: 'Old Draft', rxDate: '2026-01-01', ptSex: 'Female', ptAge: '34', docName: 'Sample Doctor' },
@@ -323,6 +357,7 @@ test('new prescriber fields are saved in drafts, old drafts still load, dates do
     signature: '',
   });
   await page.locator('#loadLocal').click();
+  await page.locator('#rxDate').fill('2026-01-01');
   await addMedicine(page, { generic: 'Paracetamol' });
   await drawSignature(page);
   await exportImages(page);
@@ -394,4 +429,44 @@ test('export still works offline after one visit', async ({ page, context, brows
   await drawSignature(page);
   const [file] = await exportImages(page);
   expect((await inspectPng(page, file.data)).dark).toBeGreaterThan(300);
+});
+
+test.describe('prescription date', () => {
+  test.use({ timezoneId: 'Asia/Manila' });
+
+  test('uses the local date, before 8 AM in Manila', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-24T22:30:00Z') }); // 6:30 AM on Dec 25
+    await openPrescription(page);
+    await expect(page.locator('#rxDate')).toHaveValue('2026-12-25');
+  });
+
+  test('loading a draft uses the present date', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T02:00:00Z') });
+    await openPrescription(page, {
+      meta: { ptName: 'Loaded Patient', rxDate: '2026-10-30' },
+      items: [],
+      signature: '',
+    });
+    await page.locator('#loadLocal').click();
+    await expect(page.locator('#ptName')).toHaveValue('Loaded Patient');
+    await expect(page.locator('#rxDate')).toHaveValue('2026-12-25');
+  });
+
+  test('resuming on a later day updates the date unless the user chose one', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-25T02:00:00Z') });
+    await openPrescription(page);
+    const resume = () => page.evaluate(() => {
+      const doc = (globalThis as any).document;
+      doc.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await page.clock.setSystemTime(new Date('2026-12-26T02:00:00Z'));
+    await resume();
+    await expect(page.locator('#rxDate')).toHaveValue('2026-12-26');
+
+    await page.locator('#rxDate').fill('2026-12-20');
+    await page.clock.setSystemTime(new Date('2026-12-27T02:00:00Z'));
+    await resume();
+    await expect(page.locator('#rxDate')).toHaveValue('2026-12-20');
+  });
 });

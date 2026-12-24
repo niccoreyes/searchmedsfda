@@ -1409,9 +1409,13 @@
 
     // Set default date
     const rxDate = $('#rxDate');
-    if (rxDate && !rxDate.value) {
-      // Local calendar date (valueAsDate would use the UTC day).
-      rxDate.value = localDateString();
+    if (rxDate) {
+      setRxDateToToday();
+      // The app is often left open and resumed later, so refresh the date then too
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshRxDateIfUnedited();
+      });
+      window.addEventListener('pageshow', refreshRxDateIfUnedited);
     }
 
     // Quick add search with debounce
@@ -1527,11 +1531,6 @@
     window.RxExport.loadFonts().catch((e) => console.error('Export fonts failed to load:', e));
     window.RxExport.fontEmbedCss().catch(() => {});
     window.addEventListener('beforeprint', () => renderPrescription());
-  }
-
-  function localDateString(date = new Date()) {
-    const pad = (value) => String(value).padStart(2, '0');
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   }
 
   // ==================== Signature Pad ====================
@@ -1872,6 +1871,31 @@
     };
   }
 
+  /** Today's date in the device's own time zone, as YYYY-MM-DD */
+  function getLocalToday() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  // Last date filled in by the app; a different value means the user chose it
+  let autoRxDate = '';
+
+  function setRxDateToToday() {
+    const rxDate = $('#rxDate');
+    if (!rxDate) return;
+    autoRxDate = getLocalToday();
+    rxDate.value = autoRxDate;
+  }
+
+  function refreshRxDateIfUnedited() {
+    const rxDate = $('#rxDate');
+    if (rxDate && (!rxDate.value || rxDate.value === autoRxDate)) {
+      setRxDateToToday();
+    }
+  }
+
   function saveLocal() {
     const fields = getFormFields();
 
@@ -1908,8 +1932,10 @@
       const fields = getFormFields();
 
       Object.entries(data.meta || {}).forEach(([k, v]) => {
-        if (fields[k]) fields[k].value = v;
+        // A loaded draft is a new prescription, so it never brings back its old date
+        if (fields[k] && k !== 'rxDate') fields[k].value = v;
       });
+      setRxDateToToday();
 
       const rxItems = $('#rxItems');
       const hasExistingItems = rxItems.querySelector('.rx-item') !== null;
@@ -2130,7 +2156,7 @@
       for (const [index, blob] of blobs.entries()) {
         const suffix = blobs.length > 1 ? `-page-${index + 1}-of-${blobs.length}` : '';
         const link = document.createElement('a');
-        link.download = `rx-${name}-${localDateString()}${suffix}.png`;
+        link.download = `rx-${name}-${getLocalToday()}${suffix}.png`;
         link.href = URL.createObjectURL(blob);
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 60000);
