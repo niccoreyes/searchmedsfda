@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { form } from '../../form';
+import { draftTrouble, form } from '../../form';
 import { missingForSave, savePrescription } from '../../save';
 import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
@@ -9,6 +9,9 @@ import { showSnackbar } from '../../ui/Snackbar';
 export function RxActions({ onPreview }: { onPreview: () => void }) {
   const [saving, setSaving] = useState(false);
   const save = async () => {
+    if (draftTrouble.get() === 'other tab') {
+      return showSnackbar({ text: 'Not saved. First choose which version to keep, at the top.', tone: 'danger' });
+    }
     const missing = missingForSave(form.get());
     if (missing) return showSnackbar({ text: missing, tone: 'danger' });
     setSaving(true);

@@ -216,6 +216,10 @@ test('two open tabs never replace each other without a choice', async ({ page, c
   await expect(field(other, 'Patient name')).toHaveValue('Maria Santos');
   await expect(field(other, 'Age')).toHaveValue('');
 
+  // Nor may Save replace a prescription the other tab saved.
+  await button(page, 'Save').click();
+  await expect(page.getByText(/^Not saved\. First choose/)).toBeVisible();
+
   await button(page, 'Keep this one').click();
   await expect(warning).toBeHidden();
   await expect(other.getByText(/Another tab changed/)).toBeVisible();
