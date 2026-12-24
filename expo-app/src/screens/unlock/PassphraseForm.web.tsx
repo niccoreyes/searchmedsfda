@@ -49,6 +49,7 @@ export function PassphraseField({ id, label, value, onChange, use, hint, error, 
       autoCorrect={false}
       spellCheck={false}
       enterKeyHint="go"
+      submitBehavior="submit"
       {...(hint && { hint })}
       {...(error && { error })}
     />
@@ -84,7 +85,8 @@ export function PassphraseForm({ submit, busy, onSubmit, children }: FormProps) 
     <form
       ref={form}
       onSubmit={send}
-      onKeyDown={(event) => {
+      // Before the field sees the key, which it does not pass on.
+      onKeyDownCapture={(event) => {
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') form.current?.requestSubmit();
       }}
       style={{ display: 'flex', flexDirection: 'column', gap: space.m }}

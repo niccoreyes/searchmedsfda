@@ -1,0 +1,676 @@
+import { expect, test as base, type BrowserContext, type Page } from '@playwright/test';
+
+import type {} from '../src/bench.web';
+import { PASSPHRASE, setPassphrase, unlock } from './passphrase';
+
+const test = base.extend<{ watched: void }>({
+  watched: [
+    async ({ context }, use) => {
+      const problems: string[] = [];
+      context.on('page', watch);
+      function watch(page: Page) {
+        page.on('pageerror', (error) => problems.push(String(error)));
+        page.on('console', (message) => {
+          if (['error', 'warning'].includes(message.type()) && !/ERR_|Failed to load resource|access.control|Load failed|preloaded/i.test(message.text())) problems.push(message.text());
+          if (/Maria|Santos|Zinc|sample words/.test(message.text())) problems.push(`Logged: ${message.text()}`);
+        });
+        page.on('request', (request) => {
+          const { protocol, hostname } = new URL(request.url());
+          if (request.method() !== 'GET' || (protocol.startsWith('http') && !['localhost', 'tx.fhirlab.net'].includes(hostname))) problems.push(request.url());
+        });
+      }
+      await context.route('https://tx.fhirlab.net/**', (route) =>
+        route.fulfill({ json: { resourceType: 'CodeSystem', version: '2026.12.10.0810', count: 65476 }, headers: { 'Access-Control-Allow-Origin': '*' } }),
+      );
+      await use();
+      expect(problems).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const sheet = (page: Page, name: string) => page.getByRole('dialog', { name });
+const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-patients-${name}.png` });
+
+async function toForm(page: Page) {
+  await page.goto('/#rx');
+  await expect(field(page, 'Patient name')).toBeVisible();
+}
+
+async function write(page: Page, name: string, medicine = 'Zinc oxide') {
+  await field(page, 'Patient name').fill(name);
+  await field(page, 'Patient address').fill('12 Example Street');
+  await button(page, 'Add custom medicine').click();
+  await field(page, 'Generic name 1').fill(medicine);
+}
+
+async function saveFirst(page: Page, name = 'Maria Santos') {
+  await toForm(page);
+  await field(page, 'Prescriber name').fill('Juan Dela Cruz, MD');
+  await field(page, 'PRC number').fill('0012345');
+  await write(page, name);
+  await button(page, 'Save').click();
+  await setPassphrase(page);
+  await expect(page.getByText(`Saved on this device. ${name}, 1 medicine.`)).toBeVisible();
+}
+
+/** Every place where this site can store something, searched for each text. Returns where it was found. */
+const findStored = (page: Page, texts: string[]) =>
+  page.evaluate(async (wanted) => {
+    const found: string[] = [];
+    let looked = 0;
+    const look = (place: string, value: unknown) => {
+      looked++;
+      const parts: string[] = [];
+      const walk = (v: unknown) => {
+        if (ArrayBuffer.isView(v) || v instanceof ArrayBuffer) {
+          const bytes = v instanceof ArrayBuffer ? new Uint8Array(v) : new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+          parts.push(new TextDecoder('latin1').decode(bytes), new TextDecoder().decode(bytes), new TextDecoder('utf-16').decode(bytes));
+        } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, inner]) => (parts.push(k), walk(inner)));
+        else parts.push(String(v));
+      };
+      walk(value);
+      const all = parts.join('\n');
+      for (const text of wanted) if (all.includes(text) || all.includes(encodeURIComponent(text)) || all.includes(btoa(text).slice(0, -4))) found.push(`${place}: ${text}`);
+    };
+    for (const [name, area] of [['localStorage', localStorage], ['sessionStorage', sessionStorage]] as const) for (const key of Object.keys(area)) look(`${name} ${key}`, [key, area.getItem(key)]);
+    look('address', [location.href, history.state, document.cookie, document.title]);
+    for (const { name } of await indexedDB.databases()) {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open(name!);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      for (const store of db.objectStoreNames) {
+        const values = await new Promise<unknown[]>((resolve) => {
+          const request = db.transaction(store).objectStore(store).getAll();
+          request.onsuccess = () => resolve(request.result);
+        });
+        look(`IndexedDB ${name} ${store}`, values);
+      }
+      db.close();
+    }
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) look(`cache ${request.url}`, [request.url, await (await cache.match(request))!.arrayBuffer()]);
+    }
+    return { found, looked };
+  }, texts);
+
+const SECRETS = ['Maria', 'Santos', '12 Example Street', 'Zinc oxide', PASSPHRASE];
+
+test('the first Save explains the passphrase, checks it and then finishes the save', async ({ page }) => {
+  await toForm(page);
+  await write(page, 'Maria Santos');
+  await button(page, 'View page').click();
+  await expect(page.locator('iframe').contentFrame().getByText('Maria Santos')).toBeVisible();
+  await page.goBack();
+
+  await button(page, 'Save').click();
+  const setUp = sheet(page, 'Protect saved patients');
+  await expect(setUp.getByText(/cannot be recovered/)).toBeVisible();
+  await expect(field(page, 'Passphrase')).toBeFocused();
+  await expect(field(page, 'Passphrase')).toHaveAttribute('autocomplete', 'new-password');
+  await expect(field(page, 'Passphrase')).toHaveAttribute('type', 'password');
+  await page.keyboard.press('Escape');
+  await expect(setUp).toBeHidden();
+  await expect(page.getByText('Not saved. The form is still here.')).toBeVisible();
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+
+  await button(page, 'Save').click();
+  await shot(page, '1-set-up');
+  await field(page, 'Passphrase').fill('short');
+  await page.keyboard.press('Enter');
+  await expect(setUp.getByText('Use at least 10 characters: 5 more.')).toBeVisible();
+  await field(page, 'Passphrase').fill(PASSPHRASE);
+  await field(page, 'Passphrase again').fill('something else');
+  await button(page, 'Set passphrase and save').click();
+  await expect(setUp.getByText('The two do not match.')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Show the passphrase' }).check();
+  await expect(field(page, 'Passphrase')).not.toHaveAttribute('type', 'password');
+  await field(page, 'Passphrase again').fill(PASSPHRASE);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Saved on this device. Maria Santos, 1 medicine.')).toBeVisible();
+
+  // Each visit asks again; the form itself does not wait for that.
+  await page.reload();
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await button(page, 'Saved patients').click();
+  await expect(field(page, 'Passphrase')).toHaveAttribute('autocomplete', 'current-password');
+  await field(page, 'Passphrase').fill('not the passphrase');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('That is not the passphrase. Nothing was changed.')).toBeVisible();
+  await shot(page, '2-unlock');
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('Saved patients are locked')).toBeVisible();
+  await expect(page.getByText('Nothing saved yet')).toHaveCount(0);
+  await button(page, 'Unlock').click();
+  await unlock(page);
+  await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
+  await shot(page, '3-list');
+});
+
+test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings the form back', async ({ page, context }) => {
+  await saveFirst(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const other = await context.newPage();
+  await toForm(other);
+  await expect(field(other, 'Patient name')).toHaveValue('Maria Santos');
+  // The search itself works: before locking, the form is readable in localStorage and nowhere else.
+  const before = await findStored(page, SECRETS);
+  expect(before.found.length).toBeGreaterThan(0);
+  expect(before.found.filter((place) => !place.startsWith('localStorage rx-expo-draft'))).toEqual([]);
+
+  await field(page, 'Date').fill('2030-01-31');
+  await button(page, 'Lock saved patients').click();
+  await expect(page.getByText(/unfinished forms? (is|are) locked away/)).toBeVisible();
+  for (const tab of [page, other]) {
+    await expect(field(tab, 'Patient name')).toHaveValue('');
+    await expect(tab.getByText('No medicines yet')).toBeVisible();
+    await expect(tab.getByText(/PRC 0012345/).or(field(tab, 'PRC number'))).toBeVisible();
+    await expect(tab.locator('body')).not.toContainText('Maria');
+  }
+  const after = await findStored(page, SECRETS);
+  expect(after.found).toEqual([]);
+  expect(after.looked).toBeGreaterThan(20);
+  await shot(page, '4-locked');
+
+  // A new patient written meanwhile is not replaced.
+  await write(page, 'Pedro Reyes', 'Cetirizine');
+  await button(page, 'Unlock').click();
+  await unlock(page);
+  await expect(page.getByText('An unfinished form for Maria Santos was locked away earlier.').first()).toBeVisible();
+  await expect(field(page, 'Patient name')).toHaveValue('Pedro Reyes');
+  await shot(page, '5-waiting');
+  await page.getByRole('button', { name: /^Show it/ }).click();
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(field(page, 'Generic name 1').or(page.getByText('Zinc oxide').first())).toBeVisible();
+  await expect(page.getByText('An unfinished form for Pedro Reyes was locked away earlier.')).toBeVisible();
+  await button(page, 'Discard').click();
+  await page.getByRole('button', { name: 'Discard form' }).click();
+  await expect(page.getByText(/An unfinished form for Pedro/)).toHaveCount(0);
+
+  // With an empty form it comes straight back, on the date that was picked.
+  await field(page, 'Date').fill('2030-01-31');
+  await button(page, 'Lock saved patients').click();
+  await expect(field(page, 'Patient name')).toHaveValue('');
+  await button(page, 'Unlock').click();
+  await unlock(page);
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(field(page, 'Date')).toHaveValue('2030-01-31');
+});
+
+const MINUTE = 60_000;
+
+test('locks after 15 minutes without use, in the open and in a closed app', async ({ page, context }) => {
+  await page.clock.install();
+  await saveFirst(page);
+  // In use, though the form is not changed.
+  for (let i = 0; i < 4; i++) {
+    await page.clock.runFor(6 * MINUTE);
+    await page.keyboard.press('Shift');
+  }
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(button(page, 'Lock saved patients')).toBeVisible();
+  await page.clock.runFor(16 * MINUTE);
+  await expect(field(page, 'Patient name')).toHaveValue('');
+  await expect(button(page, 'Lock saved patients')).toHaveCount(0);
+  expect((await findStored(page, SECRETS)).found).toEqual([]);
+
+  // Locked, and still a form is written, left and put away.
+  await page.keyboard.press('Shift');
+  await write(page, 'Maria Santos');
+  await page.clock.runFor(16 * MINUTE);
+  await expect(field(page, 'Patient name')).toHaveValue('');
+  expect((await findStored(page, SECRETS)).found).toEqual([]);
+
+  // Closed with a patient on screen, opened again after a while.
+  await page.keyboard.press('Shift');
+  await write(page, 'Maria Santos', 'Cetirizine');
+  await page.close();
+  const again = await context.newPage();
+  await again.clock.install({ time: Date.now() + 120 * MINUTE });
+  await toForm(again);
+  await expect(again.getByText('3 unfinished forms are locked away.')).toBeVisible();
+  await expect(field(again, 'Patient name')).toHaveValue('');
+  expect((await findStored(again, SECRETS)).found).toEqual([]);
+  await button(again, 'Unlock').click();
+  await unlock(again);
+  await expect(field(again, 'Patient name')).toHaveValue('Maria Santos');
+});
+
+test('without a passphrase, an old form loses its patient only when nobody is using the app', async ({ page }) => {
+  await page.clock.install();
+  await toForm(page);
+  await field(page, 'Prescriber name').fill('Juan Dela Cruz, MD');
+  await write(page, 'Maria Santos');
+  await page.clock.runFor(11 * 60 * MINUTE);
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await page.keyboard.press('Shift');
+  // Used all the time, 13 hours after the last change.
+  for (let i = 0; i < 12; i++) {
+    await page.clock.runFor(10 * MINUTE);
+    await page.keyboard.press('Shift');
+  }
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await page.clock.runFor(16 * MINUTE);
+  await expect(field(page, 'Patient name')).toHaveValue('');
+  await expect(page.getByText('No medicines yet')).toBeVisible();
+  await expect(page.getByText(/were cleared after 12 hours/)).toBeVisible();
+  await expect(field(page, 'Prescriber name')).toHaveValue('Juan Dela Cruz, MD');
+  expect((await findStored(page, SECRETS)).found).toEqual([]);
+});
+
+test('the passphrase can be changed, and a forgotten one means starting again', async ({ page }) => {
+  await saveFirst(page);
+  await button(page, 'Saved patients').click();
+  await button(page, 'Passphrase and passkey').click();
+  await field(page, 'Present passphrase').fill('not the passphrase');
+  await field(page, 'New passphrase').fill('quite another one');
+  await field(page, 'New passphrase again').fill('quite another one');
+  await button(page, 'Change passphrase').click();
+  await expect(page.getByText('That is not the passphrase. Nothing was changed.')).toBeVisible();
+  await shot(page, '6-change');
+  await field(page, 'Present passphrase').fill(PASSPHRASE);
+  await button(page, 'Change passphrase').click();
+  await expect(page.getByText('The passphrase was changed.')).toBeVisible();
+  await button(page, 'Lock saved patients').click();
+  await button(page, 'Unlock').click();
+  await field(page, 'Passphrase').fill(PASSPHRASE);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('That is not the passphrase. Nothing was changed.')).toBeVisible();
+  await unlock(page, 'quite another one');
+  await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
+
+  await page.reload();
+  await expect(sheet(page, 'Unlock saved patients')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await toForm(page);
+  await button(page, 'New prescription').click();
+  await page.getByRole('button', { name: 'Clear and start new' }).click();
+  await write(page, 'Pedro Reyes');
+  await button(page, 'Save').click();
+  await button(page, 'Forgot the passphrase?').click();
+  const question = page.getByRole('alertdialog', { name: 'Erase all saved patients?' });
+  await expect(question.getByText(/cannot be undone/)).toBeVisible();
+  await shot(page, '7-erase');
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await button(page, 'Forgot the passphrase?').click();
+  await question.getByRole('button', { name: 'Erase saved patients' }).click();
+  await setPassphrase(page);
+  await expect(page.getByText('Saved on this device. Pedro Reyes, 1 medicine.')).toBeVisible();
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText('1 patient, last saved first')).toBeVisible();
+  await expect(page.getByRole('listitem').getByText('Pedro Reyes')).toBeVisible();
+});
+
+test('a passkey unlocks where the browser can do that, and is not offered elsewhere', async ({ page, context, browserName }) => {
+  const offer = page.getByRole('checkbox', { name: /^Also unlock with Face ID/ });
+  if (browserName !== 'chromium') {
+    await toForm(page);
+    await write(page, 'Maria Santos');
+    await button(page, 'Save').click();
+    await expect(field(page, 'Passphrase')).toBeFocused();
+    await expect(offer).toHaveCount(0);
+    return;
+  }
+  const device = await context.newCDPSession(page);
+  await device.send('WebAuthn.enable');
+  const { authenticatorId } = await device.send('WebAuthn.addVirtualAuthenticator', {
+    options: { protocol: 'ctap2', ctap2Version: 'ctap2_1', transport: 'internal', hasResidentKey: true, hasUserVerification: true, hasPrf: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
+  await toForm(page);
+  await write(page, 'Maria Santos');
+  await button(page, 'Save').click();
+  await offer.check();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  await page.reload();
+  await button(page, 'Saved patients').click();
+  await shot(page, '8-passkey');
+  await button(page, 'Use Face ID, Touch ID or fingerprint').click();
+  await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
+
+  // Refused by the person or the device: the passphrase still works.
+  await button(page, 'Lock saved patients').click();
+  await device.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
+  await button(page, 'Unlock').click();
+  await button(page, 'Use Face ID, Touch ID or fingerprint').click();
+  await expect(page.getByText(/^Not unlocked/)).toBeVisible();
+  await unlock(page);
+  await button(page, 'Passphrase and passkey').click();
+  await page.getByRole('radio', { name: 'Face ID or fingerprint' }).check();
+  await button(page, 'Stop using it').click();
+  await expect(page.getByText('Only the passphrase unlocks now.')).toBeVisible();
+  await button(page, 'Lock saved patients').click();
+  await button(page, 'Unlock').click();
+  await expect(field(page, 'Passphrase')).toBeVisible();
+  await expect(button(page, 'Use Face ID, Touch ID or fingerprint')).toHaveCount(0);
+});
+
+test('search, and delete one prescription, one patient or everything', async ({ page }) => {
+  await saveFirst(page, 'Maria Santos-Patiño');
+  await button(page, 'Saved patients').click();
+  await button(page, 'New prescription for Maria Santos-Patiño').click();
+  await button(page, 'Add custom medicine').click();
+  await field(page, 'Generic name 1').fill('Cetirizine');
+  await button(page, 'Save').click();
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  await page.evaluate(async () => {
+    for (let n = 1; n <= 3; n++) await window.__rxBench!.savePatient(n);
+  });
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText('4 patients, last saved first')).toBeVisible();
+  const search = page.getByRole('searchbox', { name: 'Search saved patients' });
+  await search.fill('patino mar');
+  await expect(page.getByText('1 of 4 patients')).toBeVisible();
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await search.fill('nobody');
+  await expect(page.getByText('No saved patient with that name')).toBeVisible();
+  await search.fill('patino');
+
+  const question = page.getByRole('alertdialog');
+  await page.getByRole('button', { name: /^Delete prescription of .* for Maria/ }).click();
+  await expect(question.getByText(/cannot be undone/)).toBeVisible();
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByText('Cetirizine')).toBeVisible();
+  await page.getByRole('button', { name: /^Delete prescription of .* for Maria/ }).click();
+  await question.getByRole('button', { name: 'Delete prescription' }).click();
+  await expect(page.getByText('Cetirizine')).toHaveCount(0);
+  await expect(page.getByRole('listitem').getByText('Zinc oxide')).toBeVisible();
+
+  await button(page, 'Delete patient Maria Santos-Patiño').click();
+  await expect(question.getByText('This deletes the patient and the saved prescription. It cannot be undone.')).toBeVisible();
+  await question.getByRole('button', { name: 'Delete patient' }).click();
+  await expect(page.getByText('Maria Santos-Patiño was deleted.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search saved patients' }).click();
+  await expect(page.getByText('3 patients, last saved first')).toBeVisible();
+
+  await button(page, 'Delete all saved patients').click();
+  await question.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(page.getByText('Nothing saved yet')).toBeVisible();
+  await page.reload();
+  await unlock(page);
+  await expect(page.getByText('Nothing saved yet')).toBeVisible();
+});
+
+/** A real picture: a black line on a transparent ground. */
+const drawSignature = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 300;
+    canvas.height = 100;
+    const pen = canvas.getContext('2d')!;
+    pen.lineWidth = 6;
+    pen.moveTo(20, 80);
+    pen.lineTo(150, 20);
+    pen.lineTo(280, 80);
+    pen.stroke();
+    return canvas.toDataURL('image/png');
+  });
+
+test('the draft and signature of the earlier app arrive once and stay where they were', async ({ page }) => {
+  await page.goto('/manifest.json');
+  const png = await drawSignature(page);
+  const draft = JSON.stringify({
+    meta: { clinic: 'Sample Clinic', docName: 'Juan Dela Cruz, MD', prc: '0012345', ptName: 'Maria Santos', ptAge: '34', ptSex: 'Female', rxDate: '2025-01-05', rxNotes: 'Rest.' },
+    items: [{ genericName: 'Amoxicillin', brandName: 'Samplemox', strength: '500 mg', form: 'Capsule', qty: '21', sig: '1 capsule 3 times a day' }],
+    signature: null,
+  });
+  await page.evaluate(([d, s]) => {
+    localStorage.setItem('rxBuilderSave_v2', d!);
+    localStorage.setItem('rxSignatureData', s!);
+  }, [draft, png]);
+  await page.goto('/');
+  await expect(page.getByText('Brought over from the earlier Rx Builder: your details, your signature and the unfinished prescription for Maria Santos with 1 medicine.')).toBeVisible();
+  await shot(page, '9-brought-over');
+  await button(page, 'Show').click();
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(field(page, 'Date')).toHaveValue(await page.evaluate(() => new Date().toLocaleDateString('en-CA')));
+  await expect(page.getByRole('img', { name: 'Your signature' })).toBeVisible();
+
+  const onPage = async () => {
+    await button(page, 'View page').click();
+    const frame = page.locator('iframe').contentFrame();
+    await expect(frame.getByText('Maria Santos')).toBeVisible();
+    await expect.poll(() => frame.locator('img').evaluateAll((all) => all.some((img) => (img as HTMLImageElement).naturalWidth === 300))).toBe(true);
+  };
+  await onPage();
+  await shot(page, '10-brought-over-page');
+  await page.goBack();
+  await button(page, 'Save').click();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  await page.getByRole('button', { name: 'Remove signature' }).click();
+  await button(page, 'New prescription').click();
+  await page.getByRole('button', { name: 'Clear and start new' }).click();
+  await button(page, 'Saved patients').click();
+  await page.getByRole('button', { name: /^Open Maria Santos/ }).click();
+  await expect(field(page, 'Sig 1')).toHaveValue('1 capsule 3 times a day');
+  await onPage();
+
+  // Never a second time, and never over the form that is there now.
+  await page.goBack();
+  await field(page, 'Patient name').fill('Pedro Reyes');
+  await page.goto('/');
+  await page.reload();
+  await toForm(page);
+  await expect(field(page, 'Patient name')).toHaveValue('Pedro Reyes');
+  await expect(page.getByText(/Brought over/)).toHaveCount(0);
+  expect(await page.evaluate(() => [localStorage.getItem('rxBuilderSave_v2'), localStorage.getItem('rxSignatureData')])).toEqual([draft, png]);
+});
+
+test('a form that is already there is not replaced by the earlier app’s', async ({ page }) => {
+  await toForm(page);
+  await write(page, 'Pedro Reyes');
+  await page.evaluate(() => localStorage.setItem('rxBuilderSave_v2', '{"meta":{"ptName":"Maria Santos"}}'));
+  await page.reload();
+  await expect(field(page, 'Patient name')).toHaveValue('Pedro Reyes');
+  await expect(page.getByText(/Brought over/)).toHaveCount(0);
+});
+
+const clearDatabase = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.deleteDatabase('rx-patients');
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      }),
+  );
+
+test('patients removed by the browser are never shown as an empty list', async ({ page }) => {
+  await saveFirst(page);
+  await clearDatabase(page);
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText(/could not be read.*browser has removed/)).toBeVisible();
+  await expect(page.getByText('Nothing saved yet')).toHaveCount(0);
+  await shot(page, '11-removed');
+  await page.reload();
+  await expect(page.getByText(/could not be read.*browser has removed/)).toBeVisible();
+  // Saving starts a new list, and says so.
+  await toForm(page);
+  await button(page, 'Save').click();
+  await expect(page.getByText(/This starts a new, empty list/)).toBeVisible();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+});
+
+test('damaged records are counted, and the others are listed', async ({ page }) => {
+  await saveFirst(page);
+  await page.evaluate(async () => {
+    await window.__rxBench!.savePatient(1);
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open('rx-patients');
+      request.onsuccess = () => resolve(request.result);
+    });
+    // Two records trade contents, as someone with access to the files could do.
+    await new Promise<void>((resolve) => {
+      const transaction = db.transaction('patients', 'readwrite');
+      const store = transaction.objectStore('patients');
+      const all = store.getAll();
+      all.onsuccess = () => {
+        const [a, b] = all.result;
+        store.put({ ...a, iv: b.iv, data: b.data });
+      };
+      transaction.oncomplete = () => resolve();
+    });
+    db.close();
+  });
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText('1 saved patient is damaged and cannot be read.')).toBeVisible();
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+});
+
+test('blocked storage: writing and printing work, Save and Saved say why not', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('denied', 'SecurityError');
+    };
+  });
+  await toForm(page);
+  await write(page, 'Maria Santos');
+  await button(page, 'Save').click();
+  await expect(page.getByText(/^Not saved\. This browser blocks storage/)).toBeVisible();
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText(/could not be read. This browser blocks storage/)).toBeVisible();
+  await expect(page.getByText('Nothing saved yet')).toHaveCount(0);
+});
+
+test('full storage: nothing is half saved and what was there stays', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium lets a test make the storage small.');
+  const device = await context.newCDPSession(page);
+  await device.send('Storage.overrideQuotaForOrigin', { origin: test.info().project.use.baseURL!, quotaSize: 12_000_000 });
+  await saveFirst(page);
+  const error = await page.evaluate(async () => {
+    try {
+      for (let n = 0; n < 20_000; n += 100) await Promise.all(Array.from({ length: 100 }, (_, i) => window.__rxBench!.savePatient(n + i)));
+      return 'none';
+    } catch (reason) {
+      return (reason as Error).message;
+    }
+  });
+  expect(error).toMatch(/storage is full/);
+  await button(page, 'Saved patients').click();
+  await page.getByRole('searchbox').last().fill('maria');
+  await expect(page.getByRole('listitem').getByText('Zinc oxide')).toBeVisible();
+});
+
+test('a tab closed while saving leaves whole records only', async ({ page, context }) => {
+  await saveFirst(page);
+  await page.evaluate(() => {
+    for (let n = 1; n <= 400; n++) void window.__rxBench!.savePatient(n);
+  });
+  await page.close();
+  const again = await context.newPage();
+  await toForm(again);
+  const rows = () =>
+    again.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve) => {
+        const request = indexedDB.open('rx-patients');
+        request.onsuccess = () => resolve(request.result);
+      });
+      const count = (store: string) =>
+        new Promise<number>((resolve) => {
+          const request = db.transaction(store).objectStore(store).count();
+          request.onsuccess = () => resolve(request.result);
+        });
+      const counts = [await count('patients'), await count('prescriptions')];
+      db.close();
+      return counts;
+    });
+  const [patients, prescriptions] = await rows();
+  expect(patients).toBe(prescriptions);
+  await button(again, 'Saved patients').click();
+  await unlock(again);
+  await expect(again.getByText(new RegExp(`^${patients} patients?, last saved first`))).toBeVisible();
+  await expect(again.getByText(/damaged/)).toHaveCount(0);
+});
+
+async function openTwo(page: Page, context: BrowserContext) {
+  await toForm(page);
+  const other = await context.newPage();
+  await toForm(other);
+  return other;
+}
+
+test('two tabs: one passphrase, and erasing in one is noticed in the other', async ({ page, context }) => {
+  const other = await openTwo(page, context);
+  await write(page, 'Maria Santos');
+  await button(page, 'Save').click();
+  await button(other, 'Use the other tab’s').click();
+  await button(other, 'Save').click();
+  await expect(sheet(other, 'Protect saved patients')).toBeVisible();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  // The other tab was about to choose one too. It asks for the one that exists now.
+  await unlock(other);
+  await expect(other.getByText(/^Saved on this device/)).toBeVisible();
+
+  await button(other, 'Saved patients').click();
+  await expect(other.getByText('1 patient, last saved first')).toBeVisible();
+  await page.reload();
+  await button(page, 'Saved patients').click();
+  await button(page, 'Forgot the passphrase?').click();
+  await page.getByRole('button', { name: 'Erase saved patients' }).click();
+  await expect(page.getByText('Nothing saved yet')).toBeVisible();
+  await expect(other.getByText('Maria Santos')).toHaveCount(0);
+  await expect(other.getByText('Nothing saved yet')).toBeVisible();
+});
+
+test('the unencrypted store of the trial build is removed', async ({ page }) => {
+  await page.goto('/manifest.json');
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    const request = indexedDB.open('rx-expo-fhir', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('Patient');
+    request.onsuccess = () => (request.result.close(), resolve());
+  }));
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).map(({ name }) => name))).not.toContain('rx-expo-fhir');
+});
+
+test('2,000 patients', async ({ page }) => {
+  test.setTimeout(180_000);
+  await saveFirst(page);
+  await page.evaluate(async () => {
+    for (let from = 1; from < 2000; from += 50) await Promise.all(Array.from({ length: Math.min(50, 2000 - from) }, (_, i) => window.__rxBench!.savePatient(from + i)));
+  });
+  await page.reload();
+  await button(page, 'Saved patients').click();
+  await field(page, 'Passphrase').fill(PASSPHRASE);
+  /** From a press or a letter to the moment the text is on the page. */
+  const time = (act: 'unlock' | 'search', text: string) =>
+    page.evaluate(
+      ([what, wanted]) =>
+        new Promise<number>((resolve) => {
+          const start = performance.now();
+          const watcher = new MutationObserver(() => {
+            if (!document.body.innerText.includes(wanted!)) return;
+            watcher.disconnect();
+            requestAnimationFrame(() => resolve(performance.now() - start));
+          });
+          watcher.observe(document.body, { subtree: true, childList: true, characterData: true });
+          if (what === 'unlock') document.querySelector<HTMLElement>('dialog form [role=button][aria-label=Unlock], dialog form button[aria-label=Unlock]')!.click();
+          else {
+            const input = document.querySelector<HTMLInputElement>('#saved-search')!;
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'patient 1999');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }),
+      [act, text],
+    );
+  const listed = await time('unlock', '2,000 patients, last saved first');
+  const searched = await time('search', '1 of 2,000 patients');
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('searchbox', { name: 'Search saved patients' }).fill('');
+  await expect(page.getByRole('listitem').first()).toBeVisible();
+  // Only the rows near the screen exist, or a phone would struggle.
+  expect(await page.getByRole('listitem').count()).toBeLessThan(100);
+  await shot(page, '12-many');
+  console.log(test.info().project.name, `unlock and list 2,000: ${Math.round(listed)} ms, search: ${Math.round(searched)} ms`);
+  expect(listed).toBeLessThan(5000);
+  expect(searched).toBeLessThan(1000);
+});

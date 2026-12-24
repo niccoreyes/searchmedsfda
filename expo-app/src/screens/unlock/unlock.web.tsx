@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { observable } from '../../observable';
 import { discardWaiting, lockNow, showWaiting, waitingForms } from '../../store/keeping.web';
-import { refresh, vaultInfo, vaultState } from '../../store/vault.web';
+import { gone, refresh, savedBefore, vaultInfo, vaultState } from '../../store/vault.web';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { confirm } from '../../ui/ConfirmSheet';
@@ -40,6 +40,7 @@ const load = <T,>(sheet: Promise<T>): Promise<T> =>
 
 export async function askToUnlock(purpose: Purpose): Promise<boolean> {
   const state = await refresh();
+  if (state === 'none' && purpose === 'open' && savedBefore.get()) throw gone();
   // With nothing saved there is nothing to open, and no passphrase to ask for yet.
   if (state === 'unlocked' || (state === 'none' && purpose === 'open')) return true;
   return show((await load(import('./UnlockSheet.web'))).UnlockSheet, purpose);

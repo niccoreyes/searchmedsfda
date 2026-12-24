@@ -69,7 +69,8 @@ export async function refresh(): Promise<StoreState> {
   return vaultState.get();
 }
 
-const gone = () =>
+/** Why patients that were here are not any more. */
+export const gone = () =>
   new StorageTrouble(
     savedBefore.get()
       ? 'The browser has removed the patients saved here. Browsers do that when space is short, when the site was not used for long, or when its data is cleared.'
