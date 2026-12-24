@@ -13,6 +13,7 @@ import { colors, text } from '../ui/theme';
 
 export function PrescriptionScreen({ onPreview }: { onPreview: () => void }) {
   const items = useForm((rx) => rx.items);
+  const date = useForm((rx) => rx.date);
   const signed = useForm((rx) => rx.signature !== '');
   const [message, setMessage] = useState('');
 
@@ -44,7 +45,7 @@ export function PrescriptionScreen({ onPreview }: { onPreview: () => void }) {
             </View>
           </View>
           <FormField name="patientAddress" label="Patient address" autoComplete="off" autoCapitalize="words" />
-          <DateField label="Date" />
+          <DateField id="date" label="Date" value={date} onChange={(next) => form.update({ date: next })} />
         </Section>
 
         <Section title="Medicines">

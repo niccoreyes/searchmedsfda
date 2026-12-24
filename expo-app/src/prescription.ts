@@ -37,12 +37,6 @@ export interface Prescription extends PrescriptionFields {
 export const SIGNATURE_WIDTH = 600;
 export const SIGNATURE_HEIGHT = 200;
 
-export function today(): string {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 export function medicineName(item: PrescriptionItem): string {
   const brand = item.brand && item.brand.toLowerCase() !== 'none' ? `(${item.brand})` : '';
   return [item.generic, brand, item.strength, item.form].filter(Boolean).join(' ');

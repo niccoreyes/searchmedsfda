@@ -1,59 +1,104 @@
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
+import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors } from './theme';
+import { Icon } from './Icon';
+import type { IconName } from './icons';
+import { Text } from './Text';
+import { radius, space, themed, TOUCH, useColors } from './tokens';
 
-interface ButtonProps {
-  title: string;
-  /** Spoken instead of the title when the title alone is unclear. */
-  label?: string;
+type Kind = 'primary' | 'secondary' | 'danger';
+
+interface BaseProps {
   onPress: () => void;
-  kind?: 'primary' | 'secondary' | 'danger';
+  kind?: Kind;
   disabled?: boolean;
+  expanded?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-export function Button({ title, label, onPress, kind = 'secondary', disabled, style }: ButtonProps) {
+interface ButtonProps extends BaseProps {
+  title: string;
+  /** Spoken instead of the title when the title alone is unclear. Must contain the title. */
+  label?: string;
+  icon?: IconName;
+}
+
+/** One `primary` per screen; `danger` only for removing or deleting. */
+export function Button({ title, label, icon, kind = 'secondary', ...props }: ButtonProps) {
+  const tone = useTone(kind);
   return (
-    <Pressable
-      role="button"
-      accessibilityLabel={label ?? title}
-      disabled={disabled ?? false}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        kind === 'primary' && styles.primary,
-        (pressed || disabled) && styles.faded,
-        style,
-      ]}
-    >
-      <Text
-        style={[
-          styles.title,
-          kind === 'primary' && styles.primaryTitle,
-          kind === 'danger' && styles.dangerTitle,
-        ]}
-      >
+    <Base label={label ?? title} kind={kind} {...props}>
+      {icon && <Icon name={icon} size={18} color={tone.color} />}
+      <Text variant="label" style={{ color: tone.color, textAlign: 'center', flexShrink: 1 }}>
         {title}
       </Text>
-    </Pressable>
+    </Base>
   );
 }
 
-const styles = StyleSheet.create({
+/** A square button showing only an icon, so it always needs a spoken label. */
+export function IconButton({ label, icon, kind = 'secondary', plain, style, ...props }: BaseProps & { label: string; icon: IconName; plain?: boolean }) {
+  const styles = useStyles();
+  const tone = useTone(kind);
+  return (
+    <Base label={label} kind={kind} style={[styles.square, plain && styles.plain, style]} {...props}>
+      <Icon name={icon} color={tone.color} />
+    </Base>
+  );
+}
+
+function Base({ label, kind = 'secondary', disabled = false, expanded, onPress, style, children }: BaseProps & { label: string; children: ReactNode }) {
+  const styles = useStyles();
+  const tone = useTone(kind);
+  return (
+    // The outer view keeps the ripple inside the rounded corners on Android.
+    <View style={[styles.clip, style]}>
+      <Pressable
+        role="button"
+        aria-label={label}
+        aria-expanded={expanded}
+        aria-disabled={disabled}
+        disabled={disabled}
+        onPress={onPress}
+        android_ripple={{ color: tone.ripple }}
+        style={({ pressed }) => [
+          styles.button,
+          kind === 'primary' && styles.primary,
+          kind === 'primary' && pressed && styles.primaryPressed,
+          kind !== 'primary' && pressed && Platform.OS !== 'android' && styles.pressed,
+          disabled && styles.disabled,
+        ]}
+      >
+        {children}
+      </Pressable>
+    </View>
+  );
+}
+
+function useTone(kind: Kind) {
+  const c = useColors();
+  if (kind === 'primary') return { color: c.onPrimary, ripple: c.primaryPressed };
+  return { color: kind === 'danger' ? c.danger : c.ink, ripple: c.line };
+}
+
+const useStyles = themed((c) => ({
+  clip: { borderRadius: radius.control, overflow: Platform.OS === 'android' ? 'hidden' : 'visible', backgroundColor: c.sunken },
   button: {
-    minHeight: 44,
-    minWidth: 44,
-    paddingHorizontal: 14,
+    flexGrow: 1,
+    minHeight: TOUCH,
+    minWidth: TOUCH,
+    paddingHorizontal: space.l,
+    paddingVertical: space.s,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
+    gap: space.s,
+    borderRadius: radius.control,
   },
-  primary: { backgroundColor: colors.teal, borderColor: colors.teal },
-  faded: { opacity: 0.6 },
-  title: { fontSize: 15, fontWeight: '600', color: colors.tealDark },
-  primaryTitle: { color: '#fff' },
-  dangerTitle: { color: colors.danger },
-});
+  primary: { backgroundColor: c.primary },
+  primaryPressed: { backgroundColor: c.primaryPressed },
+  pressed: { backgroundColor: c.line },
+  disabled: { opacity: 0.45 },
+  square: { width: TOUCH, height: TOUCH },
+  plain: { backgroundColor: 'transparent' },
+}));

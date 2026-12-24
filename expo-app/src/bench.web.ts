@@ -1,7 +1,8 @@
 import { drugClient } from './drugs/client';
 import { form } from './form';
 import { newId } from './ids';
-import { today, type Prescription } from './prescription';
+import { today } from './dates';
+import type { Prescription } from './prescription';
 import { savePrescription } from './save';
 import { store } from './store/store';
 

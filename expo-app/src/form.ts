@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 
 import type { Drug } from './drugs/pack';
 import { newId } from './ids';
-import { today, type Prescription, type PrescriptionItem } from './prescription';
+import { today } from './dates';
+import type { Prescription, PrescriptionItem } from './prescription';
 import { store } from './store/store';
 
 /** The prescription being written. Kept outside React so a keystroke redraws one field only. */

@@ -1,22 +1,22 @@
-import { unstable_createElement, View } from 'react-native';
+import { unstable_createElement } from 'react-native';
 
-import { form, useForm } from '../form';
-import { inputStyle } from './Field';
-import { Label } from './Label';
+import type { DateFieldProps } from './DateField.types';
+import { FieldShell, useFieldStyles } from './FieldShell';
 
 /** The browser's own date picker. */
-export function DateField({ label }: { label: string }) {
-  const value = useForm((rx) => rx.date);
+export function DateField({ value, onChange, ...shell }: DateFieldProps) {
+  const styles = useFieldStyles();
   return (
-    <View>
-      <Label htmlFor="date">{label}</Label>
+    <FieldShell {...shell}>
       {unstable_createElement('input', {
-        id: 'date',
+        id: shell.id,
         type: 'date',
         value,
-        onChange: (event: { target: HTMLInputElement }) => form.update({ date: event.target.value }),
-        style: [inputStyle.input, { fontFamily: 'system-ui, sans-serif', boxSizing: 'border-box', width: '100%' }],
+        onChange: (event: { target: HTMLInputElement }) => onChange(event.target.value),
+        style: [styles.frame, styles.input, FRAME],
       })}
-    </View>
+    </FieldShell>
   );
 }
+
+const FRAME = { borderWidth: 1, width: '100%', boxSizing: 'border-box', fontFamily: 'system-ui, sans-serif' };
