@@ -1,10 +1,15 @@
 import type { SearchResult } from './engine';
+import type { SearchOptions } from './query';
 
 export interface DrugListInfo {
   version: string;
   count: number;
   /** Where the list in use came from. */
-  source: 'shipped' | 'downloaded';
+  source: 'shipped' | 'server' | 'file';
+  /** Name of the loaded file. */
+  name?: string;
+  /** Set when a loaded file could no longer be read and the shipped list took its place. */
+  lostFile?: string;
 }
 
 export type RefreshState = 'idle' | 'checking' | 'current' | 'updated' | 'failed';
@@ -12,7 +17,14 @@ export type RefreshState = 'idle' | 'checking' | 'current' | 'updated' | 'failed
 export interface DrugClient {
   /** Loads the newest list on this device. Rejects only when none can be read. */
   ready(): Promise<DrugListInfo>;
-  search(query: string): Promise<SearchResult>;
-  /** Fetches a newer list if the server has one. Never rejects. */
-  refresh(): Promise<{ state: RefreshState; info: DrugListInfo }>;
+  search(query: string, options?: Partial<SearchOptions>): Promise<SearchResult>;
+  /**
+   * Fetches a newer list if the server has one, and leaves a loaded file alone.
+   * `force` downloads the server's list whatever is in use. Never rejects.
+   */
+  refresh(force?: boolean): Promise<{ state: RefreshState; info: DrugListInfo }>;
+  /** Uses a CSV file from now on. `kept` is false when it could not be stored for next time. */
+  loadFile(name: string, text: string): Promise<{ info: DrugListInfo; kept: boolean }>;
+  /** Forgets any loaded or downloaded list. */
+  useShipped(): Promise<DrugListInfo>;
 }

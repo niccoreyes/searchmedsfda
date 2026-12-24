@@ -42,13 +42,22 @@ export const drugClient: DrugClient = {
     loading.catch(() => (loading = undefined));
     return loading as ReturnType<DrugClient['ready']>;
   },
-  search: (query) => ask({ type: 'search', query }),
-  async refresh() {
+  search: (query, options) => ask({ type: 'search', query, options }),
+  async refresh(force = false) {
     const info = await this.ready();
     try {
-      return await ask({ type: 'refresh' });
+      return await ask({ type: 'refresh', force });
     } catch {
       return { state: 'failed', info };
     }
+  },
+  async loadFile(name, text) {
+    await this.ready();
+    return ask({ type: 'loadFile', name, text });
+  },
+  async useShipped() {
+    await this.ready();
+    const shipped = await fetchShipped();
+    return ask({ type: 'useShipped', shipped }, [shipped]);
   },
 };

@@ -1,2 +1,47 @@
-/** Place for the filter chips and the choice of columns to search. */
-export const Filters = () => null;
+import { ScrollView, useWindowDimensions, View } from 'react-native';
+
+import type { Filters as FilterState } from '../../drugs/query';
+import { Chip } from '../../ui/Chip';
+import type { IconName } from '../../ui/icons';
+import { breakpoint, space } from '../../ui/tokens';
+import { setSearchOptions, useSearchOptions } from './options';
+
+const LOCK: [IconName, IconName] = ['lock-open', 'lock-closed'];
+const EYE: [IconName, IconName] = ['eye-closed', 'eye-open'];
+
+const CHIPS: { key: keyof FilterState; title: string; label: string; icons: [IconName, IconName]; excludes?: keyof FilterState }[] = [
+  { key: 'onlyRx', title: 'Rx', label: 'Rx only, prescription medicines', icons: LOCK, excludes: 'onlyOtc' },
+  { key: 'onlyOtc', title: 'OTC', label: 'OTC only, over-the-counter medicines', icons: LOCK, excludes: 'onlyRx' },
+  { key: 'onlyGeneric', title: 'Generic', label: 'Generic only, without a brand name', icons: LOCK },
+  { key: 'showVet', title: 'Vet', label: 'Vet, show veterinary products', icons: EYE },
+  { key: 'showSupplement', title: 'Supplements', label: 'Supplements, show them', icons: EYE },
+  { key: 'showDevice', title: 'Devices', label: 'Devices, show medical devices', icons: EYE },
+];
+
+/** One line that scrolls on narrow screens, so that results stay near the top. */
+export function Filters() {
+  const options = useSearchOptions();
+  const narrow = useWindowDimensions().width < breakpoint.medium;
+  const chips = CHIPS.map(({ key, title, label, icons, excludes }) => (
+    <Chip
+      key={key}
+      title={title}
+      label={label}
+      icons={icons}
+      selected={options[key]}
+      onChange={(selected) => setSearchOptions({ [key]: selected, ...(selected && excludes && { [excludes]: false }) })}
+    />
+  ));
+  return (
+    <View role="group" aria-label="Filters">
+      {narrow ? (
+        // The padding keeps the focus ring from being cut off.
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.s, padding: space.xs }} style={{ margin: -space.xs }}>
+          {chips}
+        </ScrollView>
+      ) : (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{chips}</View>
+      )}
+    </View>
+  );
+}

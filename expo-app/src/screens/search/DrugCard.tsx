@@ -2,12 +2,13 @@ import { memo } from 'react';
 import { View } from 'react-native';
 
 import type { Drug } from '../../drugs/pack';
-import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Highlighted } from '../../ui/Highlighted';
 import { Text } from '../../ui/Text';
 import { space, themed } from '../../ui/tokens';
+import { DrugBadges } from './DrugBadges';
+import { addLabel, names } from './drugText';
 
 interface DrugCardProps {
   drug: Drug;
@@ -17,8 +18,7 @@ interface DrugCardProps {
 
 export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardProps) {
   const styles = useStyles();
-  const brand = drug.brand.toLowerCase() === 'none' ? '' : drug.brand;
-  const name = drug.generic || brand;
+  const { name, brand } = names(drug);
   return (
     <View role="listitem">
       <Card style={styles.card}>
@@ -27,13 +27,13 @@ export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardP
             <Text variant="title" selectable>
               <Highlighted text={name} query={query} />
             </Text>
-            {brand && brand !== name ? (
+            {brand ? (
               <Text tone="inkMuted" selectable>
                 <Highlighted text={brand} query={query} />
               </Text>
             ) : null}
           </View>
-          <DrugClass classification={drug.classification} />
+          <DrugBadges drug={drug} />
         </View>
         <Text variant="small" tone="inkMuted" selectable>
           {drug.strength && (
@@ -49,21 +49,12 @@ export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardP
             {`Reg. ${drug.reg}`}
             {drug.expiry ? `\nExp. ${drug.expiry}` : ''}
           </Text>
-          <Button title="Add to Rx" label={`Add to Rx: ${[name, brand !== name && brand, drug.strength].filter(Boolean).join(' ')}`} kind="primary" onPress={() => onAdd(drug)} />
+          <Button title="Add to Rx" label={addLabel(drug)} kind="primary" onPress={() => onAdd(drug)} />
         </View>
       </Card>
     </View>
   );
 });
-
-function DrugClass({ classification }: { classification: string }) {
-  const text = classification.toLowerCase();
-  if (!text || text.includes('human drug')) return null;
-  if (text.includes('rx')) return <Badge text="Rx" tone="warning" />;
-  if (text.includes('over-the-counter')) return <Badge text="OTC" tone="success" />;
-  if (text.includes('household')) return <Badge text="Household remedy" tone="info" />;
-  return <Badge text={classification} />;
-}
 
 const useStyles = themed((c) => ({
   card: { gap: space.s },

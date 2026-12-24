@@ -9,30 +9,56 @@ import shipped from './shipped.json';
 
 /** Phones have no Worker in React Native, so this runs on the app's JavaScript thread. */
 let engine: DrugEngine | undefined;
-let source: DrugListInfo['source'] = 'shipped';
+let details: Pick<DrugListInfo, 'source' | 'name' | 'lostFile'> = { source: 'shipped' };
 let loading: Promise<DrugListInfo> | undefined;
+/** Counts changes of list, so that a slow download cannot undo a later choice. */
+let generation = 0;
 
 const downloaded = () => new File(Paths.document, 'drugs.pack');
-const info = (): DrugListInfo => ({ version: engine!.version, count: engine!.count, source });
+/** Names the loaded file; absent for a list from the server. */
+const loadedName = () => new File(Paths.document, 'drugs.name');
+const info = (): DrugListInfo => ({ version: engine!.version, count: engine!.count, ...details });
 
 async function load(): Promise<DrugListInfo> {
   const saved = downloaded();
+  const name = loadedName().exists ? await loadedName().text() : undefined;
   if (saved.exists) {
     try {
       const candidate = new DrugEngine(new Pack(await saved.text()));
-      if (compareVersions(candidate.version, shipped.version) > 0) {
+      if (name !== undefined || compareVersions(candidate.version, shipped.version) > 0) {
         engine = candidate;
-        source = 'downloaded';
+        details = name === undefined ? { source: 'server' } : { source: 'file', name };
         return info();
       }
     } catch (error) {
-      console.warn('The downloaded drug list could not be read; using the shipped one.', error);
+      console.warn('The stored drug list could not be read; using the shipped one.', error);
+      if (name !== undefined) details = { source: 'shipped', lostFile: name };
     }
   }
+  engine = await shippedEngine();
+  return info();
+}
+
+async function shippedEngine() {
   const asset = Asset.fromModule(require('../../assets/data/drugs.pack') as number);
   await asset.downloadAsync();
-  engine = new DrugEngine(new Pack(await new File(asset.localUri!).text()));
-  return info();
+  return new DrugEngine(new Pack(await new File(asset.localUri!).text()));
+}
+
+function write(file: File, text: string) {
+  if (file.exists) file.delete();
+  file.create();
+  file.write(text);
+}
+
+function keep(packText: string, name?: string) {
+  // Written beside the old file first, so an interrupted write cannot damage it.
+  const incoming = new File(Paths.document, 'drugs.pack.new');
+  write(incoming, packText);
+  if (name !== undefined) write(loadedName(), name);
+  else if (loadedName().exists) loadedName().delete();
+  if (downloaded().exists) downloaded().delete();
+  incoming.move(downloaded());
 }
 
 export const drugClient: DrugClient = {
@@ -41,29 +67,49 @@ export const drugClient: DrugClient = {
     loading.catch(() => (loading = undefined));
     return loading;
   },
-  async search(query) {
+  async search(query, options) {
     await this.ready();
-    return engine!.search(query);
+    return engine!.search(query, options);
   },
-  async refresh() {
+  async refresh(force = false) {
     const before = await this.ready();
+    if (details.source === 'file' && !force) return { state: 'idle', info: info() };
+    const started = generation;
     try {
-      const outcome = await refreshDrugs(before.version);
+      const outcome = await refreshDrugs(force ? '' : before.version);
+      if (generation !== started) return { state: 'idle', info: info() };
       if (outcome.status === 'updated') {
         const next = new DrugEngine(new Pack(outcome.packText));
-        // Written beside the old file first, so an interrupted write cannot damage it.
-        const incoming = new File(Paths.document, 'drugs.pack.new');
-        if (incoming.exists) incoming.delete();
-        incoming.create();
-        incoming.write(outcome.packText);
-        if (downloaded().exists) downloaded().delete();
-        incoming.move(downloaded());
+        keep(outcome.packText);
         engine = next;
-        source = 'downloaded';
+        details = { source: 'server' };
       }
       return { state: outcome.status, info: info() };
     } catch {
-      return { state: 'failed', info: before };
+      return { state: 'failed', info: info() };
     }
+  },
+  async loadFile(name, text) {
+    await this.ready();
+    const { listFromCsv } = await import('./csvFile');
+    const { packText } = listFromCsv(text);
+    engine = new DrugEngine(new Pack(packText));
+    generation++;
+    details = { source: 'file', name };
+    let kept = true;
+    try {
+      keep(packText, name);
+    } catch {
+      kept = false;
+    }
+    return { info: info(), kept };
+  },
+  async useShipped() {
+    await this.ready();
+    engine = await shippedEngine();
+    generation++;
+    details = { source: 'shipped' };
+    for (const file of [downloaded(), loadedName()]) if (file.exists) file.delete();
+    return info();
   },
 };

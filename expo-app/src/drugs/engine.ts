@@ -1,9 +1,13 @@
-import { Pack, type Drug, type PackColumn } from './pack';
-
-export const PAGE_SIZE = 50;
+import { Pack, type Column, type Drug } from './pack';
+import { COLUMN_FLAGS, DEFAULT_OPTIONS, DEVICE, expiryTime, GENERIC, OTC, RX, SEARCHED, SUPPLEMENT, VET, type SearchOptions } from './query';
 
 export interface SearchResult {
+  /** Matches that pass the filters. */
   total: number;
+  /** Matches that the filters leave out. */
+  hidden: number;
+  page: number;
+  pages: number;
   rows: Drug[];
 }
 
@@ -14,60 +18,135 @@ interface SearchColumn {
 }
 
 /**
- * Searches generic and brand names. Each distinct name is scanned once per term,
- * then rows are matched by combining the bits their two names collected.
+ * Each distinct value of a column is scanned once per term, then rows are matched by combining
+ * the bits their values collected. Filters and sort order are worked out once and kept.
  */
 export class DrugEngine {
   readonly version: string;
   readonly count: number;
-  private readonly columns: SearchColumn[];
+  private readonly searched = new Map<Column, SearchColumn>();
+  /** Where each distinct value of a column comes in ascending order. */
+  private readonly ranks = new Map<Column, { of: Uint32Array; size: number }>();
+  private flags: Uint8Array | undefined;
+  private ordered: { key: string; rows: Uint32Array } | undefined;
 
   constructor(private readonly pack: Pack) {
     this.version = pack.header.version;
     this.count = pack.header.count;
-    this.columns = [pack.column('generic'), pack.column('brand')].map(toSearchColumn);
   }
 
-  /** Decodes the display columns ahead of the first result list. */
+  /** Does the one-off work ahead of the first search. */
   warm() {
-    if (this.count) this.pack.row(0);
+    if (this.count) this.search('a');
   }
 
-  search(query: string): SearchResult {
-    const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))];
-    const matches: number[] = [];
-    let total = 0;
-    if (terms.length === 0) {
-      total = this.count;
-      for (let i = 0; i < Math.min(PAGE_SIZE, total); i++) matches.push(i);
-    } else {
-      // 31 terms fit in one integer mask; longer queries keep the first 31.
-      const used = terms.slice(0, 31);
-      const wanted = 2 ** used.length - 1;
-      const [generic, brand] = this.columns.map((column) => markTerms(column, used));
-      const genericIds = this.columns[0]!.ids;
-      const brandIds = this.columns[1]!.ids;
-      for (let i = 0; i < this.count; i++) {
-        if ((generic![genericIds[i]!]! | brand![brandIds[i]!]!) === wanted) {
-          if (total < PAGE_SIZE) matches.push(i);
-          total++;
+  search(query: string, options: Partial<SearchOptions> = {}): SearchResult {
+    const asked = { ...DEFAULT_OPTIONS, ...options };
+    const { perPage, field } = asked;
+    // 31 terms fit in one integer mask; longer queries keep the first 31.
+    const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))].slice(0, 31);
+    const wanted = 2 ** terms.length - 1;
+    const columns = terms.length ? (field === 'all' ? SEARCHED : [field]).map((name) => this.searchColumn(name)) : [];
+    const marks = columns.map((column) => markTerms(column, terms));
+    const required = (asked.onlyRx ? RX : 0) | (asked.onlyOtc ? OTC : 0) | (asked.onlyGeneric ? GENERIC : 0);
+    const excluded = (asked.showVet ? 0 : VET) | (asked.showSupplement ? 0 : SUPPLEMENT) | (asked.showDevice ? 0 : DEVICE);
+    const flags = this.rowFlags();
+    const order = asked.sort ? this.order(asked.sort, asked.descending) : undefined;
+
+    let from = (Math.max(1, asked.page) - 1) * perPage;
+    for (;;) {
+      const matches: number[] = [];
+      let total = 0;
+      let hidden = 0;
+      for (let n = 0; n < this.count; n++) {
+        const row = order ? order[n]! : n;
+        if (wanted) {
+          let mask = 0;
+          for (let c = 0; c < columns.length; c++) mask |= marks[c]![columns[c]!.ids[row]!]!;
+          if (mask !== wanted) continue;
         }
+        if ((flags[row]! & required) !== required || flags[row]! & excluded) {
+          hidden++;
+          continue;
+        }
+        if (total >= from && matches.length < perPage) matches.push(row);
+        total++;
       }
+      const pages = Math.max(1, Math.ceil(total / perPage));
+      // A page past the end, for example after the list changed, becomes the last one.
+      if (from >= total && from > 0) {
+        from = (pages - 1) * perPage;
+        continue;
+      }
+      return { total, hidden, page: from / perPage + 1, pages, rows: matches.map((i) => this.pack.row(i)) };
     }
-    return { total, rows: matches.map((i) => this.pack.row(i)) };
   }
-}
 
-function toSearchColumn({ joined, values, ids }: PackColumn): SearchColumn {
-  const text = joined.toLowerCase();
-  const ends = new Uint32Array(values.length);
-  let from = 0;
-  for (let i = 0; i < ends.length; i++) {
-    const newline = text.indexOf('\n', from);
-    ends[i] = newline < 0 ? text.length : newline;
-    from = ends[i]! + 1;
+  private searchColumn(name: Column): SearchColumn {
+    let column = this.searched.get(name);
+    if (!column) {
+      const { joined, values, ids } = this.pack.column(name);
+      const text = joined.toLowerCase();
+      const ends = new Uint32Array(values.length);
+      let from = 0;
+      for (let i = 0; i < ends.length; i++) {
+        const newline = text.indexOf('\n', from);
+        ends[i] = newline < 0 ? text.length : newline;
+        from = ends[i]! + 1;
+      }
+      this.searched.set(name, (column = { text, ends, ids }));
+    }
+    return column;
   }
-  return { text, ends, ids };
+
+  private rowFlags(): Uint8Array {
+    if (!this.flags) {
+      const flags = new Uint8Array(this.count);
+      for (const name of Object.keys(COLUMN_FLAGS) as (keyof typeof COLUMN_FLAGS)[]) {
+        const { values, ids } = this.pack.column(name);
+        const byValue = Uint8Array.from(values, (value) => COLUMN_FLAGS[name](value.toLowerCase()));
+        for (let i = 0; i < this.count; i++) flags[i]! |= byValue[ids[i]!]!;
+      }
+      this.flags = flags;
+    }
+    return this.flags;
+  }
+
+  private rank(name: Column) {
+    let rank = this.ranks.get(name);
+    if (!rank) {
+      const { values } = this.pack.column(name);
+      // Dates sort by time, not by their spelling; rows without one come first, as blank text does.
+      const keys: (string | number)[] =
+        name === 'expiry' ? values.map((v) => expiryTime(v) || -Infinity) : values.map((v) => v.toLowerCase());
+      const sorted = keys.map((_, i) => i).sort((a, b) => (keys[a]! < keys[b]! ? -1 : keys[a]! > keys[b]! ? 1 : 0));
+      const of = new Uint32Array(keys.length);
+      let size = 0;
+      for (let i = 0; i < sorted.length; i++) {
+        if (i && keys[sorted[i]!] !== keys[sorted[i - 1]!]) size++;
+        of[sorted[i]!] = size;
+      }
+      this.ranks.set(name, (rank = { of, size: size + 1 }));
+    }
+    return rank;
+  }
+
+  /** Row numbers in sorted order. A counting sort, so equal rows keep the order of the list. */
+  private order(name: Column, descending: boolean): Uint32Array {
+    const key = `${name} ${descending}`;
+    if (this.ordered?.key !== key) {
+      const { of, size } = this.rank(name);
+      const { ids } = this.pack.column(name);
+      const place = (i: number) => (descending ? size - 1 - of[ids[i]!]! : of[ids[i]!]!);
+      const next = new Uint32Array(size + 1);
+      for (let i = 0; i < this.count; i++) next[place(i) + 1]!++;
+      for (let r = 1; r < size; r++) next[r]! += next[r - 1]!;
+      const rows = new Uint32Array(this.count);
+      for (let i = 0; i < this.count; i++) rows[next[place(i)]!++] = i;
+      this.ordered = { key, rows };
+    }
+    return this.ordered.rows;
+  }
 }
 
 function markTerms({ text, ends }: SearchColumn, terms: string[]): Int32Array {
