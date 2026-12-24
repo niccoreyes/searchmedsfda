@@ -19,4 +19,4 @@ export function DateField({ value, onChange, ...shell }: DateFieldProps) {
   );
 }
 
-const FRAME = { borderWidth: 1, width: '100%', boxSizing: 'border-box', fontFamily: 'system-ui, sans-serif' };
+const FRAME = { borderWidth: 1, borderStyle: 'solid', width: '100%', boxSizing: 'border-box', fontFamily: 'system-ui, sans-serif' };

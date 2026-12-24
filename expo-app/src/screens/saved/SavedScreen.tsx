@@ -2,11 +2,11 @@ import type { MedicationRequest, Patient } from 'fhir/r4';
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { fromFhir } from '../fhir/map';
-import { form } from '../form';
-import { store } from '../store/store';
-import { Button } from '../ui/Button';
-import { colors, text } from '../ui/theme';
+import { fromFhir } from '../../fhir/map';
+import { form } from '../../form';
+import { store } from '../../store/store';
+import { Button } from '../../ui/Button';
+import { colors, text } from '../../ui/theme';
 
 const PROTECTION = {
   encrypted: 'Saved on this device only, encrypted.',
@@ -14,7 +14,7 @@ const PROTECTION = {
     'Saved in this browser only, not encrypted. Anyone who can use this browser can read it.',
 };
 
-export function SavedScreen({ onOpen }: { onOpen: () => void }) {
+export function SavedScreen({ onOpen }: { onBack: () => void; onOpen: () => void }) {
   const [patients, setPatients] = useState<Patient[]>();
   const [error, setError] = useState('');
 

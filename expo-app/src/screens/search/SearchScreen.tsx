@@ -1,15 +1,15 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { drugClient } from '../drugs/client';
-import type { DrugListInfo, RefreshState } from '../drugs/client.types';
-import { PAGE_SIZE, type SearchResult } from '../drugs/engine';
-import type { Drug } from '../drugs/pack';
-import { form } from '../form';
-import { onListReady } from '../marks';
-import { Button } from '../ui/Button';
-import { Field } from '../ui/Field';
-import { colors, text } from '../ui/theme';
+import { drugClient } from '../../drugs/client';
+import type { DrugListInfo, RefreshState } from '../../drugs/client.types';
+import { PAGE_SIZE, type SearchResult } from '../../drugs/engine';
+import type { Drug } from '../../drugs/pack';
+import { form } from '../../form';
+import { onListReady } from '../../marks';
+import { Button } from '../../ui/Button';
+import { Field } from '../../ui/Field';
+import { colors, text } from '../../ui/theme';
 
 const REFRESH_TEXT: Record<RefreshState, string> = {
   idle: '',

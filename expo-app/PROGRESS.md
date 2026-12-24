@@ -1,1 +1,1 @@
-- Done: 1, tokens and components in src/ui. Next: 2, app shell in src/shell and src/App.tsx.
+- Done: 1 components, 2 app shell. Next: 4 and 5, data model and date rule (the restyled screens need them), then 3.

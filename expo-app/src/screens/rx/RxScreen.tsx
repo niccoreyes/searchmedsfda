@@ -1,17 +1,17 @@
 import { memo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { form, useForm } from '../form';
-import type { PrescriptionItem } from '../prescription';
-import { missingForSave, savePrescription } from '../save';
-import { SignaturePad } from '../signature/SignaturePad';
-import { Button } from '../ui/Button';
-import { DateField } from '../ui/DateField';
-import { Field, FormField } from '../ui/Field';
-import { SexField } from '../ui/SexField';
-import { colors, text } from '../ui/theme';
+import { form, useForm } from '../../form';
+import type { PrescriptionItem } from '../../prescription';
+import { missingForSave, savePrescription } from '../../save';
+import { SignaturePad } from '../../signature/SignaturePad';
+import { Button } from '../../ui/Button';
+import { DateField } from '../../ui/DateField';
+import { Field, FormField } from '../../ui/Field';
+import { SexField } from '../../ui/SexField';
+import { colors, text } from '../../ui/theme';
 
-export function PrescriptionScreen({ onPreview }: { onPreview: () => void }) {
+export function RxScreen({ onPreview, onSaved }: { onPreview: () => void; onSaved: () => void }) {
   const items = useForm((rx) => rx.items);
   const date = useForm((rx) => rx.date);
   const signed = useForm((rx) => rx.signature !== '');
@@ -91,6 +91,7 @@ export function PrescriptionScreen({ onPreview }: { onPreview: () => void }) {
               setMessage('New prescription. The doctor’s details were kept.');
             }}
           />
+          <Button title="Saved" onPress={onSaved} />
           <Button title="Save" style={styles.grow} onPress={save} />
           <Button title="View page" kind="primary" style={styles.grow} onPress={onPreview} />
         </View>

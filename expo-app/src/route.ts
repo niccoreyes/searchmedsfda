@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 
-export const ROUTES = ['search', 'rx', 'saved', 'page'] as const;
-export type Route = (typeof ROUTES)[number];
+import { parentOf, type Route } from './route.types';
 
-/** Android's Back button returns to the form from the page, then to Search, then leaves. */
+/** Android's Back button goes up one screen at a time, then leaves the app. */
 export function useRoute(): [Route, (route: Route) => void] {
   const [route, setRoute] = useState<Route>('search');
   useEffect(() => {
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (route === 'search') return false;
-      setRoute(route === 'page' ? 'rx' : 'search');
-      return true;
+      const parent = parentOf(route);
+      if (parent) setRoute(parent);
+      return parent !== undefined;
     });
     return () => handler.remove();
   }, [route]);

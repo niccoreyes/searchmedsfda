@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { form, useForm } from '../form';
-import { canSharePdf, printPrescription, savePng, sharePdf } from '../rx-page/output';
-import { Preview } from '../rx-page/Preview';
-import { Button } from '../ui/Button';
-import { colors, text } from '../ui/theme';
+import { form, useForm } from '../../form';
+import { canSharePdf, printPrescription, savePng, sharePdf } from '../../rx-page/output';
+import { Preview } from '../../rx-page/Preview';
+import { Button } from '../../ui/Button';
+import { colors, text } from '../../ui/theme';
 
 export function PageScreen({ onBack }: { onBack: () => void }) {
   const rx = useForm((current) => current);

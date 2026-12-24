@@ -1,128 +1,130 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar, useWindowDimensions, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { restoreDraft, useForm } from './form';
+import { restoreDraft } from './form';
 import { useLifecycle } from './lifecycle';
 import { onShellPainted } from './marks';
-import { useRoute, type Route } from './route';
-import { SearchScreen } from './screens/SearchScreen';
+import { useRoute } from './route';
+import { parentOf, tabOf } from './route.types';
+import { SearchScreen } from './screens/search/SearchScreen';
+import { Header } from './shell/Header';
+import { Navigation } from './shell/Navigation';
+import { SwipeBack } from './shell/SwipeBack';
+import { Banner } from './ui/Banner';
 import { Button } from './ui/Button';
+import { ConfirmHost } from './ui/ConfirmSheet';
 import { KeyboardSpace, useKeyboardShown } from './ui/keyboard';
-import { colors, text } from './ui/theme';
+import { SnackbarHost } from './ui/Snackbar';
+import { Text } from './ui/Text';
+import { breakpoint, space, themed } from './ui/tokens';
 
-const loadPrescription = () => import('./screens/PrescriptionScreen');
-const loadPage = () => import('./screens/PageScreen');
-const loadSaved = () => import('./screens/SavedScreen');
-const PrescriptionScreen = lazy(() => loadPrescription().then((m) => ({ default: m.PrescriptionScreen })));
+const loadRx = () => import('./screens/rx/RxScreen');
+const loadPage = () => import('./screens/page/PageScreen');
+const loadSaved = () => import('./screens/saved/SavedScreen');
+const loadAbout = () => import('./screens/about/AboutScreen');
+const RxScreen = lazy(() => loadRx().then((m) => ({ default: m.RxScreen })));
 const PageScreen = lazy(() => loadPage().then((m) => ({ default: m.PageScreen })));
 const SavedScreen = lazy(() => loadSaved().then((m) => ({ default: m.SavedScreen })));
+const AboutScreen = lazy(() => loadAbout().then((m) => ({ default: m.AboutScreen })));
 
-/** From this width the search and the form sit side by side. */
-const WIDE = 960;
+export const App = () => (
+  <SafeAreaProvider>
+    <StatusBar barStyle="light-content" />
+    <KeyboardSpace>
+      <Shell />
+    </KeyboardSpace>
+  </SafeAreaProvider>
+);
 
-export function App() {
+function Shell() {
   const [route, go] = useRoute();
-  const wide = useWindowDimensions().width >= WIDE;
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const update = useLifecycle();
   const typing = useKeyboardShown();
+  const styles = useStyles();
+  const expanded = width >= breakpoint.expanded;
 
   useLayoutEffect(onShellPainted, []);
   useEffect(() => {
     restoreDraft().catch((error) => console.warn('The draft could not be read.', error));
     // Fetches the other screens once the first is up, so opening them does not wait.
     const timer = setTimeout(() => {
-      for (const load of [loadPrescription, loadPage, loadSaved]) load().catch(() => {});
+      for (const load of [loadRx, loadPage, loadSaved, loadAbout]) load().catch(() => {});
     }, 1500);
     return () => clearTimeout(timer);
   }, []);
 
-  const showSearch = route === 'search' || (wide && route === 'rx');
-  const showForm = route === 'rx' || (wide && route !== 'page');
+  const back = () => go(parentOf(route) ?? 'search');
+  const navigation = { active: tabOf(route), go };
 
   return (
-    <SafeAreaProvider>
-      <KeyboardSpace>
-        <SafeAreaView style={styles.app}>
-          <View role="banner" style={styles.header}>
-            <Text role="heading" aria-level={1} style={styles.name}>
-              Rx Builder
-            </Text>
-            {update && <Button title="Update ready: reload" onPress={update} />}
-          </View>
-          <View role="main" style={styles.main}>
+    <View style={styles.app}>
+      <Header />
+      <View style={[styles.body, { paddingLeft: insets.left, paddingRight: insets.right }]}>
+        {expanded && <Navigation shape="rail" {...navigation} />}
+        <View role="main" style={styles.main}>
+          {update && (
+            <View style={styles.update}>
+              <Banner text="A new version of Rx Builder is ready." action={<Button title="Reload" onPress={update} />} />
+            </View>
+          )}
+          <View style={styles.panes}>
             {/* Search stays mounted so its text and results survive a visit to another screen. */}
-            <Pane visible={showSearch} wide={wide}>
+            <Pane visible={route === 'search'}>
               <SearchScreen />
             </Pane>
-            {route === 'saved' && (
-              <Pane visible wide={wide}>
-                <SavedScreen onOpen={() => go('rx')} />
+            {(route === 'rx' || (expanded && route === 'search')) && (
+              <Pane beside={route === 'search'}>
+                <RxScreen onPreview={() => go('page')} onSaved={() => go('saved')} />
               </Pane>
             )}
-            {showForm && (
-              <Pane visible wide={wide}>
-                <PrescriptionScreen onPreview={() => go('page')} />
+            {route === 'saved' && (
+              <Pane key="saved">
+                <SwipeBack onBack={back}>
+                  <SavedScreen onBack={back} onOpen={() => go('rx')} />
+                </SwipeBack>
               </Pane>
             )}
             {route === 'page' && (
-              <Pane visible wide={wide}>
-                <PageScreen onBack={() => go('rx')} />
+              <Pane key="page">
+                <SwipeBack onBack={back}>
+                  <PageScreen onBack={back} />
+                </SwipeBack>
+              </Pane>
+            )}
+            {route === 'about' && (
+              <Pane key="about">
+                <AboutScreen />
               </Pane>
             )}
           </View>
-          {!typing && <Tabs route={route} go={go} wide={wide} />}
-        </SafeAreaView>
-      </KeyboardSpace>
-    </SafeAreaProvider>
-  );
-}
-
-function Pane({ visible, wide, children }: { visible: boolean; wide: boolean; children: ReactNode }) {
-  return (
-    <View style={[styles.pane, wide && styles.widePane, !visible && styles.hidden]}>
-      <Suspense fallback={<Text style={[text.small, styles.loading]}>Loading…</Text>}>{children}</Suspense>
+          <SnackbarHost />
+        </View>
+      </View>
+      {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} {...navigation} />}
+      <ConfirmHost />
     </View>
   );
 }
 
-function Tabs({ route, go, wide }: { route: Route; go: (route: Route) => void; wide: boolean }) {
-  const count = useForm((rx) => rx.items.length);
-  const tabs: [Route, string][] = [
-    ['search', 'Search'],
-    ...(wide ? [] : [['rx', count ? `Prescription (${count})` : 'Prescription'] as [Route, string]]),
-    ['saved', 'Saved'],
-  ];
-  const active = route === 'page' || (wide && route === 'rx') ? (wide ? 'search' : 'rx') : route;
+function Pane({ visible = true, beside = false, children }: { visible?: boolean; beside?: boolean; children: ReactNode }) {
+  const styles = useStyles();
   return (
-    <View role="navigation" accessibilityLabel="Screens" style={styles.tabs}>
-      {tabs.map(([target, title]) => (
-        <Pressable
-          key={target}
-          role="button"
-          aria-current={active === target ? 'page' : undefined}
-          accessibilityState={{ selected: active === target }}
-          onPress={() => go(target)}
-          style={[styles.tab, active === target && styles.activeTab]}
-        >
-          <Text style={[text.strong, active === target && styles.activeTitle]}>{title}</Text>
-        </Pressable>
-      ))}
+    <View style={[styles.pane, beside && styles.beside, !visible && styles.hidden]}>
+      <Suspense fallback={<Text tone="inkMuted" style={{ padding: space.l }}>Loading…</Text>}>{children}</Suspense>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  app: { flex: 1, backgroundColor: colors.teal },
-  header: { minHeight: 52, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  name: { fontSize: 20, fontWeight: '700', color: '#fff' },
-  main: { flex: 1, flexDirection: 'row', backgroundColor: colors.page },
+const useStyles = themed((c) => ({
+  app: { flex: 1, backgroundColor: c.page },
+  body: { flex: 1, flexDirection: 'row' },
+  main: { flex: 1, minWidth: 0 },
+  update: { padding: space.m },
+  panes: { flex: 1, flexDirection: 'row' },
   pane: { flex: 1, minWidth: 0 },
-  widePane: { borderRightWidth: 1, borderColor: colors.line },
+  beside: { borderLeftWidth: 1, borderColor: c.line },
   hidden: { display: 'none' },
-  loading: { padding: 16 },
-  tabs: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.line },
-  tab: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderTopWidth: 3, borderColor: 'transparent' },
-  activeTab: { borderColor: colors.teal },
-  activeTitle: { color: colors.tealDark },
-});
+}));

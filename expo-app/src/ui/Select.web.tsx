@@ -24,4 +24,4 @@ export function Select<T extends string>({ options, value, onChange, ...shell }:
   );
 }
 
-const FRAME = { borderWidth: 1, width: '100%', fontFamily: 'system-ui, sans-serif' };
+const FRAME = { borderWidth: 1, borderStyle: 'solid', width: '100%', fontFamily: 'system-ui, sans-serif' };

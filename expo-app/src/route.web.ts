@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export const ROUTES = ['search', 'rx', 'saved', 'page'] as const;
-export type Route = (typeof ROUTES)[number];
+import { ROUTES, type Route } from './route.types';
 
 const read = (): Route => ROUTES.find((route) => location.hash === `#${route}`) ?? 'search';
 
@@ -10,7 +9,9 @@ function subscribe(listener: () => void) {
   return () => removeEventListener('hashchange', listener);
 }
 
+const go = (route: Route) => {
+  location.hash = route;
+};
+
 /** Keeps the screen in the address, so the browser's Back button works. */
-export function useRoute(): [Route, (route: Route) => void] {
-  return [useSyncExternalStore(subscribe, read), (route) => (location.hash = route)];
-}
+export const useRoute = (): [Route, (route: Route) => void] => [useSyncExternalStore(subscribe, read), go];
