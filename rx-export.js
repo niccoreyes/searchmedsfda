@@ -14,8 +14,7 @@
     head: { family: 'RxHead', weight: 900 },
     sans: { family: 'RxSans', weight: 400 },
     bold: { family: 'RxSans', weight: 700 },
-    body: { family: 'RxBody', weight: 400 },
-    serif: { family: 'RxSerif', weight: 400 }
+    body: { family: 'RxBody', weight: 400 }
   };
   const BODY = { size: 43.8, pitch: 62.4, left: 172, right: 1381, firstBaseline: 719 };
   const WIDTH = BODY.right - BODY.left;
