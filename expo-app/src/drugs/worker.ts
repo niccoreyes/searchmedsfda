@@ -29,20 +29,20 @@ const stored = readStored().catch(() => undefined);
 
 self.onmessage = async ({ data }: MessageEvent<{ id: number; request: WorkerRequest }>) => {
   try {
-    self.postMessage({ id: data.id, value: await handle(data.request) });
+    self.postMessage({ id: data.id, value: await handle(data.request, data.id) });
   } catch (error) {
     self.postMessage({ id: data.id, error: error instanceof Error ? error.message : String(error) });
   }
 };
 
-async function handle(request: WorkerRequest) {
+async function handle(request: WorkerRequest, id: number) {
   switch (request.type) {
     case 'load':
       return load(request.shipped);
     case 'search':
       return engine!.search(request.query, request.options);
     case 'refresh':
-      return refresh(request.force);
+      return refresh(request.force, () => self.postMessage({ id, downloading: true }));
     case 'loadFile': {
       const { version, packText } = listFromCsv(request.text);
       const next = new DrugEngine(new Pack(packText));
@@ -70,10 +70,10 @@ function use(next: DrugEngine, from: typeof details) {
   setTimeout(() => next.warm());
 }
 
-async function refresh(force: boolean) {
+async function refresh(force: boolean, onDownload: () => void) {
   if (details.source === 'file' && !force) return { state: 'idle', info: info() };
   const started = generation;
-  const outcome = await refreshDrugs(force ? '' : engine!.version);
+  const outcome = await refreshDrugs(force ? '' : engine!.version, onDownload);
   if (outcome.status === 'updated') {
     const next = new DrugEngine(new Pack(outcome.packText));
     const zipped = await gzip(outcome.packText);

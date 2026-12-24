@@ -2,11 +2,17 @@ import type { DrugClient } from './client.types';
 import type { WorkerRequest } from './worker';
 
 const worker = new Worker(new URL('./worker', window.location.href));
-const waiting = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
+interface Call {
+  resolve(value: unknown): void;
+  reject(error: Error): void;
+  onDownload?: (() => void) | undefined;
+}
+const waiting = new Map<number, Call>();
 let nextId = 0;
 
 worker.onmessage = ({ data }) => {
   const call = waiting.get(data.id);
+  if (data.downloading) return call?.onDownload?.();
   waiting.delete(data.id);
   if (data.error === undefined) call?.resolve(data.value);
   else call?.reject(new Error(data.error));
@@ -16,10 +22,10 @@ worker.onerror = (event) => {
   waiting.clear();
 };
 
-function ask<T>(request: WorkerRequest, transfer: Transferable[] = []): Promise<T> {
+function ask<T>(request: WorkerRequest, transfer: Transferable[] = [], onDownload?: () => void): Promise<T> {
   return new Promise((resolve, reject) => {
     const id = nextId++;
-    waiting.set(id, { resolve: resolve as (value: unknown) => void, reject });
+    waiting.set(id, { resolve: resolve as (value: unknown) => void, reject, onDownload });
     worker.postMessage({ id, request }, transfer);
   });
 }
@@ -43,10 +49,10 @@ export const drugClient: DrugClient = {
     return loading as ReturnType<DrugClient['ready']>;
   },
   search: (query, options) => ask({ type: 'search', query, options }),
-  async refresh(force = false) {
+  async refresh(force = false, onDownload) {
     const info = await this.ready();
     try {
-      return await ask({ type: 'refresh', force });
+      return await ask({ type: 'refresh', force }, [], onDownload);
     } catch {
       return { state: 'failed', info };
     }

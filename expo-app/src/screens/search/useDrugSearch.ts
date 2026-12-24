@@ -51,9 +51,7 @@ export function useDrugSearch() {
   useEffect(() => {
     if (!ready) return;
     onListReady();
-    // Leaves the first seconds to the person typing.
-    const timer = setTimeout(() => void checkForNewerList(), 4000);
-    return () => clearTimeout(timer);
+    void checkForNewerList();
   }, [ready]);
 
   const search = (text: string) => {

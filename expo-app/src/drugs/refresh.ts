@@ -31,11 +31,13 @@ async function getCodeSystem(query: string, timeout: number): Promise<CodeSystem
  * Asks the server for its version and downloads the full list only when that is newer.
  * Throws on any failure, so the caller keeps the list it already has.
  */
-export async function refreshDrugs(currentVersion: string): Promise<RefreshOutcome> {
-  const summary = await getCodeSystem('?_summary=true', 30_000);
+export async function refreshDrugs(currentVersion: string, onNewer?: () => void): Promise<RefreshOutcome> {
+  // The answer is small (under 2 KB, about 4 seconds when measured); a silent server is given up on soon.
+  const summary = await getCodeSystem('?_summary=true', 10_000);
   if (compareVersions(summary.version!, currentVersion) <= 0) {
     return { status: 'current', version: currentVersion };
   }
+  onNewer?.();
   // The server took almost two minutes to send the full list when measured.
   const full = await getCodeSystem('', 300_000);
   const drugs = drugsFromCodeSystem(full);

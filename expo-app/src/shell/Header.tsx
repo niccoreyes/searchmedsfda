@@ -1,18 +1,22 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useDrugList } from '../drugs/list';
-import { ShareSheet } from '../screens/about/ShareSheet';
+import { useOnline } from '../connection';
+import { checkForNewerList, useDrugList } from '../drugs/list';
 import { Icon } from '../ui/Icon';
 import { Heading, Text } from '../ui/Text';
 import { elevation, radius, space, themed, TOUCH, useColors } from '../ui/tokens';
+
+// The code that draws the QR code is only needed once somebody shares.
+const ShareSheet = lazy(() => import('../screens/about/ShareSheet').then((m) => ({ default: m.ShareSheet })));
 
 export function Header() {
   const styles = useStyles();
   const c = useColors();
   const insets = useSafeAreaInsets();
   const [sharing, setSharing] = useState(false);
+  const [used, setUsed] = useState(false);
   return (
     <View role="banner" style={[styles.header, { paddingTop: insets.top, paddingLeft: insets.left + space.l, paddingRight: insets.right + space.l }]}>
       <View style={styles.row}>
@@ -21,7 +25,7 @@ export function Header() {
           Rx Builder
         </Heading>
         <ListStatus />
-        <Pressable role="button" aria-label="Share this app" onPress={() => setSharing(true)} style={styles.target}>
+        <Pressable role="button" aria-label="Share this app" onPress={() => { setUsed(true); setSharing(true); }} style={styles.target}>
           <View style={styles.share}>
             <Icon name="share" size={16} color={c.onHeader} />
             <Text variant="label" tone="onHeader">
@@ -30,27 +34,49 @@ export function Header() {
           </View>
         </Pressable>
       </View>
-      <ShareSheet visible={sharing} onClose={() => setSharing(false)} />
+      {used && (
+        <Suspense fallback={null}>
+          <ShareSheet visible={sharing} onClose={() => setSharing(false)} />
+        </Suspense>
+      )}
     </View>
   );
 }
 
-/** FHIR when the terminology server answered in this session, Offline when it did not. */
+/** How the drug list stands with the terminology server, in one or two words. */
 function ListStatus() {
   const styles = useStyles();
   const { info, refresh, failed } = useDrugList();
-  const file = info?.source === 'file';
-  const online = refresh === 'current' || refresh === 'updated';
-  const [text, meaning] = file
-    ? ['CSV', 'The drug list is a file you loaded']
-    : online
-    ? ['FHIR', 'The drug list was checked with the FHIR server']
-    : refresh === 'failed' || failed
-      ? ['Offline', 'The FHIR server could not be reached']
-      : ['Checking', 'The drug list has not been checked yet'];
+  const online = useOnline();
+  const wasOffline = useRef(false);
+
+  useEffect(() => {
+    if (!online) wasOffline.current = true;
+    else if (wasOffline.current) {
+      wasOffline.current = false;
+      void checkForNewerList();
+    }
+  }, [online]);
+
+  const answered = online && (refresh === 'current' || refresh === 'updated');
+  const [text, meaning] =
+    info?.source === 'file'
+      ? ['CSV', 'The drug list is a file you loaded']
+      : failed
+        ? ['No list', 'The drug list could not be loaded']
+        : !online
+          ? ['Offline', 'No connection. The drug list on this device is used']
+          : answered
+            ? ['FHIR', 'The FHIR server has no newer drug list']
+            : refresh === 'updating'
+              ? ['Updating', 'A newer drug list is downloading']
+              : refresh === 'failed'
+                ? ['No server', 'The FHIR server did not answer. The drug list on this device is used']
+                : ['Checking', 'Asking the FHIR server for a newer drug list'];
+  const green = answered && info?.source !== 'file';
   return (
-    <View role="img" aria-label={`${text}. ${meaning}.`} style={[styles.pill, online && !file && styles.online]}>
-      <Text variant="caption" style={online && !file ? styles.onlineText : styles.pillText}>
+    <View role="img" aria-label={`${text}. ${meaning}.`} style={[styles.pill, green && styles.online]}>
+      <Text variant="caption" style={green ? styles.onlineText : styles.pillText}>
         {text}
       </Text>
     </View>

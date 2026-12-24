@@ -12,7 +12,7 @@ export interface DrugListInfo {
   lostFile?: string;
 }
 
-export type RefreshState = 'idle' | 'checking' | 'current' | 'updated' | 'failed';
+export type RefreshState = 'idle' | 'checking' | 'updating' | 'current' | 'updated' | 'failed';
 
 export interface DrugClient {
   /** Loads the newest list on this device. Rejects only when none can be read. */
@@ -20,9 +20,10 @@ export interface DrugClient {
   search(query: string, options?: Partial<SearchOptions>): Promise<SearchResult>;
   /**
    * Fetches a newer list if the server has one, and leaves a loaded file alone.
-   * `force` downloads the server's list whatever is in use. Never rejects.
+   * `force` downloads the server's list whatever is in use. `onDownload` is called when the server
+   * answered with a newer list and the download starts. Never rejects.
    */
-  refresh(force?: boolean): Promise<{ state: RefreshState; info: DrugListInfo }>;
+  refresh(force?: boolean, onDownload?: () => void): Promise<{ state: RefreshState; info: DrugListInfo }>;
   /** Uses a CSV file from now on. `kept` is false when it could not be stored for next time. */
   loadFile(name: string, text: string): Promise<{ info: DrugListInfo; kept: boolean }>;
   /** Forgets any loaded or downloaded list. */

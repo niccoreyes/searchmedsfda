@@ -26,7 +26,9 @@ export async function loadDrugList(): Promise<void> {
 /** `force` downloads the server's list again, replacing even a loaded file. */
 export async function checkForNewerList(force = false): Promise<RefreshState> {
   state.set({ ...state.get(), refresh: 'checking' });
-  const { info, state: refresh } = await drugClient.refresh(force);
+  const { info, state: refresh } = await drugClient.refresh(force, () =>
+    state.set({ ...state.get(), refresh: 'updating' }),
+  );
   state.set({ info, failed: false, refresh });
   return refresh;
 }

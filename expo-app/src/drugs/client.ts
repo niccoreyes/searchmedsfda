@@ -71,12 +71,12 @@ export const drugClient: DrugClient = {
     await this.ready();
     return engine!.search(query, options);
   },
-  async refresh(force = false) {
+  async refresh(force = false, onDownload) {
     const before = await this.ready();
     if (details.source === 'file' && !force) return { state: 'idle', info: info() };
     const started = generation;
     try {
-      const outcome = await refreshDrugs(force ? '' : before.version);
+      const outcome = await refreshDrugs(force ? '' : before.version, onDownload);
       if (generation !== started) return { state: 'idle', info: info() };
       if (outcome.status === 'updated') {
         const next = new DrugEngine(new Pack(outcome.packText));

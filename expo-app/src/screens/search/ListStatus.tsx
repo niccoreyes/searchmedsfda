@@ -14,6 +14,7 @@ const DrugListSheet = lazy(() => import('./DrugListSheet').then((m) => ({ defaul
 const REFRESH_TEXT: Record<RefreshState, string> = {
   idle: '',
   checking: 'Checking for a newer list…',
+  updating: 'Downloading a newer list…',
   current: 'The list is up to date.',
   updated: 'The list was updated just now.',
   failed: 'Could not check for a newer list. Using this one.',
