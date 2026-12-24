@@ -1,5 +1,5 @@
 import type { MedicationRequest, Patient } from 'fhir/r4';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { today } from '../../dates';
@@ -7,8 +7,10 @@ import { fromFhir } from '../../fhir/map';
 import { form } from '../../form';
 import { medicineName, type Prescription } from '../../prescription';
 import { store } from '../../store/store';
-import { Button } from '../../ui/Button';
+import { Banner } from '../../ui/Banner';
+import { Button, IconButton } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { confirm } from '../../ui/ConfirmSheet';
 import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { space, themed } from '../../ui/tokens';
@@ -25,7 +27,7 @@ function prescriptions(patient: Patient, requests: MedicationRequest[]): Prescri
 }
 
 /** Puts another prescription in the form, and offers the replaced one back. */
-function load(change: () => void, onOpen: () => void) {
+function replaceForm(change: () => void, onOpen: () => void) {
   const earlier = form.get();
   change();
   onOpen();
@@ -37,17 +39,45 @@ function load(change: () => void, onOpen: () => void) {
   }
 }
 
-export function SavedPatient({ patient, onOpen }: { patient: Patient; onOpen: () => void }) {
+interface SavedPatientProps {
+  patient: Patient;
+  onOpen: () => void;
+  onDeleted: (id: string) => void;
+}
+
+export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) {
   const styles = useStyles();
-  const [requests, setRequests] = useState<MedicationRequest[]>([]);
+  const [requests, setRequests] = useState<MedicationRequest[]>();
+  const [error, setError] = useState('');
   const [all, setAll] = useState(false);
-  useEffect(() => {
-    store.requestsFor(patient.id!).then(setRequests, () => setRequests([]));
-  }, [patient]);
-  const saved = useMemo(() => prescriptions(patient, requests), [patient, requests]);
+  const load = useCallback(() => store.requestsFor(patient.id!).then(setRequests, (reason: Error) => setError(reason.message)), [patient]);
+  useEffect(() => void load(), [load]);
+  const saved = useMemo(() => prescriptions(patient, requests ?? []), [patient, requests]);
   const last = saved[0] ?? fromFhir({ patient, requests: [] });
   const name = last.patientName || 'Unnamed';
   const about = [last.patientAge && `Age ${last.patientAge}`, last.patientSex === 'female' ? 'Female' : last.patientSex === 'male' ? 'Male' : ''].filter(Boolean).join(' · ');
+
+  const remove = async (question: Parameters<typeof confirm>[0], work: () => Promise<unknown>, done: string) => {
+    if (!(await confirm(question))) return;
+    try {
+      await work();
+      showSnackbar({ text: done });
+    } catch (reason) {
+      showSnackbar({ text: `Nothing was deleted. ${reason instanceof Error ? reason.message : ''}`, tone: 'danger' });
+    }
+  };
+  const deleteOne = (rx: Prescription) =>
+    remove(
+      { title: 'Delete this prescription?', message: `The prescription of ${rx.date} for ${name} will be deleted. This cannot be undone.`, confirm: 'Delete prescription' },
+      () => store.deletePrescription(rx.id).then(load),
+      'Prescription deleted.',
+    );
+  const deletePatient = () =>
+    remove(
+      { title: `Delete ${name}?`, message: `This deletes the patient${saved.length === 1 ? ' and the saved prescription' : saved.length ? ` and all ${saved.length} saved prescriptions` : ''}. It cannot be undone.`, confirm: 'Delete patient' },
+      () => store.deletePatient(patient.id!).then(() => onDeleted(patient.id!)),
+      `${name} was deleted.`,
+    );
 
   return (
     <View role="listitem">
@@ -62,6 +92,12 @@ export function SavedPatient({ patient, onOpen }: { patient: Patient; onOpen: ()
             </Text>
           ) : null}
         </View>
+        {error ? <Banner tone="danger" text={`The prescriptions could not be read. ${error}`} /> : null}
+        {requests && !saved.length && (
+          <Text variant="small" tone="inkMuted">
+            No saved prescriptions.
+          </Text>
+        )}
         {(all ? saved : saved.slice(0, 1)).map((rx) => {
           const verb = rx.date === today() ? 'Open' : 'Repeat';
           return (
@@ -81,12 +117,13 @@ export function SavedPatient({ patient, onOpen }: { patient: Patient; onOpen: ()
                   </Text>
                 ) : null}
               </View>
-              <Button title={verb} label={`${verb} ${name}, ${rx.date}`} onPress={() => load(() => form.open(rx), onOpen)} />
+              <Button title={verb} label={`${verb} ${name}, ${rx.date}`} onPress={() => replaceForm(() => form.open(rx), onOpen)} />
+              <IconButton icon="trash" kind="danger" label={`Delete prescription of ${rx.date} for ${name}`} onPress={() => deleteOne(rx)} />
             </View>
           );
         })}
         <View style={styles.actions}>
-          <Button title="New prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => load(() => form.startFor(last), onOpen)} />
+          <Button title="New prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), onOpen)} />
           {saved.length > 1 && (
             <Button
               title={all ? 'Hide earlier' : `Earlier (${saved.length - 1})`}
@@ -95,6 +132,7 @@ export function SavedPatient({ patient, onOpen }: { patient: Patient; onOpen: ()
               onPress={() => setAll(!all)}
             />
           )}
+          <Button title="Delete patient" label={`Delete patient ${name}`} kind="danger" onPress={deletePatient} />
         </View>
       </Card>
     </View>

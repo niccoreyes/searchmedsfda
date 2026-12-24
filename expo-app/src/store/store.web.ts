@@ -1,96 +1,121 @@
 import type { MedicationRequest, Patient } from 'fhir/r4';
 
-import type { Prescription } from '../prescription';
-import { patientReference, type FhirStore } from './types';
+import type { Row } from './database.web';
+import { StorageTrouble, transact } from './database.web';
+import { nameOf, openRecord, sealRecord, type Keys, type Sealed } from './keys.web';
+import type { FhirStore, KeptForm } from './types';
+import { checkedKeys, checkSame, savedBefore, vaultState } from './vault.web';
 
 const DRAFT = 'rx-expo-draft';
 
-/** IndexedDB. The browser does not encrypt it: anyone using this browser profile can read it. */
-class IndexedDbStore implements FhirStore {
-  readonly protection = 'not encrypted';
-  private database: Promise<IDBDatabase> | undefined;
+const DAMAGED = 'A saved prescription is damaged and cannot be read.';
 
-  private open(): Promise<IDBDatabase> {
-    this.database ??= new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('rx-expo-fhir', 1);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        db.createObjectStore('Patient', { keyPath: 'id' }).createIndex(
-          'updated',
-          'meta.lastUpdated',
-        );
-        const requests = db.createObjectStore('MedicationRequest', { keyPath: 'id' });
-        requests.createIndex('subject', 'subject.reference');
-        requests.createIndex('group', 'groupIdentifier.value');
-      };
-      request.onsuccess = () => {
-        // Lets another tab upgrade the database instead of waiting for this one to close.
-        request.result.onversionchange = () => {
-          request.result.close();
-          this.database = undefined;
-        };
-        resolve(request.result);
-      };
-      request.onerror = () => {
-        this.database = undefined;
-        reject(request.error);
-      };
-    });
-    return this.database;
-  }
+const openPatient = (keys: Keys, row: Row) => openRecord<Patient>(keys, row, 'patient', row.name);
+const openPrescription = (keys: Keys, row: Row) =>
+  openRecord<MedicationRequest[]>(keys, row, 'prescription', row.name, row.patient!).catch(() => {
+    throw new StorageTrouble(DAMAGED);
+  });
 
-  private async write(stores: string[], work: (transaction: IDBTransaction) => void) {
-    const transaction = (await this.open()).transaction(stores, 'readwrite');
-    const done = new Promise<void>((resolve, reject) => {
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = transaction.onabort = () => reject(transaction.error);
-    });
-    work(transaction);
-    return done;
-  }
-
-  private async read<T>(store: string, work: (s: IDBObjectStore) => IDBRequest): Promise<T> {
-    const request = work((await this.open()).transaction(store).objectStore(store));
-    return new Promise((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result as T);
-      request.onerror = () => reject(request.error);
-    });
-  }
-
-  save: FhirStore['save'] = ({ patient, requests }) =>
-    this.write(['Patient', 'MedicationRequest'], (transaction) => {
-      transaction.objectStore('Patient').put(patient);
-      const lines = transaction.objectStore('MedicationRequest');
-      const group = requests[0]?.groupIdentifier?.value;
-      if (!group) return;
-      const old = lines.index('group').getAllKeys(group);
-      old.onsuccess = () => {
-        for (const key of old.result) lines.delete(key);
-        for (const request of requests) lines.put(request);
-      };
-    });
-
-  async patients() {
-    const oldestFirst = await this.read<Patient[]>('Patient', (s) => s.index('updated').getAll());
-    return oldestFirst.reverse();
-  }
-
-  requestsFor = (patientId: string) =>
-    this.read<MedicationRequest[]>('MedicationRequest', (s) =>
-      s.index('subject').getAll(patientReference(patientId)),
-    );
-
-  countPatients = () => this.read<number>('Patient', (s) => s.count());
-
-  // localStorage, because it finishes writing even while the page is being closed or reloaded.
-  async readDraft() {
-    const draft = localStorage.getItem(DRAFT);
-    return draft ? (JSON.parse(draft) as Prescription) : undefined;
-  }
-
-  async writeDraft(draft: Prescription) {
-    localStorage.setItem(DRAFT, JSON.stringify(draft));
-  }
+/** Asks the browser to keep the data when space is short. Some ask the reader, so nothing waits for it. */
+function afterSaving() {
+  if (savedBefore.get()) return;
+  savedBefore.set(true);
+  navigator.storage?.persist?.().catch(() => {});
 }
 
-export const store: FhirStore = new IndexedDbStore();
+/** IndexedDB, with every patient and every prescription encrypted on its own. See `keys.web.ts`. */
+export const store: FhirStore = {
+  state: vaultState,
+
+  async save({ patient, requests }) {
+    const keys = checkedKeys();
+    const name = await nameOf(keys, 'patient', patient.id!);
+    const row: Row = { name, ...(await sealRecord(keys, patient, 'patient', name)) };
+    const group = requests[0]?.groupIdentifier?.value;
+    let prescription: Row | undefined;
+    if (group) {
+      const own = await nameOf(keys, 'prescription', group);
+      const sealed: Sealed = await sealRecord(keys, requests, 'prescription', own, name);
+      prescription = { name: own, patient: name, ...sealed };
+    }
+    await transact('readwrite', (access) => {
+      checkSame(access);
+      access.store('patients').put(row);
+      if (prescription) access.store('prescriptions').put(prescription);
+    });
+    afterSaving();
+  },
+
+  async patients() {
+    const keys = checkedKeys();
+    const rows = await transact('readonly', (access) => {
+      checkSame(access);
+      const all = access.store('patients').getAll() as IDBRequest<Row[]>;
+      return () => all.result;
+    });
+    const read = await Promise.all(rows.map((row) => openPatient(keys, row).catch(() => undefined)));
+    const patients = read.filter((patient) => patient !== undefined);
+    const saved = (patient: Patient) => patient.meta?.lastUpdated ?? '';
+    return { patients: patients.sort((a, b) => (saved(a) < saved(b) ? 1 : -1)), damaged: read.length - patients.length };
+  },
+
+  async requestsFor(patientId) {
+    const keys = checkedKeys();
+    const name = await nameOf(keys, 'patient', patientId);
+    const rows = await transact('readonly', (access) => {
+      checkSame(access);
+      const all = access.store('prescriptions').index('patient').getAll(name) as IDBRequest<Row[]>;
+      return () => all.result;
+    });
+    return (await Promise.all(rows.map((row) => openPrescription(keys, row)))).flat();
+  },
+
+  async countPatients() {
+    checkedKeys();
+    return transact('readonly', (access) => {
+      checkSame(access);
+      const count = access.store('patients').count();
+      return () => count.result;
+    });
+  },
+
+  async deletePrescription(id) {
+    const name = await nameOf(checkedKeys(), 'prescription', id);
+    await transact<void>('readwrite', (access) => {
+      checkSame(access);
+      access.store('prescriptions').delete(name);
+    });
+  },
+
+  async deletePatient(id) {
+    const name = await nameOf(checkedKeys(), 'patient', id);
+    await transact<void>('readwrite', (access) => {
+      checkSame(access);
+      const prescriptions = access.store('prescriptions');
+      access.store('patients').delete(name);
+      const own = prescriptions.index('patient').getAllKeys(name);
+      own.onsuccess = () => own.result.forEach((key) => prescriptions.delete(key));
+    });
+  },
+
+  async deleteAll() {
+    checkedKeys();
+    await transact<void>('readwrite', (access) => {
+      checkSame(access);
+      access.store('patients').clear();
+      access.store('prescriptions').clear();
+    });
+  },
+
+  // localStorage, because it finishes writing even while the page is being closed or reloaded. It is
+  // not encrypted: `keeping.web.ts` takes the patient out of it.
+  async readDraft() {
+    const kept = localStorage.getItem(DRAFT);
+    const form = kept ? (JSON.parse(kept) as Partial<KeptForm>) : {};
+    return form.rx ? { rx: form.rx, changed: form.changed ?? 0 } : undefined;
+  },
+
+  async writeDraft(form) {
+    localStorage.setItem(DRAFT, JSON.stringify(form));
+  },
+};

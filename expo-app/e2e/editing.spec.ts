@@ -1,5 +1,7 @@
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
+import { PASSPHRASE, setPassphrase } from './passphrase';
+
 const test = base.extend<{ watched: void }>({
   watched: [
     async ({ context }, use) => {
@@ -172,6 +174,11 @@ test('a whole prescription by keyboard: Next runs in reading order and no letter
   await page.keyboard.type('Rest.');
   await tabTo(button(page, 'Save'));
   await page.keyboard.press('Enter');
+  await expect(field(page, 'Passphrase')).toBeFocused();
+  await page.keyboard.type(PASSPHRASE);
+  await tabTo(field(page, 'Passphrase again'));
+  await page.keyboard.type(PASSPHRASE);
+  await page.keyboard.press('Enter');
   await expect(page.getByText('Saved on this device. Maria Santos, 1 medicine.')).toBeVisible();
   // Round from the end of the page to its start.
   await tabTo(button(page, 'Saved patients'));
@@ -237,6 +244,7 @@ test('from Saved: repeat a past prescription, or a new one for the same patient'
   await field(page, 'Date').fill('2026-01-05');
   await addCustom(page, 1, { 'Generic name': 'Alpha', Sig: '1 daily' });
   await button(page, 'Save').click();
+  await setPassphrase(page);
   await expect(page.getByText(/^Saved on this device/)).toBeVisible();
   const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
 

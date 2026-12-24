@@ -6,11 +6,14 @@ import { observable } from './observable';
 import { blankPrescription, editItem, type Prescription, type PrescriptionItem } from './prescription';
 import { resumeDate, startDate } from './rxDate';
 import { store } from './store/store';
+import type { KeptForm } from './store/types';
 import { announceWrite, onOtherWrite } from './tabs';
 
 /** The prescription being written. Kept outside React so a keystroke redraws one field only. */
 const current = observable(blank());
 let touched = false;
+/** When the form was last changed. */
+let changed = 0;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 /** Medicines whose registration number was dropped because their wording changed. */
 const reworded = new Set<string>();
@@ -27,6 +30,7 @@ function blank(earlier?: Prescription): Prescription {
 function set(next: Prescription) {
   current.set(next);
   touched = true;
+  changed = Date.now();
   // Browsers write at once: a crash or a closed tab gives no warning. Phones wait a moment, without
   // letting later keystrokes put the write off.
   saveTimer ??= setTimeout(flushDraft, 200);
@@ -42,7 +46,7 @@ export function flushDraft() {
 }
 
 function write() {
-  store.writeDraft(current.get()).then(
+  store.writeDraft({ rx: current.get(), changed }).then(
     () => {
       if (draftTrouble.get() === 'failed') draftTrouble.set('');
     },
@@ -62,14 +66,23 @@ export async function takeOtherTab(): Promise<() => void> {
   const mine = current.get();
   const theirs = await store.readDraft();
   draftTrouble.set('');
-  if (theirs) current.set({ ...blank(), ...theirs, date: startDate() });
+  if (theirs) show(theirs);
   return () => set(mine);
 }
 
-/** Brings back the last unfinished form, dated today, unless typing has already begun. */
-export async function restoreDraft() {
-  const draft = await store.readDraft();
-  if (draft && !touched) current.set({ ...blank(), ...draft, date: startDate() });
+function show(kept: KeptForm) {
+  current.set({ ...blank(), ...kept.rx, date: startDate() });
+  changed = kept.changed;
+}
+
+/**
+ * Brings back the last unfinished form, dated today, unless typing has already begun. Returns
+ * whether there is a form now that must not be replaced.
+ */
+export async function restoreDraft(): Promise<boolean> {
+  const kept = await store.readDraft();
+  if (kept && !touched) show(kept);
+  return touched || kept !== undefined;
 }
 
 /** Moves the date on when the app comes back on a later day, unless the doctor picked one. */
@@ -105,6 +118,13 @@ export const form = {
   },
   /** Puts back a form that `open`, `startFor` or `startNew` replaced. */
   replace: (earlier: Prescription) => set(earlier),
+  lastChange: () => changed,
+  /** Takes the patient off the screen, and leaves writing that down to the caller. */
+  clearPatient(prescriber: Prescription = current.get()) {
+    reworded.clear();
+    draftTrouble.set('');
+    current.set(blank(prescriber));
+  },
   /** Starts the next patient and keeps the prescriber's own details. */
   startNew: () => set(blank(current.get())),
   addDrug(drug: Drug) {

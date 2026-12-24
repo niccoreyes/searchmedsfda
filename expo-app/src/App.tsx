@@ -2,15 +2,16 @@ import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'reac
 import { StatusBar, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { restoreDraft } from './form';
 import { useLifecycle } from './lifecycle';
 import { onShellPainted } from './marks';
 import { useRoute } from './route';
 import { parentOf, tabOf } from './route.types';
 import { SearchScreen } from './screens/search/SearchScreen';
+import { UnlockHost } from './screens/unlock/unlock';
 import { Header } from './shell/Header';
 import { Navigation } from './shell/Navigation';
 import { SwipeBack } from './shell/SwipeBack';
+import { openForm } from './store/keeping';
 import { Banner } from './ui/Banner';
 import { Button } from './ui/Button';
 import { ConfirmHost } from './ui/ConfirmSheet';
@@ -48,7 +49,7 @@ function Shell() {
 
   useLayoutEffect(onShellPainted, []);
   useEffect(() => {
-    restoreDraft().catch((error) => console.warn('The draft could not be read.', error));
+    openForm().catch((error) => console.warn('The draft could not be read.', error));
     // Fetches the other screens once the first is up, so opening them does not wait.
     const timer = setTimeout(() => {
       for (const load of [loadRx, loadPage, loadSaved, loadAbout]) load().catch(() => {});
@@ -104,6 +105,7 @@ function Shell() {
         </View>
       </View>
       {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} {...navigation} />}
+      <UnlockHost />
       <ConfirmHost />
     </View>
   );

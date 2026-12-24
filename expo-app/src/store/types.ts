@@ -1,23 +1,41 @@
 import type { MedicationRequest, Patient } from 'fhir/r4';
 
 import type { PrescriptionResources } from '../fhir/map';
+import type { observable } from '../observable';
 import type { Prescription } from '../prescription';
 
 /**
- * The only door to saved data. To swap in another storage layer, such as an encrypted one for
- * the web, write a class with these methods and export it from `store.web.ts` or `store.ts`.
+ * `none`: nobody has set a passphrase, so nothing is saved yet. Phones are always `unlocked`: the
+ * system keeps their key.
+ */
+export type StoreState = 'none' | 'locked' | 'unlocked';
+
+/** The unfinished form, and when it was last changed. */
+export interface KeptForm {
+  rx: Prescription;
+  changed: number;
+}
+
+/**
+ * The only door to saved patients, which are always encrypted. Everything but the unfinished form
+ * needs `unlocked`; otherwise, and whenever something cannot be read, the promise rejects with a
+ * message for the doctor. It never answers with an empty list instead.
  */
 export interface FhirStore {
-  readonly protection: 'encrypted' | 'not encrypted';
+  readonly state: Pick<ReturnType<typeof observable<StoreState>>, 'get' | 'use'>;
   /** Writes one patient and one prescription together, replacing that prescription's old lines. */
   save(resources: PrescriptionResources): Promise<void>;
-  /** Most recently saved first. */
-  patients(): Promise<Patient[]>;
+  /** Most recently saved first. `damaged` counts those that are there but cannot be read. */
+  patients(): Promise<{ patients: Patient[]; damaged: number }>;
   requestsFor(patientId: string): Promise<MedicationRequest[]>;
   countPatients(): Promise<number>;
-  /** The unfinished form, kept so that a reload does not lose typing. */
-  readDraft(): Promise<Prescription | undefined>;
-  writeDraft(draft: Prescription): Promise<void>;
+  deletePrescription(id: string): Promise<void>;
+  /** With all prescriptions of that patient. */
+  deletePatient(id: string): Promise<void>;
+  deleteAll(): Promise<void>;
+  /** Kept so that a reload or crash does not lose typing. */
+  readDraft(): Promise<KeptForm | undefined>;
+  writeDraft(form: KeptForm): Promise<void>;
 }
 
 export const patientReference = (id: string) => `Patient/${id}`;
