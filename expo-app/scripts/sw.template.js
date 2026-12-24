@@ -8,6 +8,8 @@ self.addEventListener('install', (event) => {
     new Request(url, { cache: /^\/(_expo|assets)\//.test(url) ? 'default' : 'reload' });
   event.waitUntil(
     (async () => {
+      // The app that was here before has no way to offer this one, so this one takes over at once.
+      if ((await caches.keys()).some((name) => name.startsWith('rx-builder-'))) self.skipWaiting();
       const cache = await caches.open(CACHE);
       await Promise.all(
         FILES.map(async (url) => (await caches.match(url, { cacheName: CACHE })) || cache.add(fresh(url))),
@@ -19,9 +21,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Also clears the caches of the earlier app at this address.
-      for (const name of await caches.keys()) {
-        if (name !== CACHE && /^rx-(expo|builder)-/.test(name)) await caches.delete(name);
+      // The version before stays for tabs that still run it. The earlier app's caches go.
+      const names = await caches.keys();
+      const previous = names.filter((name) => name !== CACHE && name.startsWith('rx-expo-')).pop();
+      for (const name of names) {
+        if (name !== CACHE && name !== previous && /^rx-(expo|builder)-/.test(name)) await caches.delete(name);
       }
       await self.clients.claim();
     })(),
@@ -40,6 +44,8 @@ self.addEventListener('fetch', (event) => {
     caches
       .open(CACHE)
       .then((cache) => cache.match(wanted, { ignoreSearch: true, ignoreVary: true }))
+      // A tab still on the version before asks for files only that cache has.
+      .then((hit) => hit || caches.match(request, { ignoreVary: true }))
       .then((hit) => hit || fetch(request)),
   );
 });

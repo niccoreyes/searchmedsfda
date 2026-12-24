@@ -4,11 +4,12 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const dist = join(root, 'dist');
+const dist = join(root, process.argv[2] ?? 'dist');
 const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => relative(dist, join(entry.parentPath, entry.name)))
-  .filter((file) => file !== 'sw.js' && file !== 'metadata.json')
+  // Link preview pictures are only fetched by other sites.
+  .filter((file) => file !== 'sw.js' && file !== 'metadata.json' && !file.startsWith('images'))
   .sort();
 
 const drugList = files.filter((file) => file.endsWith('.packgz'));

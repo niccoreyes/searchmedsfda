@@ -1,15 +1,98 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
-import { flushDraft, refreshDate } from './form';
+import { draftTrouble, flushDraft, refreshDate } from './form';
+import { observable } from './observable';
+import type { UpdateCheck } from './updates.types';
+import { showSnackbar } from './ui/Snackbar';
+
+/** Set when the app being served is no longer the one on screen. */
+const ready = observable(false);
+let registration: ServiceWorkerRegistration | undefined;
+let asked = false;
+
+/** The caches of the app that was at this address before this one. */
+const hasEarlierApp = async () => (await caches.keys()).some((name) => name.startsWith('rx-builder-'));
+
+async function offer() {
+  // A first install needs no reload. The worker replacing the earlier app takes over by itself.
+  if (registration?.waiting && navigator.serviceWorker.controller && !(await hasEarlierApp())) ready.set(true);
+}
+
+/** The scripts this page started with. Screens opened later add theirs, so this is read at the start. */
+const scripts = Array.from(document.querySelectorAll('script[src^="/_expo/"]'), (script) => script.getAttribute('src')!);
+
+/** Whether the page the new worker serves still runs the code on screen. */
+async function servesThisPage() {
+  const response = await fetch('/').catch(() => undefined);
+  if (!response?.ok) return false;
+  const html = await response.text();
+  return scripts.every((script) => html.includes(script));
+}
+
+function register() {
+  let controlled = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (asked) return location.reload();
+    // The first worker claiming the page is not a change of version.
+    if (!controlled) return void (controlled = true);
+    // Another tab updated, or the site went back to an earlier app. Reloading is left to the reader.
+    void servesThisPage().then((same) => ready.set(!same));
+  });
+  navigator.serviceWorker.register('/sw.js').then(
+    (result) => {
+      registration = result;
+      void offer();
+      result.addEventListener('updatefound', () => result.installing?.addEventListener('statechange', offer));
+    },
+    (error) => console.warn('Offline use is not available.', error),
+  );
+}
+
+export const checkForUpdate: (() => Promise<UpdateCheck>) | undefined = async () => {
+  try {
+    if (!registration) return 'failed';
+    await registration.update();
+    const next = registration.installing;
+    if (next) {
+      await new Promise<void>((resolve) => next.addEventListener('statechange', () => next.state !== 'installing' && resolve()));
+      if (next.state === 'redundant') return 'failed';
+    }
+    await offer();
+    return registration.waiting || ready.get() ? 'ready' : 'current';
+  } catch {
+    return 'failed';
+  }
+};
+
+function switchVersion() {
+  // Reloading must never cost the form on screen.
+  const trouble = draftTrouble.get();
+  if (trouble) {
+    showSnackbar({
+      text:
+        trouble === 'other tab'
+          ? 'Choose which version of the form to keep, then reload.'
+          : 'This form could not be saved. Finish it before reloading.',
+    });
+    return;
+  }
+  flushDraft();
+  const waiting = registration?.waiting;
+  if (!waiting) return location.reload();
+  asked = true;
+  waiting.postMessage('activate');
+}
 
 /** Returns a function that switches to a newly downloaded app version, when there is one. */
 export function useLifecycle(): (() => void) | undefined {
-  const [waiting, setWaiting] = useState<ServiceWorker>();
+  const waiting = ready.use((value) => value);
 
   useEffect(() => {
     const onChange = () => {
-      if (document.visibilityState === 'hidden') flushDraft();
-      else refreshDate();
+      if (document.visibilityState === 'hidden') return flushDraft();
+      refreshDate();
+      // An installed app can stay open for days without loading a page.
+      registration?.update().catch(() => {});
     };
     document.addEventListener('visibilitychange', onChange);
     addEventListener('pagehide', flushDraft);
@@ -22,26 +105,8 @@ export function useLifecycle(): (() => void) | undefined {
   }, []);
 
   useEffect(() => {
-    if (__DEV__ || !('serviceWorker' in navigator)) return;
-    navigator.serviceWorker.register('/sw.js').then(
-      (registration) => {
-        const offer = () => {
-          // With no controller this is the first install, which needs no reload.
-          if (registration.waiting && navigator.serviceWorker.controller) setWaiting(registration.waiting);
-        };
-        offer();
-        registration.addEventListener('updatefound', () => {
-          registration.installing?.addEventListener('statechange', offer);
-        });
-      },
-      (error) => console.warn('Offline use is not available.', error),
-    );
+    if (!__DEV__ && 'serviceWorker' in navigator) register();
   }, []);
 
-  if (!waiting) return undefined;
-  return () => {
-    flushDraft();
-    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-    waiting.postMessage('activate');
-  };
+  return waiting ? switchVersion : undefined;
 }
