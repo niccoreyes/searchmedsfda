@@ -7,6 +7,7 @@
     "check": "tsc -p .",
     "build": "node build.mjs",
     "test": "npm run check && npm run build && node test/run.mjs",
+    "test:ohs": "npm run build && node test/ohs.mjs",
     "bench": "npm run build && node test/bench.mjs"
   },
   "devDependencies": {

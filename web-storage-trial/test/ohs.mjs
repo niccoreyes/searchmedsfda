@@ -1,7 +1,7 @@
 // The real OHS Kotlin FHIR engine (dev.ohs.fhir:fhir-engine, wasmJs) on top of the encrypted worker.
 import fs from 'node:fs';
 import path from 'node:path';
-import { APP, MARK, ROOT, assert, engines, eq, newProfile, patient, patients, persistent, rejects, remove, reporter, scan, serve } from './lib.mjs';
+import { APP, EHR, MARK, ROOT, assert, engines, eq, newProfile, patient, patients, persistent, rejects, remove, reporter, scan, serve } from './lib.mjs';
 
 const ENC = path.join(ROOT, 'build/ohs-encrypted');
 const STOCK = path.join(ROOT, 'build/ohs-stock');
@@ -13,7 +13,8 @@ const DB = 'resources.db'; // the engine's own file name
 
 /** Opens the page, unlocks, then starts the engine. The engine code itself is not told about any of this. */
 async function start(page, { mode = 'iso', dir = 'e', pass = P1, vfs = 'opfs', handoff = true, wrongKey = false } = {}) {
-  await page.goto(`${APP}/${mode}/${dir}/blank.html`);
+  // `page` is a frame when the app runs inside the EHR page, which is already loaded then.
+  if (page.goto && !page.parentFrame?.()) await page.goto(`${APP}/${mode}/${dir}/blank.html`);
   await page.evaluate(async ([handoff, pass, vfs, wrongKey]) => {
     if (handoff) {
       await import('./page.js');
@@ -145,6 +146,93 @@ for (const engine of engines) {
     remove(dir);
   }
 
+  await check(engine, 'engine/iframe', 'runs inside another site without COOP/COEP, with opfs-sahpool', async () => {
+    const dir = newProfile();
+    const ctx = await persistent(engine, dir);
+    const page = await ctx.newPage();
+    const enter = async () => {
+      await page.goto(`${EHR}/plain?src=${encodeURIComponent(APP + '/plain/e/blank.html')}`);
+      await start(page.frame('app'), { vfs: 'opfs-sahpool', mode: 'plain' });
+      return page.frame('app');
+    };
+    let f = await enter();
+    eq(await f.evaluate(() => crossOriginIsolated), false);
+    await f.evaluate((x) => engine.createPatients(x), lines(patients(20)));
+    f = await enter();
+    eq(await count(f), 20, 'after reload');
+    await ctx.close();
+    remove(dir);
+  });
+
+  for (const [vfs, mode] of [['opfs', 'iso'], ['opfs-sahpool', 'plain']]) {
+    const dir = newProfile();
+    const ctx = await persistent(engine, dir);
+    const page = await ctx.newPage();
+    const area = `engine/${vfs}`;
+
+    if (vfs === 'opfs') {
+      await check(engine, area, 'what the first bytes of the file show', async () => {
+        await start(page, { vfs, mode });
+        await page.evaluate((x) => engine.createPatients(x), lines(patients(20)));
+        const bytes = await page.evaluate(async (db) => {
+          const file = await (await (await navigator.storage.getDirectory()).getFileHandle(db)).getFile();
+          return [...new Uint8Array(await file.slice(0, 100).arrayBuffer())];
+        }, DB);
+        const b = Buffer.from(bytes);
+        assert(!b.includes('SQLite format'), 'plain SQLite header');
+        // Byte 16-17: page size; 18-19: journal version; 20: reserved bytes; 21-23: fixed 64, 32, 32.
+        assert([4096, 8192].includes(b.readUInt16BE(16)), 'page size ' + b.readUInt16BE(16));
+        eq([b[21], b[22], b[23]], [64, 32, 32]);
+        // In a plain file bytes 72-91 are always zero.
+        assert(b.subarray(72, 92).some((x) => x), 'bytes 72-91 are in the clear');
+        return { salt: b.toString('hex', 0, 16), clear16to23: b.toString('hex', 16, 24) };
+      });
+    }
+
+    await check(engine, area, 'wipe while the engine has the database open', async () => {
+      await start(page, { vfs, mode });
+      await page.evaluate((x) => engine.createPatients(x), lines(patients(20, 100)));
+      const out = await page.evaluate(async (db) => {
+        const text = (p) => p.then((v) => 'ok ' + (v ?? ''), (e) => String(e.name + ': ' + e.message).slice(0, 140));
+        const r = { wipe: await text(t.S.wipe(t.vault, [db])) };
+        r.left = Object.keys(await t.opfsFiles());
+        r.vault = (await t.S.Vault.open()).state;
+        r.engineAfter = await text(engine.countPatients());
+        r.leftAfter = Object.keys(await t.opfsFiles());
+        return r;
+      }, DB);
+      eq(out.vault, 'empty', 'the keys must be gone in every case');
+      return out;
+    });
+
+    await check(engine, area, 'lock, wipe, reload: nothing is left and the engine starts empty', async () => {
+      await page.goto(`${APP}/${mode}/e/blank.html`);
+      await page.evaluate(() => import('./page.js'));
+      await page.evaluate(async (db) => t.S.wipe(await t.S.Vault.open(), [db]), DB); // clean up after the check above
+      await start(page, { vfs, mode });
+      await page.evaluate((x) => engine.createPatients(x), lines(patients(20)));
+      const left = await page.evaluate(async (db) => {
+        t.vault.lock();
+        await (await t.handoff.channel).lock();
+        for (let i = 0; ; i++) {
+          try { await t.S.wipe(t.vault, [db]); break; }
+          catch (e) { if (i > 10) return String(e); await new Promise((r) => setTimeout(r, 200)); }
+        }
+        return Object.keys(await t.opfsFiles()).join();
+      }, DB);
+      if (vfs === 'opfs') eq(left, '');
+      await page.goto(`${APP}/${mode}/e/blank.html`);
+      await page.evaluate(() => import('./page.js'));
+      await page.evaluate(async (db) => t.S.wipe(await t.S.Vault.open(), [db]), DB);
+      eq(await page.evaluate(async () => Object.keys(await t.opfsFiles()).length), 0, 'files after a wipe on a fresh page');
+      await start(page, { vfs, mode });
+      eq(await count(page), 0);
+      return left ? 'before the reload: ' + left.slice(0, 150) : 'already empty before the reload';
+    });
+    await ctx.close();
+    remove(dir);
+  }
+
   if (fs.existsSync(STOCK)) {
     await check(engine, 'engine/stock', 'control: with the engine\'s own worker the same scan finds patient text', async () => {
       const dir = newProfile();
@@ -164,7 +252,9 @@ for (const engine of engines) {
 
 stop();
 fs.mkdirSync(path.join(ROOT, 'test/results'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, `test/results/ohs.json`), JSON.stringify(rows, null, 1));
+for (const e of engines) {
+  fs.writeFileSync(path.join(ROOT, `test/results/ohs-${e}.json`), JSON.stringify(rows.filter((r) => r.engine === e), null, 1));
+}
 const failed = rows.filter((r) => !r.ok).length;
 console.log(`\n${rows.length - failed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
