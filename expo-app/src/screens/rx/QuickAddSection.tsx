@@ -26,8 +26,7 @@ const useQuickOptions = (): Partial<SearchOptions> => {
 
 /** A medicine that is not in the list, under the name as typed. */
 function addCustom(name: string) {
-  form.addDrug({ reg: '', generic: name, brand: '', strength: '', form: '', classification: '', category: '', manufacturer: '', expiry: '' });
-  form.updateItem(form.get().items.at(-1)!.key, { generic: name });
+  form.addCustom(name);
   showSnackbar({ text: name ? `Added ${name} as typed.` : 'Added a blank medicine.', tone: 'success' });
 }
 

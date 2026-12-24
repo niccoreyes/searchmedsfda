@@ -50,7 +50,8 @@ export function SnackbarHost() {
       {message && (
         <View style={[styles.bar, styles[tone]]}>
           <Icon name={tone === 'success' ? 'check' : tone === 'danger' ? 'alert' : 'info'} color={c[tone]} />
-          <Text variant="label" tone={tone} style={styles.text}>
+          {/* Long medicine names must not cover the form. Errors are always shown in full. */}
+          <Text variant="label" tone={tone} style={styles.text} numberOfLines={tone === 'success' ? 2 : undefined}>
             {message.text}
           </Text>
           {message.action && (
