@@ -4,26 +4,41 @@
  */
 
 // Cache version - change this value to force cache update on new deployments
-const CACHE_VERSION = '3';
+const CACHE_VERSION = '4';
 const CACHE_NAME = `rx-builder-v${CACHE_VERSION}`;
 
 // Static assets to cache
-// NOTE: Main app files (HTML, CSS, JS) are NOT cached to ensure users always
-// get the latest UI updates. Only icons and manifest are cached.
+// NOTE: The app shell is stored only as an offline fallback; it is always
+// fetched from the network first so users get the latest UI updates.
 const STATIC_ASSETS = [
   '/manifest.json',
   '/favicon.png',
   '/favicon.svg',
   '/icon-192x192.png',
-  '/icon-512x512.png'
+  '/icon-512x512.png',
+  // Needed to export prescriptions offline
+  '/vendor/html-to-image/html-to-image.js',
+  '/fonts/arimo-latin-400-normal.woff2',
+  '/fonts/arimo-latin-700-normal.woff2',
+  '/fonts/arimo-latin-ext-400-normal.woff2',
+  '/fonts/arimo-latin-ext-700-normal.woff2',
+  '/fonts/open-sans-greek-400-normal.woff2',
+  '/fonts/open-sans-latin-400-normal.woff2',
+  '/fonts/open-sans-latin-ext-400-normal.woff2',
+  '/fonts/open-sans-math-400-normal.woff2',
+  '/fonts/roboto-condensed-latin-900-normal.woff2',
+  '/fonts/roboto-condensed-latin-ext-900-normal.woff2',
+  '/fonts/tinos-latin-400-normal.woff2'
 ];
 
-// Critical app files that should never be cached - always fetch from network
-const UNCACHED_ASSETS = [
+// App files: network first, cached copy only when offline
+const APP_SHELL = [
   '/',
   '/index.html',
   '/styles.css',
-  '/main.js'
+  '/main.js',
+  '/rx-export.js',
+  '/fonts/faces.js'
 ];
 
 // Install event - cache static assets
@@ -32,7 +47,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('[SW] Caching static assets');
-      return cache.addAll(STATIC_ASSETS);
+      return cache.addAll([...STATIC_ASSETS, ...APP_SHELL]);
     }).then(() => {
       // Force activation - don't wait for tabs to close
       return self.skipWaiting();
@@ -86,12 +101,18 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // NEVER cache critical app files - always fetch from network
-  // This ensures users always get the latest UI updates
-  if (UNCACHED_ASSETS.includes(url.pathname)) {
+  // App files always come from the network first, so users get the latest UI
+  if (APP_SHELL.includes(url.pathname)) {
     event.respondWith(
       fetch(request)
-        .catch(() => caches.match(request)) // Only use cache as fallback when offline
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, copy)));
+          }
+          return response;
+        })
+        .catch(() => caches.match(url.pathname)) // Cached copy only when offline
     );
     return;
   }
