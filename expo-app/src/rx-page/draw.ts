@@ -68,6 +68,9 @@ export async function pagePicture(page: Page, ink: Ink | null): Promise<Blob> {
   const picture = canvasOf(PAGE.width * PICTURE_SCALE, PAGE.height * PICTURE_SCALE);
   try {
     const { canvas, context } = picture;
+    // Apple's browsers draw text too bold unless told otherwise, and only listen when the canvas is in the document.
+    canvas.style.cssText = 'position:fixed;left:-9999px;-webkit-font-smoothing:antialiased';
+    document.body.append(canvas);
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.scale(PICTURE_SCALE, PICTURE_SCALE);
@@ -87,6 +90,7 @@ export async function pagePicture(page: Page, ink: Ink | null): Promise<Blob> {
     if (!blob) throw new Error('The picture could not be made. Please try again.');
     return blob;
   } finally {
+    picture.canvas.remove();
     release(picture);
   }
 }
