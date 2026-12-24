@@ -1,0 +1,87 @@
+import type { CSSProperties } from 'react';
+
+import { COLUMN_TITLES, SORTABLE } from '../../drugs/query';
+import { Button } from '../../ui/Button';
+import { highlightParts } from '../../ui/highlight';
+import { Icon } from '../../ui/Icon';
+import { radius, space, TOUCH, useColors } from '../../ui/tokens';
+import { ClassBadge, ExpiryBadge } from './DrugBadges';
+import { addLabel } from './drugText';
+import type { DrugTableProps } from './DrugTable.types';
+
+const HIGHLIGHTED = new Set<string>(['generic', 'brand', 'strength', 'manufacturer']);
+
+export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: DrugTableProps) {
+  const c = useColors();
+  const cell: CSSProperties = { padding: space.s, textAlign: 'left', verticalAlign: 'top', borderBottom: `1px solid ${c.line}` };
+  const mark: CSSProperties = { color: c.info, backgroundColor: c.infoSoft };
+  return (
+    // Focusable, so that the arrow keys can scroll it sideways.
+    <div
+      role="region"
+      aria-label="Results table"
+      tabIndex={0}
+      style={{ overflowX: 'auto', border: `1px solid ${c.line}`, borderRadius: radius.card, background: c.surface }}
+    >
+      <table style={{ width: '100%', minWidth: 1080, borderCollapse: 'collapse', color: c.ink, font: '0.875rem/1.25rem system-ui, sans-serif' }}>
+        <thead>
+          <tr>
+            {SORTABLE.map((column) => (
+              <th
+                key={column}
+                scope="col"
+                aria-sort={sort === column ? (descending ? 'descending' : 'ascending') : 'none'}
+                style={{ ...cell, padding: 0 }}
+              >
+                <button
+                  type="button"
+                  onClick={() => onSort(column)}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: space.xs, width: '100%', minHeight: TOUCH, padding: space.s,
+                    border: 0, background: 'none', cursor: 'pointer', font: 'inherit', fontWeight: 600,
+                    color: sort === column ? c.accent : c.inkMuted, textAlign: 'left', whiteSpace: 'nowrap',
+                  }}
+                >
+                  {COLUMN_TITLES[column]}
+                  {sort === column && <Icon name={descending ? 'arrow-down' : 'arrow-up'} size={14} color={c.accent} />}
+                </button>
+              </th>
+            ))}
+            <th scope="col" style={{ ...cell, color: c.inkMuted, fontWeight: 600 }}>
+              Add
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((drug) => (
+            <tr key={drug.reg}>
+              {SORTABLE.map((column) => (
+                <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 240, ...(column === 'generic' && { minWidth: 200 }) }}>
+                  {column === 'classification' ? (
+                    <ClassBadge classification={drug.classification} />
+                  ) : HIGHLIGHTED.has(column) ? (
+                    highlightParts(drug[column], query).map((part, i) =>
+                      part.match ? (
+                        <mark key={i} style={mark}>
+                          {part.text}
+                        </mark>
+                      ) : (
+                        part.text
+                      ),
+                    )
+                  ) : (
+                    drug[column]
+                  )}
+                  {column === 'expiry' && <ExpiryBadge drug={drug} />}
+                </td>
+              ))}
+              <td style={cell}>
+                <Button title="Add" label={addLabel(drug)} kind="primary" onPress={() => onAdd(drug)} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -23,8 +23,21 @@ export async function loadDrugList(): Promise<void> {
   }
 }
 
-export async function checkForNewerList(): Promise<void> {
+/** `force` downloads the server's list again, replacing even a loaded file. */
+export async function checkForNewerList(force = false): Promise<RefreshState> {
   state.set({ ...state.get(), refresh: 'checking' });
-  const { info, state: refresh } = await drugClient.refresh();
+  const { info, state: refresh } = await drugClient.refresh(force);
   state.set({ info, failed: false, refresh });
+  return refresh;
+}
+
+/** Rejects with a sentence that can be shown. The list in use stays when it does. */
+export async function loadListFile(name: string, text: string): Promise<boolean> {
+  const { info, kept } = await drugClient.loadFile(name, text);
+  state.set({ info, failed: false, refresh: 'idle' });
+  return kept;
+}
+
+export async function restoreShippedList(): Promise<void> {
+  state.set({ info: await drugClient.restoreShipped(), failed: false, refresh: 'idle' });
 }

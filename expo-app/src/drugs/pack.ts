@@ -30,8 +30,11 @@ const BASE = 90;
 const FIRST_CHAR = 0x23;
 const MAX_DICTIONARY = (0xd7ff - FIRST_CHAR) * BASE;
 
-const clean = (value: string | undefined) =>
-  (value ?? '').replace(/[\s\u001e]+/g, ' ').trim();
+/**
+ * Keeps spacing as it was, since it decides the sort order. Line feeds separate dictionary
+ * entries, so they become tabs, which sort just before them.
+ */
+const clean = (value: string | undefined) => (value ?? '').replace(/[\n\u001e]/g, '\t').trim();
 
 export function encodePack(version: string, rows: Iterable<Partial<Drug>>): string {
   const dictionaries = COLUMNS.map(() => new Map<string, number>());
@@ -105,7 +108,7 @@ export class Pack {
     const drug = {} as Drug;
     for (const name of COLUMNS) {
       const { values, ids } = this.column(name);
-      drug[name] = values[ids[index]!]!;
+      drug[name] = values[ids[index]!]!.replace(/\s+/g, ' ');
     }
     return drug;
   }

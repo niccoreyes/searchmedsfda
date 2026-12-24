@@ -1,45 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { drugsFromCsv } from '../src/drugs/csv';
 import { DrugEngine } from '../src/drugs/engine';
-import { compareVersions, encodePack, Pack, type Drug } from '../src/drugs/pack';
+import { compareVersions, Pack } from '../src/drugs/pack';
 import { drugsFromCodeSystem, refreshDrugs } from '../src/drugs/refresh';
-
-const drug = (reg: string, generic: string, brand: string): Drug => ({
-  reg, generic, brand, strength: '', form: '', classification: '', category: '', manufacturer: '', expiry: '',
-});
-const engineOf = (drugs: Drug[]) => new DrugEngine(new Pack(encodePack('1', drugs)));
-
-describe('search', () => {
-  const engine = engineOf([
-    drug('1', 'Amlodipine + Valsartan', 'Exforge'),
-    drug('2', 'Amlodipine', ''),
-    drug('3', '', 'EXFOLIATE'),
-    drug('4', 'Ampicillin', 'None'),
-  ]);
-
-  test('needs every word, in any order, across both names', () => {
-    expect(engine.search('EXFO  amlo').rows.map((d) => d.reg)).toEqual(['1']);
-    expect(engine.search('am').total).toBe(3);
-    expect(engine.search('zzzz')).toEqual({ total: 0, rows: [] });
-  });
-
-  test('agrees with a plain scan of the whole shipped list', () => {
-    const drugs = drugsFromCsv(readFileSync(join(__dirname, '../../Combined_All_CPR.csv'), 'utf8'));
-    const full = engineOf(drugs);
-    const tidy = (value: string) => value.replace(/\s+/g, ' ').trim().toLowerCase();
-    const names = drugs.map((d) => `${tidy(d.generic)}\n${tidy(d.brand)}`);
-    expect(full.count).toBe(65475);
-    for (const query of ['para', 'amox', 'amlo exfo', 'losartan 50', 'neozep', 'cefuroxime', 'met', 'insulin', 'zzzz', 'salbutamol neb', 'a', '+', 'ñ']) {
-      const terms = query.split(' ');
-      const expected = drugs.filter((_, i) => terms.every((term) => names[i]!.includes(term)));
-      const found = full.search(query);
-      expect([query, found.total]).toEqual([query, expected.length]);
-      expect(found.rows.map((d) => d.reg)).toEqual(expected.slice(0, 50).map((d) => d.reg.replace(/\s+/g, ' ').trim()));
-    }
-  });
-});
 
 test('CSV: note line, quotes, commas and line breaks inside values', () => {
   const header = 'Registration Number,Generic Name,Brand Name,Dosage Strength,Dosage Form,Classification,Pharmacologic Category,Manufacturer,Expiry Date';

@@ -1,40 +1,63 @@
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
-import type { SearchResult } from '../../drugs/engine';
-import { Card } from '../../ui/Card';
-import { TextField } from '../../ui/TextField';
-import { space } from '../../ui/tokens';
+import { COLUMN_TITLES, SEARCHED, SORTABLE, type SearchField } from '../../drugs/query';
+import { Button } from '../../ui/Button';
+import { Segmented } from '../../ui/Segmented';
+import { Select } from '../../ui/Select';
+import { breakpoint, space } from '../../ui/tokens';
 import { Filters } from './Filters';
 import { ListStatus } from './ListStatus';
+import { setSearchOptions, useSearchOptions } from './options';
+import type { Found } from './useDrugSearch';
 
-interface SearchPanelProps {
-  query: string;
-  onChange: (query: string) => void;
-  result: SearchResult | undefined;
-}
+const FIELDS: { value: SearchField; title: string }[] = [
+  { value: 'all', title: 'All fields' },
+  ...SEARCHED.map((value) => ({ value, title: COLUMN_TITLES[value] })),
+];
+const SORTS = SORTABLE.map((value) => ({ value, title: COLUMN_TITLES[value] }));
 
-/** Stays in view above the results. */
-export const SearchPanel = ({ query, onChange, result }: SearchPanelProps) => (
-  <View style={{ padding: space.l, paddingBottom: space.s, gap: space.s }}>
-    <Card style={{ gap: space.m }}>
-      <TextField
-        id="drug-search"
-        label="Search drugs"
-        hideLabel
-        icon="search"
-        placeholder="Generic or brand, e.g. amlo exfo"
-        value={query}
-        onChangeText={onChange}
-        onClear={() => onChange('')}
-        inputMode="search"
-        enterKeyHint="search"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="off"
-        spellCheck={false}
-      />
+/** Filters, choices and the count. Scrolls away with the results. */
+export function SearchPanel({ found, table }: { found: Found | undefined; table: boolean }) {
+  const { field, view, sort, descending, perPage } = useSearchOptions();
+  const narrow = useWindowDimensions().width < breakpoint.medium;
+  return (
+    <View style={{ gap: space.m }}>
       <Filters />
-    </Card>
-    <ListStatus result={result} />
-  </View>
-);
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: space.m }}>
+        <Select
+          id="search-field"
+          label="Search in"
+          box={{ flexGrow: 1, flexBasis: 140 }}
+          options={FIELDS}
+          value={field}
+          onChange={(field) => setSearchOptions({ field })}
+        />
+        <View style={{ flexGrow: 1, flexBasis: 180 }}>
+          <Segmented
+            id="view"
+            label="View"
+            hideLabel
+            options={[
+              { value: 'cards', title: 'Cards', icon: 'cards' },
+              { value: 'table', title: narrow ? 'List' : 'Table', icon: 'table' },
+            ]}
+            value={view}
+            onChange={(view) => setSearchOptions({ view })}
+          />
+        </View>
+      </View>
+      {view === 'table' && !table && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: space.m }}>
+          <Select id="sort" label="Sort by" box={{ flexGrow: 1, flexBasis: 140 }} options={SORTS} value={sort!} onChange={(sort) => setSearchOptions({ sort })} />
+          <Button
+            title={descending ? 'Descending' : 'Ascending'}
+            label={`${descending ? 'Descending' : 'Ascending'}, reverse the order`}
+            icon={descending ? 'arrow-down' : 'arrow-up'}
+            onPress={() => setSearchOptions({ descending: !descending })}
+          />
+        </View>
+      )}
+      <ListStatus found={found} perPage={perPage} />
+    </View>
+  );
+}

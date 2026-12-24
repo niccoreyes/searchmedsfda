@@ -38,16 +38,19 @@ export function Header() {
 /** FHIR when the terminology server answered in this session, Offline when it did not. */
 function ListStatus() {
   const styles = useStyles();
-  const { refresh, failed } = useDrugList();
+  const { info, refresh, failed } = useDrugList();
+  const file = info?.source === 'file';
   const online = refresh === 'current' || refresh === 'updated';
-  const [text, meaning] = online
+  const [text, meaning] = file
+    ? ['CSV', 'The drug list is a file you loaded']
+    : online
     ? ['FHIR', 'The drug list was checked with the FHIR server']
     : refresh === 'failed' || failed
       ? ['Offline', 'The FHIR server could not be reached']
       : ['Checking', 'The drug list has not been checked yet'];
   return (
-    <View role="img" aria-label={`${text}. ${meaning}.`} style={[styles.pill, online && styles.online]}>
-      <Text variant="caption" style={online ? styles.onlineText : styles.pillText}>
+    <View role="img" aria-label={`${text}. ${meaning}.`} style={[styles.pill, online && !file && styles.online]}>
+      <Text variant="caption" style={online && !file ? styles.onlineText : styles.pillText}>
         {text}
       </Text>
     </View>

@@ -54,7 +54,11 @@ export function drugsFromCodeSystem(codeSystem: CodeSystem): Drug[] {
   if (!concepts.length || (codeSystem.count !== undefined && codeSystem.count !== received)) {
     throw new Error(`Incomplete drug list: ${received} of ${codeSystem.count} entries`);
   }
-  return concepts.map(drugFromConcept);
+  // As today: a nameless entry is left out, and one without a generic name goes by its brand.
+  return concepts
+    .map(drugFromConcept)
+    .filter((drug) => drug.generic || drug.brand)
+    .map((drug) => (drug.generic ? drug : { ...drug, generic: drug.brand }));
 }
 
 function drugFromConcept(concept: CodeSystemConcept): Drug {
