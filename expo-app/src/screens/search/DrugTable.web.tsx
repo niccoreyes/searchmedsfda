@@ -9,6 +9,9 @@ import { ClassBadge, ExpiryBadge } from './DrugBadges';
 import { addLabel } from './drugText';
 import type { DrugTableProps } from './DrugTable.types';
 
+/** What a doctor chooses by stands out; maker, registration and expiry step back. */
+const MAIN = new Set<string>(['generic', 'brand', 'strength']);
+const SMALL = new Set<string>(['manufacturer', 'reg', 'expiry']);
 const HIGHLIGHTED = new Set<string>(['generic', 'brand', 'strength', 'manufacturer']);
 
 export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: DrugTableProps) {
@@ -56,7 +59,7 @@ export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: Drug
           {rows.map((drug) => (
             <tr key={drug.reg}>
               {SORTABLE.map((column) => (
-                <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 240, ...(column === 'generic' && { minWidth: 200 }) }}>
+                <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 240, ...(MAIN.has(column) && { fontWeight: 600 }), ...(column === 'strength' && { color: c.accent }), ...(SMALL.has(column) && { color: c.inkMuted, fontSize: '0.75rem' }), ...(column === 'generic' && { minWidth: 200 }) }}>
                   {column === 'classification' ? (
                     <ClassBadge classification={drug.classification} />
                   ) : HIGHLIGHTED.has(column) ? (

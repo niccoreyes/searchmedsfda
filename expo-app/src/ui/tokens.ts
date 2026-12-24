@@ -122,6 +122,8 @@ export const motion = { fast: 150, base: 200 } as const;
 
 /** Smallest touch target: 44 points on iPhone, 48 on Android and in browsers. */
 export const TOUCH = Platform.OS === 'ios' ? 44 : 48;
+/** Smallest height of a field with its label inside. */
+export const FIELD = 54;
 /** Window widths where the layout changes. */
 export const breakpoint = { medium: 600, expanded: 840 } as const;
 

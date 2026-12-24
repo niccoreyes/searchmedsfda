@@ -5,7 +5,7 @@ import type { ChoiceProps } from './Choice.types';
 /** A real checkbox or radio button lies invisibly over `children`, so every key works as usual. */
 export const Choice = ({ type, group, label, checked, onPress, style, children }: ChoiceProps) =>
   unstable_createElement('label', {
-    style: [{ position: 'relative', display: 'flex', cursor: 'pointer' }, style],
+    style: [{ boxSizing: 'border-box', position: 'relative', display: 'flex', cursor: 'pointer' }, style],
     dataSet: { focusring: '' },
     children: (
       <>

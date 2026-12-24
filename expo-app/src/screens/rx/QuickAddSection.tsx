@@ -103,6 +103,8 @@ export function QuickAddSection() {
           ref={input}
           id="quick-add"
           label="Find by name"
+          hideLabel
+          placeholder="Generic or brand"
           box={styles.box}
           icon="search"
           value={text}
@@ -152,14 +154,18 @@ export function QuickAddSection() {
                 <Text variant="strong">
                   <Highlighted text={name} query={text} />
                   {brand ? (
-                    <Text tone="inkMuted">
+                    <Text>
                       {'  '}
                       <Highlighted text={brand} query={text} />
                     </Text>
                   ) : null}
                 </Text>
                 <Text variant="small" tone="inkMuted">
-                  {[drug.strength, drug.form, status && (status === 'expired' ? 'Expired' : 'Expiring soon')].filter(Boolean).join(' · ')}
+                  <Text variant="label" tone="accent">
+                    {drug.strength}
+                    {drug.strength && '  '}
+                  </Text>
+                  {[drug.form, status && (status === 'expired' ? 'Expired' : 'Expiring soon')].filter(Boolean).join(' · ')}
                 </Text>
               </Pressable>
             );

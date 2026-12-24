@@ -1,65 +1,112 @@
-import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { createContext, useContext, type ReactNode } from 'react';
+import { Platform, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon } from './Icon';
 import { Label } from './Label';
 import { Text } from './Text';
-import { inputText, radius, space, themed, TOUCH, useColors } from './tokens';
+import { FIELD, inputText, radius, space, themed, TOUCH, useColors } from './tokens';
 
 export interface FieldShellProps {
   id: string;
+  /** What the field is called, also when spoken. */
   label: string;
+  /** Shown instead of `label` where the surroundings say the rest. Must be part of it. */
+  shortLabel?: string;
   hideLabel?: boolean;
   hint?: string;
   error?: string;
   box?: StyleProp<ViewStyle>;
 }
 
-/** The label above a field, and the hint or error below it. */
-export function FieldShell({ id, label, hideLabel, hint, error, box, children }: FieldShellProps & { children: ReactNode }) {
-  const c = useColors();
+type Fill = 'page' | 'surface';
+const Group = createContext<Fill | undefined>(undefined);
+
+/**
+ * Fields that belong together, as one panel divided by thin lines. They sit side by side while each
+ * keeps the width asked for in its `box`, which must be able to grow so that no gap is left.
+ */
+export function FieldGroup({ fill = 'page', children }: { fill?: Fill; children: ReactNode }) {
+  const styles = useFieldStyles();
   return (
-    <View style={box}>
-      {!hideLabel && <Label htmlFor={id}>{label}</Label>}
-      {children}
-      {error ? (
-        <View id={`${id}-note`} role="alert" style={note}>
-          <Icon name="alert" size={16} color={c.danger} />
-          <Text variant="small" tone="danger" style={{ flexShrink: 1 }}>
-            {error}
-          </Text>
-        </View>
-      ) : hint ? (
-        <Text id={`${id}-note`} variant="small" tone="inkMuted" style={note}>
-          {hint}
-        </Text>
-      ) : null}
+    <Group.Provider value={fill}>
+      <View style={[fieldRow, styles.group]} {...data('fieldgroup')}>
+        {children}
+      </View>
+    </Group.Provider>
+  );
+}
+/** For fields within a group that share a line. The line colour shows through the gaps. */
+export const fieldRow = { flexDirection: 'row', flexWrap: 'wrap', gap: 1 } as const;
+
+const data = (name: string, value = '') => ({ dataSet: { [name]: value } }) as object;
+
+interface ShellProps extends FieldShellProps {
+  /** On phones; the browser page draws its own ring, see `public/index.html`. */
+  focused?: boolean;
+  /** For a group of choices, where each choice shows the ring. */
+  ring?: boolean;
+  children: ReactNode;
+}
+
+/** The frame of a field with its label inside, and the hint or error below. */
+export function FieldShell({ id, label, shortLabel, hideLabel, hint, error, box, focused, ring = true, children }: ShellProps) {
+  const styles = useFieldStyles();
+  const c = useColors();
+  const group = useContext(Group);
+  const note = error ? (
+    <View id={`${id}-note`} role="alert" style={[NOTE, group && styles.inside]}>
+      <Icon name="alert" size={16} color={c.danger} />
+      <Text variant="small" tone="danger" style={{ flexShrink: 1 }}>
+        {error}
+      </Text>
+    </View>
+  ) : hint ? (
+    <Text id={`${id}-note`} variant="small" tone="inkMuted" style={[NOTE, group && styles.inside]}>
+      {hint}
+    </Text>
+  ) : null;
+  return (
+    <View style={[group && { backgroundColor: c[group] }, box]}>
+      <View style={[styles.frame, group ? styles.cell : styles.alone, error ? styles.invalid : null]} {...data('field')} {...(ring && data('focusring', 'field'))}>
+        {children}
+        {!hideLabel && (
+          <View style={styles.label}>
+            <Label htmlFor={id}>{shortLabel ?? label}</Label>
+          </View>
+        )}
+        {focused && Platform.OS !== 'web' && <View style={styles.focused} />}
+      </View>
+      {note}
     </View>
   );
 }
 
-const note = { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.xs } as const;
+const NOTE = { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.xs } as const;
 
-/** A label for something that is not a single field, such as a group of choices. */
+/** A label above something that is not a field, such as a group of buttons. */
 export const FieldLabel = ({ children }: { children: string }) => (
   <Text variant="label" tone="inkMuted" style={{ marginBottom: space.xs }} aria-hidden>
     {children}
   </Text>
 );
 
+/** Room for the label above the text of a field. It grows with the reader's text size. */
+export function useLabelRoom(hideLabel = false) {
+  const { fontScale } = useWindowDimensions();
+  if (hideLabel) return null;
+  return { minHeight: FIELD, paddingTop: Platform.OS === 'web' ? ('1.5rem' as unknown as number) : space.s + 16 * fontScale, paddingBottom: 6 };
+}
+
 export const useFieldStyles = themed((c) => ({
-  frame: {
-    minHeight: TOUCH,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: c.edge,
-    borderRadius: radius.control,
-    backgroundColor: c.surface,
-  },
-  focused: { borderColor: c.accent, outlineWidth: 1, outlineStyle: 'solid', outlineColor: c.accent },
+  group: { overflow: 'hidden', borderWidth: 1, borderColor: c.line, borderRadius: radius.control, backgroundColor: c.line },
+  frame: { flexDirection: 'row', alignItems: 'stretch' },
+  cell: { flexGrow: 1 },
+  alone: { borderWidth: 1, borderColor: c.line, borderRadius: radius.control, backgroundColor: c.page },
+  label: { position: 'absolute', top: 7, left: space.m, right: space.s, pointerEvents: 'none' },
+  inside: { marginTop: 0, paddingHorizontal: space.m, paddingBottom: space.s },
+  focused: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderWidth: 2, borderColor: c.accent, borderRadius: radius.control - 1, pointerEvents: 'none' },
   invalid: { borderColor: c.danger },
-  icon: { paddingLeft: space.m },
+  icon: { paddingLeft: space.m, justifyContent: 'center' },
   input: {
     flex: 1,
     minWidth: 0,
@@ -68,9 +115,11 @@ export const useFieldStyles = themed((c) => ({
     paddingVertical: space.s,
     color: c.ink,
     borderWidth: 0,
-    borderRadius: radius.control,
+    borderRadius: radius.control - 1,
     backgroundColor: 'transparent',
     ...inputText,
   },
-  tall: { minHeight: 96, textAlignVertical: 'top', paddingVertical: space.m },
+  /** A field that is pressed rather than typed in. */
+  press: { flex: 1, minHeight: TOUCH - 2, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m },
+  tall: { minHeight: 80, textAlignVertical: 'top', paddingVertical: space.m },
 }));

@@ -32,7 +32,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script src="/startup.js"></script>
     <style>
-      :root { color-scheme: light dark; --focus: #0369a1; }
+      :root { color-scheme: light dark; --focus: #0369a1; --field: #0f766e; --field-on: #fff; --edge: #718096; }
       html, body { height: 100%; margin: 0; }
       body { overflow: hidden; background: #f8fafc; }
       #root { display: flex; height: 100%; flex: 1; }
@@ -41,6 +41,12 @@
       /* One ring for every control. A field shows it around its whole frame. */
       :focus-visible, [data-focusring]:has(:is(input, textarea):focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
       [data-focusring] :is(input, textarea):focus-visible { outline: none; }
+
+      /* Fields show it on their own edge, because grouped fields touch. */
+      [data-focusring="field"]:has(:is(input, textarea, select):focus-visible) { outline: 2px solid var(--field); outline-offset: -2px; background-color: var(--field-on) !important; border-radius: 9px; }
+      [data-focusring] select:focus-visible { outline: none; }
+      [data-fieldgroup] [data-focusring=""]:has(:focus-visible) { outline-offset: -3px; border-radius: 9px; }
+      @media (prefers-contrast: more) { [data-fieldgroup], [data-field] { border-color: var(--edge) !important; } [data-fieldgroup] { background-color: var(--edge) !important; } }
 
       .sheet { box-sizing: border-box; width: 100%; max-width: none; max-height: 90%; margin: auto 0 0; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-radius: 20px 20px 0 0; animation: sheet-in .2s ease; }
       .sheet[open] { display: flex; flex-direction: column; }
@@ -58,7 +64,7 @@
       @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
       .notice { margin: auto; padding: 24px; max-width: 320px; text-align: center; font: 1rem/1.5 system-ui, sans-serif; color: #1e293b; }
       .notice button { margin-top: 16px; min-height: 48px; min-width: 120px; border: 0; border-radius: 10px; background: #0f766e; color: #fff; font: 600 1rem system-ui, sans-serif; }
-      @media (prefers-color-scheme: dark) { :root { --focus: #7dd3fc; } body { background: #0f172a; } .notice { color: #f1f5f9; } }
+      @media (prefers-color-scheme: dark) { :root { --focus: #7dd3fc; --field: #5eead4; --field-on: #1e293b; --edge: #8293ab; } body { background: #0f172a; } .notice { color: #f1f5f9; } }
     </style>
   </head>
   <body>

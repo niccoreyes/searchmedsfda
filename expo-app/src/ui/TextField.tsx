@@ -1,8 +1,8 @@
 import { useState, type ComponentRef, type Ref } from 'react';
-import { Platform, TextInput, View, type TextInputProps } from 'react-native';
+import { TextInput, View, type TextInputProps } from 'react-native';
 
 import { IconButton } from './Button';
-import { FieldShell, useFieldStyles, type FieldShellProps } from './FieldShell';
+import { FieldShell, useFieldStyles, useLabelRoom, type FieldShellProps } from './FieldShell';
 import { Icon } from './Icon';
 import type { IconName } from './icons';
 import { useColors } from './tokens';
@@ -16,14 +16,14 @@ export interface TextFieldProps extends Omit<TextInputProps, 'id' | 'style'>, Fi
   ref?: Ref<TextFieldRef>;
 }
 
-/** Give `multiline` for notes. Pass `inputMode`, `autoComplete` and `enterKeyHint` whenever they fit. */
-export function TextField({ id, label, hideLabel, hint, error, box, icon, onClear, ref, onFocus, onBlur, ...input }: TextFieldProps) {
+/** Give `multiline` with `hideLabel` for notes, whose text would scroll under the label. Pass `inputMode`, `autoComplete` and `enterKeyHint` whenever they fit. */
+export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, icon, onClear, ref, onFocus, onBlur, ...input }: TextFieldProps) {
   const styles = useFieldStyles();
   const c = useColors();
+  const room = useLabelRoom(hideLabel);
   const [focused, setFocused] = useState(false);
   return (
-    <FieldShell {...{ id, label, hint, error, box }} {...(hideLabel && { hideLabel })}>
-      <View style={[styles.frame, error ? styles.invalid : null, focused && Platform.OS !== 'web' && styles.focused]} {...FOCUS_RING}>
+    <FieldShell {...{ id, label, shortLabel, hideLabel, hint, error, box, focused }}>
         {icon && (
           <View style={styles.icon}>
             <Icon name={icon} color={c.inkMuted} />
@@ -43,16 +43,12 @@ export function TextField({ id, label, hideLabel, hint, error, box, icon, onClea
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[styles.input, input.multiline && styles.tall]}
+          style={[styles.input, room, input.multiline && styles.tall]}
           {...(error || hint ? { 'aria-describedby': `${id}-note` } : {})}
           {...(error && { 'aria-invalid': true })}
           {...input}
         />
         {onClear && input.value ? <IconButton plain icon="close" label={`Clear ${label.toLowerCase()}`} onPress={onClear} /> : null}
-      </View>
     </FieldShell>
   );
 }
-
-/** The browser page draws the focus ring around the whole frame, see `public/index.html`. */
-const FOCUS_RING = { dataSet: { focusring: '' } } as object;

@@ -25,10 +25,10 @@ const PARACETAMOL = medicine({ generic: 'Paracetamol', strength: '500 mg', form:
 
 /** Opens the app on an unfinished prescription. With licence numbers the signature sits where `inspect` looks. */
 async function open(page: Page, fields: object = {}, screen: 'rx' | 'page' = 'rx') {
-  const draft = { id: 'a', patientId: 'b', doctorLicence: '0000001', doctorPtr: '0000002', items: [PARACETAMOL], ...fields };
+  const rx = { id: 'a', patientId: 'b', doctorLicence: '0000001', doctorPtr: '0000002', items: [PARACETAMOL], ...fields };
   await page.addInitScript((text) => {
     if (!localStorage.getItem('rx-expo-draft')) localStorage.setItem('rx-expo-draft', text);
-  }, JSON.stringify(draft));
+  }, JSON.stringify({ rx, changed: Date.now() }));
   await page.goto(`/#${screen}`);
   if (screen === 'rx') await expect(page.getByRole('heading', { name: 'Signature' })).toBeVisible();
   else await expect(sheets(page).first()).toBeVisible();
@@ -37,7 +37,7 @@ async function open(page: Page, fields: object = {}, screen: 'rx' | 'page' = 'rx
 const sheets = (page: Page) => page.getByRole('main').locator('svg.rx-page');
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Sign' });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const signature = (page: Page) => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('rx-expo-draft')!).signature ?? null));
+const signature = (page: Page) => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('rx-expo-draft')!).rx.signature ?? null));
 const picture = (page: Page) => page.getByRole('img', { name: 'Your signature' });
 
 const SCRIBBLE = [[0.38, 0.95], [0.4, 0.05], [0.55, 0.2], [0.42, 0.5], [0.55, 0.85], [0.6, 0.45], [0.66, 0.65]] as const;
@@ -297,7 +297,7 @@ test('a photo loses its paper and is cut to the ink, removing asks first', async
   await expect(page.getByText('Signature uploaded.')).toBeVisible();
   const read = () => page.evaluate(async () => {
     const image = new Image();
-    image.src = JSON.parse(localStorage.getItem('rx-expo-draft')!).signature.png;
+    image.src = JSON.parse(localStorage.getItem('rx-expo-draft')!).rx.signature.png;
     await image.decode();
     const canvas = document.createElement('canvas');
     canvas.width = image.width;

@@ -29,6 +29,8 @@ A new colour pair needs a line in `tests/tokens.test.ts`: text 4.5:1, icons and 
 | Any other action | `Button`; `IconButton` where the icon is well known, always with a `label` |
 | Remove or delete | `Button kind="danger"` |
 | Text, numbers, search | `TextField`; `icon` and `onClear` for search, `multiline` for notes |
+| Fields that belong together | `FieldGroup`: one panel with thin lines between the fields. Every `box` must be able to grow |
+| One of two or three, among fields | `RadioField` |
 | A date | `DateField`, `YYYY-MM-DD` |
 | One of two to four | `Segmented` |
 | One of many | `Select` |
@@ -43,7 +45,9 @@ A new colour pair needs a line in `tests/tokens.test.ts`: text 4.5:1, icons and 
 | Searched words in a result | `Highlighted` |
 | A screen below a tab | `BackHeader`, wrapped in `SwipeBack` by `App.tsx` |
 
-New icons go into `icons.ts`. Labels stay visible above fields; a placeholder is only an example. Errors
+New icons go into `icons.ts`. Labels stay visible inside the field, above the text, and never move; a placeholder is only an example. A search box
+shows an icon and a placeholder instead. Field edges are light, because the label shows where a field is; browsers set to more
+contrast get darker edges. Errors
 go in the field's `error`. Write in sentence case.
 
 ## Layout

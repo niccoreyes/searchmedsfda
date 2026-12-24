@@ -3,15 +3,16 @@ import { View } from 'react-native';
 
 import { fromLocalDate, toLocalDate } from '../dates';
 import type { DateFieldProps } from './DateField.types';
-import { FieldShell } from './FieldShell';
+import { FieldShell, useLabelRoom } from './FieldShell';
 import { space, TOUCH, useColors } from './tokens';
 
 /** The system's compact picker: the date itself is the button that opens a calendar. It brings its own margin. */
 export function DateField({ value, onChange, ...shell }: DateFieldProps) {
   const { accent } = useColors();
+  const room = useLabelRoom(shell.hideLabel);
   return (
     <FieldShell {...shell}>
-      <View style={{ minHeight: TOUCH, alignItems: 'flex-start', justifyContent: 'center', marginLeft: -space.s }}>
+      <View style={[{ minHeight: TOUCH, alignItems: 'flex-start', justifyContent: 'center', marginLeft: space.xs }, room]}>
         <DateTimePicker
           mode="date"
           display="compact"

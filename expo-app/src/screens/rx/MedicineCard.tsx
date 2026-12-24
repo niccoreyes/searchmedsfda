@@ -4,9 +4,11 @@ import { useWindowDimensions, View } from 'react-native';
 import { form } from '../../form';
 import type { PrescriptionItem } from '../../prescription';
 import { Button, IconButton } from '../../ui/Button';
+import { FieldGroup, fieldRow } from '../../ui/FieldShell';
 import { Text } from '../../ui/Text';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed } from '../../ui/tokens';
+import { line } from './layout';
 
 export type CardFocus = 'card' | 'up' | 'down' | 'generic';
 
@@ -22,15 +24,7 @@ interface MedicineCardProps {
   onFocused: () => void;
 }
 
-/** What the medicine is, in the order the fields follow each other. */
-const WORDING = [
-  ['generic', 'Generic name'],
-  ['brand', 'Brand name'],
-  ['strength', 'Strength'],
-  ['form', 'Form'],
-] as const;
-
-type FieldName = (typeof WORDING)[number][0] | 'quantity' | 'sig';
+type FieldName = Exclude<keyof PrescriptionItem, 'key' | 'reg'>;
 
 export const MedicineCard = memo(function MedicineCard({ item, index, count, focusOn, onMove, onDuplicate, onRemove, onFocused }: MedicineCardProps) {
   const styles = useStyles();
@@ -63,6 +57,17 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
     onSubmitEditing: () => next && fields.current[next]?.focus(),
   });
 
+  const wording = (name: FieldName, label: string, next: FieldName) => (
+    <TextField
+      label={`${label} ${number}`}
+      shortLabel={label}
+      box={{ flexGrow: 1, flexShrink: 1, flexBasis: (name === 'generic' || name === 'brand' ? 220 : 120) * fontScale }}
+      autoCapitalize={name === 'strength' ? 'none' : 'sentences'}
+      autoCorrect={false}
+      {...field(name, next)}
+    />
+  );
+
   return (
     <View ref={card} tabIndex={-1} role="group" aria-label={`Medicine ${number}`} style={styles.card}>
       <View style={styles.head}>
@@ -82,34 +87,33 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
         </View>
         <Button title={editing ? 'Close' : 'Edit'} label={`${editing ? 'Close' : 'Edit'} name and strength of medicine ${number}`} expanded={editing} onPress={() => setEditing(!editing)} />
       </View>
-      {editing && (
-        <View style={styles.fields}>
-          {WORDING.map(([name, label], at) => (
-            <TextField
-              key={name}
-              label={`${label} ${number}`}
-              box={{ flexGrow: 1, flexShrink: 1, flexBasis: (at < 2 ? 220 : 120) * fontScale }}
-              autoCapitalize={name === 'strength' ? 'none' : 'sentences'}
-              autoCorrect={false}
-              {...field(name, WORDING[at + 1]?.[0] ?? 'quantity')}
-            />
-          ))}
+      <FieldGroup fill="surface">
+        {editing && (
+          <>
+            {wording('generic', 'Generic name', 'brand')}
+            {wording('brand', 'Brand name', 'strength')}
+            <View style={[fieldRow, line]}>
+              {wording('strength', 'Strength', 'form')}
+              {wording('form', 'Form', 'quantity')}
+            </View>
+          </>
+        )}
+        <View style={[fieldRow, line]}>
+          <TextField label={`Quantity ${number}`} shortLabel="Quantity" box={{ flexGrow: 1, flexBasis: 88 * fontScale }} {...field('quantity', 'sig')} />
+          <TextField
+            label={`Sig ${number}`}
+            shortLabel="Sig"
+            box={{ flexGrow: 4, flexShrink: 1, flexBasis: 170 * fontScale }}
+            placeholder="1 tablet twice a day"
+            {...field('sig')}
+          />
         </View>
-      )}
+      </FieldGroup>
       {form.wasReworded(item.key) && !item.reg && (
         <Text variant="small" tone="inkMuted" role="status">
           Wording changed, so the registration number and drug code were removed.
         </Text>
       )}
-      <View style={styles.fields}>
-        <TextField label={`Quantity ${number}`} box={{ width: 112 * fontScale }} {...field('quantity', 'sig')} />
-        <TextField
-          label={`Sig ${number}`}
-          box={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 * fontScale }}
-          placeholder="1 tablet twice a day"
-          {...field('sig')}
-        />
-      </View>
       <View style={styles.actions}>
         <IconButton ref={up} icon="arrow-up" label={`Move medicine ${number} up`} disabled={index === 0} onPress={() => onMove(item.key, -1)} />
         <IconButton ref={down} icon="arrow-down" label={`Move medicine ${number} down`} disabled={index === count - 1} onPress={() => onMove(item.key, 1)} />
@@ -125,6 +129,5 @@ const useStyles = themed((c) => ({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.m },
   number: { minWidth: 28, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, backgroundColor: c.primary },
   name: { flex: 1, minWidth: 0 },
-  fields: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: space.s },
 }));

@@ -3,9 +3,10 @@ import { useWindowDimensions, View } from 'react-native';
 import { form, useForm } from '../../form';
 import { Section } from '../../ui/Card';
 import { DateField } from '../../ui/DateField';
-import { Segmented } from '../../ui/Segmented';
+import { FieldGroup, fieldRow } from '../../ui/FieldShell';
+import { RadioField } from '../../ui/RadioField';
 import { FormField } from './FormField';
-import { row, wide } from './layout';
+import { line } from './layout';
 
 const SEXES = [
   { value: 'female', title: 'Female' },
@@ -18,18 +19,16 @@ export function PatientSection() {
   const date = useForm((rx) => rx.date);
   return (
     <Section title="Patient">
-      <View style={row}>
-        <FormField name="patientName" next="patientAge" label="Patient name" autoComplete="off" autoCapitalize="words" box={wide} />
-        <View style={[row, wide]}>
-          <FormField name="patientAge" next="patientAddress" label="Age" autoComplete="off" inputMode="numeric" box={{ width: 88 }} />
-          {/* Moves below the age when large text would break its words. */}
-          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 * fontScale }}>
-            <Segmented id="patientSex" label="Sex" options={SEXES} value={sex} onChange={(patientSex) => form.update({ patientSex })} />
-          </View>
+      <FieldGroup>
+        <FormField name="patientName" next="patientAge" label="Patient name" autoComplete="off" autoCapitalize="words" box={line} />
+        {/* The date, then the choice, move to a line of their own when there is too little room. */}
+        <View style={[fieldRow, line]}>
+          <FormField name="patientAge" next="patientAddress" label="Age" autoComplete="off" inputMode="numeric" box={{ flexGrow: 1, flexShrink: 1, flexBasis: 72 * fontScale }} />
+          <RadioField id="patientSex" label="Sex" options={SEXES} value={sex} onChange={(patientSex) => form.update({ patientSex })} box={{ flexGrow: 2, flexShrink: 1, flexBasis: 188 * fontScale }} />
+          <DateField id="date" label="Date" value={date} onChange={(next) => form.update({ date: next })} box={{ flexGrow: 2, flexShrink: 1, flexBasis: 140 * fontScale }} />
         </View>
-        <FormField name="patientAddress" label="Patient address" autoComplete="off" autoCapitalize="words" box={wide} />
-        <DateField id="date" label="Date" value={date} onChange={(next) => form.update({ date: next })} box={{ flexGrow: 1, flexBasis: 160 }} />
-      </View>
+        <FormField name="patientAddress" label="Patient address" autoComplete="off" autoCapitalize="words" box={line} />
+      </FieldGroup>
     </Section>
   );
 }

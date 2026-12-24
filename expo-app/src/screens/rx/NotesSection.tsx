@@ -4,7 +4,7 @@ import { FormField } from './FormField';
 export function NotesSection() {
   return (
     <Section title="Notes">
-      <FormField name="notes" label="Additional notes" multiline autoComplete="off" />
+      <FormField name="notes" label="Additional notes" hideLabel multiline placeholder="Advice, follow-up date" autoComplete="off" />
     </Section>
   );
 }

@@ -107,7 +107,7 @@ test('the first Save explains the passphrase, checks it and then finishes the sa
   await toForm(page);
   await write(page, 'Maria Santos');
   await button(page, 'View page').click();
-  await expect(page.locator('iframe').contentFrame().getByText('Maria Santos')).toBeVisible();
+  await expect(page.getByRole('main').locator('svg.rx-page').getByText('Maria Santos')).toBeVisible();
   await page.goBack();
 
   await button(page, 'Save').click();
@@ -480,9 +480,9 @@ test('the draft and signature of the earlier app arrive once and stay where they
 
   const onPage = async () => {
     await button(page, 'View page').click();
-    const frame = page.locator('iframe').contentFrame();
+    const frame = page.getByRole('main').locator('svg.rx-page');
     await expect(frame.getByText('Maria Santos')).toBeVisible();
-    await expect.poll(() => frame.locator('img').evaluateAll((all) => all.some((img) => (img as HTMLImageElement).naturalWidth === 300))).toBe(true);
+    await expect(frame.getByRole('img', { name: 'Signature' })).toBeVisible();
   };
   await onPage();
   await shot(page, '10-brought-over-page');
@@ -491,6 +491,7 @@ test('the draft and signature of the earlier app arrive once and stay where they
   await setPassphrase(page);
   await expect(page.getByText(/^Saved on this device/)).toBeVisible();
   await page.getByRole('button', { name: 'Remove signature' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove signature' }).click();
   await button(page, 'New prescription').click();
   await page.getByRole('button', { name: 'Clear and start new' }).click();
   await button(page, 'Saved patients').click();
