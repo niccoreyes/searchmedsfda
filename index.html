@@ -406,32 +406,27 @@
       <div class="rx-section">
         <div class="section-header">
           <h3 class="section-title">Physician Signature</h3>
-          <div class="signature-actions">
-            <button id="uploadSignature" class="btn btn-secondary btn-sm" title="Upload Signature Image">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17,8 12,3 7,8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-              Upload
-            </button>
-            <button id="clearSignature" class="btn btn-danger-ghost btn-sm" title="Clear Signature">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3,6 5,6 21,6"/>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-              </svg>
-              Clear
-            </button>
-          </div>
         </div>
 
-        <div class="signature-container">
-          <canvas id="signatureCanvas" class="signature-canvas" width="1200" height="400"></canvas>
-          <div class="signature-hint">
-            <span>Sign above using mouse or touch</span>
-          </div>
-          <input type="file" id="signatureFileInput" accept="image/*" hidden>
+        <div class="signature-card">
+          <img id="signaturePreview" class="signature-preview" alt="Your saved signature" draggable="false" hidden>
+          <p id="signatureEmpty" class="signature-empty">No signature yet</p>
         </div>
+        <div class="signature-actions">
+          <button type="button" id="openSignature" class="btn btn-primary">
+            <svg><use href="#icon-pen"/></svg>
+            <span id="openSignatureLabel">Sign</span>
+          </button>
+          <button type="button" id="uploadSignature" class="btn btn-secondary">
+            <svg><use href="#icon-upload"/></svg>
+            Upload photo
+          </button>
+          <button type="button" id="clearSignature" class="btn btn-danger-ghost" hidden>
+            <svg><use href="#icon-trash"/></svg>
+            Remove
+          </button>
+        </div>
+        <input type="file" id="signatureFileInput" accept="image/*" hidden>
       </div>
 
       <!-- Notes -->
@@ -689,6 +684,15 @@
   <svg class="svg-defs" hidden>
     <defs>
       <!-- Lock Icons -->
+      <symbol id="icon-pen" viewBox="0 0 24 24">
+        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
       <symbol id="icon-lock-open" viewBox="0 0 24 24">
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="2"/>
         <path d="M7 11V7a5 5 0 0 1 9.9-1" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -881,13 +885,36 @@
     </div>
   </template>
 
+  <!-- Signing happens here, never on the scrolling page -->
+  <template id="tpl-signature-dialog">
+    <dialog class="signature-dialog" aria-labelledby="signatureDialogTitle">
+      <div class="signature-dialog-header">
+        <h3 id="signatureDialogTitle" class="section-title">Sign below</h3>
+        <button type="button" class="btn btn-ghost" data-field="undo">Undo</button>
+        <button type="button" class="btn btn-ghost" data-field="clear">Clear</button>
+      </div>
+      <div class="signature-pad">
+        <span class="signature-guide" data-field="guide" aria-hidden="true">Sign here</span>
+        <canvas data-field="pad" aria-label="Signature area"></canvas>
+      </div>
+      <p class="signature-message" data-field="message" role="status">Use your finger, a stylus or a mouse.</p>
+      <div class="signature-dialog-footer">
+        <button type="button" class="btn btn-secondary btn-lg" data-field="cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-lg" data-field="save">Use signature</button>
+      </div>
+    </dialog>
+  </template>
+
   <!-- Exported pages are rendered here -->
   <div class="rx-print" id="rxPrint" aria-hidden="true"></div>
 
   <!-- html-to-image 1.11.11 (MIT, vendor/html-to-image/LICENSE) -->
   <script src="vendor/html-to-image/html-to-image.js"></script>
+  <!-- signature_pad 5.1.10 (MIT, vendor/signature_pad/LICENSE) -->
+  <script src="vendor/signature_pad/signature_pad.umd.min.js"></script>
   <script src="fonts/faces.js"></script>
   <script src="rx-export.js"></script>
+  <script src="rx-signature.js"></script>
   <script src="main.js"></script>
 
   <!-- Service Worker Registration -->

@@ -1524,8 +1524,7 @@
       rxItems.addEventListener('input', handleRxItemInput);
     }
 
-    // Initialize signature pad
-    initSignaturePad();
+    initSignature();
 
     // Exported page: preload its fonts; lay it out again for Ctrl/Cmd+P.
     window.RxExport.loadFonts().catch((e) => console.error('Export fonts failed to load:', e));
@@ -1533,125 +1532,53 @@
     window.addEventListener('beforeprint', () => renderPrescription());
   }
 
-  // ==================== Signature Pad ====================
+  // ==================== Signature ====================
 
-  let signatureCanvas = null;
-  let signatureCtx = null;
-  let isDrawing = false;
   let signatureData = localStorage.getItem('rxSignatureData') || '';
   let signature = null; // prepared (trimmed, transparent) form of signatureData
   let signatureTask = Promise.resolve();
   let signatureError = '';
   let signatureRevision = 0;
 
-  function initSignaturePad() {
-    signatureCanvas = $('#signatureCanvas');
-    if (!signatureCanvas) return;
+  function initSignature() {
+    if (signatureData) useSignature(signatureData);
+    showSignature();
 
-    signatureCtx = signatureCanvas.getContext('2d');
-    signatureCtx.strokeStyle = '#000000';
-    signatureCtx.lineWidth = 7;
-    signatureCtx.lineCap = 'round';
-    signatureCtx.lineJoin = 'round';
-
-    // Restore saved signature if exists
-    if (signatureData) {
-      useSignature(signatureData);
-    }
-
-    // Mouse events
-    signatureCanvas.addEventListener('mousedown', startDrawing);
-    signatureCanvas.addEventListener('mousemove', draw);
-    signatureCanvas.addEventListener('mouseup', stopDrawing);
-    signatureCanvas.addEventListener('mouseleave', stopDrawing);
-
-    // Touch events
-    signatureCanvas.addEventListener('touchstart', handleTouchStart, { passive: false });
-    signatureCanvas.addEventListener('touchmove', handleTouchMove, { passive: false });
-    signatureCanvas.addEventListener('touchend', stopDrawing);
-    // iOS cancels touches (gestures, alerts, palm); the strokes must still be saved.
-    signatureCanvas.addEventListener('touchcancel', stopDrawing);
-
-    // Upload button
-    $('#uploadSignature')?.addEventListener('click', () => {
-      $('#signatureFileInput')?.click();
+    $('#openSignature').addEventListener('click', openSignature);
+    $('#uploadSignature').addEventListener('click', () => $('#signatureFileInput').click());
+    $('#signatureFileInput').addEventListener('change', handleSignatureUpload);
+    $('#clearSignature').addEventListener('click', () => {
+      showConfirmToast('Remove your saved signature?', clearSignature);
     });
-
-    // File input change
-    $('#signatureFileInput')?.addEventListener('change', handleSignatureUpload);
-
-    // Clear button
-    $('#clearSignature')?.addEventListener('click', clearSignature);
   }
 
-  function startDrawing(e) {
-    isDrawing = true;
-    signatureRevision += 1;
-    signatureCanvas.classList.add('signing');
-    const { x, y } = getCanvasCoordinates(e);
-    signatureCtx.beginPath();
-    signatureCtx.moveTo(x, y);
+  /** The page only shows a picture of the signature, so scrolling cannot change it. */
+  function showSignature() {
+    const preview = $('#signaturePreview');
+    if (signature) preview.src = signature.url;
+    else preview.removeAttribute('src');
+    preview.hidden = !signature;
+    $('#signatureEmpty').hidden = Boolean(signature);
+    $('#signatureEmpty').textContent = signatureError || 'No signature yet';
+    $('#openSignatureLabel').textContent = signature ? 'Sign again' : 'Sign';
+    $('#clearSignature').hidden = !signatureData;
   }
 
-  function draw(e) {
-    if (!isDrawing) return;
-    e.preventDefault();
-    const { x, y } = getCanvasCoordinates(e);
-    signatureCtx.lineTo(x, y);
-    signatureCtx.stroke();
-  }
-
-  function stopDrawing() {
-    if (!isDrawing) return;
-    isDrawing = false;
-    signatureCanvas.classList.remove('signing');
-    saveSignatureData();
-  }
-
-  function handleTouchStart(e) {
-    e.preventDefault();
-    const touch = e.touches[0];
-    const mouseEvent = new MouseEvent('mousedown', {
-      clientX: touch.clientX,
-      clientY: touch.clientY
-    });
-    signatureCanvas.dispatchEvent(mouseEvent);
-  }
-
-  function handleTouchMove(e) {
-    e.preventDefault();
-    const touch = e.touches[0];
-    const mouseEvent = new MouseEvent('mousemove', {
-      clientX: touch.clientX,
-      clientY: touch.clientY
-    });
-    signatureCanvas.dispatchEvent(mouseEvent);
-  }
-
-  function getCanvasCoordinates(e) {
-    const rect = signatureCanvas.getBoundingClientRect();
-    const scaleX = signatureCanvas.width / rect.width;
-    const scaleY = signatureCanvas.height / rect.height;
-    return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY
-    };
-  }
-
-  function saveSignatureData() {
-    useSignature(signatureCanvas, { redraw: false });
+  async function openSignature() {
+    const drawn = await window.RxSignature.open();
+    if (!drawn) return;
+    if (await useSignature(drawn)) showToast('Signature saved', 'success');
+    else showToast('Signature could not be saved. Please sign again.', 'error');
   }
 
   /**
-   * Make `source` (data URL or canvas) the current signature: trimmed, paper
+   * Make `source` (a data URL) the current signature: trimmed, paper
    * removed, stored. Resolves false if it holds no ink or cannot be read; the
    * previous signature is then kept.
    */
-  function useSignature(source, { redraw = true } = {}) {
+  function useSignature(source) {
     const revision = ++signatureRevision;
-    // Snapshot the pad now; later strokes must not change this request.
-    const input = typeof source === 'string' ? source : source.toDataURL('image/png');
-    signatureTask = window.RxExport.prepareSignature(input)
+    signatureTask = window.RxExport.prepareSignature(source)
       .then((prepared) => {
         if (revision !== signatureRevision) return true;
         if (!prepared) return false;
@@ -1659,13 +1586,14 @@
         signatureData = prepared.url;
         signatureError = '';
         storeSignature(prepared.url);
-        if (redraw) drawOnPad(prepared);
+        showSignature();
         return true;
       })
       .catch((error) => {
         console.error('Signature could not be processed:', error);
         if (revision === signatureRevision && !signature && signatureData) {
-          signatureError = 'Your saved signature could not be read. Clear it and sign again.';
+          signatureError = 'Your saved signature could not be read. Please sign again.';
+          showSignature();
         }
         return false;
       });
@@ -1680,22 +1608,14 @@
     }
   }
 
-  function drawOnPad({ img, width, height }) {
-    const { width: padWidth, height: padHeight } = signatureCanvas;
-    const scale = Math.min((padWidth * 0.9) / width, (padHeight * 0.9) / height, 1);
-    signatureCtx.clearRect(0, 0, padWidth, padHeight);
-    signatureCtx.drawImage(img, (padWidth - width * scale) / 2, (padHeight - height * scale) / 2, width * scale, height * scale);
-  }
-
   function clearSignature() {
-    if (!signatureCtx) return;
     signatureRevision += 1;
-    signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
     signatureData = '';
     signature = null;
     signatureError = '';
     signatureTask = Promise.resolve();
     localStorage.removeItem('rxSignatureData');
+    showSignature();
   }
 
   function handleSignatureUpload(e) {
@@ -2097,13 +2017,15 @@
       const close = (proceed) => {
         dialog.remove();
         document.removeEventListener('keydown', onKey);
-        if (!proceed) signatureCanvas?.scrollIntoView({ block: 'center' });
         resolve(proceed);
       };
       const onKey = (e) => {
         if (e.key === 'Escape') close(false);
       };
-      dialog.querySelector('[data-field="add"]').addEventListener('click', () => close(false));
+      dialog.querySelector('[data-field="add"]').addEventListener('click', () => {
+        close(false);
+        openSignature();
+      });
       dialog.querySelector('[data-field="continue"]').addEventListener('click', () => close(true));
       document.addEventListener('keydown', onKey);
       document.body.appendChild(dialog);

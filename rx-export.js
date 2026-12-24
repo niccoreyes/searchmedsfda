@@ -460,6 +460,31 @@
   }
 
   /**
+   * Enlarge ink that is smaller than its place on the exported page, and firm up
+   * the edges, so that a small photo or an older signature does not look blurred.
+   */
+  function enlarge(ink) {
+    const scale = Math.min(
+      (SIG.maxWidth * EXPORT_SCALE) / ink.width,
+      (SIG.maxHeight * EXPORT_SCALE) / ink.height,
+      6
+    );
+    if (scale < 1.05) return ink;
+    const large = canvasOf(Math.round(ink.width * scale), Math.round(ink.height * scale));
+    const ctx = large.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(ink, 0, 0, large.width, large.height);
+    const image = ctx.getImageData(0, 0, large.width, large.height);
+    // The soft edge is about `scale` pixels wide; make it about one pixel.
+    for (let i = 3; i < image.data.length; i += 4) {
+      image.data[i] = (image.data[i] / 255 - 0.4) * scale * 255 + 0.5 * 255;
+    }
+    ctx.putImageData(image, 0, 0);
+    release(ink);
+    return large;
+  }
+
+  /**
    * Turn a drawn or uploaded image into a transparent PNG trimmed to its ink.
    * Resolves null when the image holds no usable ink.
    */
@@ -511,11 +536,12 @@
 
     const trimmed = canvasOf(inkWidth, inkHeight);
     trimmed.getContext('2d').drawImage(work, left, top, inkWidth, inkHeight, 0, 0, inkWidth, inkHeight);
-    const url = trimmed.toDataURL('image/png');
+    const finished = enlarge(trimmed);
+    const url = finished.toDataURL('image/png');
     if (!url.startsWith('data:image/png')) throw new Error('Signature could not be encoded');
     const decoded = await loadImage(url);
     if (decoded.decode) await decoded.decode().catch(() => {});
-    return { url, width: inkWidth, height: inkHeight, img: decoded };
+    return { url, width: decoded.width, height: decoded.height, img: decoded };
   }
 
   // ==================== PNG export ====================

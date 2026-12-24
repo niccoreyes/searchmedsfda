@@ -4,7 +4,7 @@
  */
 
 // Cache version - change this value to force cache update on new deployments
-const CACHE_VERSION = '5';
+const CACHE_VERSION = '6';
 const CACHE_NAME = `rx-builder-v${CACHE_VERSION}`;
 
 // Static assets to cache
@@ -18,6 +18,7 @@ const STATIC_ASSETS = [
   '/icon-512x512.png',
   // Needed to export prescriptions offline
   '/vendor/html-to-image/html-to-image.js',
+  '/vendor/signature_pad/signature_pad.umd.min.js',
   '/fonts/arimo-latin-400-normal.woff2',
   '/fonts/arimo-latin-700-normal.woff2',
   '/fonts/arimo-latin-ext-400-normal.woff2',
@@ -37,6 +38,7 @@ const APP_SHELL = [
   '/styles.css',
   '/main.js',
   '/rx-export.js',
+  '/rx-signature.js',
   '/fonts/faces.js'
 ];
 
