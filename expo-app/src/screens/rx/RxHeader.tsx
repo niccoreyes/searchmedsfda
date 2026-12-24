@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { form } from '../../form';
 import { Button } from '../../ui/Button';
 import { confirm } from '../../ui/ConfirmSheet';
-import { Heading } from '../../ui/Text';
+import { Heading, Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
 
 export function RxHeader({ onSaved }: { onSaved: () => void }) {
@@ -24,6 +24,9 @@ export function RxHeader({ onSaved }: { onSaved: () => void }) {
         <Button title="Saved" label="Saved patients" icon="person" onPress={onSaved} />
         <Button title="New" label="New prescription" icon="plus" onPress={startNew} />
       </View>
+      <Text variant="small" tone="inkMuted" style={{ width: '100%' }}>
+        This form is kept by itself. Save adds it to Saved.
+      </Text>
     </View>
   );
 }

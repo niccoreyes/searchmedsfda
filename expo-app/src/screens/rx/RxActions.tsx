@@ -13,8 +13,10 @@ export function RxActions({ onPreview }: { onPreview: () => void }) {
     if (missing) return showSnackbar({ text: missing, tone: 'danger' });
     setSaving(true);
     try {
-      await savePrescription(form.get());
-      showSnackbar({ text: 'Saved on this device.', tone: 'success' });
+      const rx = form.get();
+      await savePrescription(rx);
+      const medicines = `${rx.items.length} ${rx.items.length === 1 ? 'medicine' : 'medicines'}`;
+      showSnackbar({ text: `Saved on this device. ${rx.patientName.trim()}, ${medicines}.`, tone: 'success' });
     } catch (error) {
       showSnackbar({ text: `Not saved. ${error instanceof Error ? error.message : ''}`, tone: 'danger' });
     } finally {
