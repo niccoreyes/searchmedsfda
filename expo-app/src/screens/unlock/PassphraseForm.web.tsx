@@ -36,6 +36,8 @@ export function PassphraseField({ id, label, value, onChange, use, hint, error, 
     const timer = first ? setTimeout(() => input.current?.focus(), 0) : undefined;
     return () => clearTimeout(timer);
   }, [first]);
+  // Back to what has to be typed again.
+  useEffect(() => void (error && input.current?.focus()), [error]);
   return (
     <TextField
       ref={input}

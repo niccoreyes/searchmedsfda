@@ -8,4 +8,4 @@ export async function openForm(): Promise<void> {
   await restoreDraft();
 }
 
-export const useKeepingNote = () => 'This form is kept by itself.';
+export const useKeepingNote = () => 'This form is kept by itself. Save adds it to Saved.';

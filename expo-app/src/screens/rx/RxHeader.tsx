@@ -29,7 +29,7 @@ export function RxHeader({ onSaved }: { onSaved: () => void }) {
       </View>
       <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.m }}>
         <Text variant="small" tone="inkMuted" style={{ flex: 1 }}>
-          {note} Save adds it to Saved.
+          {note}
         </Text>
         <LockButton />
       </View>

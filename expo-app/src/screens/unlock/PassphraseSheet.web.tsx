@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { WrongPassphrase } from '../../store/keys.web';
 import { addPasskey, changePassphrase, removePasskey, vaultInfo } from '../../store/vault.web';
@@ -75,7 +76,9 @@ export function PassphraseSheet({ onDone }: UnlockSheetProps) {
               <PassphraseField id="passphrase-again" label="New passphrase again" use="new-password" shown={shown} value={again} onChange={setAgain} error={problems.again} />
             </>
           )}
-          <ShowPassphrase shown={shown} onChange={setShown} />
+          <View style={{ flexDirection: 'row' }}>
+            <ShowPassphrase shown={shown} onChange={setShown} />
+          </View>
         </PassphraseForm>
       )}
     </Sheet>

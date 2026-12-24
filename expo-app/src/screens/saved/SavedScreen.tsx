@@ -34,7 +34,12 @@ export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: ()
     }
   }, []);
   useEffect(() => void load(), [load]);
-  // Locking, here or in another tab, takes the list off the screen.
+  useEffect(() => {
+    // Locking, here or in another tab, leaves no patient behind, on screen or in memory.
+    if (state === 'unlocked') return;
+    setLoaded(undefined);
+    setQuery('');
+  }, [state]);
   const list = state === 'unlocked' ? loaded : undefined;
 
   const named = useMemo(() => (list?.patients ?? []).map((patient) => ({ patient, name: plain(patient.name?.[0]?.text ?? '') })), [list]);

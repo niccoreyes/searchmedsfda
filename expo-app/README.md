@@ -25,10 +25,12 @@ outside it, because the build reads `../Combined_All_CPR.csv`.
 - `src/ui` – colours, sizes and components. `DESIGN.md` says when to use which.
 - `src/prescription.ts`, `src/form.ts`, `src/rxDate.ts` – what a prescription holds, the one being written, and which date it gets.
 - `src/signature` – drawing and showing a signature.
-- `src/legacy` – reads the draft of today's app without changing it.
+- `src/legacy` – reads the draft of today's app without changing it, and brings it over once.
 - `src/drugs` – the drug list: packing, search, and the check for a newer list. In browsers it runs in `worker.ts`.
 - `src/fhir` – prescription to FHIR R4 `Patient` and `MedicationRequest`, and back. The prescriber and clinic are contained in the request.
-- `src/store` – the only code that saves patients. Replace one file to change how.
+- `src/store` – the only code that saves patients. For browsers: `keys.web.ts` encrypts, `database.web.ts` stores,
+  `vault.web.ts` locks and unlocks, `keeping.web.ts` looks after the unfinished form.
+- `src/screens/unlock` – asks for the passphrase or passkey. On phones it does nothing.
 - `src/rx-page` – the printed page. Replace `render.ts` to change its look.
 - Files ending in `.web.ts` are used in browsers; the file without it is used on phones.
 
@@ -37,8 +39,38 @@ version and file hash.
 
 ## What is encrypted
 
-- Android and iOS: saved patients, prescriptions and the unfinished form, with SQLCipher. The key is
-  random and kept in the Keystore or Keychain. If the build lacks SQLCipher the app refuses to save.
-- Web: nothing. Patients and prescriptions are in IndexedDB and the unfinished form is in
-  localStorage. The Saved screen says so.
-- The drug list is public and not encrypted anywhere.
+Android and iOS: saved patients, prescriptions and the unfinished form, with SQLCipher. The key is
+random and kept in the Keystore or Keychain. If the build lacks SQLCipher the app refuses to save.
+
+Browsers: saved patients and prescriptions, always. Writing, printing and exporting need no
+passphrase; the first Save asks for one.
+
+- Each patient and each prescription is encrypted on its own with AES-256-GCM, a new random nonce every
+  time, and tied to its place, so records cannot be swapped unnoticed.
+- The key is random. It is stored only wrapped, under a key made from the passphrase with
+  PBKDF2-HMAC-SHA256 and 600,000 rounds ([OWASP's figure](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html),
+  read 2026-12-25), and again under a passkey if one is set up.
+- Unlocked keys are in memory only and cannot be exported. Each tab, and each reload, asks again.
+- Lock, 15 minutes without use, or locking in another tab forgets them. The unfinished form's patient and
+  medicines then go into the encrypted store, even if the app was already locked, and come back after unlocking.
+
+What is not protected in browsers:
+
+- **The unfinished form while it is being written.** It is in localStorage, readable, so that it survives a
+  crash. If the browser is closed, it stays there until the app is next opened after 15 minutes, or
+  after 12 hours if there is no passphrase. After it is removed, the browser's own files can still
+  contain old versions for a while: Chromium's did after closing and opening again, WebKit's did
+  until the next start. The prescriber's details and signature always stay in localStorage.
+- **What today's app stored**, `rxBuilderSave_v2` and `rxSignatureData`. This app never changes or deletes it.
+- A weak passphrase. Someone with a copy of the browser's files can try as many as they like.
+- An old copy of those files, which still opens with the passphrase of that time. Changing the
+  passphrase does not make a new data key.
+- Script running in this page, or a browser extension that may read it, while unlocked.
+- How many patients and prescriptions there are, their sizes, and which prescriptions belong to the same
+  unnamed patient.
+- Pictures and pages that were saved, shared or printed.
+
+A forgotten passphrase cannot be recovered. Browsers may also delete a site's data when space is short or
+the site is not used for long, so this is not a backup. The app asks the browser to keep it.
+
+The drug list is public and not encrypted anywhere.

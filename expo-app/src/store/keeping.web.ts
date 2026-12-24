@@ -5,6 +5,7 @@ import { describeImport, importWebDraft } from '../legacy/importWebDraft.web';
 import { observable } from '../observable';
 import { blankPrescription, type Prescription } from '../prescription';
 import { startDate } from '../rxDate';
+import { dismissQuestion } from '../ui/ConfirmSheet.web';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
 import { store } from './store.web';
 import * as vault from './vault.web';
@@ -54,6 +55,13 @@ function patientPart(rx: Prescription): PatientPart {
 const hasPatient = (rx: Prescription) =>
   Boolean(rx.patientName.trim() || rx.patientAge.trim() || rx.patientSex || rx.patientAddress.trim() || rx.notes.trim() || rx.items.length);
 
+/** Messages, their Undo and open questions can name a patient too. */
+function clearMessages() {
+  hideSnackbar();
+  dismissQuestion();
+  waitingForms.set([]);
+}
+
 /** Two tabs showing the same form put it away twice. */
 const same = (a: Prescription | PatientPart, b: Prescription | PatientPart) =>
   JSON.stringify({ ...patientPart(a as Prescription), date: '' }) === JSON.stringify({ ...patientPart(b as Prescription), date: '' });
@@ -93,14 +101,13 @@ async function putPatientAway(alsoKept: boolean) {
   if (form.get() !== shown) return;
   form.clearPatient(prescriber);
   document.getElementById('rx-print')?.remove();
-  hideSnackbar();
+  clearMessages();
   if (state === 'none') showSnackbar({ text: 'The patient and medicines of the unfinished form were cleared after 12 hours without changes.' });
 }
 
 let puttingAway: Promise<void> | undefined;
 let failed = false;
 function putAway(alsoKept: boolean): Promise<void> {
-  waitingForms.set([]);
   puttingAway ??= putPatientAway(alsoKept)
     .then(() => void (failed = false))
     .catch((error: Error) => {
@@ -115,7 +122,7 @@ function checkIdle() {
   if (!idle()) return;
   if (vault.vaultState.get() === 'unlocked') {
     vault.lock();
-    hideSnackbar();
+    clearMessages();
   }
   void putAway(true);
 }
@@ -123,8 +130,7 @@ function checkIdle() {
 /** The Lock button. */
 export async function lockNow() {
   vault.lock();
-  // Messages and their Undo hold patients' names.
-  hideSnackbar();
+  clearMessages();
   await putAway(true);
 }
 
@@ -180,7 +186,7 @@ export async function openForm() {
     draftTrouble.set('failed');
   }
   vault.followOtherTabs(() => {
-    hideSnackbar();
+    clearMessages();
     void putAway(false);
   });
   onUse();
@@ -202,6 +208,6 @@ function bringOver() {
 export const useKeepingNote = () =>
   vault.vaultState.use((state) =>
     state === 'none'
-      ? 'This form is kept in this browser. After 12 hours without changes, the patient and medicines are cleared.'
-      : 'This form is kept in this browser. After 15 minutes without use, the patient and medicines are locked away.',
+      ? 'Kept in this browser. After 12 hours without changes, the patient and medicines are cleared.'
+      : 'Kept in this browser. After 15 minutes without use, the patient and medicines are locked away.',
   );

@@ -1,4 +1,6 @@
 import { expect, test as base, type BrowserContext, type Page } from '@playwright/test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import type {} from '../src/bench.web';
 import { PASSPHRASE, setPassphrase, unlock } from './passphrase';
@@ -121,6 +123,13 @@ test('the first Save explains the passphrase, checks it and then finishes the sa
 
   await button(page, 'Save').click();
   await shot(page, '1-set-up');
+  // Text at 200% still fits the width, and can be scrolled to the end.
+  const large = await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+  await button(page, 'Set passphrase and save').scrollIntoViewIfNeeded();
+  await expect(button(page, 'Set passphrase and save')).toBeInViewport();
+  expect(await setUp.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+  await shot(page, '1-set-up-large');
+  await large.evaluate((style) => (style as HTMLStyleElement).remove());
   await field(page, 'Passphrase').fill('short');
   await page.keyboard.press('Enter');
   await expect(setUp.getByText('Use at least 10 characters: 5 more.')).toBeVisible();
@@ -164,13 +173,16 @@ test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings
   expect(before.found.filter((place) => !place.startsWith('localStorage rx-expo-draft'))).toEqual([]);
 
   await field(page, 'Date').fill('2030-01-31');
+  await button(page, 'Add custom medicine').click();
+  await field(page, 'Generic name 2').fill('Zinc oxide');
+  await button(page, 'Remove medicine 2').click();
   await button(page, 'Lock saved patients').click();
   await expect(page.getByText(/unfinished forms? (is|are) locked away/)).toBeVisible();
   for (const tab of [page, other]) {
     await expect(field(tab, 'Patient name')).toHaveValue('');
     await expect(tab.getByText('No medicines yet')).toBeVisible();
     await expect(tab.getByText(/PRC 0012345/).or(field(tab, 'PRC number'))).toBeVisible();
-    await expect(tab.locator('body')).not.toContainText('Maria');
+    await expect(tab.locator('body')).not.toContainText(/Maria|Zinc/);
   }
   const after = await findStored(page, SECRETS);
   expect(after.found).toEqual([]);
@@ -203,6 +215,41 @@ test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings
 });
 
 const MINUTE = 60_000;
+
+/** Files under `folder` that hold any of `texts`, in either of the encodings browsers use. */
+function findOnDisk(folder: string, texts: string[]): string[] {
+  const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+  return files.flatMap(({ parentPath, name }) => {
+    const path = join(parentPath, name);
+    const bytes = readFileSync(path);
+    return texts.filter((text) => bytes.includes(text) || bytes.includes(Buffer.from(text, 'utf16le'))).map((text) => `${path.slice(folder.length + 1)}: ${text}`);
+  });
+}
+
+test('the browser’s own files hold no saved patient', async ({ playwright, browserName, baseURL }, info) => {
+  test.skip(!info.project.name.endsWith('desktop'), 'The files are the same on phones.');
+  const folder = info.outputPath('profile');
+  const context = await playwright[browserName].launchPersistentContext(folder, { baseURL: baseURL! });
+  const page = await context.newPage();
+  await saveFirst(page);
+  await page.evaluate(async () => {
+    for (let n = 1; n <= 50; n++) await window.__rxBench!.savePatient(n);
+    // Shows that this search would find a patient stored as plain text.
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open('control');
+      request.onupgradeneeded = () => request.result.createObjectStore('plain').put({ name: 'Readable Control' }, 1);
+      request.onsuccess = () => resolve(request.result);
+    });
+    db.close();
+  });
+  await button(page, 'Lock saved patients').click();
+  await expect(page.getByText('An unfinished form is locked away.')).toBeVisible();
+  await context.close();
+  expect(findOnDisk(folder, ['Readable Control']).length).toBeGreaterThan(0);
+  const found = findOnDisk(folder, [...SECRETS, 'Synthetic Patient 17', '17 Example Street', 'synthetic-17', 'synthetic-rx-17']);
+  // The unfinished form was in localStorage, and browsers clear old versions of that later. See README.
+  expect(found.filter((place) => !/^(Default\/)?Local ?Storage\//.test(place))).toEqual([]);
+});
 
 test('locks after 15 minutes without use, in the open and in a closed app', async ({ page, context }) => {
   await page.clock.install();
