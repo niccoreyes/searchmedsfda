@@ -1,6 +1,8 @@
 import { Ear, type HeardSpeech, type Picks } from '../voice/ear';
+import { brandFits, FIT, FITS, genericFits, lettersApart, strengthFit } from './match';
 import { Pack, type Column, type Drug } from './pack';
 import { COLUMN_FLAGS, DEFAULT_OPTIONS, DEVICE, expiryTime, GENERIC, isExpired, OTC, RX, SEARCHED, SUPPLEMENT, VET, type SearchOptions } from './query';
+import { amountsOf, joinUnits, termsOf, wholeNumbers } from './units';
 
 export interface SearchResult {
   /** Matches that pass the filters. */
@@ -10,12 +12,27 @@ export interface SearchResult {
   page: number;
   pages: number;
   rows: Drug[];
+  /** The one product with the name and strength that were typed. Missing when none or several have them. */
+  exact?: Drug;
+  /** Listed names a letter or two from a word that is not in the list, each with the search it leads to. */
+  near?: { name: string; query: string }[];
 }
 
 interface SearchColumn {
+  /** Amounts are joined, so it is not the text to show. */
   text: string;
   ends: Uint32Array;
   ids: Uint32Array;
+  /** For names: how well a word fits that is found at each place. */
+  fits?: Uint8Array;
+}
+
+/** What was found of each term in each distinct value of a column. */
+interface Marks {
+  /** A bit for each term. */
+  found: Int32Array;
+  /** For names, one list for each term. */
+  fits: Uint8Array[];
 }
 
 /**
@@ -32,6 +49,7 @@ export class DrugEngine {
   private expired: { day: number; rows: Uint8Array; listed: number } | undefined;
   private ordered: { key: string; rows: Uint32Array } | undefined;
 
+  private firstWords: { excluded: number; names: Map<string, number> } | undefined;
   private ear: Ear | undefined;
 
   constructor(private readonly pack: Pack, private readonly now = Date.now) {
@@ -53,44 +71,166 @@ export class DrugEngine {
     const asked = { ...DEFAULT_OPTIONS, ...options };
     const { perPage, field } = asked;
     // 31 terms fit in one integer mask; longer queries keep the first 31.
-    const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))].slice(0, 31);
+    const terms = termsOf(query).slice(0, 31);
     const wanted = 2 ** terms.length - 1;
     const columns = terms.length ? (field === 'all' ? SEARCHED : [field]).map((name) => this.searchColumn(name)) : [];
     const marks = columns.map((column) => markTerms(column, terms));
     const required = (asked.onlyRx ? RX : 0) | (asked.onlyOtc ? OTC : 0) | (asked.onlyGeneric ? GENERIC : 0);
-    const excluded = (asked.showVet ? 0 : VET) | (asked.showSupplement ? 0 : SUPPLEMENT) | (asked.showDevice ? 0 : DEVICE);
+    const excluded = excludedBy(asked);
     const flags = this.rowFlags();
     const expired = this.expiredRows().rows;
-    const order = asked.sort ? this.order(asked.sort, asked.descending) : undefined;
+    const best = asked.sort === 'best' && wanted > 0;
+    const order = asked.sort ? this.order(asked.sort === 'best' ? 'generic' : asked.sort, asked.sort !== 'best' && asked.descending) : undefined;
+    const rankOf = best ? this.ranking(terms, columns, marks) : undefined;
 
-    let from = (Math.max(1, asked.page) - 1) * perPage;
-    for (;;) {
-      const matches: number[] = [];
-      let total = 0;
-      let hidden = 0;
-      for (let n = 0; n < this.count; n++) {
-        const row = order ? order[n]! : n;
-        if (expired[row]) continue;
-        if (wanted) {
-          let mask = 0;
-          for (let c = 0; c < columns.length; c++) mask |= marks[c]![columns[c]!.ids[row]!]!;
-          if (mask !== wanted) continue;
-        }
-        if ((flags[row]! & required) !== required || flags[row]! & excluded) {
-          hidden++;
-          continue;
-        }
-        if (total >= from && matches.length < perPage) matches.push(row);
-        total++;
+    // Rows of equal rank keep the order.
+    const matches: Matches = { rows: new Uint32Array(this.count), ranks: new Uint8Array(this.count), sizes: new Uint32Array(RANKS) };
+    let total = 0;
+    let hidden = 0;
+    for (let n = 0; n < this.count; n++) {
+      const row = order ? order[n]! : n;
+      if (expired[row]) continue;
+      if (wanted) {
+        let mask = 0;
+        for (let c = 0; c < columns.length; c++) mask |= marks[c]!.found[columns[c]!.ids[row]!]!;
+        if (mask !== wanted) continue;
       }
-      const pages = Math.max(1, Math.ceil(total / perPage));
-      // A page past the end, for example after the list changed, becomes the last one.
-      if (from >= total && from > 0) {
-        from = (pages - 1) * perPage;
+      if ((flags[row]! & required) !== required || flags[row]! & excluded) {
+        hidden++;
         continue;
       }
-      return { total, hidden, page: from / perPage + 1, pages, rows: matches.map((i) => this.pack.row(i)) };
+      const rank = rankOf ? rankOf(row) : 0;
+      matches.rows[total] = row;
+      matches.ranks[total] = rank;
+      matches.sizes[rank]!++;
+      total++;
     }
+    const pages = Math.max(1, Math.ceil(total / perPage));
+    // A page past the end, for example after the list changed, becomes the last one.
+    const page = Math.min(Math.max(1, asked.page), pages);
+    let from = (page - 1) * perPage;
+    const rows: number[] = [];
+    for (let rank = 0; rank < RANKS && rows.length < perPage; rank++) {
+      const size = matches.sizes[rank]!;
+      if (from < size) rows.push(...ofRank(matches, rank, total, from, perPage - rows.length));
+      from = Math.max(0, from - size);
+    }
+    const exact = best ? this.exactRow(terms, matches, total) : undefined;
+    const near = !total && !hidden && field === 'all' ? this.near(query, terms, marks, asked) : [];
+    return {
+      total, hidden, page, pages, rows: rows.map((i) => this.pack.row(i)),
+      ...(exact !== undefined && { exact: this.pack.row(exact) }),
+      ...(near.length > 0 && { near }),
+    };
+  }
+
+  /** Puts each row in a group: how its name fits, then its strength, then generics before brands. */
+  private ranking(terms: string[], columns: SearchColumn[], marks: Marks[]): (row: number) => number {
+    const flags = this.rowFlags();
+    const names = columns.flatMap(({ ids, fits }, c) => (fits ? [{ ids, fits: marks[c]!.fits }] : []));
+    const amounts = terms.map(amountsOf);
+    const words = terms.flatMap((_, t) => (amounts[t] ? [] : [t]));
+    const typed = amounts.flatMap((parts) => parts ?? []);
+    const { text, ends, ids } = this.searchColumn('strength');
+    const strengths = new Int8Array(ends.length).fill(-1);
+    return (row) => {
+      // The first word that starts a name decides. The others are often a salt, a form or a maker.
+      let fit: number = FIT.none;
+      for (let w = 0; w < words.length && fit >= FIT.word; w++) {
+        const t = words[w]!;
+        // The "c" of "vitamin c" is not a name of its own.
+        if (terms[t]!.length < 3 && fit < FIT.none) continue;
+        for (let n = 0; n < names.length; n++) {
+          const own = names[n]!.fits[t]![names[n]!.ids[row]!]!;
+          if (own && own < fit) fit = own;
+        }
+      }
+      let strength = 0;
+      if (typed.length) {
+        const id = ids[row]!;
+        if (strengths[id]! < 0) strengths[id] = strengthFit(text.slice(id ? ends[id - 1]! + 1 : 0, ends[id]), typed);
+        strength = strengths[id]!;
+      }
+      return (fit * 3 + strength) * 2 + (flags[row]! & GENERIC ? 0 : 1);
+    };
+  }
+
+  private exactRow(terms: string[], matches: Matches, total: number): number | undefined {
+    const words = terms.filter((term) => !amountsOf(term)).join(' ');
+    if (!words) return undefined;
+    const names = (['generic', 'brand'] as const).map((column) => {
+      const { text, ends, ids } = this.searchColumn(column);
+      const same = new Map<number, boolean>();
+      return (row: number) => {
+        const id = ids[row]!;
+        let is = same.get(id);
+        if (is === undefined) {
+          const from = id ? ends[id - 1]! + 1 : 0;
+          is = text.startsWith(words, from) && text.slice(from, ends[id]).replace(/\([^)]*\)/g, ' ').trim() === words;
+          same.set(id, is);
+        }
+        return is;
+      };
+    });
+    let only: number | undefined;
+    for (let fit = 0; fit <= FIT.brand; fit++) {
+      // Only strengths that are just what was typed.
+      for (const rank of [fit * 6, fit * 6 + 1]) {
+        if (!matches.sizes[rank]) continue;
+        for (const row of ofRank(matches, rank, total)) {
+          if (!names.some((same) => same(row))) continue;
+          if (only !== undefined) return undefined;
+          only = row;
+        }
+      }
+    }
+    return only;
+  }
+
+  /** Listed names for the first word that is nowhere in the list. */
+  private near(query: string, terms: string[], marks: Marks[], options: SearchOptions): NonNullable<SearchResult['near']> {
+    const word = terms.find((term, t) => /^[a-zñ-]{4,}$/.test(term) && !marks.some(({ found }) => found.some((bits) => bits & (1 << t))));
+    if (!word) return [];
+    const most = word.length < 6 ? 1 : 2;
+    const found: { name: string; apart: number; count: number }[] = [];
+    for (const [name, count] of this.names(excludedBy(options))) {
+      const apart = lettersApart(word, name, most);
+      if (apart <= most) found.push({ name, apart, count });
+    }
+    found.sort((a, b) => a.apart - b.apart || b.count - a.count);
+    const closest: NonNullable<SearchResult['near']> = [];
+    for (const { name, apart, count } of found) {
+      if (closest.length === 3 || apart > found[0]!.apart) break;
+      // The list has misspelt entries too.
+      if (found.some((other) => other.count > count * 20 && lettersApart(other.name, name, 1) === 1)) continue;
+      const shown = name[0]!.toUpperCase() + name.slice(1);
+      const instead = query.trim().split(/\s+/).map((typed) => (typed.toLowerCase() === word ? shown : typed)).join(' ');
+      if (this.search(instead, { ...options, page: 1, perPage: 1 }).total) closest.push({ name: shown, query: instead });
+    }
+    return closest;
+  }
+
+  /** The first words of ingredients and brands, with how many products have them. */
+  private names(excluded: number): Map<string, number> {
+    if (this.firstWords?.excluded === excluded) return this.firstWords.names;
+    const names = new Map<string, number>();
+    const flags = this.rowFlags();
+    const expired = this.expiredRows().rows;
+    for (const column of ['generic', 'brand'] as const) {
+      const { text, ends, ids, fits } = this.searchColumn(column);
+      const counts = new Uint32Array(ends.length);
+      for (let i = 0; i < this.count; i++) if (!expired[i] && !(flags[i]! & excluded)) counts[ids[i]!]!++;
+      counts.forEach((count, id) => {
+        if (!count) return;
+        for (let at = id ? ends[id - 1]! + 1 : 0; at < ends[id]!; at++) {
+          if (fits![at]! >= FIT.word) continue;
+          const name = /^[a-zñ-]{4,}/.exec(text.slice(at, at + 40))?.[0];
+          if (name) names.set(name, (names.get(name) ?? 0) + count);
+        }
+      });
+    }
+    this.firstWords = { excluded, names };
+    return names;
   }
 
   /** Medicines for people whose registration is in force. */
@@ -109,7 +249,7 @@ export class DrugEngine {
     let column = this.searched.get(name);
     if (!column) {
       const { joined, values, ids } = this.pack.column(name);
-      const text = joined.toLowerCase();
+      const text = joinUnits(joined);
       const ends = new Uint32Array(values.length);
       let from = 0;
       for (let i = 0; i < ends.length; i++) {
@@ -117,7 +257,8 @@ export class DrugEngine {
         ends[i] = newline < 0 ? text.length : newline;
         from = ends[i]! + 1;
       }
-      this.searched.set(name, (column = { text, ends, ids }));
+      const fits = name === 'generic' ? genericFits(text) : name === 'brand' ? brandFits(text) : undefined;
+      this.searched.set(name, (column = { text, ends, ids, ...(fits && { fits }) }));
     }
     return column;
   }
@@ -187,16 +328,50 @@ export class DrugEngine {
   }
 }
 
-function markTerms({ text, ends }: SearchColumn, terms: string[]): Int32Array {
-  const marks = new Int32Array(ends.length);
-  terms.forEach((term, t) => {
+/** One more than the highest rank, see `ranking`. */
+const RANKS = FITS * 6;
+
+interface Matches {
+  rows: Uint32Array;
+  /** The rank of each of them. */
+  ranks: Uint8Array;
+  /** How many there are of each rank. */
+  sizes: Uint32Array;
+}
+
+function ofRank({ rows, ranks }: Matches, rank: number, total: number, skip = 0, most = total): number[] {
+  const found: number[] = [];
+  for (let i = 0; i < total && found.length < most; i++) if (ranks[i] === rank && skip-- <= 0) found.push(rows[i]!);
+  return found;
+}
+
+const excludedBy = (asked: SearchOptions) => (asked.showVet ? 0 : VET) | (asked.showSupplement ? 0 : SUPPLEMENT) | (asked.showDevice ? 0 : DEVICE);
+
+function markTerms({ text, ends, fits }: SearchColumn, terms: string[]): Marks {
+  const found = new Int32Array(ends.length);
+  const byTerm = terms.map((term, t) => {
+    const best = new Uint8Array(fits ? ends.length : 0);
+    const number = /^\d/.test(term);
     let entry = 0;
     let at = text.indexOf(term);
     while (at >= 0) {
+      if (number && !wholeNumbers(text, at, term)) {
+        at = text.indexOf(term, at + 1);
+        continue;
+      }
       while (ends[entry]! < at) entry++;
-      marks[entry]! |= 1 << t;
-      at = text.indexOf(term, ends[entry]!);
+      found[entry]! |= 1 << t;
+      if (!fits) {
+        at = text.indexOf(term, ends[entry]!);
+        continue;
+      }
+      let fit = fits[at]!;
+      if (fit === FIT.brand && at + term.length === ends[entry]) fit = FIT.plain;
+      if (!best[entry] || fit < best[entry]!) best[entry] = fit;
+      // Later in the same name it could still fit better.
+      at = text.indexOf(term, best[entry]! > FIT.brand ? at + 1 : ends[entry]!);
     }
+    return best;
   });
-  return marks;
+  return { found, fits: byTerm };
 }

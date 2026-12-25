@@ -2,15 +2,17 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { crossing } from '../../crossing';
-
+import { form } from '../../form';
+import { announce } from '../../ui/Snackbar';
 import { TextField } from '../../ui/TextField';
 import { space } from '../../ui/tokens';
+import { writeNext } from '../rx/place';
 import { DropZone } from './DropZone';
 import { Results } from './Results';
 import { useDrugSearch } from './useDrugSearch';
 
-/** `onTests` looks for the words among the lab tests instead. */
-export function SearchScreen({ onTests }: { onTests: (words: string) => void }) {
+/** `onTests` looks for the words among the lab tests instead, `onForm` turns to the form. */
+export function SearchScreen({ onTests, onForm }: { onTests: (words: string) => void; onForm: () => void }) {
   const { query, search, found, more } = useDrugSearch();
   const asked = crossing.use((value) => value);
   useEffect(() => {
@@ -18,6 +20,12 @@ export function SearchScreen({ onTests }: { onTests: (words: string) => void }) 
     search(asked.words);
     crossing.set(undefined);
   }, [asked, search]);
+  const addTyped = (name: string) => {
+    writeNext(form.addCustom(name));
+    announce(`Added ${name} as typed.`);
+    search('');
+    onForm();
+  };
   return (
     <View style={{ flex: 1 }}>
       {/* The search box stays in view; everything below it scrolls. */}
@@ -39,7 +47,7 @@ export function SearchScreen({ onTests }: { onTests: (words: string) => void }) 
             spellCheck={false}
           />
       </View>
-      <Results query={query} found={found} onMore={more} onClear={() => search('')} onTests={onTests} />
+      <Results query={query} found={found} onMore={more} onSearch={search} onTests={onTests} onTyped={addTyped} />
       <DropZone />
     </View>
   );

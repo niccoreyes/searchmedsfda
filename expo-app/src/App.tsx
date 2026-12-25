@@ -109,7 +109,7 @@ function Shell() {
           <View style={styles.panes}>
             {/* Search stays mounted so its text and results survive a visit to another screen. */}
             <Pane visible={route === 'search' || together}>
-              <SearchScreen onTests={toTests} />
+              <SearchScreen onTests={toTests} onForm={() => !expanded && turn('rx')} />
             </Pane>
             {(route === 'rx' || together) && (
               <Pane id="form-pane" beside={together}>

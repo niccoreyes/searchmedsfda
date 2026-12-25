@@ -128,5 +128,7 @@ export const useFieldStyles = themed((c) => ({
   },
   /** A field that is pressed rather than typed in. */
   press: { flex: 1, minHeight: HEIGHT.large - 2, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m },
+  /** Three lines under the label. */
+  grow: { maxHeight: Platform.OS === 'web' ? ('5.5rem' as unknown as number) : 100, ...(Platform.OS === 'web' && { lineHeight: '1.25rem' as unknown as number }) },
   tall: { minHeight: 72, textAlignVertical: 'top', paddingVertical: space.m },
 }));

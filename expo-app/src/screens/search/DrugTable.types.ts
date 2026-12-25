@@ -1,4 +1,4 @@
-import type { Drug } from '../../drugs/pack';
+import type { Column, Drug } from '../../drugs/pack';
 import type { SearchOptions } from '../../drugs/query';
 
 export interface DrugTableProps {
@@ -6,6 +6,6 @@ export interface DrugTableProps {
   query: string;
   sort: SearchOptions['sort'];
   descending: boolean;
-  onSort: (column: NonNullable<SearchOptions['sort']>) => void;
+  onSort: (column: Column) => void;
   onAdd: (drug: Drug) => void;
 }

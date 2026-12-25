@@ -1,7 +1,13 @@
+import { termsOf, wholeNumbers } from '../drugs/units';
+
 export interface Part {
   text: string;
   match: boolean;
 }
+
+/** "500mg" as it may be written: "500 mg", "1,000 mg". */
+const amount = (word: string) =>
+  new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/(\d)(?=\d)/g, '$1,?').replace(/(\d)(?=[a-z%])/g, '$1\\s*').replace(/\//g, '\\s*/\\s*'), 'g');
 
 /** Splits `text` where any word of `query` occurs. Overlapping matches become one. */
 export function highlightParts(text: string, query: string): Part[] {
@@ -9,7 +15,11 @@ export function highlightParts(text: string, query: string): Part[] {
   // Some letters change length in lower case, which would shift every later position.
   if (lower.length !== text.length) return [{ text, match: false }];
   const hit = new Uint8Array(text.length);
-  for (const word of new Set(query.toLowerCase().split(/\s+/).filter(Boolean))) {
+  for (const word of termsOf(query)) {
+    if (/^\d/.test(word)) {
+      for (const { index, 0: found } of lower.matchAll(amount(word))) if (wholeNumbers(lower, index, found)) hit.fill(1, index, index + found.length);
+      continue;
+    }
     for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1)) {
       hit.fill(1, at, at + word.length);
     }
