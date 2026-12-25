@@ -89,6 +89,8 @@ export function QuickAdd({ text, onText, addTyped, onAdded }: QuickAddProps) {
   }, [open]);
 
   const change = (next: string) => {
+    // At once, so that a second press of the key does not add the same medicine again.
+    latest.current.text = next;
     onText(next);
     setActive(-1);
     setUndecided('');

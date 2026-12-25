@@ -81,7 +81,9 @@ export class DrugEngine {
     const expired = this.expiredRows().rows;
     const best = asked.sort === 'best' && wanted > 0;
     const order = asked.sort ? this.order(asked.sort === 'best' ? 'generic' : asked.sort, asked.sort !== 'best' && asked.descending) : undefined;
-    const rankOf = best ? this.ranking(terms, columns, marks) : undefined;
+    // Vitamin C is listed as ascorbic acid, and is ranked under that name.
+    const named = terms.includes('c') && terms.some((term) => term === 'vitamin' || term === 'vit') ? ['ascorbic', ...terms.filter((term) => amountsOf(term))] : undefined;
+    const rankOf = best ? this.ranking(named ?? terms, columns, named ? columns.map((column) => markTerms(column, named)) : marks) : undefined;
 
     // Rows of equal rank keep the order.
     const matches: Matches = { rows: new Uint32Array(this.count), ranks: new Uint8Array(this.count), sizes: new Uint32Array(RANKS) };
@@ -158,6 +160,9 @@ export class DrugEngine {
   private exactRow(terms: string[], matches: Matches, total: number): number | undefined {
     const words = terms.filter((term) => !amountsOf(term)).join(' ');
     if (!words) return undefined;
+    // Without a strength, a brand family such as Ventolin and Ventolin Inhaler is several products.
+    const named = [FIT.plain, FIT.brand].reduce((sum, fit) => sum + matches.sizes[fit * 6]! + matches.sizes[fit * 6 + 1]!, 0);
+    if (named > 1 && !terms.some(amountsOf)) return undefined;
     const names = (['generic', 'brand'] as const).map((column) => {
       const { text, ends, ids } = this.searchColumn(column);
       const same = new Map<number, boolean>();
