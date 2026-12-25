@@ -51,6 +51,7 @@ async function write(page: Page, name: string, medicine = 'Zinc oxide') {
 
 async function saveFirst(page: Page, name = 'Maria Santos') {
   await toForm(page);
+  await button(page, 'Add your details').click();
   await field(page, 'Prescriber name').fill('Juan Dela Cruz, MD');
   await field(page, 'PRC number').fill('0012345');
   await write(page, name);
@@ -293,6 +294,7 @@ test('locks after 15 minutes without use, in the open and in a closed app', asyn
 test('without a passphrase, an old form loses its patient only when nobody is using the app', async ({ page }) => {
   await page.clock.install();
   await toForm(page);
+  await button(page, 'Add your details').click();
   await field(page, 'Prescriber name').fill('Juan Dela Cruz, MD');
   await write(page, 'Maria Santos');
   await page.clock.runFor(11 * 60 * MINUTE);
