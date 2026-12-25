@@ -7,7 +7,7 @@ import { brotliCompressSync, constants } from 'node:zlib';
 const root = join(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const port = Number(process.argv[2] ?? 4220);
-const { headers } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')) as {
+const { headers } = JSON.parse(readFileSync(join(root, '../vercel.json'), 'utf8')) as {
   headers: { source: string; headers: { key: string; value: string }[] }[];
 };
 const rules = headers.map((rule) => ({ ...rule, match: new RegExp(`^${rule.source}$`) }));

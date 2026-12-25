@@ -1,7 +1,7 @@
 # Rx Builder, Expo version
 
-A trial of the Rx Builder on Expo (React Native) for the web, Android and iOS. It covers part of
-the current app; `PARITY.md` lists what it does and does not do.
+Rx Builder on Expo (React Native) for the web, Android and iOS. This is what the live site serves.
+`PARITY.md` compares it with the earlier app at the root of this repository.
 
 Needs Node 24 or newer. Run everything from this folder.
 
@@ -14,9 +14,10 @@ Needs Node 24 or newer. Run everything from this folder.
 | Test the build in Chromium and WebKit | `npx playwright install chromium webkit`, then `npm run test:e2e` |
 | Run on Android or iOS | `npm run android`, `npm run ios` |
 
-`dist/` works on any static host at the root of an address. `vercel.json` holds the headers it
-should be sent with. On Vercel, set the project's root directory to `expo-app` and allow files
-outside it, because the build reads `../Combined_All_CPR.csv`.
+`dist/` works on any static host at the root of an address. `../vercel.json` builds this
+folder on Vercel and holds the headers it should be sent with. The build reads `../Combined_All_CPR.csv`.
+
+To go back to the earlier app, remove `../vercel.json`: Vercel then serves the root of the repository again.
 
 ## Headers, updates and framing
 

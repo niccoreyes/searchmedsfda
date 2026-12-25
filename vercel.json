@@ -1,7 +1,8 @@
 {
   "framework": null,
-  "buildCommand": "npm run build:web",
-  "outputDirectory": "dist",
+  "installCommand": "cd expo-app && npm ci",
+  "buildCommand": "cd expo-app && npm run build:web",
+  "outputDirectory": "expo-app/dist",
   "headers": [
     {
       "source": "/(_expo|assets)/(.*)",

@@ -34,7 +34,7 @@ const test = base.extend<{ watched: string[] }>({
   ],
 });
 
-const { headers } = JSON.parse(readFileSync(join(app, 'vercel.json'), 'utf8')) as {
+const { headers } = JSON.parse(readFileSync(join(app, '../vercel.json'), 'utf8')) as {
   headers: { source: string; headers: { key: string; value: string }[] }[];
 };
 const types: Record<string, string> = {

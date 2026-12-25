@@ -6,6 +6,7 @@ on:
     paths:
       - "expo-app/**"
       - "Combined_All_CPR.csv"
+      - "vercel.json"
       - ".github/workflows/expo-app.yml"
   push:
     branches: ["next/expo"]
