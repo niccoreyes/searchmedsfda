@@ -439,6 +439,19 @@
     'Dosage Strength'
   ];
 
+  /** When a date such as "02 October 2028" or "2028-10-02" is over, local time. NaN when there is none. */
+  const dayEnds = new Map();
+  function endOfDay(text) {
+    if (!dayEnds.has(text)) {
+      const day = new Date(/^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T00:00` : text || NaN);
+      dayEnds.set(text, day.setDate(day.getDate() + 1));
+    }
+    return dayEnds.get(text);
+  }
+
+  /** Whether a drug may be offered: never after its registration expired, animal products only on request. */
+  const isOffered = (norm) => !(norm.expiresAt <= Date.now()) && (state.showVet || !norm.isVet);
+
   /**
    * Normalize row data for faster filtering
    * Pre-computes lowercase values and flags
@@ -462,8 +475,11 @@
           isRx: classification.includes('prescription') || classification === 'rx',
           isOtc: classification.includes('over-the-counter') || classification.includes('otc'),
           isGeneric: brand === 'none' || brand === '',
-          isVet: category.includes('veterinary') || classification.includes('veterinary') ||
-                 brand.includes('(vet.)') || brand.includes('vet') || generic.includes('(vet.)') || generic.includes('veterinary'),
+          // The FDA numbers animal products VR, VRP and so on; most carry no other mark.
+          // A brand that only contains "vet" says nothing: Levetra is for people.
+          isVet: normalizeText(row['Registration Number']).startsWith('v') ||
+                 [classification, category, brand, generic].some((text) => /veterina|\(\s*vet\b/.test(text)),
+          expiresAt: endOfDay(row['Expiry Date']),
           isSupplement: classification.includes('supplement'),
           isMedicalDevice: classification.includes('medical device') || classification.includes('medicaldevice'),
           searchableText: FILTER_PREDICATE_KEYS.map(k => normalizeText(row[k])).join(' ')
@@ -1079,13 +1095,12 @@
 
     state.filtered = state.data.filter((row) => {
       const norm = row._norm;
-      if (!norm) return false;
+      if (!norm || !isOffered(norm)) return false;
 
       // Classification filters using pre-computed flags
       if (state.onlyRX && !norm.isRx) return false;
       if (state.onlyOTC && !norm.isOtc) return false;
       if (state.onlyGeneric && !norm.isGeneric) return false;
-      if (!state.showVet && norm.isVet) return false;
       if (!state.showSupplement && norm.isSupplement) return false;
       if (!state.showMedicalDevice && norm.isMedicalDevice) return false;
 
@@ -1428,7 +1443,7 @@
 
       const terms = q.split(/\s+/).filter((t) => t.length > 0);
       const hits = state.quickIndex
-        .filter((x) => terms.every((term) => x.t.includes(term)))
+        .filter((x) => terms.every((term) => x.t.includes(term)) && isOffered(state.data[x.i]._norm))
         .slice(0, 10);
 
       if (hits.length === 0) {
