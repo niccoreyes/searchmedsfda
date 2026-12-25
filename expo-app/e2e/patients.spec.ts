@@ -533,6 +533,20 @@ test('a repeated prescription has the prescriber’s details of now, and says wh
   await expect(line).toHaveCount(0);
 });
 
+test('opening the prescriber’s details never takes the cursor out of a field that is being typed in', async ({ page }) => {
+  // A busy device: everything that waits for its turn comes late.
+  await page.addInitScript(() => {
+    const later = window.setTimeout;
+    window.setTimeout = ((work: () => void, ms = 0, ...rest: []) => later(work, ms || 400, ...rest)) as typeof setTimeout;
+  });
+  await toForm(page);
+  await button(page, 'Add your details').click();
+  await expect(field(page, 'Prescriber name')).toBeFocused({ timeout: 300 });
+  await field(page, 'Additional notes').focus();
+  await page.waitForTimeout(600);
+  await expect(field(page, 'Additional notes')).toBeFocused();
+});
+
 for (const [route, title] of [['page', 'The prescription is locked away'], ['lab-page', 'The lab request is locked away']] as const) {
   test(`a locked page cannot be printed, and is unlocked in place: ${route}`, async ({ page }) => {
     await page.clock.install({ time: december(1) });
