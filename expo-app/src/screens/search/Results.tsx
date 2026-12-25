@@ -5,6 +5,7 @@ import { useDrugList } from '../../drugs/list';
 import { DEFAULT_FILTERS, NO_FILTERS, type Filters } from '../../drugs/query';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
+import { DISMISS_ON_DRAG } from '../../ui/keyboard';
 import { Text } from '../../ui/Text';
 import { breakpoint, space } from '../../ui/tokens';
 import { CompactRow } from './CompactRow';
@@ -104,7 +105,7 @@ export function Results({ query, found, onMore, onClear }: { query: string; foun
       initialNumToRender={10}
       windowSize={7}
       keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
+      {...DISMISS_ON_DRAG}
       contentContainerStyle={content}
       ListHeaderComponent={header}
       ListFooterComponent={<View>{footer}</View>}

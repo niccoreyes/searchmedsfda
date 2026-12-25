@@ -28,3 +28,6 @@ export function useKeyboardHeight(): number {
   }, []);
   return height;
 }
+
+/** For a list: dragging it puts the keyboard away. */
+export const DISMISS_ON_DRAG = { keyboardDismissMode: 'on-drag' } as const;

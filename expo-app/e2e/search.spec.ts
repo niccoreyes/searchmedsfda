@@ -104,7 +104,13 @@ test('more drugs come while scrolling, and a new search starts at the top', asyn
     await expect(end).toBeVisible({ timeout: 100 });
   }).toPass({ timeout: 20_000, intervals: [100] });
   await expect(page.getByRole('button', { name: /^(Next|Previous) page/ })).toHaveCount(0);
-  await find(page, 'amox');
+  // Typed letter by letter: going back to the top must not take the cursor away.
+  await search(page).click();
+  await search(page).press('ControlOrMeta+a');
+  await page.keyboard.type('amox', { delay: 60 });
+  await expect(search(page)).toHaveValue('amox');
+  await expect(search(page)).toBeFocused();
+  await expect(cards(page).first()).toContainText(/amox/i);
   await expect(status(page)).toBeInViewport();
   await expect.poll(async () => (await top())?.y ?? -1).toBeGreaterThan(0);
 

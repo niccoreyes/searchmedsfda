@@ -15,6 +15,7 @@ import { Choice } from '../../ui/Choice';
 import { EmptyState } from '../../ui/EmptyState';
 import { Highlighted } from '../../ui/Highlighted';
 import { Icon } from '../../ui/Icon';
+import { DISMISS_ON_DRAG } from '../../ui/keyboard';
 import { Heading, Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { HEIGHT, radius, space, themed, TOUCH, useColors } from '../../ui/tokens';
@@ -116,7 +117,7 @@ export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
             sections={sections}
             keyExtractor={(row) => keyOf(row[0]!)}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
+            {...DISMISS_ON_DRAG}
             stickySectionHeadersEnabled={false}
             initialNumToRender={16}
             contentContainerStyle={[styles.list, beside && styles.listBeside]}
