@@ -592,6 +592,25 @@ test('a form that is already there is not replaced by the earlier app’s', asyn
   await page.reload();
   await expect(field(page, 'Patient name')).toHaveValue('Pedro Reyes');
   await expect(page.getByText(/Brought over/)).toHaveCount(0);
+
+  // It is offered instead, and taking it can be undone.
+  await page.getByRole('button', { name: 'Bring over' }).click();
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(field(page, 'Patient name')).toHaveValue('Pedro Reyes');
+  await page.reload();
+  await expect(field(page, 'Patient name')).toHaveValue('Pedro Reyes');
+  await expect(page.getByRole('button', { name: 'Bring over' })).toHaveCount(0);
+
+  // Saved again from a tab of the earlier app that was still open: offered until it is dealt with.
+  await page.evaluate(() => localStorage.setItem('rxBuilderSave_v2', '{"meta":{"ptName":"Ana Cruz"}}'));
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Bring over' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Close message' }).click();
+  await page.reload();
+  await expect(field(page, 'Patient name')).toHaveValue('Pedro Reyes');
+  await expect(page.getByRole('button', { name: 'Bring over' })).toHaveCount(0);
 });
 
 const clearDatabase = (page: Page) =>

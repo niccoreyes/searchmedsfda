@@ -293,11 +293,11 @@ test('large text, dark appearance and the keyboard all work', async ({ page }) =
 });
 
 /** The app with its drug server swapped for one under test control, since WebKit cannot intercept a worker's requests. */
-async function serveWithDrugServer(answer: (summaryOnly: boolean) => object | undefined) {
-  const server = createServer((request, response) => {
+async function serveWithDrugServer(answer: (summaryOnly: boolean) => object | undefined | Promise<object>) {
+  const server = createServer(async (request, response) => {
     const { pathname, searchParams } = new URL(request.url!, 'http://x');
     if (pathname === '/drug-server') {
-      const body = answer(searchParams.has('_summary'));
+      const body = await answer(searchParams.has('_summary'));
       response.writeHead(body ? 200 : 503).end(JSON.stringify(body ?? {}));
       return;
     }
@@ -376,4 +376,34 @@ test('the browser’s Print command prints the form as it is at that moment', as
     const pdf = await page.pdf({ preferCSSPageSize: true });
     expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
   }
+});
+
+test('a newer list never puts another medicine under the highlight of quick add', async ({ page }) => {
+  const property = [{ code: 'genericName', valueString: 'Losartan Other' }];
+  const concept = [{ code: 'ROOT', concept: [{ code: 'NEW-1', display: 'Newbrand', property }, { code: 'NEW-2', display: 'Newerbrand', property }] }];
+  let release = () => {};
+  const typed = new Promise<void>((resolve) => (release = resolve));
+  const site = await serveWithDrugServer(async (summaryOnly) => {
+    await typed;
+    return { ...summary('2027.1.1.0000', 3), ...(!summaryOnly && { concept }) };
+  });
+  await page.goto(`${site.url}#rx`);
+  const box = page.getByRole('combobox', { name: 'Find by name' });
+  const options = page.getByRole('listbox', { name: 'Matches' }).getByRole('option');
+  await box.fill('losartan');
+  await expect(options).toHaveCount(10);
+  await box.press('ArrowDown');
+  await box.press('ArrowDown');
+  const chosen = await options.nth(1).innerText();
+  release();
+  await expect(page.getByText('2 drugs, list 2027.1.1.0000')).toBeAttached({ timeout: 15_000 });
+  await page.waitForTimeout(300);
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+  expect(await options.nth(1).innerText()).toBe(chosen);
+  await box.press('Enter');
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).not.toContainText('Newerbrand');
+  // The next word is looked up in the new list.
+  await box.fill('losartan');
+  await expect(options).toHaveCount(2);
+  site.close();
 });

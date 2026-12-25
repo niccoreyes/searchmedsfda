@@ -1,7 +1,7 @@
 import { today } from '../dates';
 import { draftTrouble, form, restoreDraft } from '../form';
 import { newId } from '../ids';
-import { describeImport, importWebDraft } from '../legacy/importWebDraft.web';
+import { describeImport, newWebDraft } from '../legacy/importWebDraft.web';
 import { observable } from '../observable';
 import { blankPrescription, type Prescription } from '../prescription';
 import { startDate } from '../rxDate';
@@ -185,7 +185,8 @@ export async function openForm() {
   // Left open or closed for a while: nobody should find a patient on screen.
   if (idle()) await putAway(true);
   try {
-    if (!(await restoreDraft())) bringOver();
+    if (await restoreDraft()) offerEarlier();
+    else bringOver();
   } catch {
     draftTrouble.set('failed');
   }
@@ -200,12 +201,37 @@ export async function openForm() {
   await vault.refresh().catch(() => {});
 }
 
-/** The first time only: the form of the earlier web app. */
+/** The form of the earlier web app, when there is none here yet. */
 function bringOver() {
-  const earlier = importWebDraft();
+  const earlier = newWebDraft();
   if (!earlier) return;
-  form.replace({ ...earlier, date: startDate() });
-  showSnackbar({ text: describeImport(earlier), tone: 'success', action: { title: 'Show', onPress: () => (location.hash = 'rx') } });
+  form.replace({ ...earlier.rx, date: startDate() });
+  earlier.seen();
+  showSnackbar({ text: describeImport(earlier.rx), tone: 'success', action: { title: 'Show', onPress: () => (location.hash = 'rx') } });
+}
+
+/** A draft saved in the earlier app after the first one came over. The form here stays until the doctor asks for it. */
+function offerEarlier() {
+  const earlier = newWebDraft();
+  if (!earlier) return;
+  const { rx, seen, unsure } = earlier;
+  const shown = form.get();
+  // Most likely the draft that came over before.
+  if (unsure && (!hasPatient(rx) || rx.patientName.trim() === shown.patientName.trim())) return seen();
+  // No name: the message can stand on a screen that someone else sees.
+  showSnackbar({
+    text: 'The earlier Rx Builder has a saved draft that is not shown here.',
+    action: {
+      title: 'Bring over',
+      onPress: () => {
+        const mine = form.get();
+        form.replace({ ...rx, signature: rx.signature ?? mine.signature, date: startDate() });
+        seen();
+        showSnackbar({ text: describeImport(rx), tone: 'success', action: { title: 'Undo', onPress: () => form.replace(mine) } });
+      },
+    },
+    onClose: seen,
+  });
 }
 
 /** One short line saying how long the form is kept. */

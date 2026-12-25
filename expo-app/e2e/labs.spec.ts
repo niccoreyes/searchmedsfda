@@ -120,6 +120,51 @@ test('ticks tests and adds a package from the list', async ({ page }) => {
   expect(await lines(page).count()).toBeGreaterThan(8);
 });
 
+test('Undo of a removal keeps what was asked for since', async ({ page }) => {
+  await open(page);
+  await field(page).fill('CBC, UA');
+  await field(page).press('Enter');
+  await expect(lines(page)).toHaveCount(2);
+  await lines(page).nth(0).getByRole('button', { name: /^Remove/ }).click();
+  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await page.getByRole('checkbox', { name: 'HbA1c', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  if (isPhone(page)) await page.getByRole('button', { name: 'Done' }).click();
+  await expect(lines(page)).toHaveCount(3);
+  await expect(lines(page).nth(0)).toContainText('CBC');
+  await expect(lines(page).nth(1)).toContainText('UA');
+  await expect(lines(page).nth(2)).toContainText('HbA1c');
+});
+
+test('removing a package leaves what was there before it', async ({ page }) => {
+  await open(page);
+  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await page.getByRole('radio', { name: /^Packages/ }).click();
+  const pack = (name: string) => page.getByRole('group', { name, exact: true });
+  await pack('Prenatal Package').getByRole('button', { name: /^Add/ }).click();
+  await expect(pack('Prenatal Package')).toContainText(/All \d+ on the request/);
+  await pack('Renal Health Care').getByRole('button', { name: /^Add/ }).click();
+  await pack('Renal Health Care').getByRole('button', { name: /^Remove/ }).click();
+  await expect(page.getByText(/^Removed \d+ tests of the Renal Health Care\. Still asked for: .*CBC/)).toBeVisible();
+  await expect(pack('Prenatal Package')).toContainText(/All \d+ on the request/);
+  // The other way round, the first one leaves what the second still needs.
+  await pack('Renal Health Care').getByRole('button', { name: /^Add/ }).click();
+  await pack('Prenatal Package').getByRole('button', { name: /^Remove/ }).click();
+  await expect(pack('Renal Health Care')).toContainText(/All \d+ on the request/);
+});
+
+test('names that differ only at the end are shown whole', async ({ page }) => {
+  await open(page);
+  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await page.getByRole('searchbox', { name: 'Search tests' }).fill('mtb pcr');
+  const tile = page.getByRole('checkbox', { name: /MTB PCR.*Pleural/i });
+  await expect(tile).toBeVisible();
+  const cut = await page.getByRole('checkbox', { name: /MTB PCR/i }).evaluateAll((all) =>
+    all.some((box) => [...box.parentElement!.querySelectorAll('*')].some((el) => /MTB PCR/i.test(el.textContent!) && getComputedStyle(el).webkitLineClamp !== 'none')),
+  );
+  expect(cut).toBe(false);
+});
+
 test('shows which tests another line already covers', async ({ page }) => {
   await open(page);
   await field(page).fill('lipid profile');

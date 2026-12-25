@@ -22,9 +22,16 @@ const content = { paddingHorizontal: space.l, paddingBottom: space.xl * 3, gap: 
 const AHEAD = 2;
 
 const inResults = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)].filter((element) => !element.closest('#form-pane'));
+/** Whether the focus was last moved with the Tab key, not with a click or by scrolling on. */
+let byTab = false;
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  const SCROLLS = ['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home'];
+  document.addEventListener('keydown', ({ key }) => (byTab = key === 'Tab' || (byTab && !SCROLLS.includes(key))), true);
+  for (const event of ['pointerdown', 'wheel']) document.addEventListener(event, () => (byTab = false), { capture: true, passive: true });
+}
 /** The Tab key is among the results. A list that grows ahead of it could never be passed, so its last button adds more instead. */
 const tabbing = () =>
-  Platform.OS === 'web' && inResults('[role="listitem"] :focus-visible, tbody :focus-visible, [aria-label^="Show more"]:focus-visible').length > 0;
+  byTab && inResults('[role="listitem"] :focus-visible, tbody :focus-visible, [aria-label^="Show more"]:focus-visible').length > 0;
 
 export function Results({ query, found, onMore, onClear }: { query: string; found: Found | undefined; onMore: () => void; onClear: () => void }) {
   const options = useSearchOptions();

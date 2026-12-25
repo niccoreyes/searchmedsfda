@@ -31,10 +31,10 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
   const add = useAddDrug();
   const input = useRef<TextFieldRef>(null);
   const [text, setText] = useState('');
-  const [found, setFound] = useState<{ text: string; result: SearchResult }>();
+  const [found, setFound] = useState<{ text: string; filters: string; result: SearchResult }>();
   const [active, setActive] = useState(-1);
-  const latest = useRef(text);
-  latest.current = text;
+  const latest = useRef({ text, found, active });
+  latest.current = { text, found, active };
 
   const ask = async (query: string) => {
     await drugClient.ready();
@@ -46,7 +46,14 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
     if (!text.trim()) return;
     ask(text).then(
       (result) => {
-        if (latest.current === text) setFound({ text, result });
+        const { text: typed, found: shown, active: at } = latest.current;
+        if (typed !== text) return;
+        if (at >= 0 && shown?.result.rows.length) {
+          // A newer list must not put another medicine under the highlight.
+          if (shown.text === text && shown.filters === filters) return;
+          setActive(-1);
+        }
+        setFound({ text, filters, result });
       },
       (error) => console.warn('The search failed.', error),
     );

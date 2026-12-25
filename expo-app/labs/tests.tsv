@@ -223,7 +223,7 @@ anti-hav-igg	Anti-HAV IgG		hepa a;a-hav;A-HAV IgG	40724-7			Anti HAV IgG (CMIA)
 anti-hcv	Anti-HCV		hepa c;a-hcv	13955-0			Anti HCV (CMIA)	
 hcv-rna	HCV RNA (Viral load)	HCV RNA	hepa c pcr;hcvrna;HCV-RNA (PCR Method) Quanti	11011-4			HCV Viral Load	
 hiv	HIV 1 & 2 (Screening)	HIV 1&2	hiv;hiv quali;HIV 1&2 (Quali)	31201-7	Counselling and signed consent first. No biotin (vitamin B7) for 8 hours before.		HIV 1 & 2 (Quali)	
-hiv-combo	HIV Antigen/Antibody Combo	HIV Ag/Ab	hiv eclia;p24	56888-1	Counselling and signed consent first. No biotin (vitamin B7) for 8 hours before.		HIV 1 & 2 (ECLIA)	hiv
+hiv-combo	HIV Antigen/Antibody Combo	HIV Ag/Ab	hiv eclia;p24	56888-1	Counselling and signed consent first. No biotin (vitamin B7) for 8 hours before.		HIV 1 & 2 (ECLIA)	hiv-combo hiv
 hiv-vl	HIV-1 Viral Load	HIV VL	hiv pcr;hiv rna;HIV 1 (PCR Viral load)	20447-9			HIV 1 Viral Load	
 cd4	CD4 Count	CD4	cd4	24467-3			CD4	
 rpr	RPR		vdrl;syphilis;RPR (Quali);RPR (Quanti)	20507-0			RPR (Rapid Plasma Reagin)	
@@ -322,7 +322,7 @@ vancomycin	Vancomycin Trough	Vanco trough	vanco	4092-3	Draw 30 minutes before th
 lead	Lead		pb	77307-7	No seafood for 24 hours before.		Lead (ICP-MS)	
 # X-ray
 cxr	Chest X-ray PA	CXR PA	cxr;chest xray;cxr pa	24648-8	Rule out pregnancy. Bring earlier films.		Chest X-ray	
-cxr-pal	Chest X-ray PA and Lateral	CXR PAL	cxr pal;cxr apl	42272-5	Rule out pregnancy. Bring earlier films.		Chest X-ray	cxr
+cxr-pal	Chest X-ray PA and Lateral	CXR PAL	cxr pal;cxr apl	42272-5	Rule out pregnancy. Bring earlier films.		Chest X-ray	cxr-pal cxr
 cxr-apico	Chest X-ray Apicolordotic	CXR apicolordotic	cxr apl;apico	24640-5	Rule out pregnancy. Bring earlier films.		Chest X-ray (APICO)	
 axr	Abdominal X-ray (Supine and Upright)	Abdomen XR (supine/upright)	fpa;plain abdomen	24798-1	Rule out pregnancy. Bring earlier films.		Abdomen X-ray	
 kub-xr	KUB X-ray	KUB XR	kub	24799-9	Laxative the evening before. Nothing by mouth after the evening meal. Rule out pregnancy. Bring earlier films.		KUB X-ray	
@@ -350,7 +350,7 @@ us-trus	Transrectal Ultrasound	TRUS	trus	24884-9	Laxative the night before, ligh
 us-thyroid	Thyroid Ultrasound	Thyroid UTZ	neck utz;thyroid utz;color flow;Thyroid w/ color flow;Thyroid w/color flow;Thyroid w/ Color Flow Ultrasound	25010-0	Bring earlier ultrasound results.		Thyroid Gland Ultrasound	
 us-neck	Neck Ultrasound	Neck UTZ	utz	24842-7	Bring earlier ultrasound results.		Neck Ultrasound	
 us-breast	Breast Ultrasound with Axilla	Breast UTZ w/ axilla	breast utz	24601-7	Best 7–10 days after menstruation starts. Bring earlier ultrasound results.		Breast w/ Axilla	
-us-breast-cf	Breast Ultrasound with Axilla and Color Flow	Breast UTZ w/ axilla + CF	breast utz;Breast w/Axilla w/CF;Breast w/ Axilla w/ CF		Best 7–10 days after menstruation starts. Bring earlier ultrasound results.		Breast w/ Axilla	us-breast
+us-breast-cf	Breast Ultrasound with Axilla and Color Flow	Breast UTZ w/ axilla + CF	breast utz;Breast w/Axilla w/CF;Breast w/ Axilla w/ CF		Best 7–10 days after menstruation starts. Bring earlier ultrasound results.		Breast w/ Axilla	us-breast-cf us-breast
 us-scrotal	Scrotal-Inguinal Ultrasound with Color Flow	Scrotal-inguinal UTZ w/ CF	testis;utz	48742-1	Loose, comfortable clothes.		Scrotal -inguinal w/ CF	
 us-soft	Soft Tissue Ultrasound with Color Flow	Soft tissue UTZ w/ CF	mass;utz		Loose, comfortable clothes.		Soft Tissue Mass w/CF	
 us-carotid	Carotid Duplex Scan	Carotid duplex	carotid doppler	42146-1	Loose top that leaves the neck free. Note blood thinners on the request.		Carotid Duplex Scan	
@@ -366,7 +366,7 @@ holter	24-hour Holter Monitoring	24h Holter	holter;24 HR Holter	18754-2	Bathe be
 abpm	24-hour Ambulatory BP Monitoring	24h ABPM	abpm;24 Ambulatory BP Monitoring		Bathe before coming, the device must stay dry. Thin shirt under the cuff.		Ambulatory Blood Pressure Monitoring	
 # Other imaging and studies
 mammo	Mammography		mammogram	36625-2	No deodorant, powder or lotion on the breasts and underarms. Best 7–10 days after menstruation starts. Rule out pregnancy, note implants on the request. Bring earlier films.		Mammography	
-mammo-tomo	Mammography with Tomosynthesis	Mammo w/ tomo	mammogram;tomo;Mammography w/ Tomo		No deodorant, powder, perfume or lotion on the breasts and underarms. Best a week after menstruation. Rule out pregnancy, note implants or breastfeeding on the request. Bring earlier films.		Mammography W/ Tomosynthesis	mammo
+mammo-tomo	Mammography with Tomosynthesis	Mammo w/ tomo	mammogram;tomo;Mammography w/ Tomo		No deodorant, powder, perfume or lotion on the breasts and underarms. Best a week after menstruation. Rule out pregnancy, note implants or breastfeeding on the request. Bring earlier films.		Mammography W/ Tomosynthesis	mammo-tomo mammo
 ct-head	CT Scan, Head (Plain)	Cranial CT (plain)	cranial ct;brain	30799-1	Rule out pregnancy. Bring earlier CT films and results.		CT Head	
 ct-head-c	CT Scan, Head with Contrast	Cranial CT w/ contrast	cranial ct;brain	24727-0	Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Head with Contrast	
 ct-orbit	CT Scan, Orbits (Plain)	Orbital CT (plain)	orbital ct;eye	46331-5	Rule out pregnancy. Bring earlier CT films and results.		CT Orbits	
