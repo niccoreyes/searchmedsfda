@@ -7,14 +7,20 @@ const cors = { 'Access-Control-Allow-Origin': '*' };
 const sig = (page: Page) => page.getByLabel('Sig 1', { exact: true });
 const suggestions = (page: Page) => page.getByRole('group', { name: 'Suggestions for sig 1' });
 
-async function start(page: Page, answer: 'bid' | 'down') {
+async function start(page: Page, answer: 'bid' | 'od' | 'down') {
   const asked: string[] = [];
   await page.context().route('https://tx.fhirlab.net/**', (route) => {
     const url = decodeURIComponent(route.request().url().replaceAll('+', ' '));
     if (!url.includes('$expand')) return route.fulfill({ json: { resourceType: 'CodeSystem', version: '2026.12.10.0810', count: 65476 }, headers: cors });
     asked.push(url);
     if (answer === 'down') return route.fulfill({ status: 503, headers: cors });
-    const contains = url.includes('ecl/<<307430002') && url.includes('"bid"') ? [{ display: 'Twice a day', designation: [{ value: 'BID - twice a day' }] }] : [];
+    const concept = (display: string, ...names: string[]) => ({ display, designation: names.map((value) => ({ value })) });
+    const timing = url.includes('ecl/<<307430002');
+    const contains = [
+      ...(answer === 'bid' && timing && url.includes('"bid"') ? [concept('Twice a day', 'BID - twice a day')] : []),
+      ...(answer === 'od' && timing && url.includes('"od"') ? [concept('Once daily', 'od - Once daily')] : []),
+      ...(answer === 'od' && url.includes('ecl/* ') && url.includes('"od - *"') ? [concept('Right eye structure', 'Right eye structure (body structure)', 'OD - Right eye')] : []),
+    ];
     return route.fulfill({ json: { resourceType: 'ValueSet', expansion: { contains } }, headers: cors });
   });
   await page.goto('/#rx');
@@ -58,4 +64,65 @@ test('without the server nothing shows and the sig stays as typed', async ({ pag
   await expect(suggestions(page).getByRole('button')).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(sig(page)).toHaveValue('1 tab bid');
+});
+
+const quantity = (page: Page) => page.getByLabel('Quantity 1', { exact: true });
+const suggested = (page: Page) => page.getByRole('group', { name: 'Suggested quantity' });
+
+test('a complete sig gets a quantity, which follows the sig and can be undone', async ({ page }) => {
+  await start(page, 'bid');
+  await page.getByLabel('Form 1', { exact: true }).fill('Tablet');
+  await sig(page).fill('1 tablet bid for 7 days');
+  const chip = suggested(page).getByRole('button', { name: 'Quantity 14, 2 a day for 7 days' });
+  await expect(chip).toBeVisible();
+  await expect(quantity(page)).toHaveValue('');
+  await chip.click();
+  await expect(quantity(page)).toHaveValue('14');
+  await expect(chip).toHaveCount(0);
+
+  // Writing the same sig in full changes nothing.
+  await suggestions(page).getByRole('button', { name: 'Use: 1 tablet twice a day for 7 days' }).click();
+  await page.waitForTimeout(600);
+  await expect(suggested(page)).not.toContainText('earlier sig');
+
+  await sig(page).fill('1 tablet twice a day for 10 days');
+  await suggested(page).getByRole('button', { name: 'Quantity 20, 2 a day for 10 days' }).click();
+  await expect(quantity(page)).toHaveValue('20');
+  await suggested(page).getByRole('button', { name: 'Back to quantity “14”' }).click();
+  await expect(quantity(page)).toHaveValue('14');
+
+  await sig(page).fill('1 tablet as directed');
+  await expect(suggested(page)).toContainText('Quantity 14 is for the earlier sig.');
+  await suggested(page).getByRole('button', { name: 'Clear quantity “14”' }).click();
+  await expect(quantity(page)).toHaveValue('');
+  await expect(suggested(page)).toHaveCount(0);
+});
+
+test('full words get a quantity without the server, and a typed quantity is left alone', async ({ page }) => {
+  await start(page, 'down');
+  await sig(page).fill('1 tablet once a day');
+  for (const name of ['Quantity 7 tablets for 7 days, 1 a day', 'Quantity 14 tablets for 14 days, 1 a day']) await expect(suggested(page).getByRole('button', { name })).toBeVisible();
+  await suggested(page).getByRole('button', { name: 'Quantity 30 tablets for 30 days, 1 a day' }).click();
+  await expect(quantity(page)).toHaveValue('30 tablets');
+
+  await quantity(page).fill('5');
+  await sig(page).fill('1 tablet twice a day for 7 days');
+  await page.waitForTimeout(1000);
+  await expect(suggested(page)).toHaveCount(0);
+  await expect(quantity(page)).toHaveValue('5');
+
+  await quantity(page).fill('');
+  await sig(page).fill('1 drop to both eyes four times a day for 7 days');
+  await expect(suggested(page)).toContainText('56 drops needed, 8 a day for 7 days');
+  await expect(suggested(page).getByRole('button')).toHaveCount(0);
+});
+
+test('shorthand that can mean two things gets no quantity until the doctor has said which', async ({ page }) => {
+  await start(page, 'od');
+  await sig(page).fill('1 drop od for 7 days');
+  await expect(suggestions(page).getByRole('button', { name: 'OD is once daily' })).toBeVisible();
+  await expect(suggested(page)).toHaveCount(0);
+  await sig(page).fill('1 capsule od for 7 days');
+  await suggestions(page).getByRole('button', { name: 'OD is once daily' }).click();
+  await expect(suggested(page).getByRole('button', { name: 'Quantity 7 capsules, 1 a day for 7 days' })).toBeVisible();
 });

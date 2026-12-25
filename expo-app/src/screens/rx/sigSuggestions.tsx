@@ -7,24 +7,27 @@ import { SuggestionChip } from '../../ui/SuggestionChip';
 import { Text } from '../../ui/Text';
 import type { TextFieldProps } from '../../ui/TextField';
 import { space, themed } from '../../ui/tokens';
+import { useQuantitySuggestions, type QuantityField } from './quantitySuggestions';
 
 interface SigSuggestionsProps {
   number: number;
   sig: string;
   generic: string;
   form: string;
+  quantity: QuantityField;
   onChange: (sig: string) => void;
 }
 
 /**
- * Suggestions for the sig, in a line of their own under the fields. The typed text never changes by
+ * Suggestions for the sig and the quantity, in a line of their own under the fields. The typed text never changes by
  * itself: a chip or Enter puts the full words in, and one more chip takes them out again.
  */
-export function useSigSuggestions({ number, sig, generic, form, onChange }: SigSuggestionsProps) {
+export function useSigSuggestions({ number, sig, generic, form, quantity, onChange }: SigSuggestionsProps) {
   // Only what is typed here is read, not a sig that was saved or copied.
   const [typed, setTyped] = useState<string>();
   const [used, setUsed] = useState<{ from: string; to: string }>();
   const reading = useSigReading(sig, generic, form, typed === sig);
+  const quantities = useQuantitySuggestions(quantity, sig, form, reading);
   const styles = useStyles();
 
   const use = (text: string) => {
@@ -43,7 +46,7 @@ export function useSigSuggestions({ number, sig, generic, form, onChange }: SigS
   };
 
   const back = used?.to === sig ? used.from : undefined;
-  const any = back !== undefined || full !== undefined || reading?.choices.length || reading?.endings.length;
+  const any = back !== undefined || full !== undefined || reading?.choices.length || reading?.endings.length || quantities !== null;
   const line = (
     <View aria-live="polite" {...(any && { role: 'group', 'aria-label': `Suggestions for sig ${number}` })} style={any ? styles.full : styles.none}>
       {any ? (
@@ -59,6 +62,7 @@ export function useSigSuggestions({ number, sig, generic, form, onChange }: SigS
           {full !== undefined && <SuggestionChip main title={full} label={`Use: ${full}`} onPress={() => use(full)} />}
           {reading?.endings.map(({ label, text }) => <SuggestionChip key={label} title={label} label={`Finish with: ${label}`} onPress={() => type(text)} />)}
           {back !== undefined && <SuggestionChip title={`Back to “${back}”`} onPress={() => { setUsed(undefined); onChange(back); }} />}
+          {quantities}
         </GroupLine>
       ) : null}
     </View>
