@@ -13,8 +13,9 @@ const test = base.extend<{ watched: void }>({
       context.on('page', watch);
       function watch(page: Page) {
         page.on('pageerror', (error) => problems.push(String(error)));
+        // Tests here reload at once, which breaks off files still loading. page.spec.ts covers the Print command.
         page.on('console', (message) => {
-          if (['error', 'warning'].includes(message.type()) && !/ERR_|Failed to load resource|access.control|Load failed|preloaded/i.test(message.text())) problems.push(message.text());
+          if (['error', 'warning'].includes(message.type()) && !/ERR_|Failed to load resource|access.control|Load failed|preloaded|AsyncRequireError/i.test(message.text())) problems.push(message.text());
           if (/Maria|Santos|Zinc|sample words/.test(message.text())) problems.push(`Logged: ${message.text()}`);
         });
         page.on('request', (request) => {

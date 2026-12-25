@@ -13,6 +13,7 @@ import { TextField } from '../../ui/TextField';
 import { space } from '../../ui/tokens';
 import { dictation } from '../../voice/microphone';
 import type { Microphone } from '../../voice/microphone.types';
+import { Transcript } from '../../voice/transcript';
 import { useHeard } from '../../voice/useHeard';
 import { HeardRow } from './HeardRow';
 
@@ -20,6 +21,7 @@ const count = (n: number) => `${n} ${n === 1 ? 'medicine' : 'medicines'}`;
 
 /** Keeps listening while medicines are said one after another. Nothing is added before the doctor has seen it. */
 export function VoiceSheet({ onClose }: { onClose: () => void }) {
+  const [transcript] = useState(() => new Transcript());
   const [said, setSaid] = useState('');
   const [live, setLive] = useState('');
   const [listening, setListening] = useState(false);
@@ -32,11 +34,14 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
   const ready = medicines.filter((medicine) => !medicine.asks);
   const open = medicines.length - ready.length;
 
-  const hear = (words: string) => setSaid((before) => (before ? `${before}\n${words}` : words));
+  const show = () => {
+    setSaid(transcript.said);
+    setLive(transcript.live);
+  };
   const listen = () => {
     microphone.current ??= dictation!.create({
-      onWords: hear,
-      onLive: setLive,
+      transcript,
+      onHeard: show,
       onStop: (trouble) => {
         setListening(false);
         setStopped(trouble);
@@ -56,7 +61,8 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
 
   const read = () => {
     // What is typed starts a new medicine.
-    if (typed.trim()) hear(`next ${typed.trim()}`);
+    if (typed.trim()) transcript.type(`next ${typed.trim()}`);
+    show();
     setTyped('');
   };
   const close = async () => {
@@ -117,7 +123,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="strong">{listening ? 'Listening…' : medicines.length ? 'Paused' : 'Tap to speak'}</Text>
                 <Text variant="small" tone="inkMuted" numberOfLines={3}>
-                  {live || (medicines.length ? 'Say the next medicine, or “scratch that” to drop the last one.' : '“Amoxicillin 500 mg capsule, 1 cap three times a day for 7 days, quantity 21. Next, losartan 50 mg…”')}
+                  {live || (medicines.length ? (listening ? 'Say the next medicine, or “scratch that” to drop the last one.' : 'Tap the microphone to go on.') : '“Amoxicillin 500 mg capsule, 1 cap three times a day for 7 days, quantity 21. Next, losartan 50 mg…”')}
                 </Text>
               </View>
             </View>
