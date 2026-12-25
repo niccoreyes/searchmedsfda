@@ -35,12 +35,14 @@ async function find(page: Page, words: string) {
   await expect(cards(page).first()).toBeVisible();
 }
 
-test('prices come with provider, date and pack, and only when first asked for', async ({ page }) => {
-  const packs: string[] = [];
-  page.on('request', (request) => /prices[^/]*\.packgz/.test(request.url()) && packs.push(request.url()));
+test('a card says what that brand costs, and its details the provider, date and pack of every price', async ({ page }) => {
   await find(page, 'norvasc 5 mg');
-  expect(packs).toHaveLength(0);
-  await cards(page).filter({ hasText: /(?<![\d.])5 mg/ }).first().click({ position: { x: 80, y: 20 } });
+  const card = cards(page).filter({ hasText: /(?<![\d.])5 mg/ }).first();
+  const price = card.getByText(/^₱[\d.]+(–₱[\d.]+)? per tablet/);
+  await expect(price).toBeVisible();
+  const [low, high = low] = [...(await price.innerText()).matchAll(/₱([\d.]+)/g)].map(([, amount]) => Number(amount));
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-price.png` });
+  await card.click({ position: { x: 80, y: 20 } });
   await expect(sheet(page)).toContainText(/Amlodipine/i);
   await expect(sheet(page).getByText('Prices change. Ask the pharmacy.')).toBeVisible();
   const own = sheet(page).getByRole('list', { name: 'This brand' }).getByRole('listitem');
@@ -48,6 +50,9 @@ test('prices come with provider, date and pack, and only when first asked for', 
   await expect(own.first()).toContainText(/Read \d{1,2} \w{3} 20\d\d/);
   await expect(own.filter({ hasText: 'MedExpress' })).not.toHaveCount(0);
   await expect(own.filter({ hasText: 'South Star Drug' })).not.toHaveCount(0);
+
+  const asked = (await own.allInnerTexts()).flatMap((text) => /₱([\d,.]+) per tablet/.exec(text)?.[1] ?? []).map(Number);
+  expect([Math.min(...asked), Math.max(...asked)]).toEqual([low, high]);
 
   const others = sheet(page).getByRole('list', { name: /other brands/ }).getByRole('listitem');
   await expect(others).toHaveCount(6);
@@ -61,6 +66,16 @@ test('prices come with provider, date and pack, and only when first asked for', 
   await expect(sheet(page).getByText('Valid until')).toBeAttached();
   await expect(sheet(page).getByRole('link')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('a medicine without a price of its own says none on its card, not that of another brand', async ({ page }) => {
+  await find(page, 'losartan 50');
+  const priced = cards(page).filter({ hasText: '₱' });
+  await expect(priced).not.toHaveCount(0);
+  const unnamed = cards(page).filter({ hasNotText: '₱' }).first();
+  await unnamed.getByRole('button', { name: /^Details and prices/ }).click();
+  await expect(sheet(page).getByRole('list', { name: 'This brand' })).toHaveCount(0);
+  await expect(sheet(page).getByRole('list', { name: /all brands|other brands/ })).toBeVisible();
 });
 
 test('the ceiling of the government stands apart', async ({ page }) => {

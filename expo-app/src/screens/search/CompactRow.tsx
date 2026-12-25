@@ -8,6 +8,7 @@ import { showDetails, tapDetails } from '../details/details';
 import { DrugBadges } from './DrugBadges';
 import { MainFacts, SmallFacts } from './DrugFacts';
 import type { DrugCardProps } from './DrugCard';
+import { DrugPrice } from './DrugPrice';
 import { addLabel, detailsLabel } from './drugText';
 import { takeOff, useAdded } from './useAddDrug';
 
@@ -20,6 +21,7 @@ export const CompactRow = memo(function CompactRow({ drug, query, onAdd }: DrugC
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.m }}>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <MainFacts drug={drug} query={query} />
+            <DrugPrice drug={drug} />
             <SmallFacts drug={drug} />
             <DrugBadges drug={drug} />
           </View>

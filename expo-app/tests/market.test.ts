@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { brandOf, entryIdentity, keyOf, type Entry } from '../src/market/identify';
 import type { PricePack, PriceRow } from '../src/market/pricePack';
-import { pricesFor } from '../src/market/prices';
-import { brandName, day, packText, pesos } from '../src/screens/details/priceText';
+import { ownPrice, pricesFor } from '../src/market/prices';
+import { brandName, day, ownText, packText, pesos } from '../src/screens/details/priceText';
 import { known, readListing } from '../scripts/prices/listing';
 
 const entry = (generic: string, strength: string, form = 'Tablet', brand = ''): Entry => ({ generic, strength, form, brand });
@@ -57,6 +57,7 @@ test('what cannot be told is left out', () => {
   expect(key(entry('Enalapril maleate (Vet.)', '5 mg'))).toBeUndefined();
   expect(brandOf('Amlo-X 5 Tab')).toBe('amlo x');
   expect(brandOf('Losartan', ['losartan'])).toBe('');
+  expect(brandOf('Tareg Tab 80mg')).toBe('tareg');
 });
 
 const list = known([
@@ -137,6 +138,8 @@ test('prices: ceilings apart, the same brand apart, per unit only with a sure pa
   const pack: PricePack = {
     sources: { eo: ['Ceiling', 'government'], shop: ['Shop', 'shop'] },
     medicines: { 'amlodipine|5mg|tablet||': [row('shop', 'norvasc', 30, 600), row('shop', '', 1, 3), row('shop', 'other', 0, 1), row('eo', '', 1, 40)] },
+    houses: {},
+    manyMakers: [],
   };
   const found = pricesFor(pack, entry('Amlodipine (as besilate)', '5 mg', 'Tablet', 'Norvasc 5'))!;
   expect(found.unit).toBe('tablet');
@@ -171,4 +174,26 @@ test('every shipped row has a price, the day it was read and its page', () => {
     expect(cells[12]).toMatch(/^\d{4}-\d\d-\d\d$/);
     expect(cells[13]).toMatch(/^https:\/\//);
   }
+});
+
+test('a card says what this very product costs, and never what another brand does', () => {
+  const row = (source: string, brand: string, count: number, price: number): PriceRow => [source, brand, brand, count, 0, price, 0, '2026-12-01'];
+  const key = 'amlodipine|5mg|tablet||';
+  const pack: PricePack = {
+    sources: { shop: ['Shop', 'shop'], law: ['Law', 'government'] },
+    medicines: { [key]: [row('law', '', 1, 40), row('shop', 'norvasc', 10, 200), row('shop', 'norvasc', 1, 21.5), row('shop', 'tgp', 1, 3), row('shop', 'odd', 0, 350)] },
+    houses: { 'DR-1': 'tgp' },
+    manyMakers: ['amlodipine|5mg|tablet|||norvasc'],
+  };
+  const say = (brand: string, reg = '') => {
+    const prices = pricesFor(pack, { ...entry('Amlodipine', '5 mg', 'Tablet', brand), reg });
+    const own = prices && ownPrice(prices);
+    return own && Object.values(ownText(own)).join(' ');
+  };
+  expect(say('Norvasc')).toBe('₱20.00–₱21.50 per tablet, any maker');
+  // Registered without a brand, but sold by a chain as its own.
+  expect(say('None', 'DR-1')).toBe('₱3.00 per tablet, TGP');
+  expect(say('Odd')).toBe('₱350.00 a pack');
+  expect(say('None', 'DR-2')).toBeUndefined();
+  expect(say('Amvasc')).toBeUndefined();
 });

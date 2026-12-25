@@ -23,8 +23,12 @@ export interface Offer {
 export interface Prices {
   /** What one `perUnit` is of: "tablet", "mL", "g". */
   unit: string;
-  /** The brand asked about; empty for a generic without one. */
+  /** The brand asked about, or the chain that sells it under its own name. Empty for a generic with neither. */
   brand: string;
+  /** The brand is that of a chain, and not in the register. */
+  house: boolean;
+  /** The register lists the brand from several makers. */
+  anyMaker: boolean;
   /** Ceilings the government set, not what a shop asks. */
   government: Offer[];
   sameBrand: Offer[];
@@ -60,18 +64,40 @@ function offer(identity: Identity, [source, brand, title, pack, size, price, pro
 /** Cheapest by the unit first; those without a certain pack come after. */
 const byPrice = (a: Offer, b: Offer) => (a.perUnit ?? Infinity) - (b.perUnit ?? Infinity) || a.price - b.price || a.source.localeCompare(b.source);
 
-export function pricesFor(pack: PricePack, entry: Entry): Prices | undefined {
+export function pricesFor(pack: PricePack, entry: Entry & { reg?: string }): Prices | undefined {
   const identity = entryIdentity(entry);
-  const rows = identity && pack.medicines[keyOf(identity)];
+  const key = identity && keyOf(identity);
+  const rows = key && pack.medicines[key];
   if (!identity || !rows) return undefined;
-  const brand = brandOf(entry.brand, identity.parts.map((part) => part.name));
+  const named = brandOf(entry.brand, identity.parts.map((part) => part.name));
+  const brand = named || (pack.houses[entry.reg ?? ''] ?? '');
   const offers = rows.map((row) => offer(identity, row)).sort(byPrice);
   const sold = offers.filter((one) => pack.sources[one.source]![1] !== 'government');
   return {
     unit: unitOf(identity) ?? '',
     brand,
+    house: !named && brand !== '',
+    anyMaker: pack.manyMakers.includes(`${key}|${brand}`),
     government: offers.filter((one) => pack.sources[one.source]![1] === 'government'),
     sameBrand: sold.filter((one) => brand !== '' && one.brand === brand),
     otherBrands: sold.filter((one) => brand === '' || one.brand !== brand),
   };
+}
+
+export interface OwnPrice {
+  /** What one is of: "tablet", "mL". Empty when only the price of a whole pack is certain. */
+  unit: string;
+  low: number;
+  high: number;
+  /** The register lists this brand from several makers, and a shop does not say which it sells. */
+  anyMaker: boolean;
+  /** The chain that sells it under its own name, when the register gives no brand. */
+  house: string;
+}
+
+/** What this very product costs: this brand, strength and form. Never the price of another brand. */
+export function ownPrice({ unit, brand, house, sameBrand, anyMaker }: Prices): OwnPrice | undefined {
+  const each = sameBrand.flatMap(({ perUnit }) => perUnit ?? []);
+  const amounts = each.length ? each : sameBrand.map(({ price }) => price);
+  return amounts.length ? { unit: each.length ? unit : '', low: Math.min(...amounts), high: Math.max(...amounts), anyMaker, house: house ? brand : '' } : undefined;
 }

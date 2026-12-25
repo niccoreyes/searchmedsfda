@@ -17,7 +17,8 @@ export function PricesPart({ drug }: { drug: Drug }) {
   const { pack, failed } = usePrices();
   const prices = useMemo(() => pack && pricesFor(pack, drug), [pack, drug]);
   const sold = prices && prices.sameBrand.length + prices.otherBrands.length > 0;
-  const branded = !!prices?.brand;
+  const branded = !!prices?.brand && !prices.house;
+  const own = prices?.house ? `Sold as ${brandName(prices.brand)}` : 'This brand';
   return (
     <View style={{ gap: space.m }}>
       <View style={{ gap: 2 }}>
@@ -44,8 +45,11 @@ export function PricesPart({ drug }: { drug: Drug }) {
           {sold && branded && !prices.sameBrand.length && (
             <Text variant="small">No price found for this brand.</Text>
           )}
-          <Group title="This brand" offers={prices.sameBrand} {...{ pack, unit: prices.unit }} />
-          <Group title={branded ? 'Same medicine and strength, other brands' : 'This medicine and strength, all brands'} offers={prices.otherBrands} brands {...{ pack, unit: prices.unit }} />
+          {prices.anyMaker && prices.sameBrand.length > 0 && (
+            <Text variant="small">This brand is registered from more than one maker. The shops do not say whose they sell.</Text>
+          )}
+          <Group title={own} offers={prices.sameBrand} {...{ pack, unit: prices.unit }} />
+          <Group title={prices.brand ? 'Same medicine and strength, other brands' : 'This medicine and strength, all brands'} offers={prices.otherBrands} brands {...{ pack, unit: prices.unit }} />
           <Group title="Highest price the government allows" offers={prices.government} {...{ pack, unit: prices.unit }} />
         </>
       )}
