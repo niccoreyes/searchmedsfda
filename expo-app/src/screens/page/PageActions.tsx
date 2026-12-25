@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { form, useForm } from '../../form';
+import { form, refreshDate, useForm } from '../../form';
 import { gapsOf, type Gap } from '../../gaps';
 import type { PageKind, Sheet } from '../../prescription';
 import { canSend, prepareSend, printPrescription, savePictures, sendPage } from '../../rx-page/output';
@@ -22,7 +22,7 @@ const SEND: Way = { title: 'Send', before: 'Before you send', work: sendPage };
 const PRINT: Way = { title: 'Print', before: 'Before you print', work: printPrescription };
 
 /** The ways a page leaves the app. */
-export function PageActions({ kind, onForm }: { kind: PageKind; onForm: () => void }) {
+export function PageActions({ kind, onForm, locked }: { kind: PageKind; onForm: () => void; locked: boolean }) {
   const [busy, setBusy] = useState(false);
   /** Waiting for what is missing. */
   const [asked, setAsked] = useState<{ way: Way; gaps: Gap[] }>();
@@ -33,7 +33,7 @@ export function PageActions({ kind, onForm }: { kind: PageKind; onForm: () => vo
   const current = useForm((rx) => rx);
   const sheet = useMemo(() => ({ ...current, kind }), [current, kind]);
   useEffect(() => {
-    if (!canSend) return;
+    if (!canSend || locked) return;
     let drop = () => {};
     // After the page itself is drawn.
     const timer = setTimeout(() => (drop = prepareSend(sheet)), 300);
@@ -41,12 +41,21 @@ export function PageActions({ kind, onForm }: { kind: PageKind; onForm: () => vo
       clearTimeout(timer);
       drop();
     };
-  }, [sheet]);
+  }, [sheet, locked]);
+
+  // A question left open belongs to the form it was asked about, and must not come back after unlocking.
+  useEffect(() => {
+    setAsked(undefined);
+    setSigning(undefined);
+  }, [current.id, locked]);
 
   const run = async ({ work }: Way) => {
     setBusy(true);
     try {
-      const text = await work(sheet);
+      refreshDate();
+      const now = form.get();
+      // The same object while nothing changed, so that a picture made ahead still counts.
+      const text = await work(now === current ? sheet : { ...now, kind });
       if (text) showSnackbar({ text, tone: 'success' });
     } catch (error) {
       showSnackbar({ text: error instanceof Error ? error.message : 'That did not work.', tone: 'danger' });
@@ -55,6 +64,7 @@ export function PageActions({ kind, onForm }: { kind: PageKind; onForm: () => vo
     }
   };
   const start = (way: Way) => {
+    if (locked) return;
     const gaps = gapsOf(form.get(), kind);
     if (gaps.length) setAsked({ way, gaps });
     else void run(way);
@@ -70,7 +80,7 @@ export function PageActions({ kind, onForm }: { kind: PageKind; onForm: () => vo
   };
 
   const button = (way: Way, props: Partial<Parameters<typeof Button>[0]>) => (
-    <Button title={way.title} size="large" disabled={busy} onPress={() => start(way)} style={GROW} {...props} />
+    <Button title={way.title} size="large" disabled={busy || locked} onPress={() => start(way)} style={GROW} {...props} />
   );
   return (
     <ActionBar>

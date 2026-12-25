@@ -314,6 +314,29 @@ test('Send hands every page to the share sheet with one press', async ({ page })
   }
 });
 
+test('nothing made from a form that changed meanwhile leaves the app', async ({ page }) => {
+  await watchExits(page);
+  await page.addInitScript(() => {
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (...given) {
+      setTimeout(() => toBlob.apply(this, given), 1500);
+    };
+  });
+  await open(page, { signature: PICTURE }, 'page');
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  for (const name of ['Send', 'Save picture']) {
+    await button(page, name).click();
+    await button(page, 'Back to the form').click();
+    await page.getByLabel('Patient name').fill(`Pedro Reyes ${name}`);
+    await expect(page.getByText('The page changed while it was being made. Please try again.')).toBeVisible();
+    await page.getByRole('button', { name: 'Close message' }).click();
+    await toPage(page);
+  }
+  expect(await page.evaluate(() => (window as unknown as Out).out.sent.length)).toBe(0);
+  expect(downloads).toBe(0);
+});
+
 test('without file sharing there is no Send', async ({ page }) => {
   await watchExits(page, false);
   await open(page, {}, 'page');
