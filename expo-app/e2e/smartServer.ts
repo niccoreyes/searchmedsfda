@@ -1,0 +1,176 @@
+/** A small SMART App Launch and FHIR server with invented people. It refuses whatever the specification forbids, and writes down why. */
+import { execFileSync } from 'node:child_process';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { createServer, type Server } from 'node:https';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+type Json = Record<string, any>;
+
+export const PATIENTS: Record<string, Json> = {
+  ana: { resourceType: 'Patient', id: 'ana', gender: 'female', birthDate: '1980-03-04', name: [{ use: 'official', family: 'Santos', given: ['Ana'] }], address: [{ line: ['12 Example Street'], city: 'Manila' }] },
+  ben: { resourceType: 'Patient', id: 'ben', gender: 'male', birthDate: '1990-01-02', name: [{ text: 'Ben Cruz' }] },
+};
+
+/** A certificate for this run only. */
+function certificate() {
+  const folder = mkdtempSync(join(tmpdir(), 'smart-'));
+  try {
+    const [key, cert] = [join(folder, 'key.pem'), join(folder, 'cert.pem')];
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
+    return { key: readFileSync(key), cert: readFileSync(cert) };
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+}
+
+export class SmartServer {
+  origin = '';
+  get iss() {
+    return `${this.origin}/fhir`;
+  }
+
+  // What a test may change.
+  clientId = 'rx-builder';
+  patient = 'ana';
+  smart = true;
+  expiresIn = 3600;
+  /** Turns the scopes asked for into those given. */
+  grant = (scope: string) => scope;
+  refuseType = '';
+  /** Stores what comes, but answers as a broken gateway. */
+  loseAnswer = false;
+
+  // What happened.
+  orders: Json[] = [];
+  authorized: URLSearchParams[] = [];
+  bundles: Json[] = [];
+  mistakes: string[] = [];
+  seenReferrers: string[] = [];
+
+  private codes = new Map<string, { asked: URLSearchParams; patient: string }>();
+  private tokens = new Set<string>();
+  private launches = new Map<string, string>();
+  private server!: Server;
+
+  constructor(private app: string) {}
+
+  async start() {
+    this.server = createServer(certificate(), (request, response) => {
+      this.answer(request, response).catch((error) => {
+        this.mistakes.push(String(error));
+        response.writeHead(500).end();
+      });
+    });
+    await new Promise<void>((resolve) => this.server.listen(0, resolve));
+    this.origin = `https://localhost:${(this.server.address() as AddressInfo).port}`;
+    return this;
+  }
+  stop() {
+    this.server.closeAllConnections();
+    return new Promise((resolve) => this.server.close(resolve));
+  }
+
+  /** The address a record system opens. */
+  launch(patient: string) {
+    const launch = randomUUID();
+    this.launches.set(launch, patient);
+    return `${this.app}/ehr.html?iss=${encodeURIComponent(this.iss)}&launch=${launch}`;
+  }
+  endAccess = () => this.tokens.clear();
+
+  private refuse(response: ServerResponse, why: string) {
+    this.mistakes.push(why);
+    this.json(response, 400, { error: 'invalid_request', error_description: why });
+  }
+  private json(response: ServerResponse, status: number, body: unknown) {
+    response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
+  }
+
+  private async answer(request: IncomingMessage, response: ServerResponse) {
+    const url = new URL(request.url!, this.origin);
+    if (request.headers.referer) this.seenReferrers.push(request.headers.referer);
+    response.setHeader('Access-Control-Allow-Origin', this.app);
+    response.setHeader('Access-Control-Allow-Headers', 'authorization, content-type');
+    if (request.method === 'OPTIONS') return void response.writeHead(204).end();
+    let body = '';
+    for await (const chunk of request) body += chunk;
+
+    if (url.pathname === '/fhir/.well-known/smart-configuration' && this.smart) {
+      return this.json(response, 200, {
+        issuer: this.origin,
+        authorization_endpoint: `${this.origin}/authorize`,
+        token_endpoint: `${this.origin}/token`,
+        code_challenge_methods_supported: ['S256'],
+        capabilities: ['launch-ehr', 'launch-standalone', 'client-public', 'permission-v2'],
+      });
+    }
+    if (url.pathname === '/authorize') return this.authorize(url.searchParams, response);
+    if (url.pathname === '/token') return this.token(new URLSearchParams(body), response);
+    if (url.pathname.startsWith('/fhir')) return this.fhir(request, url, body, response);
+    response.writeHead(404).end();
+  }
+
+  /** The sign-in page, with a link for each answer. */
+  private authorize(asked: URLSearchParams, response: ServerResponse) {
+    this.authorized.push(asked);
+    const scopes = (asked.get('scope') ?? '').split(' ');
+    const launch = asked.get('launch');
+    if (asked.get('response_type') !== 'code') return this.refuse(response, 'response_type');
+    if (asked.get('client_id') !== this.clientId) return this.refuse(response, 'client_id');
+    if (asked.get('redirect_uri') !== `${this.app}/ehr.html`) return this.refuse(response, 'redirect_uri');
+    if (asked.get('aud') !== this.iss) return this.refuse(response, 'aud');
+    if (asked.get('code_challenge_method') !== 'S256' || !asked.get('code_challenge')) return this.refuse(response, 'PKCE');
+    if ((asked.get('state') ?? '').length < 22) return this.refuse(response, 'state');
+    if (scopes.includes('launch') !== Boolean(launch) || scopes.includes('launch/patient') === Boolean(launch)) return this.refuse(response, 'launch scope');
+    const patient = launch ? this.launches.get(launch) : this.patient;
+    if (patient === undefined) return this.refuse(response, 'unknown launch');
+    if (launch) this.launches.delete(launch);
+    const code = randomUUID();
+    this.codes.set(code, { asked, patient });
+    const back = (values: Record<string, string>) => `${this.app}/ehr.html?${new URLSearchParams({ ...values, state: asked.get('state')! }).toString().replaceAll('&', '&amp;')}`;
+    response.writeHead(200, { 'Content-Type': 'text/html' }).end(
+      `<!doctype html><title>Sample record</title><h1>Sample record</h1><a href="${back({ code, iss: this.origin })}">Allow</a> <a href="${back({ error: 'access_denied' })}">Deny</a> <a href="${back({ code }).replace(/state=[^&"]+/, 'state=other')}">Forge</a>`,
+    );
+  }
+
+  private token(body: URLSearchParams, response: ServerResponse) {
+    const given = this.codes.get(body.get('code') ?? '');
+    this.codes.delete(body.get('code') ?? '');
+    if (!given) return this.refuse(response, 'code unknown or used twice');
+    if (body.get('client_id') !== this.clientId || body.get('client_secret')) return this.refuse(response, 'token client');
+    if (body.get('redirect_uri') !== given.asked.get('redirect_uri')) return this.refuse(response, 'token redirect_uri');
+    const challenge = createHash('sha256').update(body.get('code_verifier') ?? '').digest('base64url');
+    if (challenge !== given.asked.get('code_challenge')) return this.refuse(response, 'code_verifier');
+    const token = `secret-${randomUUID()}`;
+    this.tokens.add(token);
+    this.json(response, 200, {
+      access_token: token, token_type: 'Bearer', expires_in: this.expiresIn, scope: this.grant(given.asked.get('scope')!),
+      ...(given.patient && { patient: given.patient }), encounter: 'visit-1',
+    });
+  }
+
+  private fhir(request: IncomingMessage, url: URL, body: string, response: ServerResponse) {
+    const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
+    if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
+    const patient = PATIENTS[/^\/fhir\/Patient\/(\w+)$/.exec(url.pathname)?.[1] ?? ''];
+    if (request.method === 'GET' && patient) return this.json(response, 200, patient);
+    if (request.method !== 'POST' || url.pathname !== '/fhir') return this.json(response, 404, problem('Not found'));
+
+    const bundle = JSON.parse(body) as Json;
+    this.bundles.push(bundle);
+    if (bundle.type !== 'batch') return this.refuse(response, 'bundle type');
+    const entry = bundle.entry.map(({ resource, request: { url: type, ifNoneExist } }: Json) => {
+      if (type === this.refuseType) return { response: { status: '422 Unprocessable Entity', outcome: problem('This clinic takes no such orders.') } };
+      const wanted = new URLSearchParams(ifNoneExist);
+      const there = this.orders.some((order) => order.subject.reference === wanted.get('subject') && `${order.identifier[0].system}|${order.identifier[0].value}` === wanted.get('identifier'));
+      if (!there) this.orders.push(resource);
+      return { response: { status: there ? '200 OK' : '201 Created' } };
+    });
+    if (this.loseAnswer) return void response.writeHead(504).end();
+    this.json(response, 200, { resourceType: 'Bundle', type: 'batch-response', entry });
+  }
+}

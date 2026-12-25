@@ -5,6 +5,7 @@ import { contentsOf, missingForSave, savePrescription } from '../../save';
 import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
 import { showSnackbar } from '../../ui/Snackbar';
+import { SendButton } from '../record/record';
 import { askToUnlock } from '../unlock/unlock';
 
 export function RxActions({ onPreview }: { onPreview: () => void }) {
@@ -31,6 +32,7 @@ export function RxActions({ onPreview }: { onPreview: () => void }) {
     <ActionBar>
       <Button title="Save" size="large" icon="save" disabled={saving} onPress={save} style={GROW} />
       <Button title="View page" size="large" icon="page" kind="primary" onPress={onPreview} style={MAIN} />
+      <SendButton />
     </ActionBar>
   );
 }

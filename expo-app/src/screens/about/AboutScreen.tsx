@@ -9,6 +9,7 @@ import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { Heading, Text } from '../../ui/Text';
 import { screenContent } from '../../ui/tokens';
+import { RecordSection } from '../record/record';
 import { InstallSection } from './InstallSection';
 import { listDate } from './listDate';
 import { TextLink } from './TextLink';
@@ -59,7 +60,7 @@ export function AboutScreen() {
         </Text>
       </Section>
       <Section title="Privacy">
-        <Text>Patients, prescriptions and lab requests stay on this device.</Text>
+        <Text>Patients, prescriptions and lab requests stay on this device, unless you connect to a health record and send them there.</Text>
         <Text>
           To spell out shorthand such as “bid”, the words you type in Sig and the medicine’s generic name are looked up on the
           terminology server. No patient details go with them, so do not type any in Sig.
@@ -70,6 +71,7 @@ export function AboutScreen() {
         </Text>
         <Text>Saved patients are encrypted. The form you have not finished yet is not, until you lock the app. Clearing the browser’s data deletes everything.</Text>
       </Section>
+      <RecordSection />
       <InstallSection />
       <Section title="This app">
         <Text>Version {app.expo.version}. Developed by Thomas Reyes.</Text>

@@ -7,6 +7,7 @@ import { onShellPainted } from './marks';
 import type { PageKind } from './prescription';
 import { useRoute } from './route';
 import { parentOf, tabOf } from './route.types';
+import { RecordHost } from './screens/record/record';
 import { SearchScreen } from './screens/search/SearchScreen';
 import { UnlockHost } from './screens/unlock/unlock';
 import { Failure } from './shell/Failure';
@@ -130,6 +131,7 @@ function Shell() {
       </View>
       {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} active={tabOf(route, form.current)} go={go} />}
       <UnlockHost />
+      <RecordHost />
       <ConfirmHost />
     </View>
   );

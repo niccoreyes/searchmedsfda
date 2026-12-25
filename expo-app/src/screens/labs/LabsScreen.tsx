@@ -11,6 +11,7 @@ import { PrescriberSection } from '../rx/PrescriberSection';
 import { RxActions } from '../rx/RxActions';
 import { RxHeader } from '../rx/RxHeader';
 import { SignatureSection } from '../rx/SignatureSection';
+import { RecordBar } from '../record/record';
 import { FormsAway } from '../unlock/unlock';
 import { TestsSection } from './TestsSection';
 
@@ -30,6 +31,7 @@ export function LabsScreen({ onPreview, onSaved, onBrowse }: LabsScreenProps) {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <RxHeader kind="labs" onSaved={onSaved} />
         <DraftNotice />
+        <RecordBar />
         <FormsAway />
         <PrescriberSection />
         <PatientSection />

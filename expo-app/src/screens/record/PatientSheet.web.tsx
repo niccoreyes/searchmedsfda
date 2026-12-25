@@ -1,0 +1,69 @@
+import { View } from 'react-native';
+
+import { form } from '../../form';
+import { contentsOf } from '../../save';
+import { putOnForm, recordSheet, type Connection } from '../../smart/connection.web';
+import { sameName, type RecordPatient } from '../../smart/patient';
+import { Banner } from '../../ui/Banner';
+import { Button } from '../../ui/Button';
+import { Sheet } from '../../ui/Sheet';
+import { Text } from '../../ui/Text';
+import { space } from '../../ui/tokens';
+
+export function PatientFacts({ patient }: { patient: RecordPatient }) {
+  const { patientName, patientAge, patientSex, patientAddress, birthDate } = patient;
+  const facts = [patientSex === 'female' ? 'Female' : patientSex === 'male' ? 'Male' : 'Sex not recorded', patientAge && `Age ${patientAge}`, birthDate ? `Born ${birthDate}` : 'Birth date not recorded'];
+  return (
+    <View>
+      <Text variant="strong" selectable>
+        {patientName || 'No name recorded'}
+      </Text>
+      <Text variant="small" tone="inkMuted" selectable>
+        {facts.filter(Boolean).join(' · ')}
+      </Text>
+      <Text variant="small" tone="inkMuted" selectable>
+        {patientAddress || 'Address not recorded'}
+      </Text>
+    </View>
+  );
+}
+
+/** Shows who is open in the record, and touches the form only after a tap. */
+export function PatientSheet({ record }: { record: Connection }) {
+  const { patient, name } = record;
+  const rx = form.get();
+  const contents = contentsOf(rx);
+  const written = Boolean(contents || rx.notes.trim() || rx.testNotes.trim());
+  const unnamed = !rx.patientName.trim() && !rx.patientAge.trim() && !rx.patientSex && !rx.patientAddress.trim();
+  const was = rx.patientId === record.localId;
+  const same = was || sameName(rx.patientName, patient.patientName);
+  const empty = unnamed && !written;
+  const rest = contents || (written ? 'notes' : 'nothing else');
+  const about = unnamed
+    ? `The form has ${rest} and no patient yet.`
+    : was
+      ? `The form was for this patient, with ${rest}, but the name on it was changed.`
+    : same
+      ? `The form is already for a patient of this name, with ${rest}. Two people can have the same name.`
+      : `The form is for ${rx.patientName.trim() || 'someone else'}, with ${rest}. A new form replaces it. To keep it, save it first.`;
+  return (
+    <Sheet
+      visible
+      title="Patient in the record"
+      icon="person"
+      onClose={() => recordSheet.set(undefined)}
+      footer={
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+          {!empty && <Button size="large" title="Start a new form" kind={unnamed || same ? 'secondary' : 'primary'} disabled={!patient.patientName} onPress={() => putOnForm(record, true)} style={GROW} />}
+          {(unnamed || same) && <Button size="large" title="Put on this form" kind="primary" disabled={!patient.patientName} onPress={() => putOnForm(record, false)} style={GROW} />}
+        </View>
+      }
+    >
+      <Text variant="small">Open in {name}:</Text>
+      <PatientFacts patient={patient} />
+      {patient.deceased && <Banner tone="warning" text="The record says this patient has died." />}
+      {!empty && <Banner tone="warning" text={about} />}
+    </Sheet>
+  );
+}
+const GROW = { flexGrow: 1, flexBasis: 150 };

@@ -1,0 +1,71 @@
+import type { Address, HumanName, Patient } from 'fhir/r4';
+
+import type { Prescription } from '../prescription';
+import { toLocalDate } from '../dates';
+
+/** What the form takes from a patient in a health record. */
+export type RecordPatient = Pick<Prescription, 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress'> & {
+  /** As recorded: a day, a month or only a year. */
+  birthDate: string;
+  deceased: boolean;
+};
+
+export function readPatient(patient: Patient, today: string): RecordPatient {
+  return {
+    patientName: nameOf(patient.name ?? []),
+    patientAge: ageOn(patient.birthDate ?? '', today),
+    patientSex: patient.gender === 'male' || patient.gender === 'female' ? patient.gender : '',
+    patientAddress: addressOf(patient.address ?? []),
+    birthDate: patient.birthDate ?? '',
+    deceased: Boolean(patient.deceasedBoolean || patient.deceasedDateTime),
+  };
+}
+
+/** The one with the first of these uses, else the first that is still in use. */
+function pick<T extends { use?: string }>(all: T[], ...uses: string[]): T | undefined {
+  const current = all.filter(({ use }) => use !== 'old');
+  return uses.map((use) => current.find((one) => one.use === use)).find(Boolean) ?? current[0];
+}
+
+function nameOf(names: HumanName[]): string {
+  const name = pick(names, 'official', 'usual');
+  return tidy(name?.text || [...(name?.given ?? []), name?.family, ...(name?.suffix ?? [])].join(' '));
+}
+
+/** Philippine profiles keep the barangay, city or municipality, province and region in extensions of the address. */
+const PLACES = ['barangay', 'city-municipality', 'province', 'region'] as const;
+
+function addressOf(addresses: Address[]): string {
+  const address = pick(addresses, 'home');
+  if (!address) return '';
+  if (address.text) return tidy(address.text);
+  const place = (name: (typeof PLACES)[number]) => {
+    const found = address.extension?.find(({ url }) => url.toLowerCase().endsWith(`/${name}`));
+    return found?.valueCoding?.display ?? found?.valueCodeableConcept?.text ?? found?.valueCodeableConcept?.coding?.[0]?.display ?? found?.valueString;
+  };
+  const parts = [
+    ...(address.line ?? []),
+    place('barangay'),
+    address.city || place('city-municipality'),
+    address.district || place('province'),
+    address.state || place('region'),
+    address.postalCode,
+  ];
+  return [...new Set(parts.map((part) => tidy(part ?? '')).filter(Boolean))].join(', ');
+}
+
+/** Days, then months until the second birthday, then years. Nothing without a full birth date, because it could be wrong. */
+export function ageOn(birthDate: string, today: string): string {
+  if (!/^\d{4}-\d\d-\d\d$/.test(birthDate) || birthDate > today) return '';
+  const [year, month, day] = birthDate.split('-').map(Number) as [number, number, number];
+  const [nowYear, nowMonth, nowDay] = today.split('-').map(Number) as [number, number, number];
+  const months = (nowYear - year) * 12 + nowMonth - month - (nowDay < day ? 1 : 0);
+  if (months >= 24) return String(Math.floor(months / 12));
+  const counted = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  if (months >= 1) return counted(months, 'month');
+  return counted(Math.round((toLocalDate(today).getTime() - toLocalDate(birthDate).getTime()) / 86_400_000), 'day');
+}
+
+const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
+const plain = (text: string) => tidy(text).toLocaleLowerCase();
+export const sameName = (a: string, b: string) => plain(a) === plain(b);
