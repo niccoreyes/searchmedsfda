@@ -1,8 +1,10 @@
+import type { Transcript } from './transcript';
+
 export interface Handlers {
-  /** Words that will not change any more. */
-  onWords: (words: string) => void;
-  /** Words still being worked out. Empty when there are none. */
-  onLive: (words: string) => void;
+  /** What is heard goes in here. */
+  transcript: Transcript;
+  /** Something was heard. */
+  onHeard: () => void;
   /** Stopped, with a sentence for the doctor when it was not asked to. */
   onStop: (trouble?: string) => void;
 }

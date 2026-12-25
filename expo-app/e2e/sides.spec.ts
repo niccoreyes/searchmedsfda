@@ -5,7 +5,10 @@ const test = base.extend<{ watched: string[] }>({
   watched: [
     async ({ page, context }, use) => {
       const problems: string[] = [];
-      page.on('pageerror', (error) => problems.push(String(error)));
+      page.on('pageerror', (error) => {
+        // Safari says this when a list measures itself once more in the next frame. Nothing is lost.
+        if (!/ResizeObserver loop/.test(String(error))) problems.push(String(error));
+      });
       await context.route('https://tx.fhirlab.net/**', (route) => route.fulfill({ status: 503, body: '' }));
       await use(problems);
       expect(problems).toEqual([]);
