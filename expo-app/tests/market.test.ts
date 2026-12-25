@@ -57,6 +57,7 @@ test('what cannot be told is left out', () => {
   expect(key(entry('Enalapril maleate (Vet.)', '5 mg'))).toBeUndefined();
   expect(brandOf('Amlo-X 5 Tab')).toBe('amlo x');
   expect(brandOf('Losartan', ['losartan'])).toBe('');
+  expect(brandOf('Tareg Tab 80mg')).toBe('tareg');
 });
 
 const list = known([
