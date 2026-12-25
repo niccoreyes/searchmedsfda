@@ -1,0 +1,108 @@
+# Maximum retail prices set by the government, typed from the scanned orders and read against them.
+# source	ingredients	strength	form	release	size	price	read	url	title
+eo155	ibandronic acid	150 mg	tablet			1626.30	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 1
+eo155	oxycodone	10 mg	capsule			117.00	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 2
+eo155	oxycodone	5 mg	capsule			92.63	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 3
+eo155	sumatriptan	50 mg	tablet			217.00	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 4
+eo155	dexmedetomidine	200 mcg/2 mL	injection			2172.24	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 5
+eo155	nitroglycerin	10 mg/10 mL	injection			401.79	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 6, as lowered by DOH DC 2022-0064
+eo155	nitroglycerin	5 mg	patch			64.80	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 7
+eo155	flecainide	100 mg	tablet			72.60	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 8
+eo155	theophylline	250 mg	tablet	mr		17.82	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 11
+eo155	levetiracetam	100 mg/mL	oral liquid		300	1936.27	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 15
+eo155	acarbose	100 mg	tablet			11.66	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 16
+eo155	acarbose	50 mg	tablet			7.11	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 17
+eo155	metformin+saxagliptin	1 g/2.5 mg	tablet	mr		28.97	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 21
+eo155	desmopressin	0.1 mg	tablet			70.78	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 22, as lowered by DOH DC 2022-0064
+eo155	desmopressin	60 mcg	sublingual tablet			57.62	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 23, as lowered by DOH DC 2022-0064
+eo155	palonosetron	250 mcg/5 mL	injection			3666.00	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 24
+eo155	acetazolamide	250 mg	tablet			18.50	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 25
+eo155	pravastatin	20 mg	tablet			17.50	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 26
+eo155	pravastatin	40 mg	tablet			21.53	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 27
+eo155	amlodipine+valsartan+hydrochlorothiazide	10 mg/160 mg/12.5 mg	tablet			25.85	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 28
+eo155	amlodipine+valsartan+hydrochlorothiazide	5 mg/160 mg/12.5 mg	tablet			25.52	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 29
+eo155	amlodipine+telmisartan	10 mg/40 mg	tablet			27.05	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 34
+eo155	amlodipine+telmisartan	10 mg/80 mg	tablet			38.63	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 35
+eo155	amlodipine+telmisartan	5 mg/40 mg	tablet			27.05	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 36
+eo155	amlodipine+telmisartan	5 mg/80 mg	tablet			38.63	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 37
+eo155	atenolol+chlortalidone	50 mg/12.5 mg	tablet			6.06	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 38
+eo155	bosentan	125 mg	tablet			1145.00	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 39
+eo155	fosinopril	10 mg	tablet			20.87	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 40
+eo155	fosinopril	20 mg	tablet			25.56	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 41
+eo155	hydrochlorothiazide+quinapril	12.5 mg/20 mg	tablet			39.61	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 42
+eo155	lercanidipine	10 mg	tablet			30.80	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 46
+eo155	lercanidipine	20 mg	tablet			41.74	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 47
+eo155	metolazone	5 mg	tablet			25.89	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 48
+eo155	nimodipine	10 mg/50 mL	injection			1886.29	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 49, as lowered by DOH DC 2022-0064
+eo155	quinapril	10 mg	tablet			20.05	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 50
+eo155	quinapril	20 mg	tablet			33.43	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 51
+eo155	quinapril	5 mg	tablet			15.01	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 52
+eo155	trandolapril+verapamil	2 mg/180 mg	capsule	mr		30.46	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 53
+eo155	verapamil	5 mg/2 mL	injection			158.55	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 54
+eo155	afatinib	50 mg	tablet			2767.62	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 55, as lowered by DOH DC 2022-0064
+eo155	erlotinib	100 mg	tablet			1269.04	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 56, as lowered by DOH DC 2022-0064
+eo155	exemestane	25 mg	tablet			326.75	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 57, as lowered by DOH DC 2022-0064
+eo155	fulvestrant	250 mg/5 mL	injection			23592.47	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 58
+eo155	gefitinib	250 mg	tablet			2787.86	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 59, as lowered by DOH DC 2022-0064
+eo155	bromocriptine	2.5 mg	tablet			97.65	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 60
+eo155	bumetanide	1 mg	tablet			20.88	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 61
+eo155	oxybutynin	5 mg	tablet			2.73	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 62
+eo155	octreotide	30 mg	injection			88729.48	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 63
+eo155	everolimus	10 mg	tablet			3628.09	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 64
+eo155	everolimus	5 mg	tablet			1814.04	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 65
+eo155	infliximab	100 mg	injection			26785.71	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 66, as lowered by DOH DC 2022-0064
+eo155	tacrolimus	5 mg	capsule	mr		603.40	2026-12-25	https://doh.gov.ph/dc-no-2022-0064-adjustment-in-maximum-mrp-regulation-of-certain-medicines-that-are-covered-by-executive-order-no-155-pursuant-to-exemption-for-value-added-tax-vat/	Ceiling, EO 155 (2021), no. 67, as lowered by DOH DC 2022-0064
+eo155	deferasirox	125 mg	dispersible tablet			361.32	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 69
+eo155	deferasirox	250 mg	dispersible tablet			641.42	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 70
+eo155	betamethasone+salicylic acid	0.5 mg/30 mg	ointment		10	301.12	2026-12-25	https://www.officialgazette.gov.ph/downloads/2021/12dec/20211207-EO-155-RRD.pdf	Ceiling, EO 155 (2021), no. 71
+eo104	amlodipine+bisoprolol	10 mg/5 mg	tablet			24.35	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 1
+eo104	amlodipine+bisoprolol	5 mg/10 mg	tablet			22.82	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 2
+eo104	amlodipine+bisoprolol	5 mg/5 mg	tablet			22.90	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 3
+eo104	amlodipine+hydrochlorothiazide+valsartan	10 mg/25 mg/160 mg	tablet			29.03	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 7
+eo104	amlodipine+hydrochlorothiazide+valsartan	10 mg/25 mg/320 mg	tablet			34.51	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 8
+eo104	amlodipine+hydrochlorothiazide+valsartan	5 mg/25 mg/160 mg	tablet			27.68	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 9
+eo104	bisoprolol+hydrochlorothiazide	2.5 mg/6.25 mg	tablet			16.36	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 15
+eo104	bisoprolol+hydrochlorothiazide	5 mg/6.25 mg	tablet			19.30	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 16
+eo104	eprosartan	600 mg	tablet			41.17	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 17
+eo104	eprosartan+hydrochlorothiazide	600 mg/12.5 mg	tablet			36.97	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 18
+eo104	imidapril	10 mg	tablet			25.62	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 19
+eo104	levamlodipine	2.5 mg	tablet			11.84	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 21
+eo104	dapagliflozin	10 mg	tablet			44.20	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 23
+eo104	empagliflozin	10 mg	tablet			55.31	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 24
+eo104	empagliflozin+metformin	12.5 mg/1 g	tablet			41.52	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 25
+eo104	empagliflozin+metformin	12.5 mg/500 mg	tablet			41.52	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 26
+eo104	empagliflozin+metformin	5 mg/1 g	tablet			41.52	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 27
+eo104	empagliflozin+metformin	5 mg/500 mg	tablet			33.83	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 28
+eo104	linagliptin	5 mg	tablet			55.78	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 36
+eo104	linagliptin+metformin	2.5 mg/1 g	tablet			30.36	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 37
+eo104	linagliptin+metformin	2.5 mg/500 mg	tablet			30.56	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 38
+eo104	linagliptin+metformin	2.5 mg/850 mg	tablet			30.36	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 39
+eo104	metformin+saxagliptin	1 g/5 mg	tablet	mr		68.38	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 40
+eo104	metformin+saxagliptin	500 mg/5 mg	tablet	mr		68.02	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 41
+eo104	metformin+sitagliptin	1 g/100 mg	tablet	mr		62.50	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 42
+eo104	metformin+sitagliptin	1 g/50 mg	tablet			32.55	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 43
+eo104	metformin+sitagliptin	500 mg/50 mg	tablet			30.31	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 44
+eo104	metformin+sitagliptin	850 mg/50 mg	tablet			32.14	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 45
+eo104	saxagliptin	2.5 mg	tablet			47.80	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 46
+eo104	saxagliptin	5 mg	tablet			57.00	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 47
+eo104	sitagliptin	100 mg	tablet			65.37	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 48
+eo104	sitagliptin	25 mg	tablet			46.19	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 49
+eo104	sitagliptin	50 mg	tablet			53.19	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 50
+eo104	morphine	10 mg	tablet	mr		16.00	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 85
+eo104	morphine	30 mg	tablet	mr		41.58	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 86
+eo104	morphine	60 mg	tablet	mr		108.69	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 87
+eo104	naloxone+oxycodone	10 mg/20 mg	tablet	mr		214.00	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 88
+eo104	naloxone+oxycodone	2.5 mg/5 mg	tablet	mr		124.13	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 89
+eo104	naloxone+oxycodone	20 mg/40 mg	tablet	mr		351.00	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 90
+eo104	naloxone+oxycodone	5 mg/10 mg	tablet	mr		113.50	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 91
+eo104	oxycodone	10 mg	tablet	mr		175.39	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 92
+eo104	oxycodone	10 mg/1 mL	injection			775.23	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 93
+eo104	oxycodone	20 mg/2 mL	injection			1284.96	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 94
+eo104	parecoxib	40 mg	injection			478.01	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 95
+eo104	roflumilast	500 mcg	tablet			88.69	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 101
+eo104	calcitonin	100 iu/1 mL	injection			466.79	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 114
+eo104	ibandronic acid	6 mg/6 mL	injection			10762.26	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 116
+eo104	betamethasone+salicylic acid	0.5 mg/30 mg	ointment		5	229.38	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 121
+eo104	deferoxamine	500 mg	injection			245.96	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 125
+eo104	ganciclovir	500 mg	injection			2299.90	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 127
+eo104	erdosteine	175 mg/5 mL	oral liquid		60	186.09	2026-12-25	https://www.officialgazette.gov.ph/downloads/2020/02feb/20200217-EO-104-RRD.pdf	Ceiling, EO 104 (2020), no. 130
