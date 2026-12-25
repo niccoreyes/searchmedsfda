@@ -108,7 +108,7 @@ async function load(shipped: ArrayBuffer | null): Promise<DrugListInfo> {
   return info();
 }
 
-const info = (): DrugListInfo => ({ version: engine!.version, count: engine!.count, ...details });
+const info = (): DrugListInfo => ({ version: engine!.version, count: engine!.listed, ...details });
 
 const gunzip = (bytes: ArrayBuffer) =>
   new Response(

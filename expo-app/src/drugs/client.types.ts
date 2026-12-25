@@ -3,6 +3,7 @@ import type { SearchOptions } from './query';
 
 export interface DrugListInfo {
   version: string;
+  /** Drugs that can be found, so without expired registrations. */
   count: number;
   /** Where the list in use came from. */
   source: 'shipped' | 'server' | 'file';

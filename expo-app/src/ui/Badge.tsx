@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text } from './Text';
 import { radius, space, themed } from './tokens';
 
-/** A short fact about the thing it sits on, such as Rx, OTC or Expired. Not a control. */
+/** A short fact about the thing it sits on, such as Rx, OTC or Expiring soon. Not a control. */
 export function Badge({ text, tone = 'neutral' }: { text: string; tone?: 'warning' | 'info' | 'success' | 'danger' | 'neutral' }) {
   const styles = useStyles();
   return (

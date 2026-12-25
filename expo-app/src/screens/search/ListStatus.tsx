@@ -41,7 +41,7 @@ export function ListStatus({ found, perPage }: { found: Found | undefined; perPa
     text = `${found.result.total.toLocaleString()} found${shown(found.result, perPage)}`;
   } else if (info) {
     const from = info.source === 'file' ? ` from your file ${info.name}` : `, list ${info.version}`;
-    text = `${info.count.toLocaleString()} drugs${from}`;
+    text = `${info.count.toLocaleString()} ${info.count === 1 ? 'drug' : 'drugs'}${from}`;
     if (found) text += `. ${found.result.total.toLocaleString()} listed${shown(found.result, perPage)}.`;
   }
   return (

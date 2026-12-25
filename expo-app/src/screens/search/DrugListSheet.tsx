@@ -62,9 +62,10 @@ export function DrugListSheet({ visible, onClose }: { visible: boolean; onClose:
 
   return (
     <Sheet visible={visible} title="Drug list" onClose={onClose}>
-      <Text variant="strong">{`${info.count.toLocaleString()} drugs`}</Text>
+      <Text variant="strong">{`${info.count.toLocaleString()} ${info.count === 1 ? 'drug' : 'drugs'}`}</Text>
       <Text selectable>{`Source: ${SOURCE[info.source]}${info.name ? `, ${info.name}` : ''}`}</Text>
       <Text selectable>{info.version ? `Version or date: ${info.version}` : 'The file gives no date.'}</Text>
+      <Text>Expired registrations are not listed.</Text>
       {note && <Banner tone={note.tone} text={note.text} />}
       <Button title="Reload from the server" icon="load" disabled={busy} onPress={reload} />
       <Button title="Load your own CSV" icon="upload" disabled={busy} onPress={choose} />

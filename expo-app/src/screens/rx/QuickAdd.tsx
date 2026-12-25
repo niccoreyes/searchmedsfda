@@ -5,7 +5,7 @@ import { drugClient } from '../../drugs/client';
 import type { SearchResult } from '../../drugs/engine';
 import { useDrugList } from '../../drugs/list';
 import type { Drug } from '../../drugs/pack';
-import { expiryStatus, type SearchOptions } from '../../drugs/query';
+import { expiresSoon, type SearchOptions } from '../../drugs/query';
 import { Button } from '../../ui/Button';
 import { Highlighted } from '../../ui/Highlighted';
 import { Text } from '../../ui/Text';
@@ -134,7 +134,6 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
         <View id="quick-add-matches" style={styles.matches} role={'listbox' as 'list'} aria-label="Matches">
           {rows.map((drug, index) => {
             const { name, brand } = names(drug);
-            const status = expiryStatus(drug);
             return (
               <Pressable
                 key={`${drug.reg} ${index}`}
@@ -159,7 +158,7 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
                     {drug.strength}
                     {drug.strength && '  '}
                   </Text>
-                  {[drug.form, status && (status === 'expired' ? 'Expired' : 'Expiring soon')].filter(Boolean).join(' · ')}
+                  {[drug.form, expiresSoon(drug) && 'Expiring soon'].filter(Boolean).join(' · ')}
                 </Text>
               </Pressable>
             );

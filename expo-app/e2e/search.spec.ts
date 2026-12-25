@@ -40,7 +40,7 @@ const cards = (page: Page) => page.getByRole('listitem');
 
 async function open(page: Page) {
   await page.goto('/');
-  await expect(page.getByText(/65,475 drugs/)).toBeVisible();
+  await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
   await expect(status(page)).toContainText('first 50 shown');
 }
 
@@ -194,24 +194,24 @@ test('a loaded file is labelled, stays after a reload, and can be undone', async
   await expect(sheet.getByText('Loaded mine.csv.')).toBeVisible();
   await sheet.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByText("Using your file mine.csv, not the app's drug list.")).toBeVisible();
-  await expect(page.getByText('2 drugs from your file mine.csv')).toBeVisible();
+  await expect(page.getByText('1 drug from your file mine.csv')).toBeVisible();
   await expect(page.getByRole('img', { name: /file you loaded/ })).toBeVisible();
-  await expect(page.getByText('Expired', { exact: true })).toBeVisible();
+  await expect(page.getByText('Testgeneric')).toHaveCount(0);
   await expect(page.getByText('Household remedy', { exact: true })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText('2 drugs from your file mine.csv')).toBeVisible();
+  await expect(page.getByText('1 drug from your file mine.csv')).toBeVisible();
   // The check for a newer list runs after a few seconds; it must leave the file alone.
   await page.waitForTimeout(5000);
-  await expect(page.getByText('2 drugs from your file mine.csv')).toBeVisible();
+  await expect(page.getByText('1 drug from your file mine.csv')).toBeVisible();
 
   await openSheet();
   await sheet.getByRole('button', { name: "Use the app's list" }).click();
   await expect(sheet.getByText("Back to the app's drug list.")).toBeVisible();
   await sheet.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByText(/65,475 drugs/)).toBeVisible();
+  await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/65,475 drugs/)).toBeVisible();
+  await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
 });
 
 test('takes a file dropped on the page', async ({ page }) => {
@@ -229,7 +229,7 @@ test('takes a file dropped on the page', async ({ page }) => {
   await drop('list.txt');
   await expect(page.getByText(/list\.txt is not one/)).toBeVisible();
   await drop('dropped.csv');
-  await expect(page.getByText('2 drugs from your file dropped.csv')).toBeVisible();
+  await expect(page.getByText('1 drug from your file dropped.csv')).toBeVisible();
 });
 
 test('reload takes the list from the server', async ({ page, context, browserName }) => {

@@ -59,10 +59,10 @@ export function AboutScreen() {
 
 function listText(info: DrugListInfo | undefined) {
   if (!info) return 'Loading…';
-  const count = info.count.toLocaleString();
-  if (info.source === 'file') return `${count} drugs from your file ${info.name}.`;
+  const count = `${info.count.toLocaleString()} ${info.count === 1 ? 'drug' : 'drugs'}`;
+  if (info.source === 'file') return `${count} from your file ${info.name}.`;
   const date = listDate(info.version);
-  return `${count} drugs from the FDA Philippines drug products database, list ${info.version}${date ? ` of ${date}` : ''}.`;
+  return `${count} from the FDA Philippines drug products database, list ${info.version}${date ? ` of ${date}` : ''}.`;
 }
 
 const ANSWERS = {

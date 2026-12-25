@@ -90,8 +90,10 @@ export function expiryTime(text: string): number {
   return month < 0 ? NaN : new Date(Number(parts[3]), month, Number(parts[1])).getTime();
 }
 
-export function expiryStatus(drug: Pick<Drug, 'expiry'>, now = Date.now()): 'expired' | 'soon' | undefined {
-  if (!drug.expiry) return undefined;
-  const months = (expiryTime(drug.expiry) - now) / (1000 * 60 * 60 * 24 * 30);
-  return months < 0 ? 'expired' : months < 6 ? 'soon' : undefined;
+/** A registration is good through its last day. One without a readable date is kept. */
+export const isExpired = (expiry: string, now = Date.now()) => expiryTime(expiry) < new Date(now).setHours(0, 0, 0, 0);
+
+export function expiresSoon({ expiry }: Pick<Drug, 'expiry'>, now = Date.now()): boolean {
+  const months = (expiryTime(expiry) - now) / (1000 * 60 * 60 * 24 * 30);
+  return !isExpired(expiry, now) && months < 6;
 }

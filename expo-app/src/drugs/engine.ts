@@ -1,10 +1,10 @@
 import { Pack, type Column, type Drug } from './pack';
-import { COLUMN_FLAGS, DEFAULT_OPTIONS, DEVICE, expiryTime, GENERIC, OTC, RX, SEARCHED, SUPPLEMENT, VET, type SearchOptions } from './query';
+import { COLUMN_FLAGS, DEFAULT_OPTIONS, DEVICE, expiryTime, GENERIC, isExpired, OTC, RX, SEARCHED, SUPPLEMENT, VET, type SearchOptions } from './query';
 
 export interface SearchResult {
   /** Matches that pass the filters. */
   total: number;
-  /** Matches that the filters leave out. */
+  /** Matches that the filters leave out. Expired registrations are not counted anywhere. */
   hidden: number;
   page: number;
   pages: number;
@@ -23,16 +23,22 @@ interface SearchColumn {
  */
 export class DrugEngine {
   readonly version: string;
-  readonly count: number;
+  private readonly count: number;
   private readonly searched = new Map<Column, SearchColumn>();
   /** Where each distinct value of a column comes in ascending order. */
   private readonly ranks = new Map<Column, { of: Uint32Array; size: number }>();
   private flags: Uint8Array | undefined;
+  private expired: { day: number; rows: Uint8Array; listed: number } | undefined;
   private ordered: { key: string; rows: Uint32Array } | undefined;
 
-  constructor(private readonly pack: Pack) {
+  constructor(private readonly pack: Pack, private readonly now = Date.now) {
     this.version = pack.header.version;
     this.count = pack.header.count;
+  }
+
+  /** How many drugs can be found: those whose registration has not expired. */
+  get listed() {
+    return this.expiredRows().listed;
   }
 
   /** Does the one-off work ahead of the first search. */
@@ -51,6 +57,7 @@ export class DrugEngine {
     const required = (asked.onlyRx ? RX : 0) | (asked.onlyOtc ? OTC : 0) | (asked.onlyGeneric ? GENERIC : 0);
     const excluded = (asked.showVet ? 0 : VET) | (asked.showSupplement ? 0 : SUPPLEMENT) | (asked.showDevice ? 0 : DEVICE);
     const flags = this.rowFlags();
+    const expired = this.expiredRows().rows;
     const order = asked.sort ? this.order(asked.sort, asked.descending) : undefined;
 
     let from = (Math.max(1, asked.page) - 1) * perPage;
@@ -60,6 +67,7 @@ export class DrugEngine {
       let hidden = 0;
       for (let n = 0; n < this.count; n++) {
         const row = order ? order[n]! : n;
+        if (expired[row]) continue;
         if (wanted) {
           let mask = 0;
           for (let c = 0; c < columns.length; c++) mask |= marks[c]![columns[c]!.ids[row]!]!;
@@ -110,6 +118,21 @@ export class DrugEngine {
       this.flags = flags;
     }
     return this.flags;
+  }
+
+  /** Worked out again when the day changes, because the app can stay open overnight. */
+  private expiredRows() {
+    const now = this.now();
+    const day = new Date(now).setHours(0, 0, 0, 0);
+    if (this.expired?.day !== day) {
+      const { values, ids } = this.pack.column('expiry');
+      const byValue = Uint8Array.from(values, (value) => Number(isExpired(value, now)));
+      const rows = new Uint8Array(this.count);
+      let listed = 0;
+      for (let i = 0; i < this.count; i++) if (!(rows[i] = byValue[ids[i]!]!)) listed++;
+      this.expired = { day, rows, listed };
+    }
+    return this.expired;
   }
 
   private rank(name: Column) {

@@ -88,7 +88,7 @@ test('a custom medicine is edited, previewed while typing and copied as text', a
 
 test('rewording a listed medicine says that its number and code are gone', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText(/65,475 drugs/)).toBeVisible();
+  await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
   await page.getByRole('button', { name: /^Add / }).first().click();
   await page.goto('/#rx');

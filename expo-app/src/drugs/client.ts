@@ -17,7 +17,7 @@ let generation = 0;
 const downloaded = () => new File(Paths.document, 'drugs.pack');
 /** Names the loaded file; absent for a list from the server. */
 const loadedName = () => new File(Paths.document, 'drugs.name');
-const info = (): DrugListInfo => ({ version: engine!.version, count: engine!.count, ...details });
+const info = (): DrugListInfo => ({ version: engine!.version, count: engine!.listed, ...details });
 
 async function load(): Promise<DrugListInfo> {
   const saved = downloaded();

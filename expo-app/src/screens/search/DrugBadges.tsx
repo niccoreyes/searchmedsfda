@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import type { Drug } from '../../drugs/pack';
-import { expiryStatus } from '../../drugs/query';
+import { expiresSoon } from '../../drugs/query';
 import { Badge } from '../../ui/Badge';
 import { space } from '../../ui/tokens';
 
@@ -14,11 +14,7 @@ export function ClassBadge({ classification }: { classification: string }) {
   return <Badge text={classification} />;
 }
 
-export function ExpiryBadge({ drug }: { drug: Drug }) {
-  const status = expiryStatus(drug);
-  if (!status) return null;
-  return status === 'expired' ? <Badge text="Expired" tone="danger" /> : <Badge text="Expiring soon" tone="warning" />;
-}
+export const ExpiryBadge = ({ drug }: { drug: Drug }) => (expiresSoon(drug) ? <Badge text="Expiring soon" tone="warning" /> : null);
 
 export const DrugBadges = ({ drug }: { drug: Drug }) => (
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>

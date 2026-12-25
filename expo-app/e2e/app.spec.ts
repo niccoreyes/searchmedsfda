@@ -97,7 +97,7 @@ function laterBuild(): string {
 const isPhone = (page: Page) => page.viewportSize()!.width < 840;
 const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-app-${name}.png` });
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${name}`) });
-const ready = (page: Page) => expect(page.getByText(/65,475 drugs/)).toBeVisible();
+const ready = (page: Page) => expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
 const banner = (page: Page) => page.getByText('A new version of Rx Builder is ready.');
 const controlled = (page: Page) => page.waitForFunction(() => !!navigator.serviceWorker.controller);
 const cacheNames = (page: Page) => page.evaluate(async () => (await caches.keys()).join(' '));
@@ -111,7 +111,7 @@ test('About says what the app does, where the list comes from and which version 
   await page.goto('/');
   await ready(page);
   await tab(page, 'About').click();
-  await expect(page.getByText('65,475 drugs from the FDA Philippines drug products database, list 2026.12.10.0810 of 10 December 2026.')).toBeVisible();
+  await expect(page.getByText(/^6\d,\d{3} drugs from the FDA Philippines drug products database, list 2026\.12\.10\.0810 of 10 December 2026\.$/)).toBeVisible();
   await expect(page.getByText(`Version ${version}. Developed by Thomas Reyes.`)).toBeVisible();
   await expect(page.getByText(/Saved patients are encrypted/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'FDA Philippines verification portal' })).toHaveAttribute('href', 'https://verification.fda.gov.ph/');

@@ -43,7 +43,7 @@ const shot = (page: Page, name: string) =>
 
 async function open(page: Page) {
   await page.goto('/');
-  await expect(page.getByText(/65,475 drugs/)).toBeVisible();
+  await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
 }
 
 /** Tabs are links; the Rx one also speaks how many medicines there are. */
@@ -159,7 +159,7 @@ test('works after a reload with the server gone', async ({ page, context }) => {
   // Every request that still reaches the network fails, including those the worker makes.
   await context.setOffline(true);
   await page.goto('/');
-  await expect(page.getByText(/65,475 drugs/)).toBeVisible();
+  await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
   await expect(page.getByText(/\d+ found/)).toBeVisible();
   await toForm(page);
@@ -325,14 +325,14 @@ test('takes a newer drug list and keeps the old one when that fails', async ({ p
   });
   await page.goto(site.url);
   await expect(page.getByText(/Could not check for a newer list/)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/65,475 drugs/)).toBeVisible();
+  await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
   state = 'complete';
   await page.reload();
-  await expect(page.getByText('1 drugs, list 2027.1.1.0000')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('1 drug, list 2027.1.1.0000')).toBeVisible({ timeout: 15_000 });
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('newbrand');
   await expect(page.getByText('1 found')).toBeVisible();
   state = 'down';
   await page.reload();
-  await expect(page.getByText('1 drugs, list 2027.1.1.0000')).toBeVisible();
+  await expect(page.getByText('1 drug, list 2027.1.1.0000')).toBeVisible();
   site.close();
 });

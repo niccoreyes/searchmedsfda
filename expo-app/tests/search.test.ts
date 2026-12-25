@@ -5,7 +5,7 @@ import { drugsFromCsv, parseCsv } from '../src/drugs/csv';
 import { listFromCsv } from '../src/drugs/csvFile';
 import { DrugEngine } from '../src/drugs/engine';
 import { encodePack, Pack, type Drug } from '../src/drugs/pack';
-import { expiryStatus, NO_FILTERS, type SearchOptions } from '../src/drugs/query';
+import { expiresSoon, isExpired, NO_FILTERS, type SearchOptions } from '../src/drugs/query';
 
 const drug = (reg: string, patch: Partial<Drug>): Drug => ({
   reg, generic: '', brand: '', strength: '', form: '', classification: '', category: '', manufacturer: '', expiry: '', ...patch,
@@ -62,7 +62,8 @@ describe('agrees with a plain scan of the whole shipped list', () => {
   const rows = body.map((cells) => Object.fromEntries(head!.map((h, i) => [h.trim(), (cells[i] ?? '').trim()])));
   const low = (v: string | undefined) => String(v ?? '').toLowerCase().trim();
   const KEYS = ['Generic Name', 'Brand Name', 'Pharmacologic Category', 'Classification', 'Manufacturer', 'Dosage Form', 'Dosage Strength'];
-  const data = rows.map((row) => {
+  const today = new Date().setHours(0, 0, 0, 0);
+  const data = rows.filter((row) => !(new Date(row['Expiry Date']!).getTime() < today)).map((row) => {
     const classification = low(row['Classification']);
     const category = low(row['Pharmacologic Category']);
     const brand = low(row['Brand Name']);
@@ -126,11 +127,24 @@ describe('agrees with a plain scan of the whole shipped list', () => {
 });
 
 test('expiry is past, within six months, or neither', () => {
-  const now = new Date(2026, 11, 25).getTime();
-  expect(expiryStatus({ expiry: '24 December 2026' }, now)).toBe('expired');
-  expect(expiryStatus({ expiry: '02 June 2027' }, now)).toBe('soon');
-  expect(expiryStatus({ expiry: '02 October 2028' }, now)).toBeUndefined();
-  expect(expiryStatus({ expiry: '' }, now)).toBeUndefined();
+  const now = new Date(2026, 11, 25, 9).getTime();
+  expect(['24 December 2026', '25 December 2026', '02 October 2028', '', 'unknown'].map((d) => isExpired(d, now))).toEqual([true, false, false, false, false]);
+  expect(['24 December 2026', '25 December 2026', '02 June 2027', '02 October 2028', ''].map((expiry) => expiresSoon({ expiry }, now))).toEqual([false, true, true, false, false]);
+});
+
+test('expired registrations are never found or counted, also when the day changes', () => {
+  let now = new Date(2026, 11, 25, 23).getTime();
+  const pack = new Pack(encodePack('1', [
+    drug('1', { generic: 'Zinc', expiry: '24 December 2026' }),
+    drug('2', { generic: 'Zinc', expiry: '25 December 2026' }),
+    drug('3', { generic: 'Zinc' }),
+  ]));
+  const engine = new DrugEngine(pack, () => now);
+  expect(engine.listed).toBe(2);
+  expect(engine.search('zinc', NO_FILTERS)).toMatchObject({ total: 2, hidden: 0 });
+  now += 2 * 60 * 60 * 1000;
+  expect(regs(engine, 'zinc')).toEqual(['3']);
+  expect(engine.listed).toBe(1);
 });
 
 test('a loaded file must be a drug list with drugs in it', () => {
