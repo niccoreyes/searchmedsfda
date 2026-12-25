@@ -1,25 +1,32 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, View, type TextInputKeyPressEvent } from 'react-native';
+import { Keyboard, Platform, Pressable, View, type TextInputKeyPressEvent } from 'react-native';
 
-import { askLoinc, askTyped, type Catalogue } from '../../labs/catalogue';
+import { askLoinc, askTyped, type Catalogue, type LabTest } from '../../labs/catalogue';
 import { ask } from '../../labs/prefs';
-import { readList, searchLabs, splitLines } from '../../labs/search';
-import type { RequestedTest } from '../../prescription';
+import { namedPackage, namedTest, readLines, searchLabs, splitLines, type ReadLine } from '../../labs/search';
+import { Icon } from '../../ui/Icon';
 import { Highlighted } from '../../ui/Highlighted';
 import { Text } from '../../ui/Text';
 import { useReveal } from '../../ui/reveal';
-import { TextField, type TextFieldRef } from '../../ui/TextField';
-import { radius, space, themed, TOUCH } from '../../ui/tokens';
-import { addLabs, addPackage } from './addLabs';
+import { KEEPS_FOCUS, TextField, type TextFieldRef } from '../../ui/TextField';
+import { radius, space, themed, TOUCH, useColors } from '../../ui/tokens';
+import { addLabs, addList, addPackage } from './addLabs';
 
 interface Match {
   key: string;
   title: string;
   detail: string;
   add: () => void;
+  /** Takes the doctor's words instead of a test of the list. */
+  typed?: boolean;
 }
 
 const SHOWN = 8;
+/** The key of the match that the words name exactly, if there is one. */
+function keyOfExact(catalogue: Catalogue, text: string): string | undefined {
+  const pack = namedPackage(catalogue, text);
+  return namedTest(catalogue, text)?.id ?? (pack && `package ${pack.id}`);
+}
 
 /** Finds a test by the words doctors use, and also takes a whole list, typed with commas or pasted. */
 export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
@@ -27,17 +34,30 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
   const input = useRef<TextFieldRef>(null);
   const [text, setText] = useState('');
   const [active, setActive] = useState(-1);
-  const several = splitLines(text).length > 1;
+  /** Enter was pressed although the words name no single test. */
+  const [asking, setAsking] = useState(false);
+  const c = useColors();
+  const list = useMemo((): ReadLine[] => (catalogue ? readLines(catalogue, text) : splitLines(text).map((name) => ({ asked: [askTyped(name)] }))), [catalogue, text]);
+  const several = list.length > 1;
+  const exact = catalogue && !several ? keyOfExact(catalogue, text) : undefined;
 
   const matches = useMemo((): Match[] => {
-    if (!catalogue || !text.trim() || several) return [];
+    const words = text.trim();
+    if (!words) return [];
+    if (several) return [{ key: 'list', title: `Add these ${list.flatMap(({ asked }) => asked).length} tests`, detail: '', typed: true, add: () => addList(list) }];
+    const asTyped = { key: 'typed', title: `Add “${words}” as typed`, detail: '', typed: true, add: () => (list[0]?.asked[0]?.optional ? addList(list) : addLabs([askTyped(words)])) };
+    if (!catalogue) return [asTyped];
     const found = searchLabs(catalogue, text, SHOWN);
+    const tests = found.tests.slice(0, SHOWN);
+    const row = (test: LabTest) => ({ key: test.id, title: test.name, detail: [test.short === test.name ? '' : test.short, ...test.aliases].filter(Boolean).slice(0, 4).join(', '), add: () => addLabs([ask(test)]) });
     return [
-      ...found.tests.slice(0, SHOWN).map((test) => ({ key: test.id, title: test.name, detail: [test.short === test.name ? '' : test.short, ...test.aliases].filter(Boolean).slice(0, 4).join(', '), add: () => addLabs([ask(test)]) })),
+      ...tests.filter((test) => test.common).map(row),
       ...found.packages.slice(0, 2).map((pack) => ({ key: `package ${pack.id}`, title: pack.name, detail: `Hi-Precision package, ${pack.tests.length + pack.imaging.length} tests`, add: () => addPackage(pack) })),
+      ...tests.filter((test) => !test.common).map(row),
       ...found.others.slice(0, Math.max(2, SHOWN - found.tests.length)).map((code) => ({ key: code.code, title: code.name, detail: `LOINC ${code.code}`, add: () => addLabs([askLoinc(code)]) })),
+      ...(exact ? [] : [asTyped]),
     ];
-  }, [catalogue, text, several]);
+  }, [catalogue, text, several, list, exact]);
   const open = matches.length > 0;
   const all = useRef<ComponentRef<typeof View>>(null);
   useReveal(all, open);
@@ -45,27 +65,30 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
   const change = (next: string) => {
     setText(next);
     setActive(-1);
+    setAsking(false);
   };
   const finish = () => {
     change('');
     input.current?.focus();
   };
-  const addList = (list: string) => {
-    const asked: Omit<RequestedTest, 'key'>[] = catalogue ? readList(catalogue, list) : splitLines(list).map((name) => askTyped(name));
-    if (asked.length) addLabs(asked);
-    finish();
-  };
-  /** Enter adds the marked match, else the first, else the words as typed. */
-  const submit = () => {
-    if (!text.trim()) return;
-    const match = matches[Math.max(active, 0)];
-    if (several || !match) return addList(text);
+  const choose = (match: Match) => {
     match.add();
     finish();
   };
+  /** Enter adds the marked match, the one that is named exactly, or the only row there is. It never picks between tests. */
+  const submit = () => {
+    const match = matches[active] ?? matches.find(({ key }) => key === exact) ?? (matches[0]?.typed ? matches[0] : undefined);
+    if (match) return choose(match);
+    if (!matches.length) return;
+    setAsking(true);
+    // On phones the keyboard lies over the matches.
+    if (!KEEPS_FOCUS) Keyboard.dismiss();
+  };
   const key = (event: TextInputKeyPressEvent) => {
-    const pressed = event.nativeEvent.key;
+    const { key: pressed, shiftKey, isComposing } = event.nativeEvent as unknown as KeyboardEvent;
     if (pressed === 'Escape') change('');
+    // Phones call `onSubmitEditing`; in browsers a field that can grow takes Enter for a new line.
+    else if (pressed === 'Enter' && Platform.OS === 'web' && !shiftKey && !isComposing) submit();
     else if (pressed === 'ArrowDown' || pressed === 'ArrowUp') {
       const next = active + (pressed === 'ArrowDown' ? 1 : -1);
       setActive(next < -1 ? matches.length - 1 : next >= matches.length ? 0 : next);
@@ -73,9 +96,14 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
     event.preventDefault();
   };
 
-  // A field of one line would join pasted lines into one word.
-  const paste = useRef(addList);
-  paste.current = addList;
+  // Pasted lines are a list that needs no other key.
+  const pasteList = (pasted: string) => {
+    if (!catalogue) return change(pasted);
+    addList(readLines(catalogue, pasted));
+    finish();
+  };
+  const paste = useRef(pasteList);
+  paste.current = pasteList;
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const field = input.current as unknown as HTMLInputElement;
@@ -105,6 +133,8 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
           onClear={finish}
           onKeyPress={key}
           onSubmitEditing={submit}
+          multiline
+          numberOfLines={several ? 3 : 1}
           submitBehavior="submit"
           blurOnSubmit={false}
           enterKeyHint="done"
@@ -120,6 +150,11 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
           }}
         />
       </View>
+      {asking && (
+        <Text variant="label" tone="accent" role="status">
+          Tap the one you want
+        </Text>
+      )}
       {open && (
         <View id="add-test-matches" style={styles.matches} role={'listbox' as 'list'} aria-label="Matches">
           {matches.map((match, index) => (
@@ -129,15 +164,19 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
               role={'option' as 'button'}
               aria-selected={index === active}
               tabIndex={-1}
-              onPress={() => {
-                match.add();
-                finish();
-              }}
-              style={[styles.option, index === active && styles.active]}
+              onPress={() => choose(match)}
+              style={[styles.option, match.typed && styles.typed, index === active && styles.active]}
             >
-              <Text variant="strong">
-                <Highlighted text={match.title} query={text} />
-              </Text>
+              {match.typed && <Icon name="plus" size={18} color={c.accent} />}
+              {match.typed ? (
+                <Text variant="button" tone="accent" style={{ flexShrink: 1 }}>
+                  {match.title}
+                </Text>
+              ) : (
+                <Text variant="strong">
+                  <Highlighted text={match.title} query={text} />
+                </Text>
+              )}
               {match.detail ? (
                 <Text variant="small" tone="inkMuted">
                   <Highlighted text={match.detail} query={text} />
@@ -147,11 +186,6 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
           ))}
         </View>
       )}
-      {text.trim() && !open ? (
-        <Text variant="small" tone="inkMuted" role="status">
-          {several ? `Press Enter to add these ${splitLines(text).length} tests.` : 'No matches. Press Enter to add it as typed.'}
-        </Text>
-      ) : null}
     </View>
   );
 }
@@ -161,5 +195,6 @@ const useStyles = themed((c) => ({
   box: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
   matches: { overflow: 'hidden', borderWidth: 1, borderColor: c.line, borderRadius: radius.card, backgroundColor: c.surface },
   option: { minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.m, paddingVertical: space.s, borderBottomWidth: 1, borderColor: c.line },
+  typed: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.s },
   active: { backgroundColor: c.accentSoft },
 }));

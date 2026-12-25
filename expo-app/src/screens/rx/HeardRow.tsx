@@ -81,7 +81,8 @@ function strengthQuestion({ strengthIs, strength }: HeardMedicine) {
   return 'Which strength did you say?';
 }
 
-function Question({ text, children }: { text: string; children: React.ReactNode }) {
+/** A doubt about one line, with its answers. */
+export function Question({ text, children }: { text: string; children: React.ReactNode }) {
   const styles = useStyles();
   const c = useColors();
   return (

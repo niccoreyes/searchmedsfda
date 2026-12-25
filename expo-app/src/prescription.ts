@@ -31,6 +31,8 @@ export interface RequestedTest {
   /** What the patient does before it, in a sentence or two. */
   preparation: string;
   optional: boolean;
+  /** Typed in a list, near the name of a known test, and still to be settled by the doctor. Not part of the record. */
+  unsure?: boolean;
 }
 
 export interface PrescriberFields {
@@ -125,7 +127,7 @@ export function editItem(item: PrescriptionItem, patch: Partial<Omit<Prescriptio
 }
 
 /** Changes one test. New wording may mean another test, so its codes and preparation go. */
-export function editTest(test: RequestedTest, patch: Partial<Pick<RequestedTest, 'name' | 'optional' | 'preparation'>>): RequestedTest {
+export function editTest(test: RequestedTest, patch: Partial<Pick<RequestedTest, 'name' | 'optional' | 'preparation' | 'unsure'>>): RequestedTest {
   const next = { ...test, ...patch };
   return next.name.trim() === test.name.trim() ? next : { ...next, test: '', codes: [], preparation: '' };
 }

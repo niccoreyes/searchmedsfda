@@ -1,24 +1,28 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { form } from '../../form';
-import type { LabTest } from '../../labs/catalogue';
-import { rememberNote, usePrefs } from '../../labs/prefs';
+import { form, useForm } from '../../form';
+import type { Catalogue, LabTest } from '../../labs/catalogue';
+import { rememberNote, usePrefs, writtenName } from '../../labs/prefs';
+import { doubtAbout, namedTest } from '../../labs/search';
 import type { RequestedTest } from '../../prescription';
 import { Button, IconButton } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
 import { Icon } from '../../ui/Icon';
+import { announce } from '../../ui/Snackbar';
+import { SuggestionChip } from '../../ui/SuggestionChip';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { space, themed, TOUCH, useColors } from '../../ui/tokens';
+import { Question } from '../rx/HeardRow';
 import { line } from '../rx/layout';
+import { settle } from './addLabs';
 
 interface TestRowProps {
   test: RequestedTest;
   index: number;
   count: number;
-  /** The test in the app's list. Missing for one typed by hand. */
-  known: LabTest | undefined;
+  catalogue: Catalogue | undefined;
   /** Shows what the line means and what can be done with it. */
   open: boolean;
   onOpen: () => void;
@@ -27,12 +31,23 @@ interface TestRowProps {
 }
 
 /** One line of the request: the name as printed and, for the doctor only, how the patient prepares. */
-export const TestRow = memo(function TestRow({ test, index, count, known, open, onOpen, onMove, onRemove }: TestRowProps) {
+export const TestRow = memo(function TestRow({ test, index, count, catalogue, open, onOpen, onMove, onRemove }: TestRowProps) {
   const styles = useStyles();
   const c = useColors();
   const { key, name, optional, preparation, codes } = test;
+  /** The test in the app's list. Missing for one typed by hand. */
+  const known = catalogue?.byId.get(test.test);
   const own = usePrefs((prefs) => (known ? prefs.notes[known.id] : undefined));
   const usual = own ?? known?.preparation ?? '';
+  const typed = !test.test && !codes.length && name.trim() !== '';
+  const doubt = useMemo(() => (catalogue && typed && test.unsure ? doubtAbout(catalogue, name) : undefined), [catalogue, typed, test.unsure, name]);
+  const unlisted = catalogue && typed && !doubt && !namedTest(catalogue, name);
+  // What the doctor wrote must not be missing from the page without a word.
+  const left = useForm((rx) => !rx.printPreparation) && preparation.trim() !== '' && preparation.trim() !== (known?.preparation ?? '');
+  const print = () => {
+    form.update({ printPreparation: true });
+    announce('The instructions are printed for every test.');
+  };
   const reword = (text: string) => form.updateTest(key, { preparation: text });
   return (
     <View role="listitem" style={line}>
@@ -49,9 +64,15 @@ export const TestRow = memo(function TestRow({ test, index, count, known, open, 
               </View>
               <Text variant="small" tone="inkMuted" style={{ flex: 1 }}>
                 {preparation}
+                {left && !open && <Text variant="label" tone="warning">{'  '}Not printed</Text>}
               </Text>
             </View>
           ) : null}
+          {unlisted && (
+            <Text variant="meta" tone="inkFaint">
+              Not in the list. Printed as typed.
+            </Text>
+          )}
         </Pressable>
         <IconButton plain size="small" icon="close" label={`Remove ${name || 'the test'}`} onPress={onRemove} />
       </View>
@@ -78,6 +99,14 @@ export const TestRow = memo(function TestRow({ test, index, count, known, open, 
             autoComplete="off"
             multiline
           />
+          {left && (
+            <View style={[styles.part, styles.choices]}>
+              <Text variant="label" tone="warning">
+                Not printed
+              </Text>
+              <Button title="Print instructions" label="Print instructions of every test" kind="secondary" size="small" icon="page" onPress={print} />
+            </View>
+          )}
           {known && (preparation.trim() !== usual || own !== undefined) ? (
             <View style={[styles.part, styles.choices]}>
               {preparation.trim() !== usual && (
@@ -126,6 +155,21 @@ export const TestRow = memo(function TestRow({ test, index, count, known, open, 
           </View>
         </View>
       )}
+      {/* Below the fields, so that they stay where they are while the name is typed. */}
+      {doubt && (
+        <View style={[styles.part, styles.doubt]}>
+          <Question text={doubt.ask}>
+            {doubt.tests.map((option) => (
+              <SuggestionChip key={option.id} title={writtenName(option)} label={option.name} onPress={() => settle(test, [option])} />
+            ))}
+            {doubt.panel && doubt.tests.length > 1 && <SuggestionChip title={`All ${doubt.tests.length}`} onPress={() => settle(test, doubt.tests)} />}
+            {doubt.packages.map((pack) => (
+              <SuggestionChip key={pack.id} title={pack.name} onPress={() => settle(test, [...pack.tests, ...pack.imaging], pack)} />
+            ))}
+            <SuggestionChip title="Keep as typed" label={`Keep ${name} as typed`} onPress={() => form.updateTest(key, { unsure: false })} />
+          </Question>
+        </View>
+      )}
     </View>
   );
 });
@@ -136,6 +180,7 @@ const useStyles = themed((c) => ({
   facts: { alignItems: 'flex-start', gap: space.s, paddingVertical: space.s, paddingRight: space.s },
   name: { flex: 1, minWidth: 0, minHeight: TOUCH, justifyContent: 'center', paddingVertical: space.s },
   choices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s, paddingVertical: space.s },
+  doubt: { paddingRight: space.m, paddingBottom: space.s },
   preparation: { flexDirection: 'row', gap: 6 },
   details: { gap: 1, marginTop: 1, backgroundColor: c.line },
   actions: { alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s },

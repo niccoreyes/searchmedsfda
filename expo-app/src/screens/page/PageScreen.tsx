@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { useForm } from '../../form';
+import { form, useForm } from '../../form';
 import type { PageKind } from '../../prescription';
 import { Preview } from '../../rx-page/Preview';
 import { BackHeader } from '../../ui/BackHeader';
 import { Banner } from '../../ui/Banner';
+import { Chip } from '../../ui/Chip';
 import { Segmented } from '../../ui/Segmented';
 import { screenContent, themed } from '../../ui/tokens';
 import { PageActions } from './PageActions';
@@ -32,6 +33,17 @@ export function PageScreen({ kind, onBack, onKind }: { kind: PageKind; onBack: (
             value={kind}
             onChange={onKind}
           />
+        )}
+        {kind === 'labs' && current.tests.some((test) => test.preparation.trim()) && (
+          <View style={{ flexDirection: 'row' }}>
+            <Chip
+              title="Print the instructions"
+              label="Print the instructions for the patient under the tests"
+              icons={['page', 'check']}
+              selected={current.printPreparation}
+              onChange={(printPreparation) => form.update({ printPreparation })}
+            />
+          </View>
         )}
         {problem && <Banner tone="danger" text={problem} />}
         <View style={styles.sheet}>

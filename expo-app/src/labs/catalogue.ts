@@ -81,7 +81,10 @@ export function readPack(pack: LabPack): Catalogue {
   };
 }
 
-type Asked = Omit<RequestedTest, 'key'>;
+export type Asked = Omit<RequestedTest, 'key'>;
+
+/** Categories of `labs/tests.tsv` that are not sent to the laboratory. */
+export const IMAGING = new Set(['X-ray', 'Ultrasound', 'Heart studies', 'Other imaging and studies']);
 
 export const askFor = ({ id, name, codes, preparation }: LabTest, optional = false): Asked => ({ test: id, name, codes, preparation, optional });
 export const askTyped = (name: string, optional = false): Asked => ({ test: '', name, codes: [], preparation: '', optional });
