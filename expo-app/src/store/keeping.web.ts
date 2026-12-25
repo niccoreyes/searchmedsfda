@@ -104,7 +104,9 @@ async function putPatientAway(alsoKept: boolean) {
   form.clearPatient(prescriber);
   document.getElementById('rx-print')?.remove();
   clearMessages();
-  if (state === 'none') showSnackbar({ text: 'The patient and medicines of the unfinished form were cleared after 12 hours without changes.' });
+  if (state !== 'none') return;
+  // This happens when nobody is at the app, so the message stays until someone has read it.
+  showSnackbar({ text: 'The patient and medicines of the unfinished form were cleared after 12 hours without changes.', action: { title: 'OK', onPress: () => {} } });
 }
 
 let puttingAway: Promise<void> | undefined;
