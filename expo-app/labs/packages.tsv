@@ -1,0 +1,43 @@
+# Check-up	packages-health-test
+standard-chem	Standard Chem Package	fbs bun creatinine uric lipid alt ast		
+routine	Routine Package	fbs bun creatinine uric lipid alt ast cbc alp ua	cxr ecg	
+basic-health	Basic Health Package	fbs bun creatinine uric lipid alt ast cbc alp ua na-k hba1c calcium tsh	cxr ecg us-wab	
+general-health	General Health Care Program	fbs bun creatinine uric lipid alt ast cbc alp ua na-k-cl hba1c calcium tsh esr tpag bilirubin ggt cea fobt	cxr ecg us-wab	
+prime-m	Prime Health Care Program (Male)	fbs bun creatinine uric lipid alt ast cbc alp ua na-k-cl esr hba1c tpag bilirubin ggt calcium tsh cea fobt psa ft4 magnesium acp	cxr ecg us-wab	us-thyroid liver-fast plac
+prime-f	Prime Health Care Program (Female)	fbs bun creatinine uric lipid alt ast cbc alp ua na-k-cl esr hba1c tpag bilirubin ggt calcium cea fobt ft4 magnesium tsh	cxr ecg us-wab	us-breast us-thyroid pap-lbc mammo-tomo liver-fast plac
+executive-m	Executive Health Care Program (Male)	fbs bun creatinine uric lipid alt ast cbc alp ua na-k-cl esr hba1c tpag bilirubin ggt calcium fobt acp ft4 tsh magnesium amylase lipase ck ldh phosphorus co2 ica vit-d	cxr ecg us-wab	echo treadmill
+executive-f	Executive Health Care Program (Female)	fbs bun creatinine uric lipid alt ast cbc alp ua na-k-cl esr hba1c tpag bilirubin ggt calcium fobt ft4 tsh magnesium amylase lipase ck ldh phosphorus co2 ica vit-d	cxr ecg us-wab	us-breast-cf echo treadmill
+cancer-m	Cancer Screening Program (Male)	cea afp ca199 ca724 free-psa	cxr ecg us-wab	echo treadmill liver-fast plac
+cancer-f	Cancer Screening Program (Female)	cea afp ca199 ca724 ca125 ca153	cxr ecg us-wab	us-breast-cf echo treadmill mammo-tomo pap-lbc hpv he4 liver-fast plac
+# Employment	packages-employment
+pre-employment	Pre-Employment and Basic APE Package	cbc ua fecalysis	cxr	drug-test
+household	Household Package	fecalysis hbsag anti-hav-igm	cxr	drug-test
+# For a condition	packages-special-tests
+cardiac	Cardiac Health Care	fbs bun creatinine lipid ast cbc na-k-cl esr ldh ckmm hscrp magnesium	cxr ecg	echo treadmill plac trop-i-q trop-t-q lpa abpm holter
+prediabetic	Prediabetic Panel	homa hba1c ogtt-75		
+diabetic	Diabetic Health Care	fbs bun creatinine uric lipid alt cbc ua na-k-cl hba1c uacr glycomark		plac insulin fructosamine upcr
+cmp	Comprehensive Metabolic Panel	fbs bun creatinine uric lipid alt ast alp tpag bilirubin calcium na-k-cl co2		
+renal	Renal Health Care	cbc bun egfr tpag calcium ica na-k-cl phosphorus ua microalbumin	us-kub	plac u24-crcl ru-creatinine ru-protein upcr ammonia spep cystatin pth
+liver	Liver Health Check	cbc alt ast alp tpag bilirubin ggt pt	us-hbt	hbv-dna ammonia spep liver-fast fibroscan
+fatty-liver	Fatty Liver Health Check Up	fbs cbc lipid hba1c fib4		fibroscan liver-fast
+thyroid	Thyroid Health Check	ft3 ft4 t3 t4 tsh	us-thyroid	thyroglobulin anti-tg anti-tpo tbg
+anemia	Screening Test for Anemia	cbc retic tibc ferritin pbs		b12 hgb-elec vwf-act
+coagulation	Coagulation Panel	cbc pt ptt pbs		fibrinogen sct vit-k1
+dengue	Dengue Screening Package	cbc dengue-ns1 dengue-igg-igm		
+prenatal	Prenatal Package	cbc ua hbsag rpr anti-hbs hiv blood-type rubella-igg fbs		
+vitamin	Vitamin Panel	b12 vit-ae vit-d		
+hepa-abc	Hepa ABC Screening	hbsag-titer anti-hbs anti-hbc anti-hav-igm anti-hav-igg anti-hcv		hbsag-quant hbv-dna hcv-rna
+std-screen	Screening Test for STD	ua cbc hbsag anti-hcv rpr tppa hiv		pap-lbc hpv ctng-swab ctng
+std-full	Comprehensive Test for STD	ua cbc tppa rpr hbsag-titer anti-hcv hiv-combo		pap-lbc hpv ctng-swab ctng cmv-igg cmv-igm hiv-vl hbv-dna hcv-rna hsv-igg
+apas	Comprehensive APAS Panel	ptt sct drvvt acl-igg acl-igm b2gp-igg b2gp-igm		
+liver-transplant	Liver Transplant Package	cbc pt ptt fbs bun creatinine uric lipid alt ast alp tpag bilirubin ggt na-k-cl phosphorus ica magnesium ua fecalysis hbsag-titer anti-hbs anti-hav-igm anti-hav-igg anti-hcv rpr cmv-igg cmv-igm ebv-igg ebv-igm varicella-igg hsv-igg rubeola-igg mumps-igg rubella-igg		
+cancer-sm	Cancer Screening for Male	cea afp ca199 ca724 free-psa fobt	us-wab	phi pivka
+cancer-sf	Cancer Screening for Female	cea afp ca199 ca724 ca125 ca153 fobt	us-wab us-breast	mammo-tomo pap-lbc hpv he4 pivka
+# Autoimmune	packages-automimmune
+rheumatoid	Rheumatoid Panel	rf anti-ccp esr crp		
+psoriasis	Psoriasis Panel	ana hla-b27 crp esr rf anti-ccp		
+ai-hepatitis	Autoimmune Hepatitis Panel	ana asma ama		
+sjogren	Sjogren's Panel	ana ena rf		
+ai-diabetes	Autoimmune Diabetes Antibodies	anti-gad insulin		
+myasthenia	Myasthenia Gravis Panel	achr musk		
+ai-thyroid	Autoimmune Thyroiditis Panel	anti-tpo trab anti-tg		

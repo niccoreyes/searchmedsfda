@@ -1,0 +1,29 @@
+# Lab tests
+
+Tables behind the lab request. `npm run data` packs them into `assets/data/labs.pack` and `labs.packgz`.
+
+| File | What it holds | Where it comes from |
+| --- | --- | --- |
+| `tests.tsv` | Common tests as doctors write them: id, name, shorthand, other names, LOINC codes, preparation, what affects the result, name on the guideline site, tests it includes | Written for this app |
+| `directory.tsv` | The other tests of the laboratory, in the same columns | Names from the [guideline site](https://labtestpreparation.healthonlineasia.com/online-search), read 2026-12-25 |
+| `packages.tsv` | Packages: id, name, laboratory tests, imaging, optional tests | [Hi-Precision Diagnostics](https://www.hi-precision.com.ph/packages-health-test), read 2026-12-25 |
+| `loinc.tsv` | Commonly requested LOINC tests: code, official name | LOINC 2.83, made by `scripts/extract-loinc.mts` |
+
+## Rules
+
+- The preparation column holds short facts in our own words. The text of the guideline is not copied here, and the app does not link to it: it needs no outside page.
+- The doctor reads the preparation, may change it, and may print it for the patient. Write what to do ("Fast 8–12 hours, water allowed."), never whom to ask. Medicines and food that change the result go in their own column, which is not printed.
+- Empty preparation with a guideline name means that the guideline asks for nothing.
+- Shorthand is what goes on the request, so it must mean one test only and have no comma. Leave it empty when the name is short.
+- "Most requested" is worked out by `scripts/build-lab-data.mts` from the packages and from the order of `loinc.tsv`. On the device, what the doctor asks for often comes first.
+- A test without a LOINC code has none that fits exactly. It is saved with its name only. Never guess a code.
+- Left out of `directory.tsv`: stains and markers that only pathologists request, tests marked unavailable, paternity, animal and water tests, and research kits.
+- The packages can change at any time. The app suggests one and never states a price.
+
+## LOINC
+
+This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
+
+`loinc.tsv` is a part of LOINC version 2.83, codes and names unchanged. The licence is in `LOINC-LICENSE.txt`. To renew it, download the release from loinc.org and run:
+
+    node scripts/extract-loinc.mts Loinc_2.83.zip

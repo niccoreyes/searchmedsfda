@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rx Builder + FDA Drug Search</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Local prescription builder with FDA Philippines drug search. Build prescriptions, search drugs, and print." />
+    <!-- The header's colour in each appearance. -->
+    <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#134e4a" media="(prefers-color-scheme: dark)" />
+
+    <!-- Link previews. No og:url, so each address the app is served from previews as itself. The image
+         address has to be complete, so both use this one. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Rx Builder + FDA Drug Search" />
+    <meta property="og:description" content="Local prescription builder with FDA Philippines drug search. Build prescriptions, search drugs, and print." />
+    <meta property="og:image" content="https://rxbuilder.vercel.app/images/opengraphurl.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rx Builder + FDA Drug Search" />
+    <meta name="twitter:description" content="Local prescription builder with FDA Philippines drug search." />
+    <meta name="twitter:image" content="https://rxbuilder.vercel.app/images/opengraphurl.png" />
+    <meta property="fb:app_id" content="966242223397117" />
+
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192x192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Rx Builder" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script src="/startup.js"></script>
+    <style>
+      :root { color-scheme: light dark; --focus: #0369a1; --field: #0b8278; --field-on: #fff; --glow: #ccfbf1; --edge: #718096; --grip: #cbd5e1; }
+      html, body { height: 100%; margin: 0; }
+      body { overflow: hidden; background: #f8fafc; }
+      #root { display: flex; height: 100%; flex: 1; }
+      @supports (height: 100dvh) { #root { height: 100dvh; } }
+
+      /* One ring for every control. A field shows it around its whole frame. */
+      :focus-visible, [data-focusring]:has(:is(input, textarea):focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+      [data-focusring] :is(input, textarea):focus-visible { outline: none; }
+
+      /* A field lights up instead: a teal edge with a soft glow. */
+      [data-focusring="field"]:has(:is(input, textarea, select):focus-visible) { outline: 3px solid var(--glow); outline-offset: 0; border-color: var(--field) !important; background-color: var(--field-on) !important; }
+      [data-fieldgroup] [data-focusring="field"]:has(:is(input, textarea, select):focus-visible) { outline: 2px solid var(--field); outline-offset: -2px; border-radius: 6px; }
+      [data-fieldgroup] [data-focusring=""]:has(:focus-visible) { outline-offset: -3px; border-radius: 6px; }
+      [data-focusring] select:focus-visible { outline: none; }
+      @media (prefers-contrast: more) { [data-focusring="field"], [data-fieldgroup] { border-color: var(--edge) !important; } [data-fieldgroup] { background-color: var(--edge) !important; } }
+
+      /* Slim controls answer to touches just above and below them, see src/ui/slop.ts. */
+      [data-slop] { position: relative; }
+      [data-slop]::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+      [data-slop="8"]::after { top: -8px; bottom: -8px; }
+
+      .sheet { box-sizing: border-box; width: 100%; max-width: none; max-height: 90%; margin: auto 0 0; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-radius: 20px 20px 0 0; animation: sheet-in .2s ease; }
+      .sheet:focus-visible, .sheet[data-calm] :focus-visible { outline: none; }
+      .sheet .grip { flex-shrink: 0; }
+      .sheet:not(.full) .grip { touch-action: none; }
+      .sheet:not(.full) .grip::before { content: ""; display: block; width: 36px; height: 5px; margin: 8px auto -5px; border-radius: 3px; background: var(--grip); }
+      .sheet[open] { overflow: hidden; display: flex; flex-direction: column; }
+      .sheet::backdrop { background: rgba(15, 23, 42, .45); animation: fade-in .2s ease; }
+      .sheet.full { height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border-radius: 0; }
+      .sheet.question { width: calc(100% - 32px); max-width: 360px; margin: auto; border-radius: 20px; }
+      @media (min-width: 600px) {
+        .sheet:not(.full) .grip::before { display: none; }
+        .sheet:where(:not(.full)) { box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .35); width: 560px; margin: auto; border-radius: 20px; }
+      }
+      /* A phone on its side needs all of its height to draw on. */
+      @media (min-width: 600px) and (min-height: 500px) {
+        .sheet.full { width: calc(100% - 48px); max-width: 960px; height: calc(100% - 48px); max-height: 640px; margin: auto; border-radius: 20px; }
+      }
+      @keyframes fade-in { from { opacity: 0; } }
+      @keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } }
+      @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+      .notice { margin: auto; padding: 24px; max-width: 320px; text-align: center; font: 1rem/1.5 system-ui, sans-serif; color: #1e293b; }
+      .notice button { margin-top: 16px; min-height: 48px; min-width: 120px; border: 0; border-radius: 10px; background: #0b8278; color: #fff; font: 600 1rem system-ui, sans-serif; }
+      @media (prefers-color-scheme: dark) { :root { --focus: #7dd3fc; --field: #5eead4; --field-on: #0f172a; --glow: #134e4a; --edge: #8293ab; --grip: #475569; } body { background: #0f172a; } .notice { color: #f1f5f9; } }
+    </style>
+  </head>
+  <body>
+    <noscript><p class="notice">Rx Builder needs JavaScript. Turn it on in your browser, then reload this page.</p></noscript>
+    <div id="root"></div>
+  </body>
+</html>

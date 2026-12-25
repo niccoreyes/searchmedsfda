@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import { ScrollView } from 'react-native';
+
+import app from '../../../app.json';
+import { useDrugList } from '../../drugs/list';
+import type { DrugListInfo } from '../../drugs/client.types';
+import { checkForUpdate } from '../../lifecycle';
+import { Button } from '../../ui/Button';
+import { Section } from '../../ui/Card';
+import { Heading, Text } from '../../ui/Text';
+import { screenContent } from '../../ui/tokens';
+import { InstallSection } from './InstallSection';
+import { listDate } from './listDate';
+import { TextLink } from './TextLink';
+
+export function AboutScreen() {
+  const { info } = useDrugList();
+  return (
+    <ScrollView contentContainerStyle={screenContent}>
+      <Heading>About Rx Builder</Heading>
+      <Text tone="inkMuted">
+        Search the drugs registered with the Philippine FDA and write prescriptions and lab requests you can print or save as a picture or PDF.
+      </Text>
+      <Section title="How to use">
+        <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge.</Text>
+        <Text>2. In Rx, fill in the patient, the quantity and the directions, and sign.</Text>
+        <Text>3. Or tap the microphone in Rx and say the medicines one after another.</Text>
+        <Text>4. In Labs, type the tests as you write them, one by one or as a list with commas. The patient, your details and the signature are shared with Rx. Open a line to change its name or instructions.</Text>
+        <Text>5. View the page, then print or save it.</Text>
+      </Section>
+      <Section title="Drug list">
+        <Text>{listText(info)}</Text>
+        <Text>
+          The app comes with a copy of the list, so it can be searched without a connection once the app has been opened. When
+          online, it asks a FHIR terminology server whether a newer one exists. The server runs Ontoserver on FHIRLab, from the
+          SSCP project (Strengthening Standards Capability Project) for digital health standards in Southeast Asia and the
+          Pacific.
+        </Text>
+        <TextLink title="FDA Philippines verification portal" url="https://verification.fda.gov.ph/" />
+        <TextLink title="The list on the terminology server" url="https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS" />
+      </Section>
+      <Section title="Lab tests">
+        <Text>
+          The tests and packages follow the names used by Hi-Precision Diagnostics, read on 25 December 2026. The preparation is a
+          summary of the test guidelines of Health Online. All of it is in the app, which opens no page of
+          theirs. Each laboratory can have its own rules, and packages change. This app is not connected with either of them.
+        </Text>
+        <Text>
+          Tests carry a LOINC code, version 2.83, where one fits. This material contains content from LOINC (http://loinc.org).
+          LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee
+          and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark
+          of Regenstrief Institute, Inc.
+        </Text>
+      </Section>
+      <Section title="Limits">
+        <Text>
+          The list can be out of date, incomplete or wrong. Check a medicine’s registration with the FDA when it matters. The app
+          does not check doses, allergies or interactions. The prescriber is responsible for what is printed.
+        </Text>
+      </Section>
+      <Section title="Privacy">
+        <Text>Patients, prescriptions and lab requests stay on this device.</Text>
+        <Text>
+          To spell out shorthand such as “bid”, the words you type in Sig and the medicine’s generic name are looked up on the
+          terminology server. No patient details go with them, so do not type any in Sig.
+        </Text>
+        <Text>
+          Adding by voice uses your browser’s speech service, which gets the sound: Google in Chrome, Apple in Safari, Microsoft in
+          Edge. The names of the medicines you say are checked on the terminology server. Say no patient details.
+        </Text>
+        <Text>Saved patients are encrypted. The form you have not finished yet is not, until you lock the app. Clearing the browser’s data deletes everything.</Text>
+      </Section>
+      <InstallSection />
+      <Section title="This app">
+        <Text>Version {app.expo.version}. Developed by Thomas Reyes.</Text>
+        <TextLink title="Source code" url="https://github.com/niccoreyes/searchmedsfda" />
+        {checkForUpdate && <UpdateCheckRow />}
+      </Section>
+    </ScrollView>
+  );
+}
+
+function listText(info: DrugListInfo | undefined) {
+  if (!info) return 'Loading…';
+  const count = `${info.count.toLocaleString()} ${info.count === 1 ? 'drug' : 'drugs'}`;
+  if (info.source === 'file') return `${count} from your file ${info.name}.`;
+  const date = listDate(info.version);
+  return `${count} from the FDA Philippines drug products database, list ${info.version}${date ? ` of ${date}` : ''}.`;
+}
+
+const ANSWERS = {
+  ready: 'A new version is ready. Use Reload at the top.',
+  current: 'You have the newest version.',
+  failed: 'Could not check. Try again when you are online.',
+};
+
+function UpdateCheckRow() {
+  const [answer, setAnswer] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      <Button
+        title="Check for updates"
+        disabled={busy}
+        onPress={async () => {
+          setBusy(true);
+          setAnswer('Checking…');
+          setAnswer(ANSWERS[await checkForUpdate!()]);
+          setBusy(false);
+        }}
+      />
+      <Text role="status" aria-live="polite" variant="small" tone="inkMuted">
+        {answer}
+      </Text>
+    </>
+  );
+}

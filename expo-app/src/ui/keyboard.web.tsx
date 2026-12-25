@@ -1,0 +1,12 @@
+import type { ReactNode } from 'react';
+
+/** Browsers make room for the keyboard themselves. */
+export const KeyboardSpace = ({ children }: { children: ReactNode }) => children;
+
+export const useKeyboardHeight = () => 0;
+
+/**
+ * For a list: dragging it with a finger puts the keyboard away. `keyboardDismissMode` would do so on every movement
+ * in browsers, also when a new search goes to the top, and the letters typed next would be lost.
+ */
+export const DISMISS_ON_DRAG = { onTouchMove: () => (document.activeElement as HTMLElement | null)?.matches('input, textarea') && (document.activeElement as HTMLElement).blur() };

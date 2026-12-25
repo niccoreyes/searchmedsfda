@@ -1,5 +1,8 @@
 # Rx Builder
 
+> The live site is built from [`expo-app`](expo-app/README.md), which adds lab requests, encrypted saved patients and voice
+> entry. The rest of this page describes the earlier app at the root of this repository, which is kept and still works.
+
 A modern, **mobile-first prescription builder** with integrated Philippine FDA drug search. Built with pure vanilla JavaScript — no frameworks, no build step, no backend required. Designed for healthcare professionals who need fast, offline-capable drug lookup and prescription generation.
 
 <table border="0">

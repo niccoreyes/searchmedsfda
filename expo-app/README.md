@@ -1,0 +1,92 @@
+# Rx Builder, Expo version
+
+Rx Builder on Expo (React Native) for the web, Android and iOS. This is what the live site serves.
+`PARITY.md` compares it with the earlier app at the root of this repository.
+
+Needs Node 24 or newer. Run everything from this folder.
+
+| To | Run |
+| --- | --- |
+| Install | `npm ci` |
+| Build the website into `dist/` | `npm run build:web` |
+| Serve that build at http://localhost:4220 | `npm run serve` |
+| Check types, run unit tests | `npm run typecheck`, `npm test` |
+| Test the build in Chromium and WebKit | `npx playwright install chromium webkit`, then `npm run test:e2e` |
+| Run on Android or iOS | `npm run android`, `npm run ios` |
+
+`dist/` works on any static host at the root of an address. `../vercel.json` builds this
+folder on Vercel and holds the headers it should be sent with. The build reads `../Combined_All_CPR.csv`.
+
+To go back to the earlier app, remove `../vercel.json`: Vercel then serves the root of the repository again.
+
+## Headers, updates and framing
+
+- The Content-Security-Policy allows the app's own files and `https://tx.fhirlab.net` only. `npm run serve`
+  sends the same headers, so the browser tests run under it.
+- `frame-ancestors 'self'`: no other site may show the app in a frame, because a hidden frame could lead
+  someone to press buttons over saved patients. A health record system that launches the app inside its own
+  page needs its address added there.
+- `sw.js` replaces the earlier app's worker at once. A later version of this app waits until the reader
+  presses Reload. Going back to the earlier app needs its `sw.js` at the same address.
+- `public/index.html` gives no `og:url`, so both live addresses preview as themselves. The preview picture
+  is taken from `rxbuilder.vercel.app`, because previews need a complete address.
+
+## Where things are
+
+- `src/App.tsx`, `src/shell` – the header, tabs and which screens show at which width.
+- `src/screens` – one folder per screen, one file per part of it.
+- `src/ui` – colours, sizes and components. `DESIGN.md` says when to use which.
+- `src/prescription.ts`, `src/form.ts`, `src/rxDate.ts` – what a prescription holds, the one being written, and which date it gets.
+- `src/signature` – drawing a signature, or finding it in a photo.
+- `src/legacy` – reads the draft of today's app without changing it, and brings it over once.
+- `src/drugs` – the drug list: packing, search, and the check for a newer list. In browsers it runs in `worker.ts`.
+- `src/fhir` – prescription to FHIR R4 `Patient` and `MedicationRequest`, and back. The prescriber and clinic are contained in the request.
+- `src/store` – the only code that saves patients. For browsers: `keys.web.ts` encrypts, `database.web.ts` stores,
+  `vault.web.ts` locks and unlocks, `keeping.web.ts` looks after the unfinished form.
+- `src/screens/unlock` – asks for the passphrase or passkey. On phones it does nothing.
+- `src/rx-page` – the prescription page. `page.ts` and `layout.ts` decide its look for the preview, print, PDF and
+  picture on every platform. After changing this folder, run `npm run data` so the phone apps get the change.
+- Files ending in `.web.ts` are used in browsers; the file without it is used on phones.
+
+The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`.
+
+When `Combined_All_CPR.csv` changes, the build stops until `src/drugs/shipped.json` has the new
+version and file hash.
+
+## What is encrypted
+
+Android and iOS: saved patients, prescriptions and the unfinished form, with SQLCipher. The key is
+random and kept in the Keystore or Keychain. If the build lacks SQLCipher the app refuses to save.
+
+Browsers: saved patients and prescriptions, always. Writing, printing and exporting need no
+passphrase; the first Save asks for one.
+
+- Each patient and each prescription is encrypted on its own with AES-256-GCM, a new random nonce every
+  time, and tied to its place, so records cannot be swapped unnoticed.
+- The key is random. It is stored only wrapped, under a key made from the passphrase with
+  PBKDF2-HMAC-SHA256 and 600,000 rounds ([OWASP's figure](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html),
+  read 2026-12-25), and again under a passkey if one is set up.
+- Unlocked keys are in memory only and cannot be exported. Each tab, and each reload, asks again.
+- Lock, 15 minutes without use, or locking in another tab forgets them. The unfinished form's patient and
+  medicines then go into the encrypted store, even if the app was already locked, and come back after unlocking.
+
+What is not protected in browsers:
+
+- **The unfinished form while it is being written.** It is in localStorage, readable, so that it survives a
+  crash. If the browser is closed, it stays there until the app is next opened after 15 minutes, or
+  after 12 hours if there is no passphrase. After it is removed, the browser's own files can still
+  contain old versions for a while: Chromium's did after closing and opening again, WebKit's did
+  until the next start. The prescriber's details and signature always stay in localStorage.
+- **What today's app stored**, `rxBuilderSave_v2` and `rxSignatureData`. This app never changes or deletes it.
+- A weak passphrase. Someone with a copy of the browser's files can try as many as they like.
+- An old copy of those files, which still opens with the passphrase of that time. Changing the
+  passphrase does not make a new data key.
+- Script running in this page, or a browser extension that may read it, while unlocked.
+- How many patients and prescriptions there are, their sizes, and which prescriptions belong to the same
+  unnamed patient.
+- Pictures and pages that were saved, shared or printed.
+
+A forgotten passphrase cannot be recovered. Browsers may also delete a site's data when space is short or
+the site is not used for long, so this is not a backup. The app asks the browser to keep it.
+
+The drug list is public and not encrypted anywhere.

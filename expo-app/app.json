@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Rx Builder",
+    "slug": "rx-builder",
+    "scheme": "rxbuilder",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.rxbuilder.trial"
+    },
+    "android": {
+      "package": "app.rxbuilder.trial",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#0f766e",
+        "foregroundImage": "./assets/images/adaptive.png"
+      }
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "name": "Rx Builder"
+    },
+    "plugins": [
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      "expo-secure-store",
+      "expo-asset",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Lets you choose a photo of your signature.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "chunking": {
+        "mode": "granular"
+      }
+    }
+  }
+}

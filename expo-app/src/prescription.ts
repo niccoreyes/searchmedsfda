@@ -1,0 +1,138 @@
+import { today } from './dates';
+
+/** One line of the prescription, in printing order. */
+export interface PrescriptionItem {
+  key: string;
+  /** FDA registration number. Empty for a custom medicine, or once its text no longer matches the list. */
+  reg: string;
+  generic: string;
+  brand: string;
+  strength: string;
+  form: string;
+  quantity: string;
+  sig: string;
+}
+
+export interface LoincCode {
+  code: string;
+  /** The official LOINC name, unchanged. */
+  name: string;
+}
+
+/** One line of the lab request, in printing order. */
+export interface RequestedTest {
+  key: string;
+  /** Which test of `src/labs` it is. Empty for one typed by hand or taken from LOINC itself. */
+  test: string;
+  /** As the doctor writes it, and as it is printed. */
+  name: string;
+  /** What the line asks for. More than one for a line such as "Serum Electrolytes (Na,K)". */
+  codes: LoincCode[];
+  /** What the patient does before it, in a sentence or two. */
+  preparation: string;
+  optional: boolean;
+}
+
+export interface PrescriberFields {
+  doctorName: string;
+  doctorSpecialty: string;
+  clinicName: string;
+  clinicAddress: string;
+  doctorEmail: string;
+  doctorPhone: string;
+  /** PRC licence. */
+  doctorLicence: string;
+  doctorPtr: string;
+  /** Needed only for dangerous drugs. */
+  doctorS2: string;
+}
+
+export interface PrescriptionFields extends PrescriberFields {
+  patientName: string;
+  patientAge: string;
+  patientSex: '' | 'male' | 'female';
+  patientAddress: string;
+  /** Local calendar day, YYYY-MM-DD. */
+  date: string;
+  notes: string;
+  /** Printed under the lab tests, not on the prescription. */
+  testNotes: string;
+}
+
+/** x and y in pad units, then milliseconds since the stroke began, from which the pen width follows. */
+export type InkPoint = [x: number, y: number, ms: number];
+
+export type Signature =
+  | { kind: 'strokes'; width: number; height: number; strokes: InkPoint[][] }
+  /** A PNG as a `data:image/png;base64,` address, from a photo or from the earlier web app. */
+  | { kind: 'picture'; png: string };
+
+/** What is written for one patient on one day: medicines, lab tests or both. Each prints on a page of its own. */
+export interface Prescription extends PrescriptionFields {
+  id: string;
+  patientId: string;
+  items: PrescriptionItem[];
+  tests: RequestedTest[];
+  /** Whether the lab request also prints how the patient prepares. */
+  printPreparation: boolean;
+  signature: Signature | null;
+}
+
+export type PageKind = 'rx' | 'labs';
+/** What goes on paper. It is the prescription unless `kind` says otherwise. */
+export type Sheet = Prescription & { kind?: PageKind };
+
+export const NO_PRESCRIBER: PrescriberFields & { signature: null } = {
+  doctorName: '',
+  doctorSpecialty: '',
+  clinicName: '',
+  clinicAddress: '',
+  doctorEmail: '',
+  doctorPhone: '',
+  doctorLicence: '',
+  doctorPtr: '',
+  doctorS2: '',
+  signature: null,
+};
+
+/** An empty prescription dated today. Pass an earlier one to keep its prescriber and signature. */
+export function blankPrescription(newId: () => string, earlier: PrescriberFields & Pick<Prescription, 'signature'> = NO_PRESCRIBER): Prescription {
+  const prescriber = Object.fromEntries(
+    Object.keys(NO_PRESCRIBER).map((name) => [name, earlier[name as keyof typeof NO_PRESCRIBER]]),
+  ) as unknown as typeof NO_PRESCRIBER;
+  return {
+    ...prescriber,
+    id: newId(),
+    patientId: newId(),
+    patientName: '',
+    patientAge: '',
+    patientSex: '',
+    patientAddress: '',
+    date: today(),
+    notes: '',
+    testNotes: '',
+    items: [],
+    tests: [],
+    printPreparation: false,
+  };
+}
+
+/** Changes one medicine. New wording drops the registration number, which would name another product. */
+export function editItem(item: PrescriptionItem, patch: Partial<Omit<PrescriptionItem, 'key' | 'reg'>>): PrescriptionItem {
+  const next = { ...item, ...patch };
+  const same = (['generic', 'brand', 'strength', 'form'] as const).every((name) => next[name].trim() === item[name].trim());
+  return same ? next : { ...next, reg: '' };
+}
+
+/** Changes one test. New wording may mean another test, so its codes and preparation go. */
+export function editTest(test: RequestedTest, patch: Partial<Pick<RequestedTest, 'name' | 'optional' | 'preparation'>>): RequestedTest {
+  const next = { ...test, ...patch };
+  return next.name.trim() === test.name.trim() ? next : { ...next, test: '', codes: [], preparation: '' };
+}
+
+export const testLine = ({ name, optional }: RequestedTest) => `${name.trim()}${optional ? ' (Optional)' : ''}`;
+
+export function medicineName(item: PrescriptionItem): string {
+  const brand = item.brand && item.brand.toLowerCase() !== 'none' ? `(${item.brand})` : '';
+  return [item.generic, brand, item.strength, item.form].filter(Boolean).join(' ');
+}

@@ -1,0 +1,33 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
+
+/** Android no longer shrinks the window for the keyboard, so the screen gives up that space here. */
+export function KeyboardSpace({ children }: { children: ReactNode }) {
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="padding"
+      // On iOS the form's scroll view makes room by itself.
+      enabled={Platform.OS === 'android'}
+    >
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
+/** Height of the keyboard while it is up, otherwise 0. */
+export function useKeyboardHeight(): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (event) => setHeight(event.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return height;
+}
+
+/** For a list: dragging it puts the keyboard away. */
+export const DISMISS_ON_DRAG = { keyboardDismissMode: 'on-drag' } as const;
