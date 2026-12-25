@@ -142,7 +142,7 @@ export function MedicinesSection() {
       <QuickAdd onCustom={addCustom} button={addButton} />
       {items.length === 0 && (
         <Text variant="small" tone="inkFaint" style={styles.none}>
-          No medicines yet. Add one here or from Search.
+          No medicines yet. Add one here, or choose from the list of medicines.
         </Text>
       )}
       {rows}

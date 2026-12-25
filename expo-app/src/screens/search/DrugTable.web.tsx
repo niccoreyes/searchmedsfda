@@ -8,6 +8,7 @@ import { Icon } from '../../ui/Icon';
 import { radius, space, TOUCH, useColors, type Colors } from '../../ui/tokens';
 import { ClassBadge, ExpiryBadge } from './DrugBadges';
 import { addLabel, drugClass } from './drugText';
+import { takeOff, useAdded } from './useAddDrug';
 import type { DrugTableProps } from './DrugTable.types';
 
 /** What a doctor chooses by stands out; maker, registration and expiry step back. */
@@ -71,6 +72,7 @@ export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: Drug
 const Row = memo(function Row({ drug, query, onAdd }: Pick<DrugTableProps, 'query' | 'onAdd'> & { drug: Drug }) {
   const c = useColors();
   const cell = cellStyle(c);
+  const added = useAdded(drug);
   const mark: CSSProperties = { color: c.info, backgroundColor: c.infoSoft };
   return (
     <tr>
@@ -95,7 +97,7 @@ const Row = memo(function Row({ drug, query, onAdd }: Pick<DrugTableProps, 'quer
         </td>
       ))}
       <td style={cell}>
-        <Button title="Add" label={addLabel(drug)} kind="primary" size="small" onPress={() => onAdd(drug)} />
+        <Button title={added ? 'Added' : 'Add'} label={addLabel(drug, added)} kind={added ? 'added' : 'primary'} size="small" onPress={() => (added ? void takeOff(drug) : onAdd(drug))} />
       </td>
     </tr>
   );

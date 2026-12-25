@@ -1,37 +1,53 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOnline } from '../connection';
 import { checkForNewerList, useDrugList } from '../drugs/list';
+import { docOf, type Navigator } from '../route.types';
 import { Icon } from '../ui/Icon';
 import { Heading, Text } from '../ui/Text';
 import { elevation, radius, space, themed, TOUCH, useColors } from '../ui/tokens';
+import { DocumentSwitch } from './DocumentSwitch';
 
 // The code that draws the QR code is only needed once somebody shares.
 const ShareSheet = lazy(() => import('../screens/about/ShareSheet').then((m) => ({ default: m.ShareSheet })));
 
-export function Header() {
+/** On phones the two sides of a document take the place of the name. */
+export function Header({ route, turn, wide }: Pick<Navigator, 'route' | 'turn'> & { wide: boolean }) {
   const styles = useStyles();
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const doc = wide ? undefined : docOf(route);
+  const { width } = useWindowDimensions();
+  useCheckWhenBack();
   const [sharing, setSharing] = useState(false);
   const [used, setUsed] = useState(false);
   return (
     <View role="banner" style={[styles.header, { paddingTop: insets.top, paddingLeft: insets.left + space.l, paddingRight: insets.right + space.l }]}>
       <View style={styles.row}>
-        <Icon name="logo" size={26} color={c.onHeader} />
-        <Heading level={1} tone="onHeader" maxFontSizeMultiplier={1.3} style={styles.name}>
-          Rx Builder
-        </Heading>
-        <ListStatus />
-        <Pressable role="button" aria-label="Share this app" onPress={() => { setUsed(true); setSharing(true); }} style={styles.target}>
-          <View style={styles.share}>
-            <Icon name="share" size={14} color={c.onHeader} />
-            <Text variant="caption" tone="onHeader">
-              Share
-            </Text>
-          </View>
+        {(!doc || width >= 360) && <Icon name="logo" size={26} color={c.onHeader} />}
+        {doc ? (
+          <DocumentSwitch doc={doc} route={route} turn={turn} />
+        ) : (
+          <>
+            <Heading level={1} tone="onHeader" maxFontSizeMultiplier={1.3} style={styles.name}>
+              Rx Builder
+            </Heading>
+            <ListStatus />
+          </>
+        )}
+        <Pressable role="button" aria-label="Share this app" onPress={() => { setUsed(true); setSharing(true); }} style={[styles.target, doc && styles.brief]}>
+          {doc ? (
+            <Icon name="share" size={20} color={c.onHeader} />
+          ) : (
+            <View style={styles.share}>
+              <Icon name="share" size={14} color={c.onHeader} />
+              <Text variant="caption" tone="onHeader">
+                Share
+              </Text>
+            </View>
+          )}
         </Pressable>
       </View>
       {used && (
@@ -43,13 +59,10 @@ export function Header() {
   );
 }
 
-/** How the drug list stands with the terminology server, in one or two words. */
-function ListStatus() {
-  const styles = useStyles();
-  const { info, refresh, failed } = useDrugList();
+/** Asks for a newer list once the connection is back. */
+function useCheckWhenBack() {
   const online = useOnline();
   const wasOffline = useRef(false);
-
   useEffect(() => {
     if (!online) wasOffline.current = true;
     else if (wasOffline.current) {
@@ -57,7 +70,13 @@ function ListStatus() {
       void checkForNewerList();
     }
   }, [online]);
+}
 
+/** How the drug list stands with the terminology server, in one or two words. */
+function ListStatus() {
+  const styles = useStyles();
+  const { info, refresh, failed } = useDrugList();
+  const online = useOnline();
   const answered = online && (refresh === 'current' || refresh === 'updated');
   const [text, meaning] =
     info?.source === 'file'
@@ -93,6 +112,7 @@ const useStyles = themed((c) => ({
   row: { minHeight: 56, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: space.s },
   name: { flexGrow: 1, flexShrink: 1 },
   target: { minHeight: TOUCH, justifyContent: 'center' },
+  brief: { width: TOUCH, alignItems: 'center', marginRight: -space.m },
   share: {
     minHeight: 28,
     flexDirection: 'row',

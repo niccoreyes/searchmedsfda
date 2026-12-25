@@ -22,7 +22,7 @@ import { TestRow } from './TestRow';
 const MOVED = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 } as const;
 
 /** The tests asked for, one line each, as they are printed. */
-export function TestsSection({ onBrowse }: { onBrowse?: (() => void) | undefined }) {
+export function TestsSection({ alone }: { alone: boolean }) {
   const tests = useForm((rx) => rx.tests);
   const printed = useForm((rx) => rx.printPreparation);
   const { catalogue, failed } = useLabs();
@@ -63,12 +63,12 @@ export function TestsSection({ onBrowse }: { onBrowse?: (() => void) | undefined
         ) : null
       }
     >
-      <AddTest catalogue={catalogue} onBrowse={onBrowse} />
-      {catalogue && onBrowse && <QuickTests catalogue={catalogue} />}
+      <AddTest catalogue={catalogue} />
+      {catalogue && alone && <QuickTests catalogue={catalogue} />}
       {failed && <Banner tone="danger" text="The list of tests could not be loaded. You can still type the tests." />}
       {tests.length === 0 ? (
         <Text variant="small" tone="inkFaint" style={{ textAlign: 'center', paddingVertical: space.m }}>
-          No tests yet. Type one, or a whole list with commas: CBC, FBS, HbA1c
+          {`No tests yet. Type one, or a whole list with commas: CBC, FBS, HbA1c${alone ? '. Or tick them under Tests above.' : ''}`}
         </Text>
       ) : (
         <View role="list" aria-label="Tests on the request">
