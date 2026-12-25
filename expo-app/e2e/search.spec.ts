@@ -369,13 +369,17 @@ test('medicines on the GAMOT list are marked, and can be shown alone', async ({ 
   await expect(page.getByText(/PhilHealth Circular No\. 2026-00\d\d, .*in effect since 1 \w+ 202\d/)).toBeVisible();
 });
 
-test('without the GAMOT list the search works as before', async ({ page, context }) => {
-  await context.route(/yakap.*packgz/, (route) => route.abort());
-  await open(page);
-  await find(page, 'amlodipine');
-  await expect(chip(page, /^Rx only/)).toBeVisible();
-  await expect(chip(page, /^GAMOT/)).toHaveCount(0);
-  await expect(page.getByText('GAMOT')).toHaveCount(0);
+test.describe('without the GAMOT list', () => {
+  // Its own copy of the list would answer in place of the network.
+  test.use({ serviceWorkers: 'block' });
+  test('the search works as before', async ({ page, context }) => {
+    await context.route(/yakap.*packgz/, (route) => route.abort());
+    await open(page);
+    await find(page, 'amlodipine');
+    await expect(chip(page, /^Rx only/)).toBeVisible();
+    await expect(chip(page, /^GAMOT/)).toHaveCount(0);
+    await expect(page.getByText('GAMOT')).toHaveCount(0);
+  });
 });
 
 test('three badges leave room for the name on a narrow screen', async ({ page }) => {

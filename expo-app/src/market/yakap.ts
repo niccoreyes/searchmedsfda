@@ -108,6 +108,7 @@ const FORMS: [string, RegExp][] = [
   ['enteric-coated tablet', /^enteric (?:film )?coated tablets?$/],
   ['modified-release tablet', new RegExp(`^(?:film coated ${RELEASE}|${RELEASE}(?: film coated)?) tablets?$`)],
   ['modified-release capsule', new RegExp(`^${RELEASE}(?: hard gelatin| softgel)? capsules?$`)],
+  ['delayed-release capsule', /^(?:delayed released?|enteric coated|gastro resistant)(?: hard gelatin)? capsules?$|^enteric coated pellets in capsules?$/],
   ['chewable tablet', /^chewable tablets?$/],
   ['dispersible tablet', /^dispersible tablets?$/],
   ['orodispersible tablet', /^(?:orodispersible|orally disintegrating)(?: film coated)? tablets?$/],

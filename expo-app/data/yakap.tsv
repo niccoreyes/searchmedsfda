@@ -27,8 +27,8 @@
 2026-0018	9	1	24		Azithromycin	250 mg (as base/dihydrate) capsule	35.00	capsule	azithromycin[dihydrate] 250 mg
 2026-0018	9	1	25		Azithromycin	250 mg (as base/dihydrate/monohydrate) tablet	100.00	tablet	azithromycin[dihydrate|monohydrate] 250 mg
 2026-0018	9	1	26		Azithromycin	500 mg (as base/dihydrate/monohydrate) tablet	74.25	tablet	azithromycin[dihydrate|monohydrate] 500 mg
-2026-0018	9	1	27		Azithromycin	200 mg/5 mL (as base/dihydrate/monohydrate) powder for suspension in 15 mL	270.00	powder for suspension	azithromycin[dihydrate|monohydrate] 200 mg / 5 ml
-2026-0018	9	1	28		Azithromycin	200 mg/5 mL (as base/dihydrate/monohydrate) powder for suspension in 60 mL	262.50	powder for suspension	azithromycin[dihydrate|monohydrate] 200 mg / 5 ml
+2026-0018	9	1	27		Azithromycin	200 mg/5 mL (as base/dihydrate/monohydrate) powder for suspension in 15 mL	270.00	powder for suspension|suspension	azithromycin[dihydrate|monohydrate] 200 mg / 5 ml
+2026-0018	9	1	28		Azithromycin	200 mg/5 mL (as base/dihydrate/monohydrate) powder for suspension in 60 mL	262.50	powder for suspension|suspension	azithromycin[dihydrate|monohydrate] 200 mg / 5 ml
 2026-0018	9	1	29		Budesonide + Formoterol	80 mcg + 4.5 mcg (as fumarate dihydrate) x 60 doses DPI with appropriate accompanying dispenser	853.25	dry powder inhaler	budesonide 80 mcg + formoterol[fumarate dihydrate] 4.5 mcg
 2026-0018	9	1	30		Budesonide + Formoterol	160 mcg + 4.5 mcg (as fumarate dihydrate) x 60 doses DPI with appropriate accompanying dispenser	1105.00	dry powder inhaler	budesonide 160 mcg + formoterol[fumarate dihydrate] 4.5 mcg
 2026-0018	9	1	31		Budesonide + Formoterol	320 mcg + 9 mcg (as fumarate) x 60 doses DPI with appropriate accompanying dispenser	1533.50	dry powder inhaler	budesonide 320 mcg + formoterol[fumarate] 9 mcg
@@ -40,11 +40,11 @@
 2026-0018	10	2	37		Captopril	50 mg tablet	28.00	tablet	captopril 50 mg
 2026-0018	10	2	38		Cefixime	200 mg capsule	63.00	capsule	cefixime 200 mg
 2026-0018	10	2	39		Cefixime	400 mg capsule	127.25	capsule	cefixime 400 mg
-2026-0018	10	2	40		Cefixime	20 mg/mL granules for suspension (drops) in 10 mL	298.75	granules for oral drops	cefixime 20 mg / 1 ml
-2026-0018	10	2	41		Cefixime	100 mg/5 mL granules for suspension in 60 mL	317.50	granules for suspension	cefixime 100 mg / 5 ml
+2026-0018	10	2	40		Cefixime	20 mg/mL granules for suspension (drops) in 10 mL	298.75	granules for oral drops|powder for oral drops	cefixime 20 mg / 1 ml
+2026-0018	10	2	41		Cefixime	100 mg/5 mL granules for suspension in 60 mL	317.50	granules for suspension|powder for suspension	cefixime 100 mg / 5 ml
 2026-0018	10	2	42		Cefuroxime	500 mg (as axetil) tablet	37.25	tablet	cefuroxime[axetil] 500 mg
-2026-0018	10	2	43		Cefuroxime	125 mg/5 mL (as axetil) granules for suspension in 70 mL	309.00	granules for suspension	cefuroxime[axetil] 125 mg / 5 ml
-2026-0018	10	2	44		Cefuroxime	250 mg/5 mL granules for suspension in (50 mL content) in 120 mL Bottle	320.25	granules for suspension	cefuroxime 250 mg / 5 ml
+2026-0018	10	2	43		Cefuroxime	125 mg/5 mL (as axetil) granules for suspension in 70 mL	309.00	granules for suspension|powder for suspension	cefuroxime[axetil] 125 mg / 5 ml
+2026-0018	10	2	44		Cefuroxime	250 mg/5 mL granules for suspension in (50 mL content) in 120 mL Bottle	320.25	granules for suspension|powder for suspension	cefuroxime 250 mg / 5 ml
 2026-0018	10	2	45		Celecoxib	100 mg capsule	31.00	capsule	celecoxib 100 mg
 2026-0018	10	2	46		Celecoxib	200 mg capsule	21.00	capsule	celecoxib 200 mg
 2026-0018	10	2	47		Celecoxib	400 mg capsule	39.50	capsule	celecoxib 400 mg
@@ -170,8 +170,8 @@
 2026-0018	13	5	167	yes	Metformin	500 mg (as hydrochloride) tablet	4.75	tablet	metformin[hydrochloride] 500 mg
 2026-0018	13	5	168	yes	Metformin	850 mg (as hydrochloride) tablet	5.25	tablet	metformin[hydrochloride] 850 mg
 2026-0018	13	5	169		Methyldopa	250 mg tablet	11.00	tablet	methyldopa 250 mg
-2026-0018	13	5	170	yes	Metoprolol	50 mg (as tartrate) tablet	2.25	tablet	metoprolol[tartrate] 50 mg
-2026-0018	13	5	171	yes	Metoprolol	100 mg (as tartrate) tablet	3.50	tablet	metoprolol[tartrate] 100 mg
+2026-0018	13	5	170	yes	Metoprolol	50 mg (as tartrate) tablet	2.25	tablet	metoprolol[tartrate|base] 50 mg
+2026-0018	13	5	171	yes	Metoprolol	100 mg (as tartrate) tablet	3.50	tablet	metoprolol[tartrate|base] 100 mg
 2026-0018	13	5	172		Metronidazole	250 mg tablet	11.00	tablet	metronidazole 250 mg
 2026-0018	13	5	173		Metronidazole	500 mg tablet	13.25	tablet	metronidazole 500 mg
 2026-0018	13	5	174		Metronidazole	125 mg/5 mL (as base) or 200 mg/mL (as benzoate) suspension in 60 mL	81.50	suspension	metronidazole[base|benzoate] 125 mg / 5 ml or metronidazole[benzoate] 200 mg / 1 ml
@@ -181,10 +181,10 @@
 2026-0018	13	5	178		Montelukast	10 mg (as sodium) tablet	28.75	tablet	montelukast[sodium] 10 mg
 2026-0018	13	5	179		Naproxen	275 mg (as sodium) or 250 mg (base) tablet	7.00	tablet	naproxen[sodium] 275 mg or naproxen[base] 250 mg
 2026-0018	13	5	180		Naproxen	550 mg (as sodium) or 200 mg (base) tablet	12.50	tablet	naproxen[sodium] 550 mg or naproxen[base] 200 mg
-2026-0018	13	5	181	yes	Nitrofurantoin	50 mg (as macrocrystals) capsule	35.75	capsule	nitrofurantoin[macrocrystals] 50 mg
-2026-0018	13	5	182	yes	Nitrofurantoin	100 mg (as macrocrystals) capsule	17.00	capsule	nitrofurantoin[macrocrystals] 100 mg
-2026-0018	13	5	183		Omeprazole	20 mg capsule	19.00	capsule	omeprazole 20 mg
-2026-0018	13	5	184		Omeprazole	40 mg capsule	27.50	capsule	omeprazole 40 mg
+2026-0018	13	5	181	yes	Nitrofurantoin	50 mg (as macrocrystals) capsule	35.75	capsule	nitrofurantoin[macrocrystals|base] 50 mg
+2026-0018	13	5	182	yes	Nitrofurantoin	100 mg (as macrocrystals) capsule	17.00	capsule	nitrofurantoin[macrocrystals|base] 100 mg
+2026-0018	13	5	183		Omeprazole	20 mg capsule	19.00	capsule|delayed-release capsule	omeprazole 20 mg
+2026-0018	13	5	184		Omeprazole	40 mg capsule	27.50	capsule|delayed-release capsule	omeprazole 40 mg
 2026-0018	13	5	185	yes	Oral Rehydration Salts (ORS 75-replacement)	Composition (gram per L of water): Sodium chloride = 2.6 g; Trisodium citrate dihydrate = 2.9 g; Potassium chloride = 1.5 g; Glucose anhydrous = 13.5 g; Total weight = 20.5 g. Composed of (mmol/L): Sodium = 75; Chloride = 65; Potassium = 20; Citrate = 10; Glucose anhydrous = 75; Total osmolarity = 245	12.00		# composition, not a strength
 2026-0018	13	5	186		Oseltamivir	75 mg (as phosphate) capsule	110.00	capsule	oseltamivir[phosphate] 75 mg
 2026-0018	13	5	187	yes	Paracetamol	300 mg tablet	3.00	tablet	paracetamol 300 mg
@@ -210,7 +210,7 @@
 2026-0018	14	6	207	yes	Prednisone	10 mg/5 mL suspension in 60 mL	134.25	suspension	prednisone 10 mg / 5 ml
 2026-0018	14	6	208		Rosuvastatin	10 mg (as calcium) tablet	16.25	tablet	rosuvastatin[calcium] 10 mg
 2026-0018	14	6	209		Rosuvastatin	20 mg (as calcium) tablet	23.25	tablet	rosuvastatin[calcium] 20 mg
-2026-0018	14	6	210	yes	Salbutamol	2 mg/5 mL (as sulfate) syrup in 60 mL	60.00	syrup	salbutamol[sulfate] 2 mg / 5 ml
+2026-0018	14	6	210	yes	Salbutamol	2 mg/5 mL (as sulfate) syrup in 60 mL	60.00	syrup|solution	salbutamol[sulfate] 2 mg / 5 ml
 2026-0018	14	6	211	yes	Salbutamol	1 mg/mL (as sulfate) respiratory solution in 2.5 mL unit dose (for nebulization)	18.00	nebuliser solution	salbutamol[sulfate] 1 mg / 1 ml
 2026-0018	14	6	212	yes	Salbutamol	2 mg/mL (as sulfate) respiratory solution in 2.5 mL unit dose (for nebulization)	32.00	nebuliser solution	salbutamol[sulfate] 2 mg / 1 ml
 2026-0018	14	6	213	yes	Salbutamol	200 mcg/dose (as sulfate) DPI with appropriate accompanying dispenser	7.00	dry powder inhaler	salbutamol 200 mcg
@@ -224,7 +224,7 @@
 2026-0018	14	6	221	yes	Sulfamethoxazole + Trimethoprim (Co-trimoxazole)	400 mg + 80 mg/5 mL suspension in 60 mL	139.00	suspension	sulfamethoxazole 400 mg + trimethoprim 80 mg / 5 ml
 2026-0018	15	7	222		Tamsulosin	200 mcg (as hydrochloride) capsule	47.00	capsule	tamsulosin[hydrochloride] 200 mcg
 2026-0018	15	7	223		Tamsulosin	200 mcg orally disintegrating tablet	10.50	orodispersible tablet	tamsulosin 200 mcg
-2026-0018	15	7	224		Tamsulosin	400 mcg prolonged release film coated tablet	30.50	modified-release tablet	tamsulosin 400 mcg
+2026-0018	15	7	224		Tamsulosin	400 mcg prolonged release film coated tablet	30.50	modified-release tablet|tablet	tamsulosin 400 mcg
 2026-0018	15	7	225		Telmisartan	40 mg tablet	10.00	tablet	telmisartan 40 mg
 2026-0018	15	7	226		Telmisartan	80 mg tablet	13.75	tablet	telmisartan 80 mg
 2026-0018	15	7	227		Telmisartan + Hydrochlorothiazide	40 mg + 12.5 mg tablet	11.75	tablet	telmisartan 40 mg + hydrochlorothiazide 12.5 mg
@@ -288,8 +288,8 @@
 2026-0022	32	2	36		Azithromycin	250 mg (as base/dihydrate) capsule	35.00	capsule	azithromycin[dihydrate] 250 mg
 2026-0022	32	2	37		Azithromycin	250 mg (as base/dihydrate/monohydrate) tablet	100.00	tablet	azithromycin[dihydrate|monohydrate] 250 mg
 2026-0022	32	2	38		Azithromycin	500 mg (as base/dihydrate/monohydrate) tablet	74.25	tablet	azithromycin[dihydrate|monohydrate] 500 mg
-2026-0022	32	2	39		Azithromycin	200 mg/5 mL (as base/dihydrate/monohydrate) powder for suspension in 15 mL	270.00	powder for suspension	azithromycin[dihydrate|monohydrate] 200 mg / 5 ml
-2026-0022	32	2	40		Azithromycin	200 mg/5 mL (as base/dihydrate/monohydrate) powder for suspension in 60 mL	262.50	powder for suspension	azithromycin[dihydrate|monohydrate] 200 mg / 5 ml
+2026-0022	32	2	39		Azithromycin	200 mg/5 mL (as base/dihydrate/monohydrate) powder for suspension in 15 mL	270.00	powder for suspension|suspension	azithromycin[dihydrate|monohydrate] 200 mg / 5 ml
+2026-0022	32	2	40		Azithromycin	200 mg/5 mL (as base/dihydrate/monohydrate) powder for suspension in 60 mL	262.50	powder for suspension|suspension	azithromycin[dihydrate|monohydrate] 200 mg / 5 ml
 2026-0022	32	2	41		Betamethasone	0.05% (as dipropionate) cream in 5 g tube	159.00	cream	betamethasone[dipropionate] 0.05 %
 2026-0022	32	2	42		Betamethasone	0.05% (as dipropionate) ointment in 5 g tube	63.75	ointment	betamethasone[dipropionate] 0.05 %
 2026-0022	32	2	43		Betamethasone	0.05% (as dipropionate) cream in 10 g tube	79.50	cream	betamethasone[dipropionate] 0.05 %
@@ -321,11 +321,11 @@
 2026-0022	33	3	69		Carvedilol	25 mg tablet	13.00	tablet	carvedilol 25 mg
 2026-0022	33	3	70		Cefixime	200 mg capsule	63.00	capsule	cefixime 200 mg
 2026-0022	33	3	71		Cefixime	400 mg capsule	127.25	capsule	cefixime 400 mg
-2026-0022	33	3	72		Cefixime	20 mg/mL granules for suspension (drops) in 10 mL	298.75	granules for oral drops	cefixime 20 mg / 1 ml
-2026-0022	33	3	73		Cefixime	100 mg/5 mL granules for suspension in 60 mL	317.50	granules for suspension	cefixime 100 mg / 5 ml
+2026-0022	33	3	72		Cefixime	20 mg/mL granules for suspension (drops) in 10 mL	298.75	granules for oral drops|powder for oral drops	cefixime 20 mg / 1 ml
+2026-0022	33	3	73		Cefixime	100 mg/5 mL granules for suspension in 60 mL	317.50	granules for suspension|powder for suspension	cefixime 100 mg / 5 ml
 2026-0022	33	3	74		Cefuroxime	500 mg (as axetil) tablet	37.25	tablet	cefuroxime[axetil] 500 mg
-2026-0022	33	3	75		Cefuroxime	125 mg/5 mL (as axetil) granules for suspension in 70 mL	309.00	granules for suspension	cefuroxime[axetil] 125 mg / 5 ml
-2026-0022	33	3	76		Cefuroxime	250 mg/5 mL granules for suspension in (50 mL content) in 120 mL bottle	320.25	granules for suspension	cefuroxime 250 mg / 5 ml
+2026-0022	33	3	75		Cefuroxime	125 mg/5 mL (as axetil) granules for suspension in 70 mL	309.00	granules for suspension|powder for suspension	cefuroxime[axetil] 125 mg / 5 ml
+2026-0022	33	3	76		Cefuroxime	250 mg/5 mL granules for suspension in (50 mL content) in 120 mL bottle	320.25	granules for suspension|powder for suspension	cefuroxime 250 mg / 5 ml
 2026-0022	33	3	77		Celecoxib	100 mg capsule	31.00	capsule	celecoxib 100 mg
 2026-0022	33	3	78		Celecoxib	200 mg capsule	21.00	capsule	celecoxib 200 mg
 2026-0022	33	3	79		Celecoxib	400 mg capsule	39.50	capsule	celecoxib 400 mg
@@ -513,8 +513,8 @@
 2026-0022	38	8	261		Methyldopa	250 mg tablet	11.00	tablet	methyldopa 250 mg
 2026-0022	38	8	262		Metoclopramide	10 mg tablet	4.25	tablet	metoclopramide 10 mg
 2026-0022	38	8	263		Metoclopramide	5 mg/5 mL syrup in 60 mL bottle	36.00	syrup	metoclopramide 5 mg / 5 ml
-2026-0022	38	8	264	yes	Metoprolol	50 mg (as tartrate) tablet	2.25	tablet	metoprolol[tartrate] 50 mg
-2026-0022	38	8	265	yes	Metoprolol	100 mg (as tartrate) tablet	3.50	tablet	metoprolol[tartrate] 100 mg
+2026-0022	38	8	264	yes	Metoprolol	50 mg (as tartrate) tablet	2.25	tablet	metoprolol[tartrate|base] 50 mg
+2026-0022	38	8	265	yes	Metoprolol	100 mg (as tartrate) tablet	3.50	tablet	metoprolol[tartrate|base] 100 mg
 2026-0022	38	8	266		Metronidazole	250 mg tablet	11.00	tablet	metronidazole 250 mg
 2026-0022	38	8	267		Metronidazole	500 mg tablet	13.25	tablet	metronidazole 500 mg
 2026-0022	38	8	268		Metronidazole	125 mg/5 mL (as base) or 200 mg/mL (as benzoate) suspension in 60 mL	81.50	suspension	metronidazole[base|benzoate] 125 mg / 5 ml or metronidazole[benzoate] 200 mg / 1 ml
@@ -530,13 +530,13 @@
 2026-0022	38	8	278		Nicotine	2 mg pastille	11.00	lozenge	nicotine 2 mg
 2026-0022	38	8	279		Nifedipine	10 mg capsule	4.25	capsule	nifedipine 10 mg
 2026-0022	38	8	280		Nifedipine	30 mg modified released tablet	35.50	modified-release tablet	nifedipine 30 mg
-2026-0022	38	8	281	yes	Nitrofurantoin	50 mg (as macrocrystals) capsule	35.75	capsule	nitrofurantoin[macrocrystals] 50 mg
-2026-0022	38	8	282	yes	Nitrofurantoin	100 mg (as macrocrystals) capsule	17.00	capsule	nitrofurantoin[macrocrystals] 100 mg
+2026-0022	38	8	281	yes	Nitrofurantoin	50 mg (as macrocrystals) capsule	35.75	capsule	nitrofurantoin[macrocrystals|base] 50 mg
+2026-0022	38	8	282	yes	Nitrofurantoin	100 mg (as macrocrystals) capsule	17.00	capsule	nitrofurantoin[macrocrystals|base] 100 mg
 2026-0022	38	8	283		Olanzapine	5 mg tablet	35.50	tablet	olanzapine 5 mg
 2026-0022	38	8	284		Olanzapine	10 mg tablet	37.00	tablet	olanzapine 10 mg
 2026-0022	38	8	285		Olanzapine	10 mg orodispersible tablet (ODT)	39.25	orodispersible tablet	olanzapine 10 mg
-2026-0022	38	8	286		Omeprazole	20 mg capsule	19.00	capsule	omeprazole 20 mg
-2026-0022	38	8	287		Omeprazole	40 mg capsule	27.50	capsule	omeprazole 40 mg
+2026-0022	38	8	286		Omeprazole	20 mg capsule	19.00	capsule|delayed-release capsule	omeprazole 20 mg
+2026-0022	38	8	287		Omeprazole	40 mg capsule	27.50	capsule|delayed-release capsule	omeprazole 40 mg
 2026-0022	38	8	288	yes	Oral Rehydration Salts (ORS 75-replacement)	Composition (gram per L of water): Sodium chloride = 2.6 g; Trisodium citrate dihydrate = 2.9 g; Potassium chloride = 1.5 g; Glucose anhydrous = 13.5 g; Total weight = 20.5 g. Composed of (mmol/L): Sodium = 75; Chloride = 65; Potassium = 20; Citrate = 10; Glucose anhydrous = 75; Total osmolarity = 245	12.00		# composition, not a strength
 2026-0022	39	9	289		Oseltamivir	75 mg (as phosphate) capsule	110.00	capsule	oseltamivir[phosphate] 75 mg
 2026-0022	39	9	290	yes	Paracetamol	300 mg tablet	3.00	tablet	paracetamol 300 mg
@@ -557,7 +557,7 @@
 2026-0022	39	9	305	yes	Paracetamol	125 mg suppository	6.75	suppository	paracetamol 125 mg
 2026-0022	39	9	306	yes	Paracetamol	250 mg suppository	29.25	suppository	paracetamol 250 mg
 2026-0022	39	9	307		Pneumococcal Polyvalent Vaccine	25 mcg/0.5 mL solution for injection, 0.5 mL pre-filled syringe or single dose vial			# fee and start not set yet
-2026-0022	39	9	308		Prednisolone	15 mg/5 mL (as sodium phosphate) syrup in 60 mL bottle	127.25	syrup	prednisolone[sodium phosphate] 15 mg / 5 ml
+2026-0022	39	9	308		Prednisolone	15 mg/5 mL (as sodium phosphate) syrup in 60 mL bottle	127.25	syrup	prednisolone[sodium phosphate|base] 15 mg / 5 ml
 2026-0022	39	9	309		Prednisolone	0.5% (as acetate) eye drops suspension in 5 mL bottle	289.25	eye drops suspension	prednisolone[acetate] 0.5 %
 2026-0022	39	9	310		Prednisolone	1% (as acetate) eye drops suspension in 5 mL bottle	167.00	eye drops suspension	prednisolone[acetate] 1 %
 2026-0022	39	9	311	yes	Prednisone	5 mg tablet	1.75	tablet	prednisone 5 mg
@@ -579,7 +579,7 @@
 2026-0022	40	10	327		Sacubitril + Valsartan	24.3 mg + 25.7 mg tablet (50 mg)	55.75	tablet	sacubitril 24.3 mg + valsartan 25.7 mg
 2026-0022	40	10	328		Sacubitril + Valsartan	48.6 mg + 51.4 mg tablet (100 mg)	55.75	tablet	sacubitril 48.6 mg + valsartan 51.4 mg
 2026-0022	40	10	329		Sacubitril + Valsartan	97.2 mg + 102.8 mg tablet (200 mg)	55.75	tablet	sacubitril 97.2 mg + valsartan 102.8 mg
-2026-0022	40	10	330	yes	Salbutamol	2 mg/5 mL (as sulfate) syrup in 60 mL	60.00	syrup	salbutamol[sulfate] 2 mg / 5 ml
+2026-0022	40	10	330	yes	Salbutamol	2 mg/5 mL (as sulfate) syrup in 60 mL	60.00	syrup|solution	salbutamol[sulfate] 2 mg / 5 ml
 2026-0022	40	10	331	yes	Salbutamol	1 mg/mL (as sulfate) respiratory solution in 2.5 mL unit dose (for nebulization)	18.00	nebuliser solution	salbutamol[sulfate] 1 mg / 1 ml
 2026-0022	40	10	332	yes	Salbutamol	2 mg/mL (as sulfate) respiratory solution in 2.5 mL unit dose (for nebulization)	32.00	nebuliser solution	salbutamol[sulfate] 2 mg / 1 ml
 2026-0022	40	10	333	yes	Salbutamol	200 mcg/dose (as sulfate) DPI with appropriate accompanying dispenser	7.00	dry powder inhaler	salbutamol 200 mcg
@@ -597,7 +597,7 @@
 2026-0022	40	10	345	yes	Sulfamethoxazole + Trimethoprim (Co-trimoxazole)	400 mg + 80 mg/5 mL suspension in 60 mL	139.00	suspension	sulfamethoxazole 400 mg + trimethoprim 80 mg / 5 ml
 2026-0022	40	10	346		Tamsulosin	200 mcg (as hydrochloride) capsule	47.00	capsule	tamsulosin[hydrochloride] 200 mcg
 2026-0022	40	10	347		Tamsulosin	200 mcg orally disintegrating tablet	10.50	orodispersible tablet	tamsulosin 200 mcg
-2026-0022	40	10	348		Tamsulosin	400 mcg prolonged release film-coated tablet	30.50	modified-release tablet	tamsulosin 400 mcg
+2026-0022	40	10	348		Tamsulosin	400 mcg prolonged release film-coated tablet	30.50	modified-release tablet|tablet	tamsulosin 400 mcg
 2026-0022	40	10	349		Telmisartan	40 mg tablet	10.00	tablet	telmisartan 40 mg
 2026-0022	40	10	350		Telmisartan	80 mg tablet	13.75	tablet	telmisartan 80 mg
 2026-0022	40	10	351		Telmisartan + Hydrochlorothiazide	40 mg + 12.5 mg tablet	11.75	tablet	telmisartan 40 mg + hydrochlorothiazide 12.5 mg
