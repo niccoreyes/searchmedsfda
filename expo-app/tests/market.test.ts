@@ -29,12 +29,19 @@ test.each([
   ['per 5 ml against per ml', entry('Cetirizine', '5 mg/5 mL', 'Syrup'), entry('Cetirizine', '5 mg/mL', 'Syrup')],
   ['drops against syrup', entry('Paracetamol', '100 mg/mL', 'Syrup (Oral Drops)'), entry('Paracetamol', '100 mg/mL', 'Syrup')],
   ['chewable against swallowed', entry('Montelukast', '5 mg', 'Chewable Tablet'), entry('Montelukast', '5 mg')],
-  ['ampoules of two sizes', entry('Furosemide', '20 mg/2 mL', 'Solution for Injection'), entry('Furosemide', '10 mg/mL', 'Solution for Injection')],
+  ['ampoules of two sizes', entry('Furosemide', '20 mg/2 mL', 'Solution for Injection'), entry('Furosemide', '40 mg/4 mL', 'Solution for Injection')],
   ['coated to pass the stomach', entry('Aspirin', '80 mg', 'Enteric-Coated Tablet'), entry('Aspirin', '80 mg')],
 ])('%s is not the same', (_, first, second) => {
   expect(key(first)).toBeDefined();
   expect(key(second)).toBeDefined();
   expect(key(first)).not.toBe(key(second));
+});
+
+test('an ampoule is the same only with the same content', () => {
+  const inj = (strength: string) => key(entry('Paclitaxel', strength, 'Solution for Injection'));
+  expect(inj('6 mg/mL (260 mg/43.4 mL)')).toBe(inj('260.4 mg/43.4 mL'));
+  expect(inj('6 mg/mL (260 mg/43.4 mL)')).not.toBe(inj('300 mg/50 mL'));
+  expect(inj('6 mg/mL')).toBeUndefined();
 });
 
 test('what cannot be told is left out', () => {
@@ -54,6 +61,7 @@ const list = known([
   entry('Paracetamol', '500 mg', 'Tablet', 'Biogesic'),
   entry('Paracetamol', '250 mg/5 mL', 'Syrup', 'Biogesic'),
   entry('Paracetamol + Ibuprofen', '325 mg/200 mg', 'Capsule', 'Alaxan'),
+  entry('Furosemide', '10 mg/mL (20 mg/2 mL)', 'Solution for Injection', 'Lasix'),
   entry('Ethinylestradiol + Levonorgestrel', '30 mcg/150 mcg', 'Tablet', 'Pillx'),
 ]);
 const listing = (title: string, more = {}) => ({ title, price: 10, url: 'https://shop.example/a', read: '2026-12-01', ...more });
@@ -70,6 +78,9 @@ test('a listing is read with its pack only when the page says it', () => {
   expect(read('CARDEA FILM COATED TAB 5MG/50MG')).toMatchObject({ key: 'amlodipine+losartan|5mg+50mg|tablet||', brand: 'cardea' });
   expect(read('Biogesic 250mg/5ml 60ml Syrup')).toMatchObject({ key: 'paracetamol|50mg/ml|oral liquid||', pack: 1, size: 60 });
   expect(read('Biogesic Paracetamol Syrup 250mg – 5ml/120ml')).toMatchObject({ size: 120 });
+  expect(read('Furosemide 10mg/ml Solution for Injection 2ml')).toMatchObject({ key: 'furosemide|10mg/ml|injection||2' });
+  // Another size is another medicine, which the FDA list here does not have.
+  expect(read('Furosemide 10mg/ml Solution for Injection 4ml')?.key).toBe('furosemide|10mg/ml|injection||4');
   // A box of pills that the shop calls one piece.
   expect(read('Pillx Tablet 150mcg/30mcg 1pc')).toMatchObject({ pack: undefined });
 });
@@ -84,6 +95,7 @@ test.each([
   'Biogesic 500mg Tablet Buy 9+1',
   'Amlodipine 5mg',
   'Paracetamol Syrup 250mg 60ml',
+  'Furosemide 10mg/ml Solution for Injection',
 ])('%s is not read', (title) => {
   expect(read(title)).toBeUndefined();
 });

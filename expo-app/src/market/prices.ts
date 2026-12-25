@@ -33,12 +33,10 @@ export interface Prices {
 /** Forms sold by what the container holds. */
 export const BY_SIZE = /liquid|drops|cream|ointment|\bgel\b|lotion|shampoo|solution|nasal/;
 
-function unitOf({ form, parts, volume }: Identity): string | undefined {
+function unitOf({ form }: Identity): string | undefined {
   if (BY_SIZE.test(form)) return /cream|ointment|gel|lotion/.test(form) ? 'g' : 'mL';
   // Inhalers differ in how many doses they hold.
   if (form.startsWith('inhaler')) return undefined;
-  // "50 mg/ml" alone leaves open how much one vial or pen holds.
-  if ((form === 'injection' || form === 'nebule') && volume === undefined && parts.some((part) => part.amount.endsWith('/ml'))) return undefined;
   return form.replace(/^.*\b(tablet|capsule)$/, '$1').replace('injection', 'vial or ampoule').replace('softgel', 'capsule');
 }
 

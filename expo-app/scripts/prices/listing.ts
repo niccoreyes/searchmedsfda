@@ -118,15 +118,21 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   const headStrength = AMOUNT.exec(unsized(strippedHead))?.[0];
 
   const release = `${title} ${head.split(/\d/)[0]}`;
+  // Millilitres beside the strength of an ampoule or nebule are what it holds.
+  const held =
+    form === 'injection' || form === 'nebule'
+      ? [...`${stripped} ${headNames.length ? strippedHead : ''}`.replace(strength, ' ').matchAll(/(?<!(\/|\bper)\s*)(?<![\d./])(\d+(?:\.\d+)?)\s*ml(?![a-z])/g)].map((match) => Number(match[2]))
+      : [];
   const registered = list.brands.get(brand)?.filter((entry) => entry.form === form);
   let medicine: Identity | undefined;
   if (registered?.length) {
     const fits = registered.filter((entry) => {
       if (said.length && !sameNames(said, entry)) return false;
       if (entry.release !== releaseOf(release, entry.parts.map((part) => part.name))) return false;
-      const read = identity(entry.parts.map((part) => part.name), strength, form, release);
+      const read = identity(entry.parts.map((part) => part.name), strength, form, release, held);
       // The order of two ingredients may differ from ours, and "per 5 ml" is often left unsaid.
       if (read && numbers(read) === numbers(entry) && keyOf({ ...read, parts: entry.parts, volume: entry.volume }) === keyOf(entry)) return true;
+      if (form === 'injection' || form === 'nebule') return false;
       const written = [...strength.matchAll(/(\d+(?:\.\d+)?)\s*(mg|mcg|iu)/g)].map((match) => Number(match[1]) * (match[2] === 'mcg' ? 0.001 : 1)).sort((a, b) => a - b);
       if (written.length !== entry.parts.length) return false;
       if (entry.parts.every((part) => !part.amount.includes('/'))) return written.join() === numbers(entry);
@@ -139,12 +145,12 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   }
   if (!medicine) {
     if (!said.length || (registered?.length ?? 0) > 0) return undefined;
-    medicine = identity(said, strength, form, release);
+    medicine = identity(said, strength, form, release, held);
     if (!medicine) return undefined;
   }
   // The title and the description must not say different strengths.
   if (headStrength && headStrength !== strength && headNames.length) {
-    const other = identity(medicine.parts.map((part) => part.name), headStrength, form, release);
+    const other = identity(medicine.parts.map((part) => part.name), headStrength, form, release, held);
     if (other && numbers(other) !== numbers(medicine)) return undefined;
   }
 

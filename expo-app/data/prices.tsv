@@ -341,8 +341,7 @@ medexpress	bromhexine+guaifenesin	0.8mg/ml+20mg/ml	oral liquid			bactidol heavy 
 medexpress	bromocriptine	2.5mg	tablet			parlodel	PARLODEL TAB 2.5MG	1		97.65		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=5721
 medexpress	brompheniramine+phenylpropanolamine	0.8mg/ml+2.5mg/ml	oral liquid			nasatapp	NASATAPP SYR 4MG/12.5MG/5ML 60ML	1	60	136.4		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=8068
 medexpress	brompheniramine+phenylpropanolamine	2mg/ml+6.25mg/ml	oral drops			nasatapp	NASATAPP ORAL DRPS 2MG/6.25MG/ML 15ML	1	15	134.2		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=8069
-medexpress	budesonide	0.25mg/ml	nebule			breecort	BREECORT NEB 250MCG/ML (500MCG/2ML) 2ML			113.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=52129
-medexpress	budesonide	0.25mg/ml	nebule			broncort	BRONCORT SUSP FOR NEB 250MCG/ML (500MCG/2ML)			81		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=56653
+medexpress	budesonide	0.25mg/ml	nebule		2	breecort	BREECORT NEB 250MCG/ML (500MCG/2ML) 2ML			113.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=52129
 medexpress	budesonide+formoterol	0.16mg/dose+0.0045mg/dose	inhaler powder			symbicort turbuhaler	SYMBICORT TURBUHALER 160MCG/4.5MCG/D 60D	1		1627.91		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=12426
 medexpress	butamirate	1.5mg/ml	oral liquid			sinecod forte	SINECOD FORTE SYR 7.5MG/5ML 120ML	1	120	292.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=12150
 medexpress	butamirate	50mg	tablet	mr		atussin	ATUSSIN FILM-COATED SR TAB 50MG			18.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=57309
@@ -418,7 +417,6 @@ medexpress	cefuroxime	50mg/ml	oral liquid			cimex	CIMEX SUSP 250MG/5ML 50ML ORNG
 medexpress	cefuroxime	50mg/ml	oral liquid			kefsyn	KEFSYN SUSP 250MG/5ML 50ML	1	50	519.67		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=45970
 medexpress	cefuroxime	50mg/ml	oral liquid			zinnat	ZINNAT SUSP 250MG/5ML 50ML	1	50	692.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=7149
 medexpress	cefuroxime	50mg/ml	oral liquid			zuri	ZURI-250 POW FOR ORAL SUSP 250MG/5ML 60ML	1	60	435.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=55665
-medexpress	cefuroxime	750mg	injection			ginox	GINOX POW FOR INJ (IM/IV) 750MG 10ML			457.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=54949
 medexpress	celecoxib	100mg	capsule			celebrex	CELEBREX 100 CAP 100MG	1		61		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=3381
 medexpress	celecoxib	200mg	capsule				CELECOXIB CAP 200MG RITEMED	1		24.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=49970
 medexpress	celecoxib	200mg	capsule			aubrex	AUBREX CAP 200MG	1		26		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=28163
@@ -569,7 +567,6 @@ medexpress	diosmin+hesperidin	900mg+100mg	tablet			venoright forte	VENORIGHT FOR
 medexpress	diphenhydramine	25mg	capsule			benadryl ah	BENADRYL AH CAP 25MG	1		25.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=3045
 medexpress	diphenhydramine	50mg	capsule			benadryl ah	BENADRYL AH CAP 50MG	1		41.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=3046
 medexpress	diphenhydramine	50mg	capsule			soniphen	SONIPHEN CAP 50MG	1		21		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=43022
-medexpress	diphenhydramine	50mg/ml	injection			soniphen	SONIPHEN INJ 50MG/ML	1		193		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=46139
 medexpress	diphenhydramine+phenylpropanolamine	2.5mg/ml+2.5mg/ml	oral liquid			tuseran night	TUSERAN NIGHT SYR 12.5MG/12.5MG/5ML 60ML	1	60	135.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=49129
 medexpress	diphenydramine	2.5mg/ml	oral liquid			benadryl	BENADRYL SYR 12.5MG/5ML 60ML	1	60	195.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=3053
 medexpress	diquafosol sodium	30mg/ml	eye drops			diquas	DIQUAS OPHTH SOLN 3% 5ML	1	5	385.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=50334
@@ -679,7 +676,6 @@ medexpress	fenofibrate+rosuvastatin	160mg+20mg	tablet			rosufen	ROSUFEN TAB 160M
 medexpress	ferrous sulfate	325mg	tablet				FERROUS SULFATE TAB 325MG RITEMED	1		2.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=43218
 medexpress	fexofenadine	120mg	tablet			telfast	TELFAST TAB 120MG	1		80.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=8049
 medexpress	fexuprazan	40mg	tablet			fexuclue	FEXUCLUE FC TAB 40MG			138.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=54641
-medexpress	filgrastim	0.3mg/ml	injection			scilocyte	SCILOCYTE VIAL 300MCG/ML	1		5857.6		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=42416
 medexpress	finasteride	1mg	tablet			stercia	STERCIA FC TAB 1MG			65		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=55153
 medexpress	finasteride	5mg	tablet			atepros	ATEPROS TAB 5MG	1		71.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=24341
 medexpress	finasteride	5mg	tablet			finarid	FINARID TAB 5MG	1		29		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=46003
@@ -771,8 +767,6 @@ medexpress	hyoscine n-butylbromide+paracetamol	10mg+500mg	tablet			buscopan plus
 medexpress	hyoscine-n-butylbromide	10mg	tablet			hyos	HYOS TAB 10MG	1		32.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=42842
 medexpress	hyoscine-n-butylbromide+paracetamol	10mg+500mg	tablet			buscopan venus	BUSCOPAN VENUS TAB 10MG/500MG	1		41.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=43035
 medexpress	ibandronic acid	150mg	tablet			ibandren	IBANDREN FC TAB 150MG			1243.2		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=55603
-medexpress	ibuprofen	100mg/ml	injection			intrafen	INTRAFEN SOL FOR IV 100MG/ML (400MG/4ML)			578.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=57067
-medexpress	ibuprofen	100mg/ml	injection			intrafen	INTRAFEN SOL FOR IV 100MG/ML (800MG/8ML)			937.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=57068
 medexpress	ibuprofen	200mg	softgel			advil	ADVIL SOFTGEL CAP 200MG	1		9.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=41948
 medexpress	ibuprofen	200mg	tablet			midol	MIDOL TAB 200MG	1		16.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=4598
 medexpress	ibuprofen	20mg/ml	oral liquid			dolan fp	DOLAN FP SUSP 100MG/5ML 60ML	1	60	104		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=22106
@@ -780,6 +774,7 @@ medexpress	ibuprofen	40mg/ml	oral liquid			dolan fp forte	DOLAN FP FORTE SUSP 20
 medexpress	inclisiran	189.333mg/ml	injection		1.5	sybrava	SYBRAVA SOLN FOR INJ 284MG/1.5ML			152990.88		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=54920
 medexpress	inosine acedoben dimepranol	50mg/ml	oral liquid			isoprinosine	ISOPRINOSINE SYR 250MG/5ML 60ML	1	60	337.48		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=4680
 medexpress	ipratropium bromide+salbutamol	0.02mg+0.1mg	inhaler aerosol			pulmodual mdi	PULMODUAL MDI 20MCG/100MCG PER ACTUATION	1		1139.76		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=53064
+medexpress	ipratropium+salbutamol	0.2mg/ml+1mg/ml	nebule		2.5	pulmodual	PULMODUAL NEB 500MCG/2.5MG/2.5ML			36.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=53921
 medexpress	irbesartan	150mg	tablet			aprovel	APROVEL TAB 150MG	1		31.24		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=2874
 medexpress	irbesartan	150mg	tablet			avaprel	AVAPREL TAB 150MG			18.06		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=53941
 medexpress	irbesartan	150mg	tablet			ibetan	IBETAN TAB 150MG			21.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=53771
@@ -1057,7 +1052,6 @@ medexpress	omeprazole	20mg	capsule			omepron	OMEPRON CAP 20MG	1		50.75		2026-12-
 medexpress	omeprazole	40mg	capsule				OMEPRAZOLE CAP 40MG - GENERIC	1		9.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=52436
 medexpress	omeprazole	40mg	capsule			omepron	OMEPRON CAP 40MG	1		76.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=43034
 medexpress	omeprazole	40mg	capsule			risek	RISEK 40 CAP 40MG	1		65.5		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=24910
-medexpress	omeprazole	40mg	injection			omepron	OMEPRON VIAL 40MG 10ML	1		837.75		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=17988
 medexpress	ondansetron	8mg	tablet			onzet	ONZET FILM-COATED TAB 8MG	1		341.66		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=47596
 medexpress	ondansetron	8mg	tablet			vomiz	VOMIZ 8 FC TAB 8MG			119.84		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=54460
 medexpress	orlistat	120mg	capsule			lesofat	LESOFAT CAP 120MG	1		35.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=24810
@@ -1068,7 +1062,6 @@ medexpress	orphenadrine+paracetamol	50mg+650mg	tablet			norgesic forte	NORGESIC 
 medexpress	oseltamivir	75mg	capsule			tamiflu	TAMIFLU CAP 75MG	1		116		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=17636
 medexpress	osimertinib	80mg	tablet			tagrisso	TAGRISSO TAB 80MG	1		11350		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=49109
 medexpress	otilonium bromide	40mg	tablet			spasmomen	SPASMOMEN TAB 40MG	1		26.25		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=45195
-medexpress	oxaliplatin	100mg	injection			oxalee	OXALEE VIAL 100MG 20ML	1		20912.08		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=46848
 medexpress	palbociclib	125mg	tablet			ibrance	IBRANCE FILM-COATED TAB 125MG 7S	7		47062		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=57517
 medexpress	pantoprazole	20mg	tablet			pantoloc	PANTOLOC TAB 20MG	1		81		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=10338
 medexpress	pantoprazole	40mg	tablet			pantoloc	PANTOLOC TAB 40MG	1		119		2026-12-25	https://medexpress.com.ph/order/GoToProductDetails?medicineID=8016
@@ -1447,7 +1440,6 @@ southstar	aceclofenac+paracetamol	100mg+500mg	tablet			zerodol p	Rx: Zerodol P 1
 southstar	acetazolamide	250mg	tablet			cetamid	Rx: Cetamid 250mg Tablet	1		18.5		2026-12-25	https://southstardrug.com.ph/products/rx-cetamid-250-mg-tablet-600-in-house-trade-account
 southstar	acetazolamide	250mg	tablet			zolmide	Rx: Zolmide 250mg Tablet	1		18.5		2026-12-25	https://southstardrug.com.ph/products/rx-zolmide-250-mg-tablet-600-in-house-trade-account
 southstar	acetylcysteine	100mg	sachet			fluimucil	Fluimucil 100mg Granules for Solution			16.75		2026-12-25	https://southstardrug.com.ph/products/fluimucil-100-mg-granules-for-solution-600-in-house-trade-account
-southstar	acetylcysteine	100mg/ml	nebule			fluimucil	Rx: Fluimucil 100mg /ml Solution for Inhalation	1		173		2026-12-25	https://southstardrug.com.ph/products/rx-fluimucil-100-mg-ml-solution-for-inhalation-600-in-house-trade-account
 southstar	acetylcysteine	200mg	sachet			fluimucil	Rx: Fluimucil 200mg Granules	1		19.5		2026-12-25	https://southstardrug.com.ph/products/rx-fluimucil-200mg-granules-600-in-house-trade-account
 southstar	acetylcysteine	200mg	sachet			nophle	Rx: Nophlegm 200mg Oral Solution Sachet Powder	1		18		2026-12-25	https://southstardrug.com.ph/products/rx-nophlegm-200-mg-oral-solution-sachet-powder-600-in-house-trade-account
 southstar	acetylcysteine	20mg/ml	oral liquid			fluimucil	Rx: Fluimucil 100mg / 5ml 100ml Syrup	1	100	350.75		2026-12-25	https://southstardrug.com.ph/products/rx-fluimucil-100-mg-5-ml-100-ml-syrup-600-in-house-trade-account
@@ -1800,7 +1792,6 @@ southstar	brimonidine	1.5mg/ml	eye drops			alphagan	Rx: Alphagan 1.5mg /ml (0.15
 southstar	brimonidine+timolol	2mg/ml+5mg/ml	eye drops			combigan	Rx: Combigan 2mg / 5mg /ml 5ml Eye Solution	1	5	1680		2026-12-25	https://southstardrug.com.ph/products/rx-combigan-2-mg-5-mg-ml-5-ml-eye-solution-600-in-house-trade-account
 southstar	bromhexine+guaifenesin	0.8mg/ml+20mg/ml	oral liquid			bactidol heavy phle relief	Bactidol Heavy Phlegm Relief 100mg/4mg/5ml Syrup 100ml			190.5		2026-12-25	https://southstardrug.com.ph/products/bactidol-heavy-phlegm-relief-100mg-4mg-5ml-syrup-100ml
 southstar	bromocriptine	2.5mg	tablet			parlodel	Rx: Parlodel 2.5mg Tablet	1		97.65		2026-12-25	https://southstardrug.com.ph/products/rx-parlodel-2-5-mg-tablet-600-in-house-trade-account
-southstar	budesonide	0.25mg/ml	nebule			buderite	Rx: Buderite 250mcg/ml Suspension for Nebulization	1		79		2026-12-25	https://southstardrug.com.ph/products/buderite-250mcg-ml-suspension-for-nebulization
 southstar	budesonide	0.2mg	inhaler powder			budecort turbo	Rx: Budecort Turbo 200mcg 100 Doses Powder for Inhalation	1		1589.75		2026-12-25	https://southstardrug.com.ph/products/rx-budecort-turbo-200-mcg-100-doses-powder-for-inhalation-600-in-house-trade-account
 southstar	budesonide+formoterol	0.2mg+0.006mg	inhaler powder			neumoterol	Rx: Neumoterol 200mcg/6mcg Dry Powder for Inhalation			995		2026-12-25	https://southstardrug.com.ph/products/rx-neumoterol-200mcg-6mcg-dry-powder-for-inhalation
 southstar	budesonide+formoterol	0.2mg/dose+0.006mg/dose	inhaler aerosol			fortra	Rx: Fortra 200mcg/6mcg Metered Dose Pressurized Inhalation Suspension 120Actuations			690.25		2026-12-25	https://southstardrug.com.ph/products/rx-fortra-200mcg-6mcg-metered-dose-pressurized-inhalation-suspension-120actuations
@@ -1984,7 +1975,6 @@ southstar	ciprofloxacin	500mg	tablet			rose pharmacy	Rx: Rose Pharmacy Ciproflox
 southstar	ciprofloxacin	500mg	tablet			southstar dru	Rx: Southstar Drug Ciprofloxacin 500mg Tablet			19.5		2026-12-25	https://southstardrug.com.ph/products/ssd-ciprofloxacin-tab-500-mg-100
 southstar	citicoline	1000mg	tablet			cholinerv	Rx: Cholinerv 1g Tablet	1		95		2026-12-25	https://southstardrug.com.ph/products/rx-cholinerv-1-g-tablet-600-in-house-trade-account
 southstar	citicoline	1000mg	tablet			zynapse	Rx: Zynapse 1 g Tablet	1		106		2026-12-25	https://southstardrug.com.ph/products/rx-zynapse-1-g-tablet-600-in-house-trade-account
-southstar	citicoline	250mg/ml	injection			cholinerv	Rx: Cholinerv 250mg /ml Ampules			263.5		2026-12-25	https://southstardrug.com.ph/products/rx-cholinerv-250-mg-ml-ampules-600-in-house-trade-account
 southstar	citicoline	500mg	capsule			zynapse	Rx: Zynapse 500mg Capsule	1		75.5		2026-12-25	https://southstardrug.com.ph/products/rx-zynapse-500-mg-capsule-600-in-house-trade-account
 southstar	citicoline	500mg	tablet			calyxin	Rx: Calyxin Film-coated Tablet 500mg	1		62.25		2026-12-25	https://southstardrug.com.ph/products/rx-calyxin-film-coated-tablet-500mg
 southstar	citicoline	500mg	tablet			cholinerv	Rx: Cholinerv 500mg Tablet	1		68.5		2026-12-25	https://southstardrug.com.ph/products/rx-cholinerv-500-mg-tablet-600-in-house-trade-account
@@ -2036,7 +2026,6 @@ southstar	clonidine	0.075mg	tablet			ritemed	Rx: RiteMed Clonidine 75mcg Tablet	
 southstar	clonidine	0.15mg	tablet			catapres	Rx: Catapres 150mcg Tablet	1		58.25		2026-12-25	https://southstardrug.com.ph/products/rx-catapres-150-mcg-tablet-600-in-house-trade-account
 southstar	clonidine	0.15mg	tablet			clonipress	Rx: Clonipress 150mcg Tablet	1		46		2026-12-25	https://southstardrug.com.ph/products/rx-clonipress-150-mcg-tablet-600-in-house-trade-account
 southstar	clonidine	0.15mg	tablet			ritemed	Rx: RiteMed Clonidine 150mcg Tablet	1		26		2026-12-25	https://southstardrug.com.ph/products/rx-ritemed-clonidine-150-mcg-tablet-600-in-house-trade-account
-southstar	clonidine	0.15mg/ml	injection			catapres	Rx: Catapres 150mcg Ampoule	1		217.25		2026-12-25	https://southstardrug.com.ph/products/rx-catapres-150-mcg-ampoule-600-in-house-trade-account
 southstar	clopidogrel	75mg	tablet			ategra	Rx: Ategra 75mg Film-Coated Tablet	1		22		2026-12-25	https://southstardrug.com.ph/products/ategra-75mg-film-coated-tablet
 southstar	clopidogrel	75mg	tablet			clovixa	Rx: Clovixa 75mg Tablet	1		25		2026-12-25	https://southstardrug.com.ph/products/rx-clovixa-75mg-tablet
 southstar	clopidogrel	75mg	tablet			copide	Rx: Copide 75mg Film-Coated Tablet	1		9		2026-12-25	https://southstardrug.com.ph/products/rx-copide-75mg-film-coated-tablet
@@ -2108,8 +2097,6 @@ southstar	dapagliflozin+saxagliptin	10mg+5mg	tablet			qtern	Rx: Qtern 5mg / 10mg
 southstar	dapagliflozin+sitagliptin	10mg+100mg	tablet			sidapvia	Rx: Sidapvia 10mg/100mg 1pc. Film-coated Tablet	1		81.25		2026-12-25	https://southstardrug.com.ph/products/rx-sidapvia-10mg-100mg-film-coated-tablet
 southstar	deferasirox	180mg	tablet			jadenu	Rx: Jadenu 180mg Tablet	1		708.5		2026-12-25	https://southstardrug.com.ph/products/rx-jadenu-180mg-tablet
 southstar	deferiprone	500mg	tablet			ferriprox	Rx: Ferriprox 500mg Tablet	1		195		2026-12-25	https://southstardrug.com.ph/products/rx-ferriprox-500-mg-tablet-600-in-house-trade-account
-southstar	denosumab	60mg/ml	injection			prolia	Rx: Prolia 60mg/ml Solution for Injection			12105		2026-12-25	https://southstardrug.com.ph/products/rx-prolia-60-mg-ml-solution-for-injection
-southstar	denosumab	70mg/ml	injection			xgeva	Rx: Xgeva 70mg /ml Solution for Injection	1		25300		2026-12-25	https://southstardrug.com.ph/products/rx-xgeva-70-mg-ml-inj-solution-for-injection
 southstar	desmopressin	0.1mg	tablet			minirin	Rx: Minirin 100mcg Tablet	1		70.75		2026-12-25	https://southstardrug.com.ph/products/rx-minirin-100-mcg-tablet-600-in-house-trade-account
 southstar	desogestrel	0.075mg	tablet			cerazette	Rx: Cerazette 75mcg Tablet	28		642		2026-12-25	https://southstardrug.com.ph/products/rx-cerazette-75-mcg-tablet-600-in-house-trade-account
 southstar	desogestrel+ethinylestradiol	0.15mg+0.02mg	tablet			mercilon	Rx: Mercilon 150mcg/20mcg Tablet			533.75		2026-12-25	https://southstardrug.com.ph/products/mercilon-150mcg-20mcg-tablet
@@ -2144,7 +2131,6 @@ southstar	diflucortolone valerate+isoconazole nitrate	1mg+10mg	cream			travocort
 southstar	digoxin	0.05mg/ml	oral liquid			lanoxin paediatric	Rx: Lanoxin Paediatric 50mcg /ml Elixir Syrup	1		969.5		2026-12-25	https://southstardrug.com.ph/products/rx-lanoxin-paediatric-50-mcg-ml-elixir-syrup-600-in-house-trade-account
 southstar	digoxin	0.25mg	tablet			inoxin	Rx: Inoxin 250mcg	1		4.25		2026-12-25	https://southstardrug.com.ph/products/rx-inoxin-250-mcg-tablet-600-in-house-trade-account
 southstar	digoxin	0.25mg	tablet			lanoxin	Rx: Lanoxin 0.25mg Tablet	1		7.25		2026-12-25	https://southstardrug.com.ph/products/rx-lanoxin-0-25-mg-tablet-600-in-house-trade-account
-southstar	digoxin	0.25mg/ml	injection			lanoxin	Rx: Lanoxin 250mcg /ml Ampoules	1		230.5		2026-12-25	https://southstardrug.com.ph/products/rx-lanoxin-250-mcg-ml-ampoules-600-in-house-trade-account
 southstar	diosmin+hesperidin	450mg+50mg	tablet			dioxel	Dioxel 450mg / 50mg Tablet 10pcs			512.5		2026-12-25	https://southstardrug.com.ph/products/rx-dioxel-450-mg-50-mg-tablet-600-in-house-trade-account
 southstar	diosmin+hesperidin	450mg+50mg	tablet			varicure	Varicure Film-Coated Tablet 450mg/50mg 1pc	1		32.5		2026-12-25	https://southstardrug.com.ph/products/rx-varicure-film-coated-tablet-450mg-50mg-1pc
 southstar	diosmin+hesperidin	450mg+50mg	tablet			venoright	Rx: Venoright 450mg / 50mg Tablet	1		39		2026-12-25	https://southstardrug.com.ph/products/rx-venoright-450-mg-50-mg-tablet-600-in-house-trade-account
@@ -2156,7 +2142,6 @@ southstar	diphenhydramine	25mg	capsule			benadryl ah	Benadryl AH 25 mg Capsule -
 southstar	diphenhydramine	25mg	capsule			benadryl ah	Benadryl AH 25mg Capsule -10s	10		267.5		2026-12-25	https://southstardrug.com.ph/products/benadryl-ah-25-mg-capsule-10s-600-in-house-trade-account
 southstar	diphenhydramine	50mg	capsule			benadryl ah	Rx: Benadryl AH 50mg Capsule			43.75		2026-12-25	https://southstardrug.com.ph/products/rx-benadryl-ah-50-mg-capsule-600-in-house-trade-account
 southstar	diphenhydramine	50mg	capsule			soniphen	Rx: Soniphen 50mg Capsule	1		21.25		2026-12-25	https://southstardrug.com.ph/products/rx-soniphen-50-mg-capsule-600-in-house-trade-account
-southstar	diphenhydramine	50mg/ml	injection			soniphen	Rx: Soniphen 50mg/ml Ampoules			201.75		2026-12-25	https://southstardrug.com.ph/products/rx-soniphen-50-mg-ml-ampoules-600-in-house-trade-account
 southstar	divalproex sodium	500mg	tablet	mr		depakote	Rx: Depakote ER 500mg Tablet	1		83.25		2026-12-25	https://southstardrug.com.ph/products/rx-depakote-500-mg-tablet-600-in-house-trade-account
 southstar	divalproex sodium	500mg	tablet	mr		dicorate	Rx: DICORATE ER 500 Tablet			46.25		2026-12-25	https://southstardrug.com.ph/products/rx-dicorate-er-500-tablet-600-in-house-trade-account
 southstar	docusate sodium	5mg/ml	ear drops			otowax	Rx: Otowax 10ml Ear Drops	1	10	352		2026-12-25	https://southstardrug.com.ph/products/rx-otowax-10-ml-ear-drops-600-in-house-trade-account
@@ -2224,8 +2209,7 @@ southstar	eperisone	50mg	tablet			myelax	Rx: Myelax 50mg Tablet	1		24.5		2026-12
 southstar	eperisone	50mg	tablet			myonal	Rx: Myonal 50mg Tablet	1		36.75		2026-12-25	https://southstardrug.com.ph/products/rx-myonal-50-mg-tablet-600-in-house-trade-account
 southstar	eplerenone	25mg	tablet			inspra	Rx: Inspra 25mg Tablet	1		30.25		2026-12-25	https://southstardrug.com.ph/products/rx-inspra-25-mg-tablet-600-in-house-trade-account
 southstar	eplerenone	50mg	tablet			inspra	Rx: Inspra 50mg Tablet	1		50.5		2026-12-25	https://southstardrug.com.ph/products/rx-inspra-50-mg-tablet-600-in-house-trade-account
-southstar	epoetin alfa	4000iu/ml	injection			eposino	Rx: Eposino 4000 IU /ml Solution for Injection	1		926.75		2026-12-25	https://southstardrug.com.ph/products/rx-eposino-4000-iu-ml-solution-for-injection
-southstar	epoetin alfa	6000iu/ml	injection			eposino	Rx: Eposino 6000 IU/ml Solution for Injection	1		1620		2026-12-25	https://southstardrug.com.ph/products/rx-eposino-6000-iu-ml-solution-for-injection-copy
+southstar	epoetin alfa	4000iu/ml	injection		0.5	epokine	Rx: Epokine 4,000 IU/ .3 mL Solution for Injection (IV/SC)			982		2026-12-25	https://southstardrug.com.ph/products/rx-epokine-4-000-iu-ml-solution-for-injection-iv-sc-copy
 southstar	erdosteine	300mg	capsule			ectrin	Rx: Ectrin 300mg Capsule	1		35		2026-12-25	https://southstardrug.com.ph/products/rx-ectrin-300-mg-capsule-600-in-house-trade-account
 southstar	erlotinib	150mg	tablet			erlonib	Rx: Erlonib 150mg Tablet	1		1221.5		2026-12-25	https://southstardrug.com.ph/products/rx-erlonib-150mg-tablet
 southstar	ertapenem	1000mg	injection			invanz iv im	Rx: Invanz IV / IM 1 g Vial	1		4238.5		2026-12-25	https://southstardrug.com.ph/products/rx-invanz-iv-im-1-g-vial
@@ -2241,7 +2225,7 @@ southstar	escitalopram	10mg	tablet			lexdin	Rx: Lexdin 10mg Tablet	1		19.25		202
 southstar	escitalopram	10mg	tablet			zytapram	Rx: Zytapram 10mg Tablet	1		29.5		2026-12-25	https://southstardrug.com.ph/products/rx-zytapram-10-mg-tablet-600-in-house-trade-account
 southstar	escitalopram	5mg	tablet			eslopram	Rx: Eslopram 5 5mg Tablet	1		12.5		2026-12-25	https://southstardrug.com.ph/products/rx-eslopram-5-5mg-tablet
 southstar	esflurbiprofen	40mg	patch			locoa	Rx: Locoa Patch 40mg 10cm x 14cm - 7s	7		357		2026-12-25	https://southstardrug.com.ph/products/locoa-patch-40mg-10cm-x-14cm-7s
-southstar	esmolol	10mg/ml	injection			esobloc	Rx: Esobloc Solution for Injection 100mg/10ml	1		1200.5		2026-12-25	https://southstardrug.com.ph/products/rx-esobloc-solution-for-injection-100mg-10ml
+southstar	esmolol	10mg/ml	injection		10	esobloc	Rx: Esobloc Solution for Injection 100mg/10ml	1		1200.5		2026-12-25	https://southstardrug.com.ph/products/rx-esobloc-solution-for-injection-100mg-10ml
 southstar	esomeprazole	20mg	capsule			ezoprole	Rx: Ezoprole 20mg Capsule	1		54.5		2026-12-25	https://southstardrug.com.ph/products/rx-ezoprole-20mg-capsule
 southstar	esomeprazole	20mg	capsule			peprazom	Rx: Peprazom 20mg Capsule	1		42		2026-12-25	https://southstardrug.com.ph/products/rx-peprazom-20-mg-capsule-600-in-house-trade-account
 southstar	esomeprazole	20mg	tablet			nexium	Rx: Nexium 20mg Tablet	1		139		2026-12-25	https://southstardrug.com.ph/products/rx-nexium-20-mg-tablet-600-in-house-trade-account
@@ -2336,7 +2320,6 @@ southstar	fenofibrate+rosuvastatin	160mg+20mg	tablet			rosufen	Rx: Rosufen 160mg
 southstar	ferrous sulfate	500mg	capsule			hemafer	Rx: Hemafer 500mg Capsule	20		95		2026-12-25	https://southstardrug.com.ph/products/rx-hemafer-500-mg-capsule-600-in-house-trade-account
 southstar	fexofenadine	120mg	tablet			telfast	Rx: Telfast 120mg Tablet	1		78.25		2026-12-25	https://southstardrug.com.ph/products/rx-telfast-120-mg-tablet-600-in-house-trade-account
 southstar	fexofenadine	180mg	tablet			telfast	Rx: Telfast 180mg Tablet	1		90.5		2026-12-25	https://southstardrug.com.ph/products/rx-telfast-180-mg-tablet-600-in-house-trade-account
-southstar	filgrastim	0.3mg/ml	injection			leucogen	Rx: Leucogen 300mcg / 1ml	1		3781.25		2026-12-25	https://southstardrug.com.ph/products/leucogen-300-mcg-1ml-600-in-house-trade-account
 southstar	finasteride	1mg	tablet			propecia	Rx: Propecia 1mg Tablet	1		84.5		2026-12-25	https://southstardrug.com.ph/products/rx-propecia-1-mg-tablet-600-in-house-trade-account
 southstar	finasteride	5mg	tablet			atepros	Rx: Atepros 5mg Tablet	1		70.5		2026-12-25	https://southstardrug.com.ph/products/rx-atepros-5-mg-tablet-600-in-house-trade-account
 southstar	finasteride	5mg	tablet			finarid	Rx: Finarid 5mg Tablet	1		29		2026-12-25	https://southstardrug.com.ph/products/rx-finarid-5mg-tablet-600-in-house-trade-account
@@ -2383,8 +2366,7 @@ southstar	folic acid+iron	0.4mg+60mg	capsule			hemafer f	Hemafer-F 60mg+400mcg C
 southstar	fondaparinux	5mg/ml	injection		0.5	arixtra	Rx: Arixtra 2.5mg / 0.5ml			1850		2026-12-25	https://southstardrug.com.ph/products/rx-arixtra-2-5-mg-0-5-ml-600-in-house-trade-account
 southstar	fosfomycin	3000mg	sachet			exelfos	Rx: Exelfos 3g Granules for Oral Solution	1		482.5		2026-12-25	https://southstardrug.com.ph/products/rx-exelfos-3g-granules-for-oral-solution
 southstar	fosfomycin	3000mg	sachet			unifos	Rx: Unifos 3g Granules for Solution	1		450		2026-12-25	https://southstardrug.com.ph/products/rx-unifos-3g-granules-for-solution
-southstar	furosemide	10mg/ml	injection			kenzamide	Rx: Kenzamide 10mg/ml Solution for Injection 2ml	1		66.5		2026-12-25	https://southstardrug.com.ph/products/rx-kenzamide-10mg-ml-solution-for-injection-2ml
-southstar	furosemide	10mg/ml	injection			lasix	Rx: Lasix 10mg/ml Ampule	1		257.25		2026-12-25	https://southstardrug.com.ph/products/rx-lasix-10-mg-ml-ampule-600-in-house-trade-account
+southstar	furosemide	10mg/ml	injection		2	kenzamide	Rx: Kenzamide 10mg/ml Solution for Injection 2ml	1		66.5		2026-12-25	https://southstardrug.com.ph/products/rx-kenzamide-10mg-ml-solution-for-injection-2ml
 southstar	furosemide	20mg	tablet			diuspec	Rx: Diuspec 20mg Tablet	1		5.25		2026-12-25	https://southstardrug.com.ph/products/rx-diuspec-20-mg-tablet-600-in-house-trade-account
 southstar	furosemide	20mg	tablet			ritemed frusema	Rx: RiteMed Frusema 20mg Tablet	20		4		2026-12-25	https://southstardrug.com.ph/products/rx-ritemed-frusema-20-mg-tablet-600-in-house-trade-account
 southstar	furosemide	40mg	tablet			edemann	Rx: Edemann Furosemide 40mg Tablet	1		7.6		2026-12-25	https://southstardrug.com.ph/products/rx-edemann-furosemide-40-mg-tablet-600-in-house-trade-account
@@ -2546,7 +2528,7 @@ southstar	irbesartan	300mg	tablet			irbis h	Rx: Irbis H 300mg Tablet	1		24		2026
 southstar	irbesartan	300mg	tablet			ritemed	Rx: RiteMed Irbesartan 300mg Tablet	1		28.25		2026-12-25	https://southstardrug.com.ph/products/rx-ritemed-irbesartan-300mg-tablet-600-in-house-trade-account
 southstar	irbesartan	300mg	tablet			rose pharmacy	Rx: Rose Pharmacy Irbesartan 300mg Tablet	1		28.5		2026-12-25	https://southstardrug.com.ph/products/rx-rpg-irbesartan-300mg-tablet
 southstar	irbesartan	300mg	tablet			virbez	Rx: Virbez 300mg Tablet	1		24.5		2026-12-25	https://southstardrug.com.ph/products/rx-virbez-300-mg-tablet-600-in-house-trade-account
-southstar	iron sucrose	20mg/ml	injection			ferrofer	Rx: Ferrofer 20mg/ml Solution For Injection 5ml	1		642.75		2026-12-25	https://southstardrug.com.ph/products/rx-ferrofer-20mg-ml-solution-for-injection-5ml-5x1
+southstar	iron sucrose	20mg/ml	injection		5	ferrofer	Rx: Ferrofer 20mg/ml Solution For Injection 5ml	1		642.75		2026-12-25	https://southstardrug.com.ph/products/rx-ferrofer-20mg-ml-solution-for-injection-5ml-5x1
 southstar	isoniazid+rifampicin	150mg+300mg	tablet			rimactazid	Rx: Rimactazid 300mg / 150mg Tablet	1		34		2026-12-25	https://southstardrug.com.ph/products/rx-rimactazid-300-mg-150-mg-tablet-600-in-house-trade-account
 southstar	isoniazid+rifampicin	75mg+150mg	tablet			fixcom	Rx: Fixcom 2 150 mg / 75 mg mg Tablet	1		8.25		2026-12-25	https://southstardrug.com.ph/products/rx-fixcom-2-150-mg-75-mg-mg-tablet-600-in-house-trade-account
 southstar	isosorbide dinitrate	10mg	tablet			isordil	Rx: Isordil 10mg Tablet	1		22.25		2026-12-25	https://southstardrug.com.ph/products/rx-isordil-10-mg-tablet-600-in-house-trade-account
@@ -2605,7 +2587,6 @@ southstar	levetiracetam	1000mg	tablet			keppra	Rx: Keppra 1g Tablet	1		143		2026
 southstar	levetiracetam	1000mg	tablet			leveget	Rx: Leveget 1g Tablet	1		60.75		2026-12-25	https://southstardrug.com.ph/products/rx-leveget-1g-tablet
 southstar	levetiracetam	1000mg	tablet			ritemed	Rx: Ritemed Levetiracetam 1g Film-Coated Tablet			55.75		2026-12-25	https://southstardrug.com.ph/products/rx-ritemed-levetiracetam-1g-film-coated-tablet
 southstar	levetiracetam	1000mg	tablet			zolevi	Rx: Zolevi 1g Film-coated Tablet	1		69		2026-12-25	https://southstardrug.com.ph/products/zolevi-1g-film-coated-tablet
-southstar	levetiracetam	100mg/ml	injection				Rx: Levetiracetam 100mg /ml Vial Solution For Iv			3358		2026-12-25	https://southstardrug.com.ph/products/rxlevetiracetam-100-mg-ml-vial-solution-for-iv
 southstar	levetiracetam	100mg/ml	oral liquid			ivetra	Rx: Ivetra 100 100mg /ml Oral Solution150ml	1	150	720.25		2026-12-25	https://southstardrug.com.ph/products/rx-ivetra-100-100mg-ml-oral-solution150-ml
 southstar	levetiracetam	100mg/ml	oral liquid			julitam	Rx: Julitam Oral Solution 100mg/ml 150ml	1	150	695		2026-12-25	https://southstardrug.com.ph/products/rx-julitam-oral-sol-100mg-ml-150ml-1
 southstar	levetiracetam	100mg/ml	oral liquid			kepdin	Rx: Kepdin 100mg/ml Oral Solution 300ml	1	300	1325		2026-12-25	https://southstardrug.com.ph/products/rx-kepdin-100mg-ml-oral-solution-300ml
@@ -2663,7 +2644,7 @@ southstar	levofloxacin	500mg	tablet			loxeva	Rx: Loxeva 500mg Tablet	1		83.75		2
 southstar	levofloxacin	500mg	tablet			omnivox	Rx: Omnivox 500mg Tablet	1		49		2026-12-25	https://southstardrug.com.ph/products/rx-omnivox-500-mg-tablet-600-in-house-trade-account
 southstar	levofloxacin	500mg	tablet			ritemed	Rx: RiteMed Levofloxacin 500mg Tablet	1		54		2026-12-25	https://southstardrug.com.ph/products/rx-ritemed-levofloxacin-500-mg-tablet-600-in-house-trade-account
 southstar	levofloxacin	5mg/ml	eye drops			oftaquix	Rx: Oftaquix 5mg /ml 5ml Ophthalmic Solution	1	5	572.5		2026-12-25	https://southstardrug.com.ph/products/rx-oftaquix-5-mg-ml-5-ml-ophthalmic-solution-600-in-house-trade-account
-southstar	levofloxacin	5mg/ml	injection			levocin	Rx: Levocin 5mg/ml Solution For IV 150ml	1		1998.25		2026-12-25	https://southstardrug.com.ph/products/levocin-sol-for-iv-5mg-ml-150ml-1
+southstar	levofloxacin	5mg/ml	injection		150	levocin	Rx: Levocin 5mg/ml Solution For IV 150ml	1		1998.25		2026-12-25	https://southstardrug.com.ph/products/levocin-sol-for-iv-5mg-ml-150ml-1
 southstar	levofloxacin	750mg	tablet			levocin	Rx: Levocin 750mg Tablet	1		140		2026-12-25	https://southstardrug.com.ph/products/rx-levocin-750-mg-tablet-600-in-house-trade-account
 southstar	levothyroxine	0.0125mg	tablet			thydin	Rx: Thydin 12.5mcg Tablet	1		6		2026-12-25	https://southstardrug.com.ph/products/rx-thydin-12-5-mcg-tablet-600-in-house-trade-account
 southstar	levothyroxine	0.025mg	tablet			euthyrox	Rx: Euthyrox 25mcg Tablet	1		10		2026-12-25	https://southstardrug.com.ph/products/rx-euthyrox-25-mcg-tablet-600-in-house-trade-account
@@ -2682,7 +2663,7 @@ southstar	levothyroxine	0.1mg	tablet			thyroxil	Rx: Thyroxil 100mcg Tablet	1		12
 southstar	linagliptin	5mg	tablet			trajenta	Rx: Trajenta 5mg Tablet	1		55		2026-12-25	https://southstardrug.com.ph/products/rx-trajenta-5-mg-tablet-600-in-house-trade-account
 southstar	linagliptin	5mg	tablet			zolvin	Rx: Zolvin Film-Coated Tablets 5mg 1pc	1		47.5		2026-12-25	https://southstardrug.com.ph/products/rx-zolvina-vmrp-film-coated-tablets-5-mg-28s
 southstar	linagliptin+metformin	2.5mg+850mg	tablet			trajenta duo	Rx: Trajenta Duo 2.5mg / 850mg Tablet	1		29		2026-12-25	https://southstardrug.com.ph/products/rx-trajenta-duo-2-5-mg-850-mg-tablet-600-in-house-trade-account
-southstar	linezolid	2mg/ml	injection			ritemed	Rx: RiteMed Linezolid 2mg/ml Solution For Injection 300ml	1		4227		2026-12-25	https://southstardrug.com.ph/products/rx-ritemed-linezolid-2mg-ml-solution-for-injection-300ml
+southstar	linezolid	2mg/ml	injection		300	ritemed	Rx: RiteMed Linezolid 2mg/ml Solution For Injection 300ml	1		4227		2026-12-25	https://southstardrug.com.ph/products/rx-ritemed-linezolid-2mg-ml-solution-for-injection-300ml
 southstar	linezolid	600mg	tablet			linetero	Rx: Linetero 600 600mg Tablet	1		1800		2026-12-25	https://southstardrug.com.ph/products/rx-linetero-600-600mg-tablet
 southstar	lisinopril	10mg	tablet			zestril	Rx: Zestril 10mg Tablet	1		77.25		2026-12-25	https://southstardrug.com.ph/products/rx-zestril-10-mg-tablet-600-in-house-trade-account
 southstar	lisinopril	20mg	tablet			zestril	Rx: Zestril 20mg Tablet	1		86		2026-12-25	https://southstardrug.com.ph/products/rx-zestril-20-mg-tablet-600-in-house-trade-account
@@ -2734,7 +2715,6 @@ southstar	meclizine	25mg	chewable tablet			bonamine	Bonamine Chewable Tablet 25m
 southstar	meclizine	25mg	tablet			bonamine candy flavored	Bonamine Candy Flavored Tablet 25mg - 5s	5		70		2026-12-25	https://southstardrug.com.ph/products/bonamine-candy-flavored-tablet-25mg-5s-600-in-house-trade-account
 southstar	meclizine	25mg	tablet			dizitab	Dizitab 25mg Tablet - 20s			215		2026-12-25	https://southstardrug.com.ph/products/dizitab-25-mg-tablet-20s-600-in-house-trade-account
 southstar	mecobalamin	0.5mg	tablet			methycobal	Rx: Methycobal 500mcg Tablet	1		23		2026-12-25	https://southstardrug.com.ph/products/rx-methycobal-500-mcg-tablet-600-in-house-trade-account
-southstar	mecobalamin	0.5mg/ml	injection			methycobal	Rx: Methycobal 500mcg /ml Ampoules	1		389.75		2026-12-25	https://southstardrug.com.ph/products/rx-methycobal-500-mcg-ml-ampoules-600-in-house-trade-account
 southstar	mecobalamin	1.5mg	tablet			mebaal	Rx: Mebaal 1500 1.5mg Tablet	1		47.25		2026-12-25	https://southstardrug.com.ph/products/rx-mebaal-1500-1-5-mg-tablet-600-in-house-trade-account
 southstar	mecobalamin+pregabalin	0.75mg+75mg	capsule			gablin plus	Rx: Gablin Plus Capsule 75mg/750mcg 1pc	1		27.75		2026-12-25	https://southstardrug.com.ph/products/rx-gablin-plus-capsule-75mg-750mcg
 southstar	medroxyprogesterone acetate	10mg	tablet			db	Rx: DB 10 10mg Tablet			65		2026-12-25	https://southstardrug.com.ph/products/rx-db-10-10-mg-tablet-600-in-house-trade-account
@@ -2762,6 +2742,7 @@ southstar	meropenem	1000mg	injection			merop	Rx: Merop 1g Vial	1		2495		2026-12-
 southstar	meropenem	1000mg	injection			merovex	Rx: Merovex 1000 1 g Vial			2269.5		2026-12-25	https://southstardrug.com.ph/products/rx-merovex-1000-1-g-vial-600-in-house-trade-account
 southstar	meropenem	500mg	injection			meronem	Rx: Meronem 500mg Powder for Injection			2649.25		2026-12-25	https://southstardrug.com.ph/products/rx-meronem-500-mg-powder-for-injection-600-in-house-trade-account
 southstar	meropenem	500mg	injection			merop	Rx: Merop 500mg Vial	1		1475.5		2026-12-25	https://southstardrug.com.ph/products/rx-merop-500-mg-vial-600-in-house-trade-account
+southstar	mesna	100mg/ml	injection		4	oncomes i v	Rx: Oncomes I.V. 400mg / 4ml Ampule	1		149.15		2026-12-25	https://southstardrug.com.ph/products/rx-oncomes-i-v-400-mg-4-ml-ampule-600-in-house-trade-account
 southstar	metformin	1000mg	tablet			ritemed	Rx: RM Metformin HCl 1g Film-coated Tablet	1		11		2026-12-25	https://southstardrug.com.ph/products/rx-rm-metformin-hcl-film-coated-tablet-1g
 southstar	metformin	1000mg	tablet	mr		metfor pr	Rx: Metfor PR 1g Prolonged Release Tablet	1		16		2026-12-25	https://southstardrug.com.ph/products/rx-metfor-pr-1g-prolonged-release-tablet
 southstar	metformin	500mg	tablet			neoform	Rx: Neoform 500mg Tablet	1		5.75		2026-12-25	https://southstardrug.com.ph/products/rx-neoform-500-mg-tablet-600-in-house-trade-account
@@ -2783,7 +2764,6 @@ southstar	methylcobalamin+pregabalin	0.75mg+75mg	capsule			neurojack	Rx: Neuroja
 southstar	methyldopa	250mg	tablet			aldomet	Rx: Aldomet 250mg Tablet	1		24.75		2026-12-25	https://southstardrug.com.ph/products/rx-aldomet-250-mg-tablet-600-in-house-trade-account
 southstar	methyldopa	250mg	tablet			domepa	Rx: Domepa 250mg Tablet	1		20.5		2026-12-25	https://southstardrug.com.ph/products/rx-domepa-250-mg-tablet-600-in-house-trade-account
 southstar	methylergometrine	0.125mg	tablet			ergojen	Rx: Ergojen 125mcg Film-coated Tablet	1		20		2026-12-25	https://southstardrug.com.ph/products/ergojen-125mcg-film-coated-tablet
-southstar	methylprednisolone	125mg	injection			solu medrol	Rx: Solu Medrol 125mg / 2ml 2ml Vial	1		1635.5		2026-12-25	https://southstardrug.com.ph/products/rx-solu-medrol-125-mg-2-ml-2-ml-vial-600-in-house-trade-account
 southstar	methylprednisolone	16mg	tablet			medixon	Rx: Medixon 16mg Tablet	1		39.5		2026-12-25	https://southstardrug.com.ph/products/rx-medixon-16-mg-tablet-600-in-house-trade-account
 southstar	methylprednisolone	16mg	tablet			mepresone	Rx: Mepresone 16mg Tablet	1		46		2026-12-25	https://southstardrug.com.ph/products/rx-mepresone-16-mg-tablet-600-in-house-trade-account
 southstar	methylprednisolone	16mg	tablet			prednivex	Rx: Prednivex 16mg Tablet	1		38		2026-12-25	https://southstardrug.com.ph/products/rx-prednivex-16-mg-tablet-600-in-house-trade-account
@@ -2791,9 +2771,7 @@ southstar	methylprednisolone	16mg	tablet			prednox	Rx: Prednox-16 16mg Tablet	1	
 southstar	methylprednisolone	4mg	tablet			medixon	Rx: Medixon 4mg Tablet	1		10		2026-12-25	https://southstardrug.com.ph/products/rx-medixon-4-mg-tablet-600-in-house-trade-account
 southstar	methylprednisolone	4mg	tablet			medrol	Rx: Medrol 4mg Tablet	1		19		2026-12-25	https://southstardrug.com.ph/products/rx-medrol-4-mg-tablet-600-in-house-trade-account
 southstar	methylprednisolone	4mg	tablet			mepresone	Rx: Mepresone 4mg Tablet	1		12.5		2026-12-25	https://southstardrug.com.ph/products/rx-mepresone-4-mg-tablet-600-in-house-trade-account
-southstar	methylprednisolone	500mg	injection			solu medrol	Rx: Solu Medrol 500mg 7.7ml Vial	1		4769.25		2026-12-25	https://southstardrug.com.ph/products/rx-solu-medrol-500-mg-7-7-ml-vial-600-in-house-trade-account
 southstar	methylprednisolone aceponate	1mg/g	cream			advantan	Advantan 0.1% Cream - 15g	1	15	781		2026-12-25	https://southstardrug.com.ph/products/advantan-0-1-cream-15g-600-in-house-trade-account
-southstar	methylprednisolone acetate	40mg/ml	injection			depo medrol	Rx: Depo - Medrol 40mg Vial	1		459.5		2026-12-25	https://southstardrug.com.ph/products/rx-depo-medrol-40-mg-vial-600-in-house-trade-account
 southstar	metoclopramide	10mg	tablet			plasil	Rx: Plasil 10mg Tablet	1		20.75		2026-12-25	https://southstardrug.com.ph/products/rx-plasil-10-mg-tablet-600-in-house-trade-account
 southstar	metoprolol succinate	47.5mg	tablet	mr		cardiosel	Rx: Cardiosel - OD 47.5mg Tablet	1		7.25		2026-12-25	https://southstardrug.com.ph/products/rx-cardiosel-od-47-5-mg-tablet-600-in-house-trade-account
 southstar	metoprolol tartrate	100mg	tablet			cardiosel	Rx: Cardiosel 100mg Tablet	1		7.6		2026-12-25	https://southstardrug.com.ph/products/rx-cardiosel-100-mg-tablet-600-in-house-trade-account
@@ -2876,6 +2854,7 @@ southstar	nebivolol	5mg	tablet			nebilet	Rx: Nebilet 5mg Tablet	1		21.75		2026-1
 southstar	nebivolol	5mg	tablet			nebizyd	Rx: Nebizyd 5 Tablet 5mg			20		2026-12-25	https://southstardrug.com.ph/products/rx-nebizyd-vvv-tablet-5mg
 southstar	nebivolol	5mg	tablet			toricard	Rx: Toricard 5 5mg Tablet	1		21.75		2026-12-25	https://southstardrug.com.ph/products/rx-toricard-5-5-mg-tablet
 southstar	netupitant+palonosetron	300mg+0.5mg	capsule			akynzeo	Rx: Akynzeo 300mg/500mcg Capsule	1		8221		2026-12-25	https://southstardrug.com.ph/products/rx-akynzeo-300mg-500mcg-capsule
+southstar	nicardipine	1mg/ml	injection		10	kenzipine	Rx: Kenzipine 10mg/10ml Solution for Injection	1		784.25		2026-12-25	https://southstardrug.com.ph/products/rx-kenzipine-10mg-10ml-solution-for-injection
 southstar	nilotinib	150mg	capsule			tasigna	Rx: Tasigna 150mg Capsule	1		908.5		2026-12-25	https://southstardrug.com.ph/products/rx-tasigna-150mg-capsule
 southstar	nilotinib	200mg	capsule			tasigna	Rx: Tasigna 200mg Capsule	1		1208.5		2026-12-25	https://southstardrug.com.ph/products/rx-tasigna-200mg-capsule
 southstar	ofloxacin	200mg	tablet			inoflox	Rx: Inoflox 200mg Tablet	1		83.5		2026-12-25	https://southstardrug.com.ph/products/rx-inoflox-200-mg-tablet-600-in-house-trade-account
@@ -2899,7 +2878,7 @@ southstar	olmesartan medoxomil	10mg	tablet			olmetec	Rx: Olmetec 10mg Tablet	1		
 southstar	olmesartan medoxomil	20mg	tablet			alzor	Rx: Alzor 20mg Tablet	1		19.5		2026-12-25	https://southstardrug.com.ph/products/rx-alzor-20-mg-tablet-600-in-house-trade-account
 southstar	olmesartan medoxomil	20mg	tablet			olmetec	Rx: Olmetec 20mg Tablet	1		62		2026-12-25	https://southstardrug.com.ph/products/rx-olmetec-20-mg-tablet-600-in-house-trade-account
 southstar	olmesartan medoxomil	40mg	tablet			olmetec	Rx: Olmetec 40mg Tablet	1		97.75		2026-12-25	https://southstardrug.com.ph/products/rx-olmetec-40-mg-tablet-600-in-house-trade-account
-southstar	omalizumab	150mg	injection			xolair	Rx: Xolair 150mg Solution for Injection	1		31395.5		2026-12-25	https://southstardrug.com.ph/products/xolair-150mg-injection
+southstar	omalizumab	150mg	injection		1.2	xolair	Rx: Xolair 150mg Solution for Injection	1		31395.5		2026-12-25	https://southstardrug.com.ph/products/xolair-150mg-injection
 southstar	omeprazole	20mg	capsule			mepraz	Rx: Mepraz 20mg Capsule	1		35		2026-12-25	https://southstardrug.com.ph/products/rx-mepraz-20-mg-capsule-600-in-house-trade-account
 southstar	omeprazole	20mg	capsule			omepron	Rx: Omepron 20mg Capsule	1		52		2026-12-25	https://southstardrug.com.ph/products/rx-omepron-20-mg-capsule-600-in-house-trade-account
 southstar	omeprazole	20mg	capsule			prosec	Rx: Prosec 20mg Capsule	1		30.25		2026-12-25	https://southstardrug.com.ph/products/rx-prosec-20-mg-capsule-600-in-house-trade-account
@@ -2937,9 +2916,9 @@ southstar	oxcarbazepine	600mg	tablet			trileptal	Rx: Trileptal 600mg Tablet	1		5
 southstar	oxcarbazepine	60mg/ml	oral liquid			trileptal	Rx: Trileptal 60mg /ml Oral Suspension	1	100	827.5		2026-12-25	https://southstardrug.com.ph/products/rx-trileptal-60-mg-ml-oral-suspension-600-in-house-trade-account
 southstar	oxymetazoline	0.5mg/ml	nasal			clariclear	Clariclear Nasal Spray 500mcg per ml 15ml	1	15	340		2026-12-25	https://southstardrug.com.ph/products/clariclear-500mcg-ml-nasal-spray-15ml
 southstar	oxytetracycline+polymyxin b sulfate	5mg+10000iu	eye ointment			terramycin	Rx: Terramycin 5mg/10000Units/g 3.5g Ophthalmic Ointment	1	3.5	748.5		2026-12-25	https://southstardrug.com.ph/products/terramycin-5-mg-10000-units-g-3-5-g-opthalmic-ointment-600-in-house-trade-account
-southstar	paclitaxel	6mg/ml	injection			paclitero	Rx: Paclitero 6mg/ml Solution For IV 16.7ml			12000		2026-12-25	https://southstardrug.com.ph/products/rx-paclitero-6mg-ml-solution-for-iv-16-7ml
-southstar	paclitaxel	6mg/ml	injection			paclitero	Rx: Paclitero 6mg/ml Solution For IV 50ml			20890		2026-12-25	https://southstardrug.com.ph/products/rx-paclitero-6mg-ml-solution-for-iv-50ml
-southstar	paclitaxel	6mg/ml	injection			paclitero	Rx: Paclitero 6mg/ml Solution For IV 5ml	1		3482.25		2026-12-25	https://southstardrug.com.ph/products/rx-paclitero-6mg-ml-solution-for-iv-5ml
+southstar	paclitaxel	6mg/ml	injection		16.7	paclitero	Rx: Paclitero 6mg/ml Solution For IV 16.7ml			12000		2026-12-25	https://southstardrug.com.ph/products/rx-paclitero-6mg-ml-solution-for-iv-16-7ml
+southstar	paclitaxel	6mg/ml	injection		5	paclitero	Rx: Paclitero 6mg/ml Solution For IV 5ml	1		3482.25		2026-12-25	https://southstardrug.com.ph/products/rx-paclitero-6mg-ml-solution-for-iv-5ml
+southstar	paclitaxel	6mg/ml	injection		50	paclitero	Rx: Paclitero 6mg/ml Solution For IV 50ml			20890		2026-12-25	https://southstardrug.com.ph/products/rx-paclitero-6mg-ml-solution-for-iv-50ml
 southstar	palbociclib	100mg	capsule			ibrance	Rx: Ibrance 100mg Capsule	1		4827		2026-12-25	https://southstardrug.com.ph/products/rx-ibrance-100-mg-capsule
 southstar	palbociclib	125mg	capsule			ibrance	Rx: Ibrance 125mg Capsule	1		4827		2026-12-25	https://southstardrug.com.ph/products/rx-ibrance-125-mg-capsule
 southstar	palbociclib	75mg	capsule			ibrance	Rx: Ibrance 75mg Capsule	1		4827		2026-12-25	https://southstardrug.com.ph/products/rx-ibrance-75-mg-capsule
@@ -3166,6 +3145,7 @@ southstar	salbutamol	0.4mg/ml	oral liquid			ventar	Rx: Ventar 2mg / 5ml 60ml Syr
 southstar	salbutamol	0.4mg/ml	oral liquid			ventolin	Rx: Ventolin 2mg/5ml Orange Flavour Syrup 100ml	1	100	317.25		2026-12-25	https://southstardrug.com.ph/products/ventolin-syrup-oran-2mg-5ml-100ml-1
 southstar	salbutamol	2mg	tablet			ritemed	Rx: RiteMed Salbutamol 2mg Tablet	1		4		2026-12-25	https://southstardrug.com.ph/products/rx-ritemed-salbutamol-2-mg-tablet-600-in-house-trade-account
 southstar	salbutamol	2mg	tablet			ventar	Rx: Ventar 2mg Tablet	1		4		2026-12-25	https://southstardrug.com.ph/products/rx-ventar-2-mg-tablet-600-in-house-trade-account
+southstar	secukinumab	150mg/ml	injection		2	scapho	Rx: Scapho 150mg/ml Solution for Injection 1ml	1		22469.25		2026-12-25	https://southstardrug.com.ph/products/rx-scapho-150mg-ml-solution-for-injection-1ml
 southstar	semaglutide	0.5mg/ml	injection		0.5	wegovy	Rx: Wegovy 0.5mg Solution for Injection / Pen	1		8250		2026-12-25	https://southstardrug.com.ph/products/rx-wegovy-0-5mg-solution-for-injection-pen
 southstar	semaglutide	1mg/ml	injection		0.5	wegovy	Rx: Wegovy 1mg Solution for Injection / Pen	1		9350		2026-12-25	https://southstardrug.com.ph/products/rx-wegovy-1mg-solution-for-injection-pen-copy
 southstar	sertaconazole nitrate	20mg/g	cream			onabet	Rx: Onabet 20mg / g 20 g Cream	1	20	725		2026-12-25	https://southstardrug.com.ph/products/rx-onabet-20-mg-g-20-g-cream-600-in-house-trade-account
@@ -3402,7 +3382,6 @@ southstar	vildagliptin	50mg	tablet			vigliptic	Rx: Vigliptic 50 50mg Tablet	1		2
 southstar	vildagliptin	50mg	tablet			vildaxil	Rx: Vildaxil 50mg Tablet 1pc	1		19.5		2026-12-25	https://southstardrug.com.ph/products/vildaxil-vvv-tab-50mg-30-new
 southstar	vinorelbine	20mg	softgel			navelbine	Rx: Navelbine 20mg Softgel Capsule	1		7440.5		2026-12-25	https://southstardrug.com.ph/products/navelbine-20mg-softgel-capsule
 southstar	vonoprazan	20mg	tablet			vocinti	Rx: Vocinti 20mg Tablet	1		152.25		2026-12-25	https://southstardrug.com.ph/products/rx-vocinti-20-mg-tablet-600-in-house-trade-account
-southstar	voriconazole	200mg	injection			vfend	Rx: Vfend 200mg 30ml I.V. Powder For Solution	1		8509		2026-12-25	https://southstardrug.com.ph/products/rx-vfend-200-mg-30-ml-i-v-powder-for-solution
 southstar	vortioxetine	10mg	tablet			brintellix	Rx: Brintellix 10mg Tablet	1		88		2026-12-25	https://southstardrug.com.ph/products/rx-brintellix-10-mg-tablet-600-in-house-trade-account
 southstar	vortioxetine	15mg	tablet			brintellix	Rx: Brintellix 15mg Tablet	1		115.5		2026-12-25	https://southstardrug.com.ph/products/rx-brintellix-15mg-tablet
 southstar	warfarin sodium	1mg	tablet			coumadin	Rx: Coumadin 1mg Tablet	1		26.5		2026-12-25	https://southstardrug.com.ph/products/rx-coumadin-1-mg-tablet
@@ -3498,8 +3477,6 @@ tgp	betamethasone+mupirocin	0.5mg+20mg	ointment			bactreat b	Rx : BACTREAT‑B M
 tgp	bilastine	20mg	tablet			bilaxten	Rx : BILAXTEN Bilastine Tablet – 20mg-1 Tablet Only	1		37		2026-12-25	https://tgp.com.ph/product/rx-bilaxten-bilastine-tab-20mg/
 tgp	bisacodyl	5mg	tablet	ec		complevac	COMPLEVAC Bisacodyl Delayed‑Release Tablet – 5mg – 100pcs	100		300		2026-12-25	https://tgp.com.ph/product/complevac-bisacodyl-delayed-release-tablet-5mg-100pcs-copy/
 tgp	bisacodyl	5mg	tablet	ec		complevac	COMPLEVAC Bisacodyl Delayed‑Release Tablet – 5mg – 10pcs	10		30		2026-12-25	https://tgp.com.ph/product/complevac-bisacodyl-delayed-release-tablet-5mg-10pcs/
-tgp	budesonide	0.25mg/ml	nebule			azbunide	Rx : AZBUNIDE Budesonide Nebule 250 mcg/mL			69		2026-12-25	https://tgp.com.ph/product/rx-azbunide-budesonide-nebule-250-mcg-ml/
-tgp	budesonide	0.25mg/ml	nebule			zyics	Rx: ZYICS Budesonide Nebulizing Suspension 250 mcg/mL – One Sachet Only	1		85		2026-12-25	https://tgp.com.ph/product/rx-zyics-budesonide-nebulizing-suspension-250-mcg-ml-one-sachet-only/
 tgp	butamirate	1.5mg/ml	oral liquid			snaps	SNAPS Butamirate Citrate Syrup 7.5mg – 5ml/120ml	1	120	183		2026-12-25	https://tgp.com.ph/product/snaps-butamirate-citrate-syrup-7-5mg-5ml-120ml/
 tgp	butamirate	50mg	tablet	mr		snaps	SNAPS Butamirate Citrate Sustained‑Release Tablet 50mg – 100pcs	100		1300		2026-12-25	https://tgp.com.ph/product/snaps-butamirate-citrate-sustained-release-tablet-50mg-100pcs/
 tgp	butamirate	50mg	tablet	mr		snaps	SNAPS Butamirate Citrate Sustained‑Release Tablet 50mg – 4pcs	4		52		2026-12-25	https://tgp.com.ph/product/snaps-butamirate-citrate-sustained-release-tablet-50mg-10pcs/
@@ -3847,9 +3824,6 @@ tgp	rosuvastatin	5mg	tablet			rostar	Rx : ROSTAR Rosuvastatin Film‑Coated Tabl
 tgp	salbutamol	0.4mg/ml	oral liquid			asmalin	Rx: ASMALIN Salbutamol Syrup 2 mg/5 mL, 60 mL	1	60	173		2026-12-25	https://tgp.com.ph/product/rx-asmalin-salbutamol-syrup-2-mg-5-ml-60-ml/
 tgp	salbutamol	0.4mg/ml	oral liquid			solben	Rx : SOLBEN Salbutamol Syrup 2mg – 5ml/60ml	1	60	47		2026-12-25	https://tgp.com.ph/product/rx-solben-salbutamol-syr-2mg/
 tgp	salbutamol	0.4mg/ml	oral liquid			tgp	Rx : TGP Salbutamol Syrup 2mg – 5ml/60ml	1	60	37		2026-12-25	https://tgp.com.ph/product/rx-tgp-salbutamol-syr-2mg/
-tgp	salbutamol	1mg/ml	nebule			asmagone	Rx : ASMAGONE Salbutamol Nebule – 1mg per ml			11		2026-12-25	https://tgp.com.ph/product/asmagone-salbutamol-sulfate-2-5mg-2-5ml-solution-nebule/
-tgp	salbutamol	1mg/ml	nebule			brodix	Rx : BRODIX Salbutamol Nebule – 1mg per ml			11		2026-12-25	https://tgp.com.ph/product/rx-brodix-salbutamol-nebules-1mg-ml-4806525170534/
-tgp	salbutamol	1mg/ml	nebule			inhalin	Rx: INHALIN NEB Salbutamol Nebule 1 mg/mL			9		2026-12-25	https://tgp.com.ph/product/rx-inhalin-neb-salbutamol-nebule-1-mg-ml/
 tgp	salbutamol	2mg	tablet			solben	Rx : SOLBEN Salbutamol Tablets – 2mg-1 Tablet Only	1		2		2026-12-25	https://tgp.com.ph/product/rx-solben-salbutamol-tab-2mg/
 tgp	salbutamol	4mg	tablet			solben	Rx : SOLBEN Salbutamol Tablets – 4mg-1 Tablet Only	1		2		2026-12-25	https://tgp.com.ph/product/rx-solben-salbutamol-tab-4mg/
 tgp	sevelamer carbonate	800mg	tablet			sev c	Rx : SEV C Sevelamer Carbonate Film‑Coated Tablet – 800mg-1 Tablet Only	1		29		2026-12-25	https://tgp.com.ph/product/rx-sev-c-sevelamer-carbonate-fctab-800mg-4806526159613/

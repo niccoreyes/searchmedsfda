@@ -249,20 +249,27 @@ export function releaseOf(text: string, names: string[]): Identity['release'] {
 const AMBIGUOUS = /^(metoprolol|perindopril|diclofenac)$/;
 const VOLUME_FORMS = new Set(['injection', 'nebule']);
 
-/** The medicine of ingredient names with their amounts in the same order. */
-export function identity(names: string[], strength: string, form: string, releaseWords: string): Identity | undefined {
+/**
+ * The medicine of ingredient names with their amounts in the same order. `held` are the millilitres said
+ * to be in one container, apart from the strength.
+ */
+export function identity(names: string[], strength: string, form: string, releaseWords: string, held: number[] = []): Identity | undefined {
   // Without the salt these can be either of two medicines that are not interchangeable.
   if (names.some((name) => AMBIGUOUS.test(name))) return undefined;
   const read = amounts(strength, names.length);
   if (!read) return undefined;
   // Liquids without "per" say nothing about how strong they are.
   if (/oral liquid|oral drops/.test(form) && read.some((amount) => !amount.per && amount.unit !== '%')) return undefined;
-  const of = read[0]!.of;
+  // "10 mg/ml" of an ampoule says nothing about how much it holds, and neither does a price for one.
+  const sizes = new Set(held);
+  if (read[0]!.per === 'ml' && read[0]!.of !== undefined) sizes.add(read[0]!.of);
+  const contained = VOLUME_FORMS.has(form) && (read[0]!.per === 'ml' || sizes.size > 0);
+  if (contained && sizes.size !== 1) return undefined;
   return {
     parts: names.map((name, at) => ({ name, amount: written(read[at]!, form) })).sort((a, b) => a.name.localeCompare(b.name)),
     form,
     release: releaseOf(releaseWords, names),
-    volume: VOLUME_FORMS.has(form) && read[0]!.per === 'ml' ? of : undefined,
+    volume: contained ? [...sizes][0] : undefined,
   };
 }
 
@@ -296,5 +303,7 @@ export interface Entry {
 export function entryIdentity({ generic, brand, strength, form }: Entry): Identity | undefined {
   const names = ingredients(generic);
   const kind = formOf(form);
-  return names && kind ? identity(names, strength, kind, `${form} ${brand}`) : undefined;
+  // "10 mg/ml (20 mg/2 ml)": the bracket says how much there is.
+  const held = [...strength.matchAll(/\([^)]*?(\d+(?:\.\d+)?)\s*ml\b[^)]*\)/gi)].map((match) => Number(match[1]));
+  return names && kind ? identity(names, strength, kind, `${form} ${brand}`, held) : undefined;
 }
