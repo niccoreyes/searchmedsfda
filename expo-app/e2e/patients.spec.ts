@@ -307,7 +307,14 @@ test('without a passphrase, an old form loses its patient only when nobody is us
   await page.clock.runFor(16 * MINUTE);
   await expect(field(page, 'Patient name')).toHaveValue('');
   await expect(page.getByText('No medicines yet')).toBeVisible();
-  await expect(page.getByText(/were cleared after 12 hours/)).toBeVisible();
+  const notice = page.getByText(/were cleared after 12 hours/);
+  await expect(notice).toBeVisible();
+  // Nobody was there to read it, so it is still there an hour later.
+  await page.clock.runFor(60 * MINUTE);
+  await expect(notice).toBeVisible();
+  await shot(page, 'cleared');
+  await button(page, 'OK').click();
+  await expect(notice).toHaveCount(0);
   await expect(field(page, 'Prescriber name')).toHaveValue('Juan Dela Cruz, MD');
   expect((await findStored(page, SECRETS)).found).toEqual([]);
 });
