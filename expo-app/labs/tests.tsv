@@ -1,6 +1,6 @@
 # Blood count and clotting
-cbc	CBC with platelet count	CBC w/ plt	CBC;complete blood count;CBC plt;CBCPC;CBC PC;hemogram;FBC	58410-2			CBC and Platelet	cbc platelet hgb-hct wbc-diff
-hgb-hct	Hemoglobin and Hematocrit	H&H	H&H;Hgb;Hct;Hb;crit	24360-0				
+cbc	CBC with platelet count	CBC w/ plt	CBC;complete blood count;CBC plt;CBCPC;CBC PC;hemogram;FBC;CBC with platelet;CBC w/ platelet	58410-2			CBC and Platelet	cbc platelet hgb-hct wbc-diff
+hgb-hct	Hemoglobin and Hematocrit	H&H	H&H;Hgb;Hct;Hb;crit;Hematocrit;Hemoglobin	24360-0				
 platelet	Platelet count	Plt count	plt;thrombocyte	777-3				
 wbc-diff	WBC and differential count	WBC w/ diff	white cell count;leukocyte				WBC & Diff. Count	
 esr	ESR		erythrocyte sedimentation rate;sed rate;ESR (Automated)	30341-2			ESR (Automated)	
@@ -10,7 +10,7 @@ blood-type	Blood typing and Rh	ABO/Rh typing	ABO Rh;blood type;blood group;Blood
 coombs	Coombs test (Direct and Indirect)	Coombs (DAT/IAT)	DAT;IAT;antiglobulin	1007-4 1008-2			Coombs Test (Direct and Indirect)	
 ferritin	Ferritin			2276-4	No alcohol before.	Radioactive medicines from the last 3–4 days	Ferritin (CMIA)	
 iron	Serum Iron	Iron	Fe	2498-4	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	Iron (Direct w/FerroZine)	
-tibc	TIBC with Iron	TIBC w/ Iron	iron studies;TIBC + Fe;iron panel	50190-8	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	TIBC with Iron	tibc iron
+tibc	TIBC with Iron	TIBC w/ Iron	iron studies;TIBC + Fe;iron panel;TIBC	50190-8	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	TIBC with Iron	tibc iron
 transferrin	Transferrin			3034-6	Draw in the morning.	Ofloxacin	Transferrin	
 tsat	Transferrin Saturation	TSAT	TSAT	2502-3	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	Transferrin Saturation	
 hgb-elec	Hemoglobin Electrophoresis	Hgb electrophoresis	Hb electrophoresis;thalassemia	43113-0			Electrophoresis (Hemoglobin)	
@@ -34,10 +34,10 @@ bma	Bone marrow smear		bone marrow aspirate	10355-6			Bone Marrow Smear
 # Sugar and diabetes
 fbs	Fasting Blood Sugar	FBS	FBS;FPG;fasting glucose;glucose	1558-6	Fast 8–12 hours, water allowed.		FBS/FPG (HEXOKINASE)	
 rbs	Random Blood Sugar	RBS	RBS;random glucose;glucose	2345-7			RBS (HEXOKINASE)	
-hba1c	HbA1c		A1C;glycosylated hemoglobin;glycated;HbA1c;Glycosylated Hb (HbA1C)	4548-4			HbA1c (Hemoglobin A1c)	
+hba1c	HbA1c		A1C;glycosylated hemoglobin;glycated;HbA1c;Glycosylated Hb (HbA1C);Hemoglobin A1c	4548-4			HbA1c (Hemoglobin A1c)	
 ppbs	2-hour Postprandial Blood Sugar	2h PPBS	2h PPBS;2hPPBS;post prandial	1521-4	Draw 2 hours after a full meal. Only water in between.		2H PPBS (HEXOKINASE)	
-ogtt-75	75 g OGTT (non-pregnant)	75 g OGTT	OGTT;oral glucose tolerance;OGTT Non-Pregnant (75 gms)	72171-2	Fast 8–12 hours. Finish the glucose drink within 5 minutes.		OGTT Non-Pregnant (75 gms)	
-ogtt-75p	75 g OGTT (pregnant)	75 g OGTT (pregnant)	OGTT;GDM;gestational diabetes	81324-6	Fast 8–12 hours. Finish the glucose drink within 5 minutes.		OGTT-Pregnant (75 gms)	
+ogtt-75	75 g OGTT (non-pregnant)	75 g OGTT	OGTT;oral glucose tolerance;OGTT Non-Pregnant (75 gms);OGTT 75g	72171-2	Fast 8–12 hours. Finish the glucose drink within 5 minutes.		OGTT Non-Pregnant (75 gms)	
+ogtt-75p	75 g OGTT (pregnant)	75 g OGTT (pregnant)	OGTT;GDM;gestational diabetes;OGTT 75g	81324-6	Fast 8–12 hours. Finish the glucose drink within 5 minutes.		OGTT-Pregnant (75 gms)	
 gct-50	50 g Glucose Challenge Test	50 g GCT	GCT;OGCT;gestational diabetes	1504-0	No fasting. Finish the glucose drink within 5 minutes.		GCT- Pregnant (50 gms) (For send in clients only)	
 insulin	Fasting Insulin		insulin	27873-9	Fast 8 hours, water allowed. No biotin (vitamin B7) for 8 hours before.		Insulin (ECLIA)	
 homa	Insulin Resistance (HOMA-IR)	HOMA-IR	HOMA IR;Insulin Resistance (HOMA)		Fast 8–12 hours, water allowed. No biotin (vitamin B7) for 8 hours before.		Insulin Resistance (HOMA)	
@@ -48,9 +48,9 @@ anti-gad	Anti-GAD		GAD65;LADA;type 1 diabetes;Anti-GAD (CLIA)	56540-8			Anti-GAD
 islet	Islet Cell Antibodies	Islet cell Ab	ICA	5265-4			Islet Cell Antibodies	
 insulin-ab	Insulin Antibody	Insulin Ab	IAA	8072-1			Insulin Ab	
 # Kidney, electrolytes and minerals
-bun	BUN		blood urea nitrogen;urea;kidney;KFT;kidney function;renal function	3094-0			BUN (KINETIC)	
-creatinine	Serum Creatinine	Crea	crea;creat;SCr;Creatinine;kidney;KFT;kidney function;renal function	2160-0	No heavy red meat for 24 hours and no hard exercise for 8 hours before.	Levodopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole, acetylcysteine	Creatinine (ENZYMATIC)	
-egfr	eGFR		e-GFR;Estimated GFR;E-GFR (>/=19 Y/O);KFT;kidney function;renal function	98979-8	No heavy red meat for 24 hours and no hard exercise for 8 hours before.	Levodopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole, acetylcysteine	e-GFR (>/=19 y/o)	
+bun	BUN		blood urea nitrogen;urea;kidney;KFT;kidney function;renal function;kidney function test;renal function test	3094-0			BUN (KINETIC)	
+creatinine	Serum Creatinine	Crea	crea;creat;SCr;Creatinine;kidney;KFT;kidney function;renal function;kidney function test;renal function test	2160-0	No heavy red meat for 24 hours and no hard exercise for 8 hours before.	Levodopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole, acetylcysteine	Creatinine (ENZYMATIC)	
+egfr	eGFR		e-GFR;Estimated GFR;E-GFR (>/=19 Y/O);KFT;kidney function;renal function;kidney function test;renal function test	98979-8	No heavy red meat for 24 hours and no hard exercise for 8 hours before.	Levodopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole, acetylcysteine	e-GFR (>/=19 y/o)	
 uric	Serum Uric acid	BUA	uric acid;BUA;SUA;gout;blood uric acid	3084-1		Levodopa, methyldopa, calcium dobesilate, etamsylate, paracetamol, metamizole, acetylcysteine	Uric Acid (ENZYMATIC)	
 na	Sodium (Na)	Na	Na;serum sodium;Na (Sodium)	2951-2			Sodium (ISE)	
 k	Potassium (K)	K	K;serum potassium;K (Potassium)	2823-3	No forearm exercise or fist clenching before and during the blood draw.		Potassium	
@@ -91,13 +91,13 @@ ntprobnp	NT-proBNP		BNP;Pro BNP	33762-6	No biotin (vitamin B7) for 8 hours befor
 myoglobin	Serum Myoglobin		myoglobin	2639-3			Myoglobin (Serum)	
 plac	PLAC Test (Lp-PLA2)	Lp-PLA2	Lp-PLA2;PLAC;Plac Test				PLAC TEST	
 # Liver, pancreas and proteins
-alt	ALT		SGPT;alanine aminotransferase;liver;LFT;liver function	1742-6			SGPT / ALT (KINETIC)	
-ast	AST		SGOT;aspartate aminotransferase;liver;LFT;liver function	1920-8			SGOT / AST (KINETIC)	
-alp	Alkaline Phosphatase	ALP	ALP;alk phos;alkphos;liver;LFT;liver function	6768-6			ALP (COLORIMETRIC)	
-ggt	GGT		Gamma GT;GGTP;liver;LFT;liver function	2324-2	No alcohol for 24 hours before.		GGT (ENZYMATIC)	
-bilirubin	Bilirubin (B1B2)	B1B2	TB DB IB;tbili;direct indirect bilirubin;total bilirubin;liver;LFT;liver function	34543-9	Fast 4 hours if possible, water allowed. Limit yellow food such as carrots and pumpkin for 3–4 days, no alcohol. Wait 24 hours after a radioactive scan.	Theophylline, vitamin C, aspirin, morphine, phenylbutazone	Bilirubin (DIAZO)	
+alt	ALT		SGPT;alanine aminotransferase;liver;LFT;liver function;liver function test	1742-6			SGPT / ALT (KINETIC)	
+ast	AST		SGOT;aspartate aminotransferase;liver;LFT;liver function;liver function test	1920-8			SGOT / AST (KINETIC)	
+alp	Alkaline Phosphatase	ALP	ALP;alk phos;alkphos;liver;LFT;liver function;liver function test	6768-6			ALP (COLORIMETRIC)	
+ggt	GGT		Gamma GT;GGTP;liver;LFT;liver function;liver function test	2324-2	No alcohol for 24 hours before.		GGT (ENZYMATIC)	
+bilirubin	Bilirubin (B1B2)	B1B2	TB DB IB;tbili;direct indirect bilirubin;total bilirubin;liver;LFT;liver function;liver function test	34543-9	Fast 4 hours if possible, water allowed. Limit yellow food such as carrots and pumpkin for 3–4 days, no alcohol. Wait 24 hours after a radioactive scan.	Theophylline, vitamin C, aspirin, morphine, phenylbutazone	Bilirubin (DIAZO)	
 albumin	Albumin		ALB	1751-7			Albumin (COLORIMETRIC)	
-tpag	Total Protein with A/G Ratio	TPAG	TPAG;TP AG;protein albumin globulin;Total Protein A/G Ratio;liver;LFT;liver function	2885-2 1751-7 10834-0 1759-0			Total Protein/ALB/GLOB	total-protein albumin
+tpag	Total Protein with A/G Ratio	TPAG	TPAG;TP AG;protein albumin globulin;Total Protein A/G Ratio;liver;LFT;liver function;liver function test	2885-2 1751-7 10834-0 1759-0			Total Protein/ALB/GLOB	total-protein albumin
 total-protein	Total Protein	Total Protein	TP	2885-2			T. Protein (COLORIMETRIC)	
 ammonia	Ammonia	NH3	NH3	16362-6	No smoking for 8–12 hours before. No hard exercise.	Temozolomide, sulfasalazine	Ammonia (NH3)	
 amylase	Amylase			1798-8	No alcohol for 24 hours before.	Icodextrin, used in peritoneal dialysis	Amylase (ENZYMATIC)	
@@ -142,9 +142,9 @@ calprotectin	Fecal Calprotectin		IBD	38445-3	No vitamin C the day before. Not du
 cdiff	Clostridium difficile	C. difficile	c diff;cdiff	34468-9			Clostridium difficile	
 concentration	Stool Concentration Technique	Stool concentration	kato katz;ova	10701-1			Concentration Technique	
 # Thyroid and hormones
-tsh	TSH		thyroid stimulating hormone;thyroid;TFT;thyroid function	3016-3	No biotin (vitamin B7) for 8 hours before.		TSH (ECLIA)	
-ft4	FT4		Free T4;free thyroxine;thyroid;TFT;thyroid function	3024-7	No biotin (vitamin B7) for 8 hours before.	Furosemide, levothyroxine	FT4 ( ECLIA)	
-ft3	FT3		Free T3;thyroid;TFT;thyroid function	3051-0	No biotin (vitamin B7) for 8 hours before.	Furosemide, liothyronine, levothyroxine	FT3 (ECLIA)	
+tsh	TSH		thyroid stimulating hormone;thyroid;TFT;thyroid function;thyroid function test;thyroid panel	3016-3	No biotin (vitamin B7) for 8 hours before.		TSH (ECLIA)	
+ft4	FT4		Free T4;free thyroxine;thyroid;TFT;thyroid function;thyroid function test;thyroid panel	3024-7	No biotin (vitamin B7) for 8 hours before.	Furosemide, levothyroxine	FT4 ( ECLIA)	
+ft3	FT3		Free T3;thyroid;TFT;thyroid function;thyroid function test;thyroid panel	3051-0	No biotin (vitamin B7) for 8 hours before.	Furosemide, liothyronine, levothyroxine	FT3 (ECLIA)	
 t4	T4		Total T4;thyroxine	3026-2	No biotin (vitamin B7) for 8 hours before.		T4 (ECLIA)	
 t3	T3		Total T3	3053-6	No biotin (vitamin B7) for 8 hours before.	Amiodarone, phenytoin, phenylbutazone, salicylates	T3 (ECLIA)	
 anti-tpo	Anti-TPO		thyroid peroxidase;anti-thyroxine peroxidase;hashimoto;thyroid	8099-4			Anti Thyroxine Peroxidase	
@@ -226,7 +226,7 @@ hiv	HIV 1 & 2 (Screening)	HIV 1&2	HIV;HIV quali;HIV 1&2 (Quali)	31201-7	Counsell
 hiv-combo	HIV Antigen/Antibody Combo	HIV Ag/Ab	HIV ECLIA;p24	56888-1	Counselling and signed consent first. No biotin (vitamin B7) for 8 hours before.		HIV 1 & 2 (ECLIA)	hiv-combo hiv
 hiv-vl	HIV-1 Viral Load	HIV VL	HIV PCR;HIV RNA;HIV 1 (PCR Viral load)	20447-9			HIV 1 Viral Load	
 cd4	CD4 Count	CD4	CD4	24467-3			CD4	
-rpr	RPR		VDRL;syphilis;RPR (Quali);RPR (Quanti)	20507-0			RPR (Rapid Plasma Reagin)	
+rpr	RPR		VDRL;syphilis;RPR (Quali);RPR (Quanti);VDRL/RPR	20507-0			RPR (Rapid Plasma Reagin)	
 tppa	TP-PA		syphilis;treponema;TP-PA (Quanti);TP-PA (Quali)	24312-1			TP-PA (Qualitative) TP-PA (Quantitative)	
 ctng	Chlamydia/Gonorrhea PCR (Urine)	CT/NG PCR (Urine)	CT/NG;STD;STI;GC	44806-8	No urination for at least 1 hour before, no cleaning of the area. First part of the urine, not midstream.		CT/NG PCR Test (Urine)	
 ctng-swab	Chlamydia/Gonorrhea PCR (Swab)	CT/NG PCR (Swab)	CT/NG;STD;STI;GC;CT/NG PCR Test (Swab)	44807-6	For female patients.		CT/NG PCR Test (Swab)	
@@ -322,7 +322,7 @@ vancomycin	Vancomycin Trough	Vanco trough	vanco	4092-3	Draw 30 minutes before th
 lead	Lead		Pb	77307-7	No seafood for 24 hours before.		Lead (ICP-MS)	
 # X-ray
 cxr	Chest X-ray PA	CXR PA	CXR;chest xray;CXR PA	24648-8	Rule out pregnancy. Bring earlier films.		Chest X-ray	
-cxr-pal	Chest X-ray PA and Lateral	CXR PAL	CXR PAL;CXR APL	42272-5	Rule out pregnancy. Bring earlier films.		Chest X-ray	cxr-pal cxr
+cxr-pal	Chest X-ray PA and Lateral	CXR PAL	CXR PAL;CXR APL;chest xray PA lateral;chest xray PA and lateral;CXR PA lateral	42272-5	Rule out pregnancy. Bring earlier films.		Chest X-ray	cxr-pal cxr
 cxr-apico	Chest X-ray Apicolordotic	CXR apicolordotic	CXR APL;apico	24640-5	Rule out pregnancy. Bring earlier films.		Chest X-ray (APICO)	
 axr	Abdominal X-ray (Supine and Upright)	Abdomen XR (supine/upright)	FPA;plain abdomen	24798-1	Rule out pregnancy. Bring earlier films.		Abdomen X-ray	
 kub-xr	KUB X-ray	KUB XR	KUB	24799-9	Laxative the evening before. Nothing by mouth after the evening meal. Rule out pregnancy. Bring earlier films.		KUB X-ray	
@@ -338,7 +338,7 @@ foot-xr	Foot X-ray	Foot XR		24709-8	Rule out pregnancy. Bring earlier films.		Fo
 ankle-xr	Ankle X-ray	Ankle XR		24541-5	Rule out pregnancy. Bring earlier films.		Ankle X-ray	
 elbow-xr	Elbow X-ray	Elbow XR		24676-9	Rule out pregnancy. Bring earlier films.		Elbow X-ray	
 # Ultrasound
-us-wab	Whole Abdomen Ultrasound	WAB UTZ	WAB UTZ;Abdominal UTZ;Whole abdomen UTZ	103901-5	No food for at least 6 hours, no coloured drinks. Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Whole Abdomen Ultrasound	
+us-wab	Whole Abdomen Ultrasound	WAB UTZ	WAB UTZ;Abdominal UTZ;Whole abdomen UTZ;UTZ whole abdomen	103901-5	No food for at least 6 hours, no coloured drinks. Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Whole Abdomen Ultrasound	
 us-upper	Upper Abdomen Ultrasound	Upper abdomen UTZ	UTZ	24558-9	No food for at least 6 hours, no coloured drinks. Bring earlier ultrasound results.		Upper Abdomen Ultrasound	
 us-lower	Lower Abdomen Ultrasound	Lower abdomen UTZ	UTZ		Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Lower Abdomen Ultrasound	
 us-hbt	Hepatobiliary Ultrasound	HBT UTZ	HBT UTZ;gallbladder;liver		No food for at least 6 hours, no coloured drinks. Bring earlier ultrasound results.		Hepatobiliary Ultrasound	

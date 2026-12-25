@@ -67,7 +67,8 @@ export function searchLabs(catalogue: Catalogue, query: string, otherLimit = 30)
   return { ...(misspelt(catalogue, query, 1) ?? misspelt(catalogue, query, 2) ?? { tests, packages }), others };
 }
 
-const joined = (text: string) => bare(text).replace(/ /g, '');
+/** "UTZ" is "ultrasound", and "of the" says nothing: "ultrasound of the whole abdomen". */
+const joined = (text: string) => bare(text).replace(/\b(?:utz|uts)\b/g, 'ultrasound').replace(/\b(?:of|the)\b| /g, '');
 const same = (line: string) => (text: string) => joined(text) === joined(line);
 
 /** The one test that a line names exactly. Nothing when several share the name, such as "glucose". */
@@ -135,13 +136,15 @@ export function doubtAbout(catalogue: Catalogue, line: string): Doubt | undefine
 
   /** Tests and packages with all the words of the line, such as "hepatitis b" or "executive". */
   function begun(): Doubt | undefined {
-    const terms = termsOf(line);
-    if (spaced(line).length < 2) return;
+    // "executive check up" asks about the executive packages.
+    const meant = line.replace(/\b(?:check[ -]?up|package|panel)\b/gi, ' ');
+    const terms = termsOf(meant);
+    if (spaced(meant).length < 2) return;
     // Pieces inside words say too little.
     const whole = (score: number) => (score >= 3 && score < 4 ? 9 : score);
-    const all = ranked(catalogue.tests, (test) => whole(fitTest(test, line, terms)));
+    const all = ranked(catalogue.tests, (test) => whole(fitTest(test, meant, terms)));
     const common = all.filter((test) => test.common);
-    const packages = ranked(catalogue.packages, ({ name }) => whole(fit(name, line, terms))).slice(0, 2);
+    const packages = ranked(catalogue.packages, ({ name }) => whole(fit(name, meant, terms))).slice(0, 2);
     const tests = (common.length || packages.length ? common : all).slice(0, ANSWERS - packages.length);
     return tests.length || packages.length ? which({ tests, packages }) : undefined;
   }
@@ -151,16 +154,19 @@ export function doubtAbout(catalogue: Catalogue, line: string): Doubt | undefine
 export const splitLines = (text: string): string[] =>
   text
     .split(/[\n;]+|,(?![^(]*\))/)
-    .map((line) => line.replace(/^\s*(?:[-•*]|\d{1,2}[.)])\s+/, '').trim())
+    .map((line) => line.replace(/^\s*(?:[-•*+&]|\d{1,2}[.)]|and\b|at\b)\s+/i, '').trim())
     .filter((line) => line && !/^request(?:s|ed)?(?: for)?:?$/i.test(line));
 
 const OPTIONAL = /\s*\(?\boptional\b\)?\s*$/i;
 
-/** "CBC FBS HbA1c" is three tests, because each word names one, or is an abbreviation that several share. */
+/** "CBC FBS HbA1c" and "CBC/UA/FA" are three tests, because each part names one, or is an abbreviation that several share. */
 function apart(catalogue: Catalogue, line: string): string[] {
-  const words = line.split(/\s+/);
-  const isTest = (word: string) => namedTest(catalogue, word) || (word.length < 4 && sharedBy(catalogue, word).length);
-  return words.length > 1 && words.every(isTest) ? words : [line];
+  const isTest = (part: string) => namedTest(catalogue, part) || (part.length < 4 && sharedBy(catalogue, part).length);
+  const parts = line.split(/\s*[/+&]\s*|\s+(?:and|at)\s+/i).flatMap((part) => {
+    const words = part.split(/\s+/);
+    return !isTest(part) && words.every(isTest) ? words : [part];
+  });
+  return parts.length > 1 && parts.every(isTest) ? parts : [line];
 }
 
 /** The spelling of the list, "HbA1c" for "hba1c", for the word that was typed. */
