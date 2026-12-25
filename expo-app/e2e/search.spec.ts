@@ -190,7 +190,7 @@ test('table on wide screens, sortable list on narrow ones', async ({ page }) => 
 
 test('quick add works from the keyboard and follows the filters', async ({ page }) => {
   await open(page);
-  if (page.viewportSize()!.width < 840) await page.getByRole('navigation').getByRole('link', { name: /^Rx/ }).click();
+  if (page.viewportSize()!.width < 840) await page.getByRole('tab', { name: /^Prescription/ }).click();
   const box = page.getByRole('combobox', { name: 'Find by name' });
   const options = page.getByRole('listbox', { name: 'Matches' }).getByRole('option');
 

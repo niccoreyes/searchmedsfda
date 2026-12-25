@@ -13,7 +13,9 @@ export const drugClass = ({ category }: Pick<Drug, 'category'>) => {
   return /^(?:[-–—]*|n\/?a|none|not applicable)$/i.test(text) ? '' : text;
 };
 
-export const addLabel = (drug: Drug) => {
+export const drugTitle = (drug: Drug) => {
   const { name, brand } = names(drug);
-  return `Add to Rx: ${[name, brand, drug.strength].filter(Boolean).join(' ')}`;
+  return [name, brand, drug.strength].filter(Boolean).join(' ');
 };
+
+export const addLabel = (drug: Drug, added = false) => `${added ? 'Added, take off Rx' : 'Add to Rx'}: ${drugTitle(drug)}`;
