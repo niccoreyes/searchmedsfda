@@ -62,7 +62,7 @@ async function toSaved(page: Page) {
 
 async function fill(page: Page) {
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('amlo exfo');
-  await page.getByRole('button', { name: /^Add / }).first().click();
+  await page.getByRole('button', { name: /^Add to Rx/ }).first().click();
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('salbutamol neb');
   await expect(page.getByText(/found/)).toBeVisible();
   await page.getByRole('button', { name: /^Add to Rx: Salbutamol/i }).first().click();
@@ -250,7 +250,7 @@ test('Back in the browser and the tabs lead where they say', async ({ page }) =>
 test('removing can be undone, starting over asks first', async ({ page }) => {
   await open(page);
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
-  await page.getByRole('button', { name: /^Add / }).first().click();
+  await page.getByRole('button', { name: /^Add to Rx/ }).first().click();
   await expect(page.getByRole('status').getByText(/^Added /)).toBeVisible();
   await toForm(page);
   await page.getByLabel('Sig 1', { exact: true }).fill('1 tablet daily');

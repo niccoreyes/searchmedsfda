@@ -1,5 +1,6 @@
 import { expect, test as base, type BrowserContext, type Page } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type {} from '../src/bench.web';
@@ -228,7 +229,8 @@ function findOnDisk(folder: string, texts: string[]): string[] {
 
 test('the browser’s own files hold no saved patient', async ({ playwright, browserName, baseURL }, info) => {
   test.skip(!info.project.name.endsWith('desktop'), 'The files are the same on phones.');
-  const folder = info.outputPath('profile');
+  // The name of the test has a curly quote, which WebKit on Linux cannot take in a path.
+  const folder = mkdtempSync(join(tmpdir(), 'rx-profile-'));
   const context = await playwright[browserName].launchPersistentContext(folder, { baseURL: baseURL! });
   const page = await context.newPage();
   await saveFirst(page);
@@ -248,7 +250,7 @@ test('the browser’s own files hold no saved patient', async ({ playwright, bro
   expect(findOnDisk(folder, ['Readable Control']).length).toBeGreaterThan(0);
   const found = findOnDisk(folder, [...SECRETS, 'Synthetic Patient 17', '17 Example Street', 'synthetic-17', 'synthetic-rx-17']);
   // The unfinished form was in localStorage, and browsers clear old versions of that later. See README.
-  expect(found.filter((place) => !/^(Default\/)?Local ?Storage\//.test(place))).toEqual([]);
+  expect(found.filter((place) => !/(^|\/)Local ?Storage\//.test(place))).toEqual([]);
 });
 
 test('locks after 15 minutes without use, in the open and in a closed app', async ({ page, context }) => {

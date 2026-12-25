@@ -38,7 +38,8 @@ export function Results({ query, found, onMore, onClear }: { query: string; foun
   useEffect(() => {
     list.current?.scrollToOffset({ offset: 0, animated: false });
     scroll.current?.scrollTo({ y: 0, animated: false });
-  }, [start]);
+    // Once more when the answer is drawn: the longer list before it could keep its place.
+  }, [start, found?.query, found?.options]);
 
   const table = view === 'table' && Platform.OS === 'web' && width >= breakpoint.medium;
   const result = found?.result;

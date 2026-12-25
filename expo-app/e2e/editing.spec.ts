@@ -90,7 +90,7 @@ test('rewording a listed medicine says that its number and code are gone', async
   await page.goto('/');
   await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
-  await page.getByRole('button', { name: /^Add / }).first().click();
+  await page.getByRole('button', { name: /^Add to Rx/ }).first().click();
   await page.goto('/#rx');
   const note = page.getByText('Wording changed, so the registration number and drug code were removed.');
   await field(page, 'Sig 1').fill('1 tablet');
@@ -196,7 +196,6 @@ test('a whole prescription by keyboard: Next runs in reading order and no letter
 
   // Once filled, the prescriber is one line above the patient.
   await page.reload();
-  await toForm(page);
   await expect(button(page, 'Edit prescriber')).toBeVisible();
   await expect(field(page, 'PRC number')).toHaveCount(0);
 });

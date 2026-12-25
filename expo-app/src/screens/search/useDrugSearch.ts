@@ -3,11 +3,13 @@ import { startTransition, useCallback, useEffect, useRef, useState } from 'react
 import { drugClient } from '../../drugs/client';
 import type { SearchResult } from '../../drugs/engine';
 import { checkForNewerList, loadDrugList, useDrugList } from '../../drugs/list';
+import type { SearchOptions } from '../../drugs/query';
 import { onListReady } from '../../marks';
 import { useSearchOptions } from './options';
 
 export interface Found {
   query: string;
+  options: SearchOptions;
   /** The rows are those of every batch so far. */
   result: SearchResult;
 }
@@ -40,7 +42,7 @@ export function useDrugSearch() {
         const perPage = again ? Math.max(BATCH, Math.ceil(before.result.rows.length / BATCH) * BATCH) : BATCH;
         const result = await drugClient.search(asked.query, { ...asked.options, page: 1, perPage });
         last.current = { asked, result };
-        const answer = { query: asked.query, result };
+        const answer = { ...asked, result };
         // Drawing the results gives way to the next keystroke.
         if (asked === wanted.current) startTransition(() => setFound(answer));
       } while (asked !== wanted.current);
@@ -70,7 +72,7 @@ export function useDrugSearch() {
     if (!next) return;
     const joined = { ...next, rows: [...result.rows, ...next.rows] };
     last.current = { asked, result: joined };
-    startTransition(() => setFound({ query: asked.query, result: joined }));
+    startTransition(() => setFound({ ...asked, result: joined }));
   }, [run]);
 
   useEffect(() => void loadDrugList(), []);
