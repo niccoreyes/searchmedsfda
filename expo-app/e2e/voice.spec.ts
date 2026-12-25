@@ -49,6 +49,8 @@ async function start(page: Page, { server = true, speech = true } = {}) {
       if (isFinal) results = all;
       now!.onresult({ results: all });
     };
+    // All results of the session at once, for services that repeat themselves.
+    scope.results = (list: [string, boolean, number][]) => now!.onresult({ results: list.map(([transcript, isFinal, confidence]) => Object.assign([{ transcript, confidence }], { isFinal })) });
     // As browsers do after a pause.
     scope.pause = () => now!.onend();
     scope.fail = (error: string) => (now as unknown as { onerror: (event: unknown) => void }).onerror({ error });
@@ -91,6 +93,68 @@ test('medicines are said one after another, reviewed and added together', async 
   // Agreed once, so the next time it listens at once.
   await button(page, 'Add medicines by voice').click();
   await expect(button(page, 'Stop listening')).toBeVisible();
+});
+
+const results = (page: Page, ...list: [string, boolean, number][]) => page.evaluate((list) => (window as unknown as { results: (list: unknown) => void }).results(list), list);
+const pause = async (page: Page) => {
+  const before = await sessions(page);
+  await page.evaluate(() => (window as unknown as { pause: () => void }).pause());
+  await expect.poll(() => sessions(page)).toBe(before + 1);
+};
+const sessions = (page: Page) => page.evaluate(() => (window as unknown as { listening: number }).listening);
+
+test('a speech service that repeats itself never adds a medicine twice', async ({ page }) => {
+  await start(page);
+  await button(page, 'Use the microphone').click();
+  const first = 'amoxicillin 500 mg capsule one cap three times a day for seven days quantity 21';
+  const second = 'losartan 50 mg tablet one tablet once a day';
+  // Unfinished words called final, without confidence, then the whole phrase twice.
+  await results(page, ['amox', true, 0]);
+  await results(page, ['amoxicillin 500 mg', true, 0]);
+  await results(page, [first, true, 0.9]);
+  await results(page, [first, true, 0.9], [first, true, 0.9]);
+  await pause(page);
+  await results(page, [first, true, 0.9]);
+  await expect(heard(page)).toHaveCount(1);
+  await results(page, [`${first} ${second}`, true, 0.9]);
+  await expect(heard(page)).toHaveCount(2);
+  await pause(page);
+  await results(page, [second, true, 0.9], ['metformin 500 mg tablet twice a day', true, 0.9]);
+  await expect(heard(page)).toHaveCount(3);
+  await button(page, 'Add 3 medicines').click();
+  await expect(page.getByRole('group', { name: /^Medicine \d/ })).toHaveCount(3);
+  await expect(page.getByLabel('Sig 1', { exact: true })).toHaveValue('1 cap 3 times a day for 7 days');
+});
+
+test('the microphone rests when nothing more is said, and goes on at a tap', async ({ page }) => {
+  await page.clock.install();
+  await start(page);
+  await button(page, 'Use the microphone').click();
+  await say(page, 'losartan 50 mg tablet once a day');
+  await expect(heard(page)).toHaveCount(1);
+  const stop = () => page.evaluate(() => (window as unknown as { pause: () => void }).pause());
+  for (let i = 0; i < 8 && (await button(page, 'Stop listening').isVisible()); i++) {
+    await stop();
+    await page.clock.runFor(400);
+  }
+  await expect(page.getByText('Paused')).toBeVisible();
+  const before = await sessions(page);
+  expect(before).toBeLessThanOrEqual(8);
+  await page.clock.runFor(120_000);
+  expect(await sessions(page)).toBe(before);
+  await button(page, 'Start listening').click();
+  await say(page, 'metformin 500 mg tablet twice a day');
+  await expect(heard(page)).toHaveCount(2);
+});
+
+test('words not settled yet are kept when listening is stopped', async ({ page }) => {
+  await start(page);
+  await button(page, 'Use the microphone').click();
+  await say(page, 'losartan 50 mg tablet once a day', false);
+  await expect(heard(page)).toHaveCount(0);
+  await button(page, 'Stop listening').click();
+  await expect(heard(page)).toHaveCount(1);
+  await expect(page.getByText('Paused')).toBeVisible();
 });
 
 test('names that sound alike and missing strengths are asked, never guessed', async ({ page }) => {
