@@ -19,8 +19,8 @@ import { VoiceButton } from './VoiceButton';
 
 /** The filters of the search, but every column and the order of the list, as today's quick add. */
 const useQuickOptions = (): Partial<SearchOptions> => {
-  const { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice } = useSearchOptions();
-  return { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice, field: 'all', sort: null, page: 1, perPage: 10 };
+  const { onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice } = useSearchOptions();
+  return { onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice, field: 'all', sort: null, page: 1, perPage: 10 };
 };
 
 /** Finds and adds a medicine without leaving the form. */

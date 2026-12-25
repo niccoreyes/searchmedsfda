@@ -1,5 +1,6 @@
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { useGamotList } from '../../market/list';
 import type { Filters as FilterState } from '../../drugs/query';
 import { Chip } from '../../ui/Chip';
 import type { IconName } from '../../ui/icons';
@@ -13,6 +14,7 @@ const CHIPS: { key: keyof FilterState; title: string; label: string; icons: [Ico
   { key: 'onlyRx', title: 'Rx', label: 'Rx only, prescription medicines', icons: LOCK, excludes: 'onlyOtc' },
   { key: 'onlyOtc', title: 'OTC', label: 'OTC only, over-the-counter medicines', icons: LOCK, excludes: 'onlyRx' },
   { key: 'onlyGeneric', title: 'Generic', label: 'Generic only, without a brand name', icons: LOCK },
+  { key: 'onlyGamot', title: 'GAMOT', label: 'GAMOT only, on the PhilHealth YAKAP GAMOT list', icons: LOCK },
   { key: 'showVet', title: 'Vet', label: 'Vet, show veterinary products', icons: EYE },
   { key: 'showSupplement', title: 'Supplements', label: 'Supplements, show them', icons: EYE },
   { key: 'showDevice', title: 'Devices', label: 'Devices, show medical devices', icons: EYE },
@@ -22,7 +24,8 @@ const CHIPS: { key: keyof FilterState; title: string; label: string; icons: [Ico
 export function Filters() {
   const options = useSearchOptions();
   const narrow = useWindowDimensions().width < breakpoint.medium;
-  const chips = CHIPS.map(({ key, title, label, icons, excludes }) => (
+  const gamot = useGamotList();
+  const chips = CHIPS.filter(({ key }) => key !== 'onlyGamot' || gamot).map(({ key, title, label, icons, excludes }) => (
     <Chip
       key={key}
       title={title}

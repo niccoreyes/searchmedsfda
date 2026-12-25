@@ -16,7 +16,10 @@ export const COLUMNS = [
   'expiry',
 ] as const;
 export type Column = (typeof COLUMNS)[number];
-export type Drug = Record<Column, string>;
+export type Drug = Record<Column, string> & {
+  /** It is on the GAMOT list in effect. Worked out for what is shown, never stored. */
+  gamot?: true;
+};
 
 export interface PackHeader {
   format: 1;
@@ -65,6 +68,12 @@ export function encodePack(version: string, rows: Iterable<Partial<Drug>>): stri
   return sections.join(SECTION);
 }
 
+const tidy = (value: string) =>
+  value.replace(/\s+/g, ' ')
+    .replace(/&(amp|gt|lt|quot);/g, (_, name: string) => ({ amp: '&', gt: '>', lt: '<', quot: '"' })[name]!)
+    // A few entries begin with a stray mark, as in ": Amlodipine".
+    .replace(/^[:;,\]]\s*/, '');
+
 export interface PackColumn {
   values: string[];
   /** Dictionary entries joined by newlines, for whole-column text scans. */
@@ -104,14 +113,16 @@ export class Pack {
     return column;
   }
 
+  /** The distinct values of a column as they are shown. */
+  shown(name: Column): string[] {
+    return this.column(name).values.map(tidy);
+  }
+
   row(index: number): Drug {
     const drug = {} as Drug;
     for (const name of COLUMNS) {
       const { values, ids } = this.column(name);
-      drug[name] = values[ids[index]!]!.replace(/\s+/g, ' ')
-        .replace(/&(amp|gt|lt|quot);/g, (_, name: string) => ({ amp: '&', gt: '>', lt: '<', quot: '"' })[name]!)
-        // A few entries begin with a stray mark, as in ": Amlodipine".
-        .replace(/^[:;,\]]\s*/, '');
+      drug[name] = tidy(values[ids[index]!]!);
     }
     return drug;
   }

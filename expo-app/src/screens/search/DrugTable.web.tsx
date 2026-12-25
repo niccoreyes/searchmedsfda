@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button';
 import { highlightParts } from '../../ui/highlight';
 import { Icon } from '../../ui/Icon';
 import { radius, space, TOUCH, useColors, type Colors } from '../../ui/tokens';
-import { ClassBadge, ExpiryBadge } from './DrugBadges';
+import { ClassBadge, ExpiryBadge, GamotBadge } from './DrugBadges';
 import { addLabel, drugClass } from './drugText';
 import { takeOff, useAdded } from './useAddDrug';
 import type { DrugTableProps } from './DrugTable.types';
@@ -79,7 +79,10 @@ const Row = memo(function Row({ drug, query, onAdd }: Pick<DrugTableProps, 'quer
       {SORTABLE.map((column) => (
         <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 240, ...(MAIN.has(column) && { fontWeight: 600 }), ...(column === 'brand' && { color: c.accent, fontWeight: 500 }), ...(SMALL.has(column) && { color: c.inkMuted, fontSize: '0.75rem' }), ...(column === 'generic' && { minWidth: 200 }) }}>
           {column === 'classification' ? (
-            <ClassBadge classification={drug.classification} />
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: space.xs }}>
+              <ClassBadge classification={drug.classification} />
+              <GamotBadge drug={drug} />
+            </div>
           ) : HIGHLIGHTED.has(column) ? (
             highlightParts(column === 'category' ? drugClass(drug) : drug[column], query).map((part, i) =>
               part.match ? (

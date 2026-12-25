@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native';
 import app from '../../../app.json';
 import { useDrugList } from '../../drugs/list';
 import type { DrugListInfo } from '../../drugs/client.types';
+import { useGamotList } from '../../market/list';
 import { checkForUpdate } from '../../lifecycle';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
@@ -15,6 +16,7 @@ import { TextLink } from './TextLink';
 
 export function AboutScreen() {
   const { info } = useDrugList();
+  const gamot = useGamotList();
   return (
     <ScrollView contentContainerStyle={screenContent}>
       <Heading>About Rx Builder</Heading>
@@ -39,6 +41,23 @@ export function AboutScreen() {
         <TextLink title="FDA Philippines verification portal" url="https://verification.fda.gov.ph/" />
         <TextLink title="The list on the terminology server" url="https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS" />
       </Section>
+      {gamot && (
+        <Section title="PhilHealth YAKAP GAMOT">
+          <Text>
+            {`A medicine marked GAMOT is on the list in effect today: ${gamot.title}, in effect since ${listDate(gamot.from.replaceAll('-', '.'))}, with ${gamot.count} preparations.`}
+          </Text>
+          <Text>
+            The mark means that the generic name, strength and form are those printed there. It is left out whenever the FDA entry
+            and the list cannot be matched for certain, so a medicine without it can still be covered.
+          </Text>
+          <Text>
+            It does not mean that a patient will get this brand or pack. PhilHealth pays a fixed fee for each preparation, up to a
+            yearly limit, through accredited GAMOT facilities and with a prescription from an authorised physician. Pack sizes are not
+            compared. Ask the facility or PhilHealth. This app is not connected with PhilHealth.
+          </Text>
+          <TextLink title="PhilHealth circulars" url="https://www.philhealth.gov.ph/circulars/" />
+        </Section>
+      )}
       <Section title="Lab tests">
         <Text>
           The tests and packages follow the names used by Hi-Precision Diagnostics, read on 25 December 2026. The preparation is a

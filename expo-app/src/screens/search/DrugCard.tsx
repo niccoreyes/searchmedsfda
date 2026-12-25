@@ -28,7 +28,7 @@ export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardP
             <View style={styles.facts}>
               <MainFacts drug={drug} query={query} />
             </View>
-            <DrugBadges drug={drug} />
+            <DrugBadges drug={drug} style={styles.badges} />
           </View>
           <View style={styles.foot}>
             <View style={styles.facts}>
@@ -47,5 +47,7 @@ const useStyles = themed((c) => ({
   pressed: { opacity: 0.8 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.m },
   facts: { flex: 1, minWidth: 0, gap: 2 },
+  // Several badges go below each other before they squeeze the name.
+  badges: { maxWidth: '45%', justifyContent: 'flex-end' },
   foot: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingTop: space.s, borderTopWidth: 1, borderColor: c.line },
 }));

@@ -50,7 +50,7 @@ export function Results({ query, found, onMore, onClear, onTests }: ResultsProps
   const add = useAddDrug();
   const list = useRef<FlatList>(null);
   const scroll = useRef<ScrollViewInstance>(null);
-  const { view, sort, descending, field, onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice } = options;
+  const { view, sort, descending, field, onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice } = options;
 
   const toTop = () => {
     list.current?.scrollToOffset({ offset: 0 });
@@ -59,7 +59,7 @@ export function Results({ query, found, onMore, onClear, onTests }: ResultsProps
   useTappedAgain(toTop);
 
   // A new search, filter or order starts at the top.
-  const start = [query, sort, descending, field, onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice].join('\n');
+  const start = [query, sort, descending, field, onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice].join('\n');
   useEffect(() => {
     list.current?.scrollToOffset({ offset: 0, animated: false });
     scroll.current?.scrollTo({ y: 0, animated: false });

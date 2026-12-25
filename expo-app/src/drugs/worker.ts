@@ -5,12 +5,14 @@ import { compareVersions, Pack } from './pack';
 import type { SearchOptions } from './query';
 import { refreshDrugs } from './refresh';
 import type { DrugListInfo } from './client.types';
+import type { GamotPack } from '../market/pack';
 import type { Picks } from '../voice/ear';
 
 export type WorkerRequest =
   | { type: 'load'; shipped: ArrayBuffer | null }
   | { type: 'search'; query: string; options?: Partial<SearchOptions> | undefined }
   | { type: 'hear'; said: string; picks?: Picks | undefined }
+  | { type: 'mark'; lists: GamotPack }
   | { type: 'refresh'; force: boolean }
   | { type: 'loadFile'; name: string; text: string }
   | { type: 'restoreShipped'; shipped: ArrayBuffer };
@@ -24,6 +26,7 @@ interface StoredPack {
 }
 
 let engine: DrugEngine | undefined;
+let lists: GamotPack | undefined;
 let details: Pick<DrugListInfo, 'source' | 'name' | 'lostFile'> = { source: 'shipped' };
 /** Counts changes of list, so that a slow download cannot undo a later choice. */
 let generation = 0;
@@ -45,6 +48,9 @@ async function handle(request: WorkerRequest, id: number) {
       return engine!.search(request.query, request.options);
     case 'hear':
       return engine!.hear(request.said, request.picks);
+    case 'mark':
+      lists = request.lists;
+      return engine!.mark(lists);
     case 'refresh':
       return refresh(request.force, () => self.postMessage({ id, downloading: true }));
     case 'loadFile': {
@@ -70,6 +76,7 @@ async function handle(request: WorkerRequest, id: number) {
 function use(next: DrugEngine, from: typeof details) {
   generation++;
   engine = next;
+  next.mark(lists);
   details = from;
   setTimeout(() => next.warm());
 }
