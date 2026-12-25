@@ -2,7 +2,7 @@
  * Reads the medicine out of one listing of a shop. A listing that leaves any doubt about its
  * ingredients, strength or form is left out, and its pack stays empty unless the page says it.
  */
-import { brandOf, entryIdentity, formOf, identity, isSaltOf, keyOf, releaseOf, renamed, type Entry, type Identity } from '../../src/market/identify.ts';
+import { brandOf, entryIdentity, formOf, identity, isSalt, isSaltOf, keyOf, releaseOf, renamed, type Entry, type Identity } from '../../src/market/identify.ts';
 import { BY_SIZE } from '../../src/market/prices.ts';
 import type { Listing } from './common.mts';
 
@@ -24,7 +24,7 @@ export function known(entries: Entry[]): Known {
     const brand = brandOf(entry.brand, own);
     if (brand) brands.set(brand, [...(brands.get(brand) ?? []), read]);
   }
-  return { names: [...names].filter((name) => name.length > 2).sort((a, b) => b.length - a.length), brands };
+  return { names: [...names].filter((name) => name.length > 2 && !name.split(' ').every(isSalt)).sort((a, b) => b.length - a.length), brands };
 }
 
 export interface Read {
@@ -34,14 +34,19 @@ export interface Read {
   pack?: number;
   /** What one container holds, in ml or g. */
   size?: number;
+  /** One piece at a high price, on the word of the description alone. */
+  doubtful?: boolean;
 }
 
-const BUNDLE = /(?<![\d.])\d{1,3}\s*(\+|plus)\s*\d{1,3}(?![\d.]|\s*(mg|mcg|g|iu|ml|%|\/))|\b(buy\s*\d|free|bundle|promo|twin ?pack|pack of|assorted|starter|kit)\b|\d\s*\+\s*\d+\s*(pcs|s)\b|\bx\s*\d+\s*(pcs|s|bottles?|boxes|box)?\s*$/i;
+/** Some boxes are described as "1 pc". Few single pieces cost more than this. */
+const DEAR = 300;
+const BUNDLE = /(?<![\d.])\d{1,3}\s*(\+|plus)\s*\d{1,3}(?![\d.]|\s*(mg|mcg|g|iu|ml|%|\/))|\b(buy\s*\d|free|bundle|promo|twin ?pack|pack of|assorted|starter|kit|sulit)\b|\d\s*\+\s*\d+\s*(pcs|s)\b|\bx\s*\d+\s*(pcs|s|bottles?|boxes|box)?\s*$/i;
 /** "30s", "100pcs", "7 tablets", "1 tablet only". "40 TAB" is part of a name. */
 const COUNT = /(?<![\d./])(?:(\d+)\s*(?:'?s|pcs\.?|pieces|tablets|tabs|capsules|caps|softgels|sachets|vials|ampou?les|nebules|lozenges|bottles|patches|suppositories)|(1)\s*(?:pc\.?|piece|tablet|capsule|softgel|sachet|vial|ampou?le|nebule|lozenge|bottle|patch|suppository))(?![a-z\d])(?:\s+only)?/gi;
 const AMOUNT = /(?<![a-z\d.])(\d+(?:[.,]\d+)*\s*\/\s*)*\d+(?:[.,]\d+)*\s*(?:mg|mcg|µg|μg|ug|gm|g|iu|units?|meq|%|ml)(?![a-z])(?:\s*(?:\/|\+|per|-|,|and)?\s*(?:\d+(?:[.,]\d+)*\s*)?(?:mg|mcg|µg|μg|ug|gm|g|iu|units?|meq|%|ml|dose|actuation|puff)(?![a-z]))*/i;
 const FORM_WORD = /\b(film|fc|tab|tabs|tablets?|caps?|capsules?|softgel|syr|syrup|susp|suspension|solution|soln?|cream|crm|ointment|oint|gel|lotion|drops?|drps|inj|injection|vial|amp|ampou?le|neb|nebule|inhaler|powder|pow|granules|sachet|supp|suppository|patch|lozenges?|chewable|chew|oral|ophth|opth|nasal|sr|xr|er|mr|cr|od|for|forte?\s+syrup)\b/i;
 
+const HOUSE = /^(tgp|ritemed|southstar drug)$/;
 const PIECE = /tablet|capsule|softgel|suppository|patch|lozenge|sachet/;
 
 /** The ingredient names said in the text, and where the first one starts. */
@@ -79,7 +84,7 @@ const tidy = (text: string) =>
     );
 
 /** Sold by the strip or box even when a shop writes "1pc". */
-const PACKED = /ethinylestradiol|estradiol|levonorgestrel|desogestrel|drospirenone|norethisterone|dienogest|cyproterone/;
+const PACKED = /ethinylestradiol|estradiol|levonorgestrel|desogestrel|drospirenone|norethisterone|dienogest|cyproterone|lynestrenol|gestodene|norgest/;
 
 export function readListing(source: string, listing: Listing, list: Known): Read | undefined {
   if (BUNDLE.test(listing.title)) return undefined;
@@ -96,7 +101,8 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   const joined = (inTitle.said.length || !headNames.length ? title : head.split(/\d/)[0]!).split(/\s*[+&]\s*|\s+and\s+/).length;
   if (said.length && joined > 1 && said.length !== joined) return undefined;
 
-  const form = formOf(title) ?? formOf(head);
+  let form = formOf(title) ?? formOf(head);
+  if (form === 'sachet' && /mg\s*\/\s*[\d.]*\s*ml/.test(title)) form = 'oral liquid';
   if (!form) return undefined;
 
   const counts = new Set<number>();
@@ -105,12 +111,15 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   const described = new Set<number>();
   const strippedHead = bare(head, described);
   // A shop's description is only believed about one piece; its other counts have been wrong.
-  if (!counts.size) for (const count of described) counts.add(count);
-  const fromTitle = counts.size > 0 && bare(title, new Set()) !== title;
+  const fromTitle = counts.size > 0;
+  // "1pc" above "28pcs/1 box" could be either.
+  if (!fromTitle || (PIECE.test(form) && described.size > 0)) for (const count of described) counts.add(count);
 
   // Brand: the words before the ingredient, the form or the first number.
   const cut = Math.min(inTitle.at, FORM_WORD.exec(stripped)?.index ?? Infinity, /(?<![a-z])\d+(\.\d+)?\s*(mg|mcg|g\b|ml|%|iu)|\s\d+(\.\d+)?\s*\/|\(/.exec(stripped)?.index ?? Infinity, stripped.length);
-  const brand = source === 'ritemed' ? 'ritemed' : brandOf(stripped.slice(0, cut), said);
+  let brand = source === 'ritemed' ? 'ritemed' : brandOf(stripped.slice(0, cut), said);
+  // "LOSARTAN TAB 50MG RITEMED"
+  if (!brand && /\britemed\b/.test(title)) brand = 'ritemed';
 
   // A size that is not "per" something is what the container holds.
   const sizes = new Set<number>();
@@ -122,13 +131,15 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   if (!strength) return undefined;
   const headStrength = AMOUNT.exec(unsized(strippedHead))?.[0];
 
-  const release = `${title} ${head.split(/\d/)[0]}`;
+  // Further on, a description is only believed when it spells the release out.
+  const release = `${title} ${head.split(/\d/)[0]} ${/\b(sustained|modified|extended|prolonged|controlled|delayed)\s*-?\s*release|\benteric\b/.exec(head)?.[0] ?? ''}`;
   // Millilitres beside the strength of an ampoule or nebule are what it holds.
   const held =
     form === 'injection' || form === 'nebule'
       ? [...`${stripped} ${headNames.length ? strippedHead : ''}`.replace(strength, ' ').matchAll(/(?<!(\/|\bper)\s*)(?<![\d./])(\d+(?:\.\d+)?)\s*ml(?![a-z])/g)].map((match) => Number(match[2]))
       : [];
-  const registered = list.brands.get(brand)?.filter((entry) => entry.form === form);
+  // A shop's own name stands on many medicines, of which the list may have one.
+  const registered = HOUSE.test(brand) && said.length ? undefined : list.brands.get(brand)?.filter((entry) => entry.form === form);
   let medicine: Identity | undefined;
   if (registered?.length) {
     const fits = registered.filter((entry) => {
@@ -161,7 +172,8 @@ export function readListing(source: string, listing: Listing, list: Known): Read
 
   const each = listing.each?.toLowerCase();
   const count = counts.size === 1 ? [...counts][0] : undefined;
-  if (counts.size > 1) return { medicine, brand };
+  // A bottle of tablets is not one tablet.
+  if (counts.size > 1 || (PIECE.test(form) && /\bbottles?\b/.test(`${title} ${head}`))) return { medicine, brand };
   const size = sizes.size === 1 ? [...sizes][0] : undefined;
   let pack: number | undefined;
   const eachOne = !!each && /^(tablet|capsule|piece|sachet|patch)$/.test(each);
@@ -172,5 +184,5 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   // Eye drops under 1 ml are single doses, sold several to a box.
   if (/eye/.test(form) && size !== undefined && size < 1) pack = undefined;
   if (PACKED.test(keyOf(medicine)) && PIECE.test(form) && !(count && count > 1)) pack = undefined;
-  return { medicine, brand, pack, size };
+  return { medicine, brand, pack, size, doubtful: PIECE.test(form) && pack === 1 && !each && !fromTitle && listing.price > DEAR };
 }

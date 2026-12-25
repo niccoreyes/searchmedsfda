@@ -2,8 +2,8 @@
 export interface PricePack {
   /** Per source: its name, and whether it is a shop, a maker's list or a government ceiling. */
   sources: Record<string, [string, 'shop' | 'maker' | 'government']>;
-  /** By medicine (see `keyOf`): source, brand, title on the page, pack, size, price, promo, day read, address. */
+  /** By medicine (see `keyOf`): source, brand, title on the page, pack, size, price, promo, day read. */
   medicines: Record<string, PriceRow[]>;
 }
 
-export type PriceRow = [string, string, string, number, number, number, number, string, string];
+export type PriceRow = [string, string, string, number, number, number, number, string];

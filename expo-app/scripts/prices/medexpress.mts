@@ -3,10 +3,12 @@
  * page asked for in the session, so asking and loading go in pairs. The price kept is the one on the
  * product's own page: for medicines free of VAT it is lower than the one in the list.
  */
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { drugsFromCsv } from '../../src/drugs/csv.ts';
 import { folder, page, plain, polite, save, type Listing } from './common.mts';
+import { known, readListing } from './listing.ts';
 
 const site = 'https://medexpress.com.ph';
 const dir = folder('medexpress');
@@ -35,8 +37,11 @@ for (const category of [1, 2]) {
     }
   }
 }
+// Only the pages of medicines that can be told apart are asked for.
+const list = known(drugsFromCsv(readFileSync(join(import.meta.dirname, '../../../Combined_All_CPR.csv'), 'utf8')));
 const priced: Listing[] = [];
 for (const listing of listings) {
+  if (!readListing('medexpress', listing, list)) continue;
   const id = listing.url.split('=')[1]!;
   cookie ||= (await polite(`${site}/order`)).headers.getSetCookie().map((part) => part.split(';')[0]).join('; ');
   const { text, read } = await page(join(dir, `product-${id}.html`), listing.url, { Cookie: cookie });

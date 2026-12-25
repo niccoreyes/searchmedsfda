@@ -21,9 +21,14 @@ export function Sheet({ visible, title, icon, onClose, done, full = false, foote
 
   useEffect(() => {
     if (!visible) return;
+    const opener = document.activeElement;
     dialog.current?.showModal();
     // The sheet itself takes the focus, so that no button is ringed before anything was pressed.
     dialog.current?.focus();
+    return () => {
+      // Not to a field, which would bring the keyboard of a phone back.
+      if (document.activeElement === document.body && opener?.matches('button, a')) (opener as HTMLElement).focus({ preventScroll: true });
+    };
   }, [visible]);
 
   if (!visible) return null;

@@ -1,4 +1,4 @@
-import type { PricePack } from './pack';
+import type { PricePack } from './pricePack';
 
 /** Only fetched once a price is asked for. */
 export async function readPricePack(): Promise<PricePack> {

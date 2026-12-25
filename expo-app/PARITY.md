@@ -8,7 +8,7 @@ reading every control of that app and by writing the same prescription in both.
 - **Finding:** words in any order over the same seven columns, the column menu, Rx, OTC and generic locks, veterinary, supplement
   and device switches, cards and table, sorting, highlighted words. 33 searches give the same drugs in
   the same order over the whole list, apart from expired registrations and veterinary products (`tests/search.test.ts`).
-- **Adding:** the button, a tap on the card, quick add with Enter, a name that is not in the list, a blank medicine.
+- **Adding:** the button, quick add with Enter, a name that is not in the list, a blank medicine.
 - **Writing:** every field, order, duplicate, remove, clear all, live preview, copy as text (identical text).
 - **Signing:** draw, upload a photo, remove; kept for next time.
 - **Getting it out:** picture with the same size, layout and file name, print, and the browser's Print command.
@@ -26,6 +26,7 @@ reading every control of that app and by writing the same prescription in both.
 | Save and Load keep one draft | The unfinished form is kept by itself. Save keeps the prescription under the patient, encrypted, and needs a name and a medicine |
 | Print and Picture stand on the form | They are one tap further, on View page |
 | Results come in pages of 25 to 200 | More come while scrolling. For the keyboard, a button at the end adds them |
+| A tap on a result card adds the medicine | A tap opens its details with prices. The button adds |
 | The drug class can be searched but is not shown | Shown on cards, in the table and in quick add |
 | Tabs on every width | From 840 wide, a side bar has one entry for each kind of document: Rx, with search and prescription side by side, Labs and About |
 | The page can be opened from a file, without a build | Needs `npm run build:web` |
@@ -33,6 +34,7 @@ reading every control of that app and by writing the same prescription in both.
 ## New
 
 - **Lab requests:** typed one by one or as a list, with LOINC codes, preparation from the laboratory's guidelines, Hi-Precision packages, shorthand or full names, instructions the doctor can change and keep, and a page of their own. See `labs/README.md`.
+- **Medicine details:** prices read from three shops and a maker's list, each with its provider and date, the same brand first and then other brands of the same medicine and strength, and government ceilings apart. See `data/README.md`.
 - Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, a suggested quantity worked out from the sig, undo, dark appearance.
 
 ## Not tried yet

@@ -22,7 +22,7 @@ export function AboutScreen() {
         Search the drugs registered with the Philippine FDA and write prescriptions and lab requests you can print or save as a picture or PDF.
       </Text>
       <Section title="How to use">
-        <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge.</Text>
+        <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge. Tap a medicine for its details and prices.</Text>
         <Text>2. In Rx, fill in the patient, the quantity and the directions, and sign.</Text>
         <Text>3. Or tap the microphone in Rx and say the medicines one after another.</Text>
         <Text>4. In Labs, type the tests as you write them, one by one or as a list with commas. The patient, your details and the signature are shared with Rx. Open a line to change its name or instructions.</Text>

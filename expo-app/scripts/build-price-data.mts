@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-import type { PricePack, PriceRow } from '../src/market/pack.ts';
+import type { PricePack, PriceRow } from '../src/market/pricePack.ts';
 
 const root = join(import.meta.dirname, '..');
 const sources: PricePack['sources'] = {
@@ -21,7 +21,7 @@ for (const line of lines) {
   const [source = '', ingredients, strength, form, release, volume, brand = '', title = '', pack, size, price, promo, read = '', url = ''] = line.split('\t');
   if (!sources[source] || !(Number(price) > 0) || !/^\d{4}-\d\d-\d\d$/.test(read) || !url.startsWith('https://')) throw new Error(`Bad price row: ${line}`);
   const key = [ingredients, strength, form, release, volume].join('|');
-  const row: PriceRow = [source, brand, title, Number(pack), Number(size), Number(price), Number(promo), read, url];
+  const row: PriceRow = [source, brand, title.replace(/^rx\s*:?\s*/i, ''), Number(pack), Number(size), Number(price), Number(promo), read];
   (medicines[key] ??= []).push(row);
 }
 

@@ -189,6 +189,7 @@ test('a whole prescription by keyboard: Next runs in reading order and no letter
   await page.keyboard.press('Enter');
   await expect(page.getByText('Saved on this device. Maria Santos, 1 medicine.')).toBeVisible();
   // Round from the end of the page to its start.
+  await skipResults();
   await tabTo(button(page, 'Saved patients'));
   await page.keyboard.press('Enter');
   await tabTo(button(page, 'New prescription for Maria Santos'));

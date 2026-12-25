@@ -16,6 +16,8 @@ const registered = new Set(drugs.map(entryIdentity).filter((read) => !!read).map
 
 const rows: string[] = [];
 const left: Record<string, string[]> = {};
+/** Titles whose "1 pc" needs another shop's word. */
+const doubtful = new Set<string>();
 
 function row(source: string, medicine: Identity, brand: string, title: string, pack: number | undefined, size: number | undefined, price: number, promo: number | undefined, read: string, url: string) {
   const [names, amounts, form, release, volume] = keyOf(medicine).split('|');
@@ -27,6 +29,7 @@ for (const source of SOURCES) {
   if (!existsSync(file)) throw new Error(`Read ${source} first: ${file} is missing`);
   for (const listing of JSON.parse(readFileSync(file, 'utf8')) as Listing[]) {
     const read = listing.price > 0 ? readListing(source, listing, list) : undefined;
+    if (read?.doubtful) doubtful.add(listing.url);
     if (read && registered.has(keyOf(read.medicine))) row(source, read.medicine, read.brand, listing.title, read.pack, read.size, listing.price, listing.promo, listing.read, listing.url);
     else (left[source] ??= []).push(`${read ? `not registered ${keyOf(read.medicine)}` : 'unread'}\t${listing.title}`);
   }
@@ -48,7 +51,10 @@ const sure = cells.map((own) => {
   const whole =
     own[8] === '1' && own[9] === '' && own[6] !== '' &&
     counted.some((other) => other !== own && other.slice(1, 7).join() === own.slice(1, 7).join() && Math.abs(Number(other[10]) / Number(own[10]) - 1) < 0.25);
-  return whole ? [...own.slice(0, 8), '', ...own.slice(9)] : own;
+  const alone =
+    doubtful.has(own[13]!) &&
+    !cells.some((other) => other[0] !== own[0] && other[8] === '1' && other.slice(1, 6).join() === own.slice(1, 6).join() && Math.max(Number(other[10]) / Number(own[10]), Number(own[10]) / Number(other[10])) < 2);
+  return whole || alone ? [...own.slice(0, 8), '', ...own.slice(9)] : own;
 });
 const sorted = [...new Set(sure.map((own) => own.join('\t')))].sort();
 const header = ['source', 'ingredients', 'strength', 'form', 'release', 'volume', 'brand', 'title', 'pack', 'size', 'price', 'promo', 'read', 'url'].join('\t');

@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { brandOf, entryIdentity, keyOf, type Entry } from '../src/market/identify';
-import type { PricePack, PriceRow } from '../src/market/pack';
+import type { PricePack, PriceRow } from '../src/market/pricePack';
 import { pricesFor } from '../src/market/prices';
+import { brandName, day, packText, pesos } from '../src/screens/details/priceText';
 import { known, readListing } from '../scripts/prices/listing';
 
 const entry = (generic: string, strength: string, form = 'Tablet', brand = ''): Entry => ({ generic, strength, form, brand });
@@ -17,6 +18,11 @@ test('one medicine written two ways is one', () => {
   expect(key(entry('Amlodipine (as besilate) + Losartan Potassium', '5 mg/ 50 mg'))).toBe(key(entry('Losartan + Amlodipine', '50mg/5mg')));
   expect(key(entry('Paracetamol', '250 mg / 5 mL', 'Syrup'))).toBe(key(entry('Paracetamol', '50 mg/mL', 'Oral Suspension')));
   expect(key(entry('Valsartan + Amlodipine', '160/5 mg'))).toBe(key(entry('Amlodipine + Valsartan', '5 mg/160 mg')));
+  expect(key(entry('Candesartan Cilexetil', '8 mg'))).toBe(key(entry('Candesartan (as cilexetil)', '8 mg')));
+  expect(key(entry('Acyclovir', '400 mg'))).toBe(key(entry('Aciclovir', '400 mg')));
+  expect(key(entry('Vitex negundo L. (Lagundi leaf)', '600 mg'))).toBe(key(entry('Lagundi Leaf', '600 mg')));
+  expect(key(entry('Clindamycin', '75 mg/5 mL', 'Granules for Oral Solution'))).toBe(key(entry('Clindamycin', '15 mg/mL', 'Oral Solution')));
+  expect(key(entry('Tamsulosin', '400 mcg', 'Capsule'))).toBe(key(entry('Tamsulosin', '400 mcg', 'Prolonged-Release Capsule')));
   expect(key(entry('Metformin Hydrochloride', '1 g'))).toBe(key(entry('Metformin', '1000 mg')));
 });
 
@@ -85,8 +91,28 @@ test('a listing is read with its pack only when the page says it', () => {
   expect(read('NORVASC 40 TAB 5MG')).toMatchObject({ pack: undefined });
   expect(read('Norvasc 5mg Tablet', { text: 'Amlodipine 5 mg 20 pcs Tablet' })).toMatchObject({ pack: undefined });
   expect(read('NORVASC TAB 5MG 30S', { each: 'Tablet' })).toMatchObject({ pack: undefined });
+  // The description counts otherwise, or counts bottles.
+  expect(read('Norvasc 5mg 1pc. Tablet', { text: 'Amlodipine 5mg Tablet 28pcs/1 box' })).toMatchObject({ pack: undefined });
+  expect(read('Norvasc 5mg Tablet', { text: 'Amlodipine 5 mg 1 bottle' })).toMatchObject({ pack: undefined });
   // A box of pills that the shop calls one piece.
   expect(read('Pillx Tablet 150mcg/30mcg 1pc')).toMatchObject({ pack: undefined });
+});
+
+test('one dear piece on the word of the description alone is doubted', () => {
+  const text = 'Amlodipine 5 mg 1 pc Tablet';
+  const doubtful = (title: string, price: number) => readListing('shop', { ...listing(title, { text }), price }, list)?.doubtful;
+  expect(doubtful('Norvasc 5mg Tablet', 900)).toBe(true);
+  expect(doubtful('Norvasc 5mg Tablet', 40)).toBe(false);
+  expect(doubtful('Norvasc 5mg Tablet 1pc', 900)).toBe(false);
+});
+
+test('a release spelt out only in the description counts', () => {
+  expect(read('Longacme 50mg Tablet', { text: 'Metoprolol Succinate 50 mg Extended Release Tablet 1 pc' })?.key).toBe('metoprolol succinate|50mg|tablet|mr|');
+  expect(read('Longacme 50mg Tablet', { text: 'Metoprolol Succinate 50 mg Tablet 1 pc' })).toBeUndefined();
+});
+
+test("a shop's own name is not one medicine", () => {
+  expect(readListing('shop', listing('TGP Amlodipine Tablet 5mg-1 Tablet Only'), { ...list, brands: new Map(list.brands).set('tgp', list.brands.get('alaxan')!) })?.brand).toBe('tgp');
 });
 
 test.each([
@@ -107,7 +133,7 @@ test.each([
 });
 
 test('prices: ceilings apart, the same brand apart, per unit only with a sure pack', () => {
-  const row = (source: string, brand: string, pack: number, price: number): PriceRow => [source, brand, `${brand} ${price}`, pack, 0, price, 0, '2026-12-01', 'https://shop.example/a'];
+  const row = (source: string, brand: string, pack: number, price: number): PriceRow => [source, brand, `${brand} ${price}`, pack, 0, price, 0, '2026-12-01'];
   const pack: PricePack = {
     sources: { eo: ['Ceiling', 'government'], shop: ['Shop', 'shop'] },
     medicines: { 'amlodipine|5mg|tablet||': [row('shop', 'norvasc', 30, 600), row('shop', '', 1, 3), row('shop', 'other', 0, 1), row('eo', '', 1, 40)] },
@@ -118,6 +144,21 @@ test('prices: ceilings apart, the same brand apart, per unit only with a sure pa
   expect(found.sameBrand.map((one) => one.perUnit)).toEqual([20]);
   expect(found.otherBrands.map((one) => one.perUnit)).toEqual([3, undefined]);
   expect(pricesFor(pack, entry('Amlodipine', '10 mg'))).toBeUndefined();
+});
+
+test('a price says what it buys, and what is not known about that', () => {
+  const offer = { source: 'shop', brand: '', title: '', price: 1234.5, read: '2026-12-01' };
+  expect(pesos(1234.5)).toBe('₱1,234.50');
+  expect(day('2026-12-01')).toBe('1 Dec 2026');
+  expect(packText({ ...offer, pack: 30 }, 'tablet')).toBe('₱1,234.50 for 30 tablets');
+  expect(packText({ ...offer, pack: 3 }, 'suppository')).toBe('₱1,234.50 for 3 suppositories');
+  expect(packText({ ...offer, pack: 1 }, 'patch')).toBe('Sold as 1 patch');
+  expect(packText(offer, 'tablet')).toBe('₱1,234.50, pack not stated');
+  expect(packText({ ...offer, pack: 2, size: 5 }, 'mL')).toBe('₱1,234.50 for 2 × 5 mL');
+  expect(packText({ ...offer, pack: 1 }, 'mL')).toBe('₱1,234.50, size not stated');
+  expect(packText({ ...offer, pack: 1 }, '')).toBe('₱1,234.50 for 1 inhaler');
+  expect(brandName('tgp')).toBe('TGP');
+  expect(brandName('amlo x')).toBe('Amlo X');
 });
 
 test('every shipped row has a price, the day it was read and its page', () => {

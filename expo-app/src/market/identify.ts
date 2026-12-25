@@ -62,6 +62,31 @@ const SALTS_OF: Record<string, string> = {
   orphenadrine: 'citrate',
   zolpidem: 'tartrate',
   brimonidine: 'tartrate',
+  candesartan: 'cilexetil',
+  olmesartan: 'medoxomil',
+  enoxaparin: 'sodium',
+  heparin: 'sodium',
+  fondaparinux: 'sodium',
+  mometasone: 'furoate',
+  clobetasol: 'propionate',
+  miconazole: 'nitrate',
+  solifenacin: 'succinate',
+  hydroxychloroquine: 'sulfate sulphate',
+  ipratropium: 'bromide',
+  tiotropium: 'bromide',
+  salmeterol: 'xinafoate',
+  terbutaline: 'sulfate sulphate',
+  neomycin: 'sulfate sulphate',
+  escitalopram: 'oxalate',
+  abiraterone: 'acetate',
+  caspofungin: 'acetate',
+  cetrorelix: 'acetate',
+  ketorolac: 'trometamol tromethamine',
+  sultamicillin: 'tosilate tosylate',
+  fosfomycin: 'trometamol',
+  citicoline: 'sodium',
+  cefotaxime: 'sodium',
+  oxacillin: 'sodium',
 };
 
 /** Other names of the same ingredient. */
@@ -77,7 +102,7 @@ const NAMES: [RegExp, string][] = [
   [/\bclavulanic acid\b/g, 'clavulanate'],
   [/\bco\s*-?\s*amoxiclav\b/g, 'amoxicillin + clavulanate'],
   [/\bco\s*-?\s*trimoxazole\b/g, 'sulfamethoxazole + trimethoprim'],
-  [/\b(vitex negundo( l\.?)?( leaf)?|lagundi( leaf)?)\b/g, 'lagundi'],
+  [/\b(vitex negundo( l\b\.?)?|lagundi)( leaf| leaves)?(?![a-z])/g, 'lagundi'],
   [/\b(sambong|blumea balsamifera)( leaf)?\b/g, 'sambong'],
   [/\bisoniazide\b/g, 'isoniazid'],
   [/\brifampin\b/g, 'rifampicin'],
@@ -87,6 +112,29 @@ const NAMES: [RegExp, string][] = [
   [/\b(hctz|htcz)\b/g, 'hydrochlorothiazide'],
   [/\balendronate( sodium)?\b/g, 'alendronic acid'],
   [/\bibandronate( sodium)?\b/g, 'ibandronic acid'],
+  [/\brisedronate( sodium)?\b/g, 'risedronic acid'],
+  [/\b(val)?acyclovir\b/g, '$1aciclovir'],
+  [/\bcolecalciferol\b/g, 'cholecalciferol'],
+  [/\bbeclomethasone\b/g, 'beclometasone'],
+  [/\bhyoscine\s*-?\s*n\s*-?\s*(butyl)\s*-?\s*bromide\b/g, 'hyoscine butylbromide'],
+  [/\bcarbocistine\b/g, 'carbocisteine'],
+  [/\bindometacin\b/g, 'indomethacin'],
+  [/\bsimeticone\b/g, 'simethicone'],
+  [/\bpovidone\s*-?\s*iodine\b/g, 'povidone-iodine'],
+  [/\bpyrantel (pamoate|embonate)\b/g, 'pyrantel'],
+  // Misspelt in the FDA list.
+  [/\b(hci|hc1|hydrocloride|hydrochoride|hydrchloride|hydrocholoride|hyydrochloride|hydrochlorid|hydrochlorde)\b/g, 'hydrochloride'],
+  [/\bmedoximil\b/g, 'medoxomil'],
+  [/\bdiproprionate\b/g, 'dipropionate'],
+  [/\bglimeperide\b/g, 'glimepiride'],
+  [/\btrimetazidime\b/g, 'trimetazidine'],
+  [/\bmeformin\b/g, 'metformin'],
+  [/\brosuvastation\b/g, 'rosuvastatin'],
+  [/\batorvastation\b/g, 'atorvastatin'],
+  [/\bdoxycyline\b/g, 'doxycycline'],
+  [/\banastrazole\b/g, 'anastrozole'],
+  [/\btadalafii\b/g, 'tadalafil'],
+  [/\bgu(a|ia)fenesin\b/g, 'guaifenesin'],
 ];
 
 const words = (text: string) => text.split(' ').filter(Boolean);
@@ -100,13 +148,14 @@ function clean(text: string): string {
     .trim();
 }
 
-/** One ingredient: "Losartan Potassium" and "Losartan (as potassium salt)" are both "losartan". */
+export const isSalt = (word: string) => words(SALTS).includes(word);
 /** Whether a word said after an ingredient is only its salt. */
-export const isSaltOf = (name: string, word: string) => words(SALTS).includes(word) || words(SALTS_OF[words(name)[0]!] ?? '').includes(word);
+export const isSaltOf = (name: string, word: string) => isSalt(word) || words(SALTS_OF[words(name)[0]!] ?? '').includes(word);
 
 /** Writes other names of an ingredient the one way used here. */
 export const renamed = (text: string) => NAMES.reduce((said, [from, to]) => said.replace(from, to), clean(text));
 
+/** One ingredient: "Losartan Potassium" and "Losartan (as potassium salt)" are both "losartan". */
 export function ingredient(text: string): string {
   let name = clean(text);
   // What the amount is of, or a second name, in brackets. A salt kept apart for this ingredient stays.
@@ -243,7 +292,9 @@ export function releaseOf(text: string, names: string[]): Identity['release'] {
   if (/\b(sr|xr|er|mr|cr|xl|la|od|pr|srfc|gits|retard|prolong\w*)\b|extended|sustained|modified[- ]?rel|controlled[- ]?rel|\bchrono\b/.test(said)) return 'mr';
   // Stomach acid destroys these, so every capsule or tablet of them is coated.
   if (names.every((name) => PPI.test(name))) return '';
-  return /enteric|delayed|gastro[- ]?resist|\bec\b/.test(said) ? 'ec' : '';
+  if (/enteric|delayed|gastro[- ]?resist|\bec\b/.test(said)) return 'ec';
+  // Only made to release slowly, which the list often leaves unsaid.
+  return names.join() === 'tamsulosin' ? 'mr' : '';
 }
 
 const AMBIGUOUS = /^(metoprolol|perindopril|diclofenac)$/;
@@ -257,6 +308,8 @@ export function identity(names: string[], strength: string, form: string, releas
   // Without the salt these can be either of two medicines that are not interchangeable.
   if (names.some((name) => AMBIGUOUS.test(name))) return undefined;
   const read = amounts(strength, names.length);
+  // Granules with a strength per ml are taken as the liquid they are mixed into.
+  if (form === 'sachet' && read?.[0]!.per === 'ml') form = 'oral liquid';
   if (!read) return undefined;
   // Liquids without "per" say nothing about how strong they are.
   if (/oral liquid|oral drops/.test(form) && read.some((amount) => !amount.per && amount.unit !== '%')) return undefined;
@@ -288,7 +341,7 @@ export function brandOf(brand: string, names: string[] = []): string {
     .trim();
   if (/^(none|unbranded|n a|na|generic)$/.test(text)) text = '';
   // What only repeats the generic name is no part of the brand: "Acme Losartan" is Acme.
-  for (const name of names) text = text.replace(new RegExp(`(^| )${name.replace(/[^a-z0-9]+/g, ' ').trim()}(?=$| )`, 'g'), ' ');
+  for (const name of names.flatMap((own) => [own, own.replace(/^(metoprolol|perindopril|diclofenac) .*/, '$1')])) text = text.replace(new RegExp(`(^| )${name.replace(/[^a-z0-9]+/g, ' ').trim()}(?=$| )`, 'g'), ' ');
   text = text.replace(new RegExp(`(^| )(${words(SALTS).join('|')}|potassium|sodium|calcium)(?=$| )`, 'g'), (whole) => (names.length && brand.toLowerCase().includes(names[0]!) ? ' ' : whole));
   return text.replace(/\s+/g, ' ').trim();
 }

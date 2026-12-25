@@ -1,6 +1,6 @@
 /** The dated prices of the medicine an FDA entry stands for. Nothing is estimated. */
 import { brandOf, entryIdentity, keyOf, type Entry, type Identity } from './identify.ts';
-import type { PricePack, PriceRow } from './pack.ts';
+import type { PricePack, PriceRow } from './pricePack.ts';
 
 export interface Offer {
   source: string;
@@ -18,12 +18,13 @@ export interface Offer {
   perUnit?: number;
   /** The day the page was read, YYYY-MM-DD. */
   read: string;
-  url: string;
 }
 
 export interface Prices {
   /** What one `perUnit` is of: "tablet", "mL", "g". */
   unit: string;
+  /** The brand asked about; empty for a generic without one. */
+  brand: string;
   /** Ceilings the government set, not what a shop asks. */
   government: Offer[];
   sameBrand: Offer[];
@@ -40,7 +41,7 @@ function unitOf({ form }: Identity): string | undefined {
   return form.replace(/^.*\b(tablet|capsule)$/, '$1').replace('injection', 'vial or ampoule').replace('softgel', 'capsule');
 }
 
-function offer(identity: Identity, [source, brand, title, pack, size, price, promo, read, url]: PriceRow): Offer {
+function offer(identity: Identity, [source, brand, title, pack, size, price, promo, read]: PriceRow): Offer {
   const unit = unitOf(identity);
   const count = BY_SIZE.test(identity.form) ? pack * size : pack;
   return {
@@ -53,7 +54,6 @@ function offer(identity: Identity, [source, brand, title, pack, size, price, pro
     promo: promo || undefined,
     perUnit: unit && count ? price / count : undefined,
     read,
-    url,
   };
 }
 
@@ -69,6 +69,7 @@ export function pricesFor(pack: PricePack, entry: Entry): Prices | undefined {
   const sold = offers.filter((one) => pack.sources[one.source]![1] !== 'government');
   return {
     unit: unitOf(identity) ?? '',
+    brand,
     government: offers.filter((one) => pack.sources[one.source]![1] === 'government'),
     sameBrand: sold.filter((one) => brand !== '' && one.brand === brand),
     otherBrands: sold.filter((one) => brand === '' || one.brand !== brand),
