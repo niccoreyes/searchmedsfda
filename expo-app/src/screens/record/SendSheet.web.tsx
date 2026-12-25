@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { form } from '../../form';
-import { connection, connectionEnded, recordSheet, type Connection } from '../../smart/connection.web';
+import { connectionEnded, recordSheet, type Connection, type RecordSheet } from '../../smart/connection.web';
 import { RecordError, sendOrders } from '../../smart/client.web';
 import { ordersFor, refusedKinds, type Order, type Outcome } from '../../smart/orders';
 import { Banner } from '../../ui/Banner';
@@ -20,9 +19,7 @@ const contentOf = ({ resource: { meta, ...resource } }: Order) => JSON.stringify
 type Shown = Outcome | { state: 'before'; changed: boolean } | { state: 'closed' };
 
 /** The one question before anything is written into the record, and then what became of each order. */
-export function SendSheet() {
-  // Kept as they were when the question was asked, so that what is confirmed is what goes.
-  const [{ record, rx }] = useState(() => ({ record: connection.get()!, rx: form.get() }));
+export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>) {
   const [orders] = useState(() => ordersFor(rx, record.patientId, record.encounterId));
   const [outcomes, setOutcomes] = useState<Map<string, Shown>>(() => {
     const closed = refusedKinds(record.scope, orders);
@@ -92,7 +89,7 @@ export function SendSheet() {
       onClose={close}
       footer={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-          <Button size="large" title={tried || !open.length ? 'Close' : 'Cancel'} disabled={busy} onPress={close} style={GROW} />
+          <Button size="large" title={tried || !open.length ? 'Done' : 'Cancel'} disabled={busy} onPress={close} style={GROW} />
           {open.length > 0 && !over && (
             <Button size="large" kind="primary" title={busy ? 'Sending…' : tried ? `Try ${count(open.length)} again` : `Send ${count(open.length)}`} disabled={busy} onPress={send} style={GROW} />
           )}

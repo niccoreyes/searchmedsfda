@@ -10,14 +10,14 @@ import { TextField } from '../../ui/TextField';
 
 /** Asks for the server, or whether to follow a record system that opened the app and is new here. */
 export function ConnectSheet({ request }: { request: Extract<RecordSheet, { kind: 'connect' }> }) {
-  const { launch } = request;
+  const { launch, signInAt } = request;
   const [address, setAddress] = useState(request.iss);
   const [clientId, setClientId] = useState(request.clientId || USUAL_CLIENT_ID);
   const [error, setError] = useState('');
   const go = () => {
     const iss = serverAddress(address);
     if (!iss) return setError('Enter the full FHIR address, starting with https://');
-    if (clientId.trim()) void connect({ iss, clientId: clientId.trim() }, launch);
+    if (clientId.trim()) void connect({ iss, clientId: clientId.trim() }, { launch, signInAt: iss === request.iss ? signInAt : undefined });
   };
   return (
     <Sheet
@@ -28,6 +28,12 @@ export function ConnectSheet({ request }: { request: Extract<RecordSheet, { kind
       done={{ title: 'Continue', onPress: go, disabled: !address.trim() || !clientId.trim() }}
     >
       {request.error && <Banner tone="danger" text={request.error} />}
+      {signInAt && (
+        <Banner
+          tone="warning"
+          text={`You would sign in at ${signInAt}, but the patient and your orders would go through ${serverName(request.iss)}. Continue only if both belong to your record system.`}
+        />
+      )}
       {launch ? (
         <>
           <Text variant="strong" selectable>

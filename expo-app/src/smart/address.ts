@@ -5,6 +5,11 @@ export interface Server {
   clientId: string;
 }
 
+/** The page whose security policy lets it reach a record server. It is also where the server sends the browser back to. */
+export const PAGE = '/ehr.html';
+
+export const isOver = ({ expires }: { expires?: number }) => expires !== undefined && Date.now() >= expires;
+
 /** The client id asked for where the record system lets the app choose one. */
 export const USUAL_CLIENT_ID = 'rx-builder';
 
@@ -21,7 +26,7 @@ export function serverAddress(text: string): string | undefined {
     if (/^https?%3A/i.test(address)) address = decodeURIComponent(address);
     if (!/^[a-z][a-z\d+.-]*:/i.test(address) || /^[^/:]+:\d/.test(address)) address = `https://${address}`;
     const url = new URL(address);
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return undefined;
+    if (url.protocol !== 'https:' || !/^[a-z\d.-]+$/.test(url.hostname) || url.username || url.password || url.search || url.hash) return undefined;
     return url.origin + url.pathname.replace(/\/+$/, '');
   } catch {
     return undefined;

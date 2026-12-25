@@ -41,8 +41,15 @@ export class SmartServer {
   /** Turns the scopes asked for into those given. */
   grant = (scope: string) => scope;
   refuseType = '';
-  /** Stores what comes, but answers as a broken gateway. */
-  loseAnswer = false;
+  /** Stores what comes, but answers as a broken gateway, or with a page and "200 OK". */
+  loseAnswer: false | 'gateway' | 'page' = false;
+  /** Writes a second copy, whatever the condition says. */
+  ignoresConditions = false;
+  /** Milliseconds before any FHIR answer. */
+  slow = 0;
+  /** Other places than this server for the sign-in page and for the token. */
+  signInAt = '';
+  tokenAt = '';
 
   // What happened.
   orders: Json[] = [];
@@ -102,14 +109,15 @@ export class SmartServer {
     if (url.pathname === '/fhir/.well-known/smart-configuration' && this.smart) {
       return this.json(response, 200, {
         issuer: this.origin,
-        authorization_endpoint: `${this.origin}/authorize`,
-        token_endpoint: `${this.origin}/token`,
+        authorization_endpoint: `${this.signInAt || this.origin}/authorize`,
+        token_endpoint: `${this.tokenAt || this.signInAt || this.origin}/token`,
         code_challenge_methods_supported: ['S256'],
         capabilities: ['launch-ehr', 'launch-standalone', 'client-public', 'permission-v2'],
       });
     }
     if (url.pathname === '/authorize') return this.authorize(url.searchParams, response);
     if (url.pathname === '/token') return this.token(new URLSearchParams(body), response);
+    if (url.pathname.startsWith('/fhir')) await new Promise((resolve) => setTimeout(resolve, this.slow));
     if (url.pathname.startsWith('/fhir')) return this.fhir(request, url, body, response);
     response.writeHead(404).end();
   }
@@ -158,6 +166,15 @@ export class SmartServer {
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
     const patient = PATIENTS[/^\/fhir\/Patient\/(\w+)$/.exec(url.pathname)?.[1] ?? ''];
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
+    const kind = /^\/fhir\/(MedicationRequest|ServiceRequest)$/.exec(url.pathname)?.[1];
+    if (request.method === 'GET' && kind) {
+      const wanted = url.searchParams.get('identifier')!.split(',');
+      const entry = this.orders
+        .filter((order) => order.resourceType === kind && order.subject.reference === `Patient/${url.searchParams.get('patient')}`)
+        .filter((order) => wanted.includes(`${order.identifier[0].system}|${order.identifier[0].value}`))
+        .map((resource) => ({ resource }));
+      return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', entry });
+    }
     if (request.method !== 'POST' || url.pathname !== '/fhir') return this.json(response, 404, problem('Not found'));
 
     const bundle = JSON.parse(body) as Json;
@@ -166,11 +183,12 @@ export class SmartServer {
     const entry = bundle.entry.map(({ resource, request: { url: type, ifNoneExist } }: Json) => {
       if (type === this.refuseType) return { response: { status: '422 Unprocessable Entity', outcome: problem('This clinic takes no such orders.') } };
       const wanted = new URLSearchParams(ifNoneExist);
-      const there = this.orders.some((order) => order.subject.reference === wanted.get('subject') && `${order.identifier[0].system}|${order.identifier[0].value}` === wanted.get('identifier'));
+      const there = !this.ignoresConditions && this.orders.some((order) => order.subject.reference === wanted.get('subject') && `${order.identifier[0].system}|${order.identifier[0].value}` === wanted.get('identifier'));
       if (!there) this.orders.push(resource);
       return { response: { status: there ? '200 OK' : '201 Created' } };
     });
-    if (this.loseAnswer) return void response.writeHead(504).end();
+    if (this.loseAnswer === 'gateway') return void response.writeHead(504).end();
+    if (this.loseAnswer) return void response.writeHead(200, { 'Content-Type': 'text/html' }).end('<h1>Please wait</h1>');
     this.json(response, 200, { resourceType: 'Bundle', type: 'batch-response', entry });
   }
 }

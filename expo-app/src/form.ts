@@ -71,6 +71,12 @@ export async function takeOtherTab(): Promise<() => void> {
   return () => set(mine);
 }
 
+/** A page the browser brings back with its Back button heard nothing while it was away. */
+export async function noticeOtherWrite() {
+  const kept = await store.readDraft();
+  if (kept && kept.changed !== changed) draftTrouble.set('other tab');
+}
+
 function show(kept: KeptForm) {
   current.set({ ...blank(), ...kept.rx, date: startDate() });
   changed = kept.changed;

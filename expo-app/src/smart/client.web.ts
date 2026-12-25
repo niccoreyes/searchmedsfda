@@ -1,14 +1,12 @@
 import type { Bundle, OperationOutcome, Patient } from 'fhir/r4';
 
 import type { Server } from './address';
-import { serverName } from './address';
-import { orderBundle, readOutcomes, reasonOf, refusal, type Order, type Outcome } from './orders';
+import { isOver, PAGE, serverName } from './address';
+import { found, lookFor, orderBundle, readOutcomes, reasonOf, refusal, type Order, type Outcome } from './orders';
 import { wantedScopes } from './scopes';
 
 /** SMART App Launch 2.2 as a public client: authorization code with PKCE, in the same window. */
 
-/** The page whose security policy lets it reach a record server. It is also where the server sends the browser back to. */
-export const PAGE = '/ehr.html';
 export const redirectAddress = () => location.origin + PAGE;
 
 const TRIP = 'rx-smart-trip';
@@ -64,34 +62,46 @@ const base64Url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).rep
 const random = () => base64Url(crypto.getRandomValues(new Uint8Array(32)));
 const sha256 = async (text: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
 
-/** Goes to the server's sign-in page. `launch` comes from a record system that opened the app, with `aud` as it wrote its own address. */
-export async function signIn({ iss, clientId }: Server, launch?: { code: string; aud: string }, stillWanted = () => true) {
+export interface Way {
+  /** From a record system that opened the app, with `aud` as it wrote its own address. */
+  launch?: { code: string; aud: string };
+  /** The sign-in page's host, once the doctor agreed that it is another than the server's. */
+  signInAt?: string;
+}
+
+/**
+ * Goes to the server's sign-in page. A false server could send the doctor to the real one's page and
+ * have the access handed to itself, so a page on another host is given back to ask about first.
+ */
+export async function signIn({ iss, clientId }: Server, { launch, signInAt }: Way, trusted: boolean, stillWanted: () => boolean): Promise<string | undefined> {
   const name = serverName(iss);
   const response = await ask(`${iss}/.well-known/smart-configuration`, name, { headers: { Accept: 'application/json' } });
-  const found = response.ok ? await json<Discovered>(response) : undefined;
-  if (!secure(found?.authorization_endpoint) || !secure(found.token_endpoint)) {
+  const says = response.ok ? await json<Discovered>(response) : undefined;
+  if (!secure(says?.authorization_endpoint) || !secure(says.token_endpoint)) {
     throw new RecordError(`${name} does not say how to sign in with SMART on FHIR. Check the address.`);
   }
-  const methods = found.code_challenge_methods_supported;
+  const page = new URL(says.authorization_endpoint);
+  if (page.origin !== new URL(says.token_endpoint).origin) throw new RecordError(`${name} splits its sign-in over two addresses, which is not safe to follow.`);
+  if (!trusted && page.origin !== new URL(iss).origin && page.host !== signInAt) return page.host;
+  const methods = says.code_challenge_methods_supported;
   if (methods && !methods.includes('S256')) throw new RecordError(`${name} does not offer the safe sign-in this app needs (PKCE with S256).`);
 
-  const trip: Trip = { iss, clientId, state: random(), verifier: random(), tokenUrl: found.token_endpoint, issuer: found.issuer ?? '', fromRecord: Boolean(launch) };
-  const url = new URL(found.authorization_endpoint);
+  const trip: Trip = { iss, clientId, state: random(), verifier: random(), tokenUrl: says.token_endpoint, issuer: says.issuer ?? '', fromRecord: Boolean(launch) };
   const wanted = {
     response_type: 'code',
     client_id: clientId,
     redirect_uri: redirectAddress(),
-    scope: wantedScopes(found.capabilities ?? [], Boolean(launch)),
+    scope: wantedScopes(says.capabilities ?? [], Boolean(launch)),
     state: trip.state,
     aud: launch?.aud ?? iss,
     code_challenge: base64Url(await sha256(trip.verifier)),
     code_challenge_method: 'S256',
     ...(launch && { launch: launch.code }),
   };
-  for (const [key, value] of Object.entries(wanted)) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(wanted)) page.searchParams.set(key, value);
   if (!stillWanted()) return;
   sessionStorage.setItem(TRIP, JSON.stringify(trip));
-  location.replace(url);
+  location.replace(page);
 }
 
 /** Takes the answer of the sign-in page, if it belongs to a sign-in that began in this tab. */
@@ -145,7 +155,6 @@ export async function finishSignIn(trip: Trip, answer: URLSearchParams): Promise
 }
 
 const ended = (name: string) => new RecordError(`The connection to ${name} has ended.`, 'ended');
-export const isOver = ({ expires }: Access) => expires !== undefined && Date.now() >= expires;
 
 function call(access: Access, path: string, init?: RequestInit) {
   if (isOver(access)) throw ended(access.name);
@@ -160,8 +169,33 @@ export async function fetchPatient(access: Access): Promise<Patient> {
   return patient;
 }
 
+/** The orders the record has already. Not every server heeds the condition that stops a second copy, so it is asked first. */
+async function there(access: Access, orders: Order[]): Promise<Set<string>> {
+  const answers = await Promise.all(
+    lookFor(orders, access.patientId).map(async (path) => {
+      const response = await call(access, path);
+      if (response.status === 401) throw ended(access.name);
+      return response.ok ? found(await json<Bundle>(response), orders, access.patientId) : [];
+    }),
+  );
+  return new Set(answers.flat());
+}
+
 /** One outcome for each order, in the same order. Throws only when the connection has ended before anything was taken. */
 export async function sendOrders(access: Access, orders: Order[]): Promise<Outcome[]> {
+  let known: Set<string>;
+  try {
+    known = await there(access, orders);
+  } catch (error) {
+    if (error instanceof RecordError && error.kind === 'silent') return orders.map(() => ({ state: 'unknown', reason: `${access.name} did not answer.` }));
+    throw error;
+  }
+  const missing = orders.filter(({ key }) => !known.has(key));
+  const written = missing.length ? await write(access, missing) : [];
+  return orders.map((order) => (known.has(order.key) ? { state: 'there' } : written[missing.indexOf(order)]!));
+}
+
+async function write(access: Access, orders: Order[]): Promise<Outcome[]> {
   const all = (outcome: Outcome) => orders.map(() => outcome);
   let response: Response;
   try {

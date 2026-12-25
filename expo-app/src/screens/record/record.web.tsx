@@ -24,7 +24,7 @@ export function RecordHost() {
     <Suspense fallback={null}>
       {sheet?.kind === 'connect' && <ConnectSheet request={sheet} />}
       {sheet?.kind === 'patient' && record && <PatientSheet record={record} />}
-      {sheet?.kind === 'send' && <SendSheet />}
+      {sheet?.kind === 'send' && <SendSheet {...sheet} />}
     </Suspense>
   );
 }
@@ -63,7 +63,7 @@ export function SendButton() {
         : (missingForSave(rx)?.replace('before saving', 'before sending') ??
           (isForPatient(rx, record) ? undefined : `Not sent. This form is not for ${record.patient.patientName}, the patient open in ${record.name}. Choose “Use this patient” at the top first.`));
     if (problem) showSnackbar({ text: problem, tone: 'danger' });
-    else recordSheet.set({ kind: 'send' });
+    else recordSheet.set({ kind: 'send', record, rx });
   };
   return <Button title="Send to the record" size="large" icon="upload" onPress={ask} style={GROW} />;
 }

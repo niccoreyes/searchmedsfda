@@ -1,5 +1,5 @@
 import { today } from '../dates';
-import { draftTrouble, form, restoreDraft } from '../form';
+import { draftTrouble, form, noticeOtherWrite, restoreDraft } from '../form';
 import { newId } from '../ids';
 import { describeImport, newWebDraft } from '../legacy/importWebDraft.web';
 import { observable } from '../observable';
@@ -200,6 +200,7 @@ export async function openForm() {
   onUse();
   for (const event of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(event, onUse, { capture: true, passive: true });
   document.addEventListener('visibilitychange', checkIdle);
+  addEventListener('pageshow', ({ persisted }) => persisted && noticeOtherWrite().catch(() => {}));
   setInterval(checkIdle, CHECK_EVERY);
   await vault.refresh().catch(() => {});
   await startRecord();

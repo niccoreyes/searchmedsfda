@@ -2,7 +2,7 @@ import type { Bundle, MedicationRequest, OperationOutcome, ServiceRequest } from
 
 import { blankPrescription } from '../src/prescription';
 import { serverAddress } from '../src/smart/address';
-import { orderBundle, ordersFor, readOutcomes, refusedKinds } from '../src/smart/orders';
+import { found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds } from '../src/smart/orders';
 import { ageOn, readPatient, sameName } from '../src/smart/patient';
 import { mayWrite, wantedScopes } from '../src/smart/scopes';
 
@@ -15,6 +15,8 @@ test.each([
   ['https://user:word@ehr.example/fhir', undefined],
   ['https://ehr.example/fhir?a=b', undefined],
   ['javascript:alert(1)', undefined],
+  ['https://*/fhir', undefined],
+  ['https://ehr.example;script-src/fhir', undefined],
   ['', undefined],
 ])('%j is the address %j', (text, address) => expect(serverAddress(text)).toBe(address));
 
@@ -106,4 +108,16 @@ test('says what became of each order, and takes nothing for granted', () => {
   expect(readOutcomes(6, answer)[2]).toEqual({ state: 'refused', reason: 'No code' });
   expect(readOutcomes(2, answer).map(({ state }) => state)).toEqual(['unknown', 'unknown']);
   expect(readOutcomes(1, undefined)[0]!.state).toBe('unknown');
+});
+
+test('recognises only the same order of the same patient', () => {
+  const orders = ordersFor(rx, 'pt-1');
+  expect(lookFor(orders, 'pt-1')[0]).toBe('/MedicationRequest?patient=pt-1&identifier=urn%3Aietf%3Arfc%3A3986%7Curn%3Auuid%3Aa');
+  const { resource } = orders[0]!;
+  const answer = (...resources: object[]) => ({ resourceType: 'Bundle', type: 'searchset', entry: resources.map((one) => ({ resource: one })) }) as Bundle;
+  expect(found(answer(resource), orders, 'pt-1')).toEqual(['a']);
+  expect(found(answer({ ...resource, subject: { reference: 'https://ehr.example/fhir/Patient/pt-1' } }), orders, 'pt-1')).toEqual(['a']);
+  // A server that leaves out the condition answers with everything it has.
+  expect(found(answer({ ...resource, identifier: [{ value: 'urn:uuid:other' }] }, { ...resource, subject: { reference: 'Patient/pt-2' } }), orders, 'pt-1')).toEqual([]);
+  expect(found(undefined, orders, 'pt-1')).toEqual([]);
 });

@@ -35,10 +35,29 @@ export function ordersFor(rx: Prescription, patientId: string, encounterId?: str
     title: titles.get(id!) ?? '',
     resource: {
       ...request,
-      identifier: [{ system: URI, value: `urn:uuid:${id}` }],
+      identifier: [{ system: URI, value: nameOf(id!) }],
       ...(encounterId && { encounter: { reference: `Encounter/${encounterId}` } }),
     } as MedicationRequest | ServiceRequest,
   }));
+}
+
+const nameOf = (key: string) => `urn:uuid:${key}`;
+
+/** One search for each kind of order, by the orders' identifiers. */
+export const lookFor = (orders: Order[], patientId: string) =>
+  [...new Set(orders.map(({ type }) => type))].map((kind) => {
+    const identifiers = orders.filter(({ type }) => type === kind).map(({ key }) => `${URI}|${nameOf(key)}`);
+    return `/${kind}?${new URLSearchParams({ patient: patientId, identifier: identifiers.join(',') })}`;
+  });
+
+/** Which of the orders are in the answer. Looks for itself, because a server may leave out a condition it does not know. */
+export function found(answer: Bundle | undefined, orders: Order[], patientId: string): string[] {
+  const resources = (answer?.resourceType === 'Bundle' ? (answer.entry ?? []) : []).map(({ resource }) => resource as Request | undefined);
+  const isThere = ({ key, type }: Order) =>
+    resources.some(
+      (one) => one?.resourceType === type && one.subject?.reference?.endsWith(`Patient/${patientId}`) && one.identifier?.some(({ value }) => value === nameOf(key)),
+    );
+  return orders.filter(isThere).map(({ key }) => key);
 }
 
 /** A batch, so that one refused order does not hold back the others. */
@@ -46,9 +65,9 @@ export const orderBundle = (orders: Order[]): Bundle => ({
   resourceType: 'Bundle',
   type: 'batch',
   entry: orders.map(({ key, type, resource }) => ({
-    fullUrl: `urn:uuid:${key}`,
+    fullUrl: nameOf(key),
     resource,
-    request: { method: 'POST', url: type, ifNoneExist: `identifier=${encodeURIComponent(`${URI}|urn:uuid:${key}`)}&subject=${encodeURIComponent(resource.subject.reference!)}` },
+    request: { method: 'POST', url: type, ifNoneExist: `identifier=${encodeURIComponent(`${URI}|${nameOf(key)}`)}&subject=${encodeURIComponent(resource.subject.reference!)}` },
   })),
 });
 

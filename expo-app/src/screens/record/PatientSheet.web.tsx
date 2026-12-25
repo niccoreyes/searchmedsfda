@@ -61,6 +61,7 @@ export function PatientSheet({ record }: { record: Connection }) {
     >
       <Text variant="small">Open in {name}:</Text>
       <PatientFacts patient={patient} />
+      {!patient.patientName && <Banner tone="warning" text="Without a name, this patient cannot be put on the form." />}
       {patient.deceased && <Banner tone="warning" text="The record says this patient has died." />}
       {!empty && <Banner tone="warning" text={about} />}
     </Sheet>

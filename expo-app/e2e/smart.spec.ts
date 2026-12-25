@@ -2,19 +2,22 @@ import { expect, test as base, type Page } from '@playwright/test';
 
 import { SmartServer } from './smartServer';
 
-const test = base.extend<{ ehr: SmartServer }>({
+const test = base.extend<{ ehr: SmartServer; blocked: { expected: boolean }; others: { expected: boolean } }>({
   ignoreHTTPSErrors: true,
+  /** Set by a test that runs into the security policy, or opens a tab, on purpose. */
+  blocked: async ({}, use) => use({ expected: false }),
+  others: async ({}, use) => use({ expected: false }),
   ehr: [
-    async ({ page, context, baseURL }, use) => {
+    async ({ page, context, baseURL, blocked, others }, use) => {
       const problems: string[] = [];
       const ehr = await new SmartServer(baseURL!).start();
-      context.on('page', (other) => other !== page && problems.push('A window was opened.'));
+      context.on('page', (other) => other !== page && !others.expected && problems.push('A window was opened.'));
       page.on('pageerror', (error) => problems.push(String(error)));
       page.on('console', (message) => {
         const text = message.text();
         if (/secret-|Santos|Cruz/.test(text)) problems.push(`Logged: ${text}`);
-        if (/Content.Security.Policy/i.test(text)) problems.push(text);
-        else if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(text)) problems.push(text);
+        if (/Content.Security.Policy/i.test(text)) return void (blocked.expected || problems.push(text));
+        if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(text)) problems.push(text);
       });
       page.on('framenavigated', (frame) => /secret-|Santos/.test(frame.url()) && problems.push(`In the address: ${frame.url()}`));
       await context.route('https://tx.fhirlab.net/**', (route) =>
@@ -33,7 +36,7 @@ const test = base.extend<{ ehr: SmartServer }>({
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const sheet = (page: Page, name: string) => page.getByRole('dialog', { name });
 const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
-const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-smart-${name}.png` });
+const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-smart-${name}.png`, animations: 'disabled' });
 const connected = (page: Page) => page.getByText(/^Connected to localhost:\d+, for Ana Santos\.$/);
 
 async function connectFromAbout(page: Page, ehr: SmartServer) {
@@ -55,7 +58,7 @@ async function writeForAna(page: Page, ehr: SmartServer) {
 }
 async function addTest(page: Page) {
   await page.evaluate(() => (location.hash = 'labs'));
-  const box = page.getByRole('searchbox', { name: 'Add lab tests' });
+  const box = page.getByRole('combobox', { name: 'Add a test' });
   await box.fill('cbc');
   await box.press('Enter');
 }
@@ -137,7 +140,7 @@ test('a record system opens the app: asked about once, then straight on', async 
   await expect(field(page, 'Generic name 1')).toHaveCount(0);
   await button(page, 'Undo').click();
   await expect(field(page, 'Patient name')).toHaveValue('Ana Santos');
-  await expect(field(page, 'Generic name 1')).toHaveValue('Zinc oxide');
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).toContainText('Zinc oxide');
   expect(ehr.bundles).toEqual([]);
 });
 
@@ -163,7 +166,7 @@ test('sends after one question, says what became of each order and never writes 
   ehr.refuseType = '';
   await button(page, 'Try 1 order again').click();
   await expect(sheet(page, 'Sent to the record')).toContainText('All of it is in');
-  await button(page, 'Close').click();
+  await button(page, 'Done').click();
   expect(ehr.orders.map((order) => order.resourceType)).toEqual(['MedicationRequest', 'ServiceRequest']);
   expect(ehr.orders[0]).toMatchObject({ subject: { reference: 'Patient/ana' }, encounter: { reference: 'Encounter/visit-1' }, medicationCodeableConcept: { text: 'Zinc oxide' } });
 
@@ -178,9 +181,11 @@ test('sends after one question, says what became of each order and never writes 
   expect(ehr.orders).toHaveLength(2);
 });
 
-test('when the answer is lost, trying again writes nothing twice', async ({ page, ehr }) => {
+for (const lost of ['gateway', 'page'] as const) test(`when the answer is lost (${lost}), trying again writes nothing twice`, async ({ page, ehr }) => {
   await writeForAna(page, ehr);
-  ehr.loseAnswer = true;
+  ehr.loseAnswer = lost;
+  // Not every server heeds the condition in the request.
+  ehr.ignoresConditions = true;
   await button(page, 'Send to the record').click();
   await button(page, 'Send 1 order').click();
   await expect(page.getByText(/^Not confirmed\./)).toBeVisible();
@@ -207,7 +212,7 @@ test('an ended connection is said plainly and the form stays', async ({ page, eh
   await button(page, 'Send to the record').click();
   await button(page, 'Send 1 order').click();
   await expect(sheet(page, 'Not all of it was sent')).toContainText('has ended. Connect again');
-  await button(page, 'Close').click();
+  await button(page, 'Done').click();
   await expect(connected(page)).toHaveCount(0);
   await expect(button(page, 'Send to the record')).toHaveCount(0);
   await expect(field(page, 'Generic name 1')).toHaveValue('Zinc oxide');
@@ -239,9 +244,9 @@ test('refused, forged and unusable sign-ins change nothing', async ({ page, ehr 
   await field(page, 'FHIR server address').fill('http://localhost/fhir');
   await button(page, 'Continue').click();
   await expect(page.getByText('Enter the full FHIR address, starting with https://')).toBeVisible();
-  await field(page, 'FHIR server address').fill('https://localhost:9/fhir');
+  await field(page, 'FHIR server address').fill('https://localhost:65530/fhir');
   await button(page, 'Continue').click();
-  await expect(page.getByText(/^localhost:9 did not answer/)).toBeVisible();
+  await expect(page.getByText(/^localhost:65530 did not answer/)).toBeVisible();
 
   ehr.smart = true;
   ehr.patient = '';
@@ -262,5 +267,166 @@ test('a medicine written before connecting stays when the doctor says so', async
   await button(page, 'Put on this form').click();
   await page.evaluate(() => (location.hash = 'rx'));
   await expect(field(page, 'Patient name')).toHaveValue('Ana Santos');
-  await expect(field(page, 'Generic name 1')).toHaveValue('Zinc oxide');
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).toContainText('Zinc oxide');
+});
+
+/** Fails without a server: the policy stops it before anything leaves. */
+const canReach = (page: Page, address: string) =>
+  page.evaluate(
+    (to) =>
+      new Promise<boolean>((resolve) => {
+        document.addEventListener('securitypolicyviolation', () => resolve(false), { once: true });
+        fetch(to, { mode: 'no-cors' }).then(() => resolve(true), () => setTimeout(() => resolve(true), 500));
+      }),
+    address,
+  );
+
+test('once the record is known, the page can reach no other server', async ({ page, ehr, blocked }) => {
+  blocked.expected = true;
+  await writeForAna(page, ehr);
+  expect(await canReach(page, `${ehr.iss}/metadata`)).toBe(true);
+  expect(await canReach(page, 'https://127.0.0.1:65530/')).toBe(false);
+  await page.reload();
+  await expect(connected(page)).toBeVisible();
+  expect(await canReach(page, 'https://127.0.0.1:65530/')).toBe(false);
+});
+
+test('a sign-in page of someone else is pointed out before going there', async ({ page, ehr }) => {
+  ehr.signInAt = ehr.origin.replace('localhost', '127.0.0.1');
+  await page.goto(ehr.launch('ana'));
+  await button(page, 'Continue').click();
+  await expect(page.getByText(/^You would sign in at 127\.0\.0\.1:\d+, but the patient and your orders would go through localhost:\d+\./)).toBeVisible();
+  await shot(page, 'other-host');
+  expect(ehr.authorized).toEqual([]);
+  await button(page, 'Continue').click();
+  await allow(page);
+  await button(page, 'Put on this form').click();
+  await expect(connected(page)).toBeVisible();
+
+  ehr.tokenAt = ehr.origin;
+  await page.goto(ehr.launch('ana'));
+  await expect(page.getByText(/splits its sign-in over two addresses/)).toBeVisible();
+  expect(ehr.authorized).toHaveLength(1);
+});
+
+test('an answer used twice, or made up, does nothing', async ({ page, ehr }) => {
+  let answer = '';
+  page.on('request', (request) => request.url().includes('/ehr.html?code=') && (answer = request.url()));
+  await writeForAna(page, ehr);
+  expect(answer).toContain('state=');
+  await page.goto(answer);
+  await expect(page.getByText(/^This sign-in did not begin in this tab/)).toBeVisible();
+  await expect(connected(page)).toHaveCount(0);
+  await page.goto('/ehr.html?iss=javascript:alert(1)&launch=1');
+  await expect(page.getByText(/did not say enough to open Rx Builder/)).toBeVisible();
+  await expect(field(page, 'Patient name')).toHaveValue('Ana Santos');
+  expect(ehr.authorized).toHaveLength(1);
+});
+
+test('nothing of the sign-in is kept for offline use, in the history or in lasting storage', async ({ page, ehr, browserName }) => {
+  // The offline worker is there first, so everything passes through it.
+  await page.goto('/');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await writeForAna(page, ehr);
+  const kept = await page.evaluate(async () => {
+    const addresses: string[] = [];
+    for (const name of await caches.keys()) for (const { url } of await (await caches.open(name)).keys()) addresses.push(url);
+    return { addresses, local: JSON.stringify(localStorage), here: location.href };
+  });
+  // The WebKit that tests use lists nothing any more once another site was visited.
+  if (browserName === 'chromium') expect(kept.addresses.length).toBeGreaterThan(10);
+  expect(kept.addresses.filter((address) => /[?]|localhost:(?!4)\d+\/fhir/.test(address))).toEqual([]);
+  expect(kept.local).not.toMatch(/secret-|verifier/);
+  expect(new URL(kept.here).search).toBe('');
+  expect(await page.evaluate(() => sessionStorage.getItem('rx-smart-trip'))).toBeNull();
+});
+
+test('after 15 minutes without use the connection is gone, also in a tab that is brought back', async ({ page, ehr }) => {
+  await writeForAna(page, ehr);
+  const access = () => page.evaluate(() => sessionStorage.getItem('rx-smart-connection'));
+  expect(await access()).toContain('secret-');
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(connected(page)).toBeVisible();
+  // Closed and opened again later: nothing ran in between.
+  await page.addInitScript(() => localStorage.setItem('rx-expo-used', String(Date.now() - 16 * 60_000)));
+  await page.reload();
+  await page.waitForURL(/\/#rx$/);
+  await expect(connected(page)).toHaveCount(0);
+  expect(await access()).toBeNull();
+});
+
+test('leaving the app alone while connected ends the connection', async ({ page, ehr }) => {
+  await page.clock.install();
+  await writeForAna(page, ehr);
+  await button(page, 'Send to the record').click();
+  await page.clock.fastForward(16 * 60_000);
+  await expect(connected(page)).toHaveCount(0);
+  await expect(sheet(page, 'Send to the record?')).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem('rx-smart-connection'))).toBeNull();
+  expect(ehr.bundles).toEqual([]);
+});
+
+test('two tabs with two patients never mix them up', async ({ page, ehr, context, others }) => {
+  others.expected = true;
+  await writeForAna(page, ehr);
+  const second = await context.newPage();
+  await second.goto(ehr.launch('ben'));
+  await allow(second);
+  await button(second, 'Start a new form').click();
+  await expect(field(second, 'Patient name')).toHaveValue('Ben Cruz');
+
+  // The first tab still shows Ana. Nothing is sent before the doctor has chosen, and then only for the right patient.
+  await button(page, 'Send to the record').click();
+  await expect(page.getByText(/^First choose which version of the form to keep/)).toBeVisible();
+  await button(page, 'Use the other tab’s').click();
+  await expect(field(page, 'Patient name')).toHaveValue('Ben Cruz');
+  await expect(page.getByText(/This form is not for Ana Santos/)).toBeVisible();
+  expect(ehr.bundles).toEqual([]);
+});
+
+test('a page brought back with the Back button does not write over a newer form', async ({ page }) => {
+  await page.goto('/#rx');
+  await field(page, 'Patient name').fill('Ana Santos');
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('rx-expo-draft')!);
+    localStorage.setItem('rx-expo-draft', JSON.stringify({ ...kept, changed: kept.changed + 1, rx: { ...kept.rx, patientName: 'Ben Cruz' } }));
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await expect(page.getByText(/^Another tab changed the unfinished prescription/)).toBeVisible();
+  await field(page, 'Age').fill('46');
+  expect(await page.evaluate(() => localStorage.getItem('rx-expo-draft'))).toContain('Ben Cruz');
+});
+
+test('pressing twice, a slow answer and a lost connection send once', async ({ page, ehr, context }) => {
+  await writeForAna(page, ehr);
+  ehr.slow = 1500;
+  await button(page, 'Send to the record').click();
+  await button(page, 'Send 1 order').dblclick();
+  await expect(button(page, 'Sending…')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  expect(ehr.bundles).toHaveLength(1);
+  await button(page, 'Done').click();
+
+  ehr.slow = 0;
+  await button(page, 'Custom medicine, not in the list').click();
+  await field(page, 'Generic name 2').fill('Calamine');
+  await context.setOffline(true);
+  await button(page, 'Send to the record').click();
+  await button(page, 'Send 1 order').click();
+  await expect(page.getByText(/^Not confirmed\..*did not answer/)).toBeVisible();
+  await context.setOffline(false);
+  await button(page, 'Try 1 order again').click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  expect(ehr.orders.map((order) => order.medicationCodeableConcept.text)).toEqual(['Zinc oxide', 'Calamine']);
+});
+
+test('a patient that cannot be read connects nothing', async ({ page, ehr }) => {
+  ehr.patient = 'nobody';
+  await connectFromAbout(page, ehr);
+  await allow(page);
+  await expect(page.getByText(/did not give the patient’s details/)).toBeVisible();
+  await expect(connected(page)).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem('rx-smart-connection'))).toBeNull();
 });
