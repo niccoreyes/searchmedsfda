@@ -522,3 +522,36 @@ test.describe('prescription date', () => {
     await expect(page.locator('#rxDate')).toHaveValue('2026-12-20');
   });
 });
+
+test.describe('drug list', () => {
+  // The service worker would answer with the real list.
+  test.use({ serviceWorkers: 'block' });
+
+  test('search and quick add leave out expired and animal products', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-25T10:00:00+08:00'));
+    await page.route('https://tx.fhirlab.net/**', (route) => route.abort());
+    await page.route('https://api.github.com/**', (route) => route.abort());
+    await page.route('**/Combined_All_CPR.csv', (route) => route.fulfill({
+      status: 200,
+      contentType: 'text/csv',
+      body: [
+        'Registration Number,Generic Name,Brand Name,Dosage Form,Dosage Strength,Classification,Pharmacologic Category,Manufacturer,Expiry Date',
+        'DR-1,Sampledrug,Current,Tablet,1 mg,Prescription Drug (RX),,Test,02 October 2028',
+        'DR-2,Sampledrug,Lapsed,Tablet,1 mg,Prescription Drug (RX),,Test,24 December 2026',
+        'DR-3,Sampledrug,Lasttoday,Tablet,1 mg,Prescription Drug (RX),,Test,25 December 2026',
+        'DR-4,Sampledrug,Levetra,Tablet,1 mg,Prescription Drug (RX),,Test,',
+        'VR-5,Sampledrug,Animalonly,Tablet,1 mg,Prescription Drug (RX),,Test,02 October 2028',
+      ].join('\n'),
+    }));
+    await page.goto('/');
+    await page.locator('#q').fill('sampledrug');
+    const results = page.locator('.results-container');
+    await expect(results.getByText('Current').first()).toBeVisible();
+    for (const brand of ['Lasttoday', 'Levetra']) await expect(results.getByText(brand).first()).toBeVisible();
+    for (const brand of ['Lapsed', 'Animalonly']) await expect(results.getByText(brand)).toHaveCount(0);
+    await page.locator('#drugQuick').evaluate((el: any) => { el.value = 'sampledrug'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await expect(page.locator('#sideResults > *')).toHaveCount(3);
+    await page.locator('#btnShowVet').evaluate((el: any) => el.click());
+    await expect(results.getByText('Animalonly').first()).toBeVisible();
+  });
+});
