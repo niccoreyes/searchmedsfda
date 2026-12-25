@@ -23,8 +23,9 @@ export interface DrugClient {
   search(query: string, options?: Partial<SearchOptions>): Promise<SearchResult>;
   /** Finds the medicines in running speech, see `voice/ear.ts`. */
   hear(said: string, picks?: Picks): Promise<HeardSpeech>;
-  /** Marks what is on these lists in every later answer, whichever drug list is in use. */
-  mark(lists: GamotPack): Promise<void>;
+  /** Marks what is on these lists in every later answer, whichever drug list is in use. `priced` are the
+   * registration numbers of products whose own price is known; they come before their equals. */
+  mark(lists: GamotPack | undefined, priced: readonly string[]): Promise<void>;
   /**
    * Fetches a newer list if the server has one, and leaves a loaded file alone.
    * `force` downloads the server's list whatever is in use. `onDownload` is called when the server

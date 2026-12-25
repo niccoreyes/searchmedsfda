@@ -50,7 +50,7 @@ export const drugClient: DrugClient = {
   },
   search: (query, options) => ask({ type: 'search', query, options }),
   hear: (said, picks) => ask({ type: 'hear', said, picks }),
-  mark: (lists) => ask({ type: 'mark', lists }),
+  mark: (lists, priced) => ask({ type: 'mark', lists, priced }),
   async refresh(force = false, onDownload) {
     const info = await this.ready();
     try {

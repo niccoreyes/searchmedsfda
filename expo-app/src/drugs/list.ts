@@ -1,4 +1,5 @@
 import { loadGamot } from '../market/list';
+import { loadPrices } from '../market/priceList';
 import { observable } from '../observable';
 import { drugClient } from './client';
 import type { DrugListInfo, RefreshState } from './client.types';
@@ -22,14 +23,14 @@ export async function loadDrugList(): Promise<void> {
   } catch {
     return state.set({ ...state.get(), failed: true });
   }
-  void markGamot();
+  void markProducts();
 }
 
 /** Comes after the list, so that searching never waits for it. */
-async function markGamot() {
-  const lists = await loadGamot();
-  if (!lists) return;
-  await drugClient.mark(lists);
+async function markProducts() {
+  const [lists, prices] = await Promise.all([loadGamot(), loadPrices()]);
+  if (!lists && !prices) return;
+  await drugClient.mark(lists, prices?.priced ?? []);
   const { info } = state.get();
   // What is on the screen is looked up again, now with its marks.
   if (info) state.set({ ...state.get(), info: { ...info } });

@@ -4,6 +4,7 @@ import { Ear, type HeardSpeech, type Picks } from '../voice/ear';
 import { brandFits, FIT, FITS, genericFits, lettersApart, strengthFit } from './match';
 import { Pack, type Column, type Drug } from './pack';
 import { COLUMN_FLAGS, DEFAULT_OPTIONS, DEVICE, expiryTime, GENERIC, isExpired, OTC, RX, SEARCHED, SUPPLEMENT, VET, type SearchOptions } from './query';
+import { otherNamesOf } from './synonyms';
 import { amountsOf, joinUnits, termsOf, wholeNumbers } from './units';
 
 export interface SearchResult {
@@ -52,6 +53,9 @@ export class DrugEngine {
   private flags: Uint8Array | undefined;
   private expired: { day: number; rows: Uint8Array; listed: number } | undefined;
   private lists: GamotPack | undefined;
+  /** Registration numbers of products whose own price is known. */
+  private pricedNumbers: ReadonlySet<string> = new Set();
+  private priced: Uint8Array | undefined;
   private gamot: { circular: string; list: Gamot; rows?: Uint8Array } | undefined;
   private ordered: { key: string; rows: Uint32Array } | undefined;
 
@@ -73,9 +77,11 @@ export class DrugEngine {
     if (this.count) this.search('a');
   }
 
-  /** Marks what is on these lists from now on. */
-  mark(lists: GamotPack | undefined) {
+  /** Marks what is on these lists from now on, and puts products with a known price before their equals. */
+  mark(lists: GamotPack | undefined, priced: readonly string[] = []) {
     this.lists = lists;
+    this.pricedNumbers = new Set(priced);
+    this.priced = undefined;
     this.gamot = undefined;
   }
 
@@ -86,7 +92,7 @@ export class DrugEngine {
     const terms = termsOf(query).slice(0, 31);
     const wanted = 2 ** terms.length - 1;
     const columns = terms.length ? (field === 'all' ? SEARCHED : [field]).map((name) => this.searchColumn(name)) : [];
-    const marks = columns.map((column) => markTerms(column, terms));
+    const marks = columns.map((column) => markTerms(column, terms, otherNamesOf(terms)));
     const required = (asked.onlyRx ? RX : 0) | (asked.onlyOtc ? OTC : 0) | (asked.onlyGeneric ? GENERIC : 0);
     const excluded = excludedBy(asked);
     const flags = this.rowFlags();
@@ -138,9 +144,10 @@ export class DrugEngine {
     };
   }
 
-  /** Puts each row in a group: how its name fits, then its strength, then generics before brands. */
+  /** Puts each row in a group: how its name fits, then its strength, then generics before brands, then those with a price. */
   private ranking(terms: string[], columns: SearchColumn[], marks: Marks[]): (row: number) => number {
     const flags = this.rowFlags();
+    const priced = this.pricedRows();
     const names = columns.flatMap(({ ids, fits }, c) => (fits ? [{ ids, fits: marks[c]!.fits }] : []));
     const amounts = terms.map(amountsOf);
     const words = terms.flatMap((_, t) => (amounts[t] ? [] : [t]));
@@ -165,7 +172,7 @@ export class DrugEngine {
         if (strengths[id]! < 0) strengths[id] = strengthFit(text.slice(id ? ends[id - 1]! + 1 : 0, ends[id]), typed);
         strength = strengths[id]!;
       }
-      return (fit * 3 + strength) * 2 + (flags[row]! & GENERIC ? 0 : 1);
+      return ((fit * 3 + strength) * 2 + (flags[row]! & GENERIC ? 0 : 1)) * 2 + (priced[row] ? 0 : 1);
     };
   }
 
@@ -173,7 +180,7 @@ export class DrugEngine {
     const words = terms.filter((term) => !amountsOf(term)).join(' ');
     if (!words) return undefined;
     // Without a strength, a brand family such as Ventolin and Ventolin Inhaler is several products.
-    const named = [FIT.plain, FIT.brand].reduce((sum, fit) => sum + matches.sizes[fit * 6]! + matches.sizes[fit * 6 + 1]!, 0);
+    const named = [FIT.plain, FIT.brand].reduce((sum, fit) => sum + exactRanks(fit).reduce((of, rank) => of + matches.sizes[rank]!, 0), 0);
     if (named > 1 && !terms.some(amountsOf)) return undefined;
     const names = (['generic', 'brand'] as const).map((column) => {
       const { text, ends, ids } = this.searchColumn(column);
@@ -191,8 +198,7 @@ export class DrugEngine {
     });
     let only: number | undefined;
     for (let fit = 0; fit <= FIT.brand; fit++) {
-      // Only strengths that are just what was typed.
-      for (const rank of [fit * 6, fit * 6 + 1]) {
+      for (const rank of exactRanks(fit)) {
         if (!matches.sizes[rank]) continue;
         for (const row of ofRank(matches, rank, total)) {
           if (!names.some((same) => same(row))) continue;
@@ -296,6 +302,15 @@ export class DrugEngine {
     return today.rows;
   }
 
+  private pricedRows(): Uint8Array {
+    if (!this.priced) {
+      const { values, ids } = this.pack.column('reg');
+      const byValue = Uint8Array.from(values, (value) => Number(this.pricedNumbers.has(value.trim())));
+      this.priced = Uint8Array.from({ length: this.count }, (_, i) => byValue[ids[i]!]!);
+    }
+    return this.priced;
+  }
+
   private searchColumn(name: Column): SearchColumn {
     let column = this.searched.get(name);
     if (!column) {
@@ -380,7 +395,9 @@ export class DrugEngine {
 }
 
 /** One more than the highest rank, see `ranking`. */
-const RANKS = FITS * 6;
+const RANKS = FITS * 12;
+/** The ranks of a name that fits this well with just the strength that was typed. */
+const exactRanks = (fit: number) => [0, 1, 2, 3].map((more) => fit * 12 + more);
 
 interface Matches {
   rows: Uint32Array;
@@ -408,29 +425,32 @@ function asVitamin(terms: string[]): string[] | undefined {
 
 const excludedBy = (asked: SearchOptions) => (asked.showVet ? 0 : VET) | (asked.showSupplement ? 0 : SUPPLEMENT) | (asked.showDevice ? 0 : DEVICE);
 
-function markTerms({ text, ends, fits }: SearchColumn, terms: string[]): Marks {
+/** `others` has, for each term, other names that count as finding it. */
+function markTerms({ text, ends, fits }: SearchColumn, terms: string[], others: (readonly string[])[] = []): Marks {
   const found = new Int32Array(ends.length);
   const byTerm = terms.map((term, t) => {
     const best = new Uint8Array(fits ? ends.length : 0);
-    const number = /^\d/.test(term);
-    let entry = 0;
-    let at = text.indexOf(term);
-    while (at >= 0) {
-      if (number && !wholeNumbers(text, at, term)) {
-        at = text.indexOf(term, at + 1);
-        continue;
+    for (const name of [term, ...(others[t] ?? [])]) {
+      const number = /^\d/.test(name);
+      let entry = 0;
+      let at = text.indexOf(name);
+      while (at >= 0) {
+        if (number && !wholeNumbers(text, at, name)) {
+          at = text.indexOf(name, at + 1);
+          continue;
+        }
+        while (ends[entry]! < at) entry++;
+        found[entry]! |= 1 << t;
+        if (!fits) {
+          at = text.indexOf(name, ends[entry]!);
+          continue;
+        }
+        let fit = fits[at]!;
+        if (fit === FIT.brand && at + name.length === ends[entry]) fit = FIT.plain;
+        if (!best[entry] || fit < best[entry]!) best[entry] = fit;
+        // Later in the same name it could still fit better.
+        at = text.indexOf(name, best[entry]! > FIT.brand ? at + 1 : ends[entry]!);
       }
-      while (ends[entry]! < at) entry++;
-      found[entry]! |= 1 << t;
-      if (!fits) {
-        at = text.indexOf(term, ends[entry]!);
-        continue;
-      }
-      let fit = fits[at]!;
-      if (fit === FIT.brand && at + term.length === ends[entry]) fit = FIT.plain;
-      if (!best[entry] || fit < best[entry]!) best[entry] = fit;
-      // Later in the same name it could still fit better.
-      at = text.indexOf(term, best[entry]! > FIT.brand ? at + 1 : ends[entry]!);
     }
     return best;
   });

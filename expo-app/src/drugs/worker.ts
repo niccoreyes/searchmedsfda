@@ -12,7 +12,7 @@ export type WorkerRequest =
   | { type: 'load'; shipped: ArrayBuffer | null }
   | { type: 'search'; query: string; options?: Partial<SearchOptions> | undefined }
   | { type: 'hear'; said: string; picks?: Picks | undefined }
-  | { type: 'mark'; lists: GamotPack }
+  | { type: 'mark'; lists: GamotPack | undefined; priced: readonly string[] }
   | { type: 'refresh'; force: boolean }
   | { type: 'loadFile'; name: string; text: string }
   | { type: 'restoreShipped'; shipped: ArrayBuffer };
@@ -27,6 +27,7 @@ interface StoredPack {
 
 let engine: DrugEngine | undefined;
 let lists: GamotPack | undefined;
+let priced: readonly string[] = [];
 let details: Pick<DrugListInfo, 'source' | 'name' | 'lostFile'> = { source: 'shipped' };
 /** Counts changes of list, so that a slow download cannot undo a later choice. */
 let generation = 0;
@@ -49,8 +50,8 @@ async function handle(request: WorkerRequest, id: number) {
     case 'hear':
       return engine!.hear(request.said, request.picks);
     case 'mark':
-      lists = request.lists;
-      return engine!.mark(lists);
+      ({ lists, priced } = request);
+      return engine!.mark(lists, priced);
     case 'refresh':
       return refresh(request.force, () => self.postMessage({ id, downloading: true }));
     case 'loadFile': {
@@ -76,7 +77,7 @@ async function handle(request: WorkerRequest, id: number) {
 function use(next: DrugEngine, from: typeof details) {
   generation++;
   engine = next;
-  next.mark(lists);
+  next.mark(lists, priced);
   details = from;
   setTimeout(() => next.warm());
 }

@@ -138,6 +138,7 @@ test('prices: ceilings apart, the same brand apart, per unit only with a sure pa
   const pack: PricePack = {
     sources: { eo: ['Ceiling', 'government'], shop: ['Shop', 'shop'] },
     medicines: { 'amlodipine|5mg|tablet||': [row('shop', 'norvasc', 30, 600), row('shop', '', 1, 3), row('shop', 'other', 0, 1), row('eo', '', 1, 40)] },
+    priced: [],
     houses: {},
     manyMakers: [],
   };
@@ -182,6 +183,7 @@ test('a card says what this very product costs, and never what another brand doe
   const pack: PricePack = {
     sources: { shop: ['Shop', 'shop'], law: ['Law', 'government'] },
     medicines: { [key]: [row('law', '', 1, 40), row('shop', 'norvasc', 10, 200), row('shop', 'norvasc', 1, 21.5), row('shop', 'tgp', 1, 3), row('shop', 'odd', 0, 350)] },
+    priced: [],
     houses: { 'DR-1': 'tgp' },
     manyMakers: ['amlodipine|5mg|tablet|||norvasc'],
   };

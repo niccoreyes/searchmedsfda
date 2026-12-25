@@ -5,6 +5,7 @@ import { drugsFromCsv, parseCsv } from '../src/drugs/csv';
 import { listFromCsv } from '../src/drugs/csvFile';
 import { DrugEngine } from '../src/drugs/engine';
 import { encodePack, Pack, type Drug } from '../src/drugs/pack';
+import { OTHER_NAMES } from '../src/drugs/synonyms';
 import { expiresSoon, isExpired, NO_FILTERS, type SearchOptions } from '../src/drugs/query';
 
 const drug = (reg: string, patch: Partial<Drug>): Drug => ({
@@ -112,6 +113,34 @@ describe('best match', () => {
     expect(engine.search('losartn 50')).toMatchObject({ total: 0, near: [{ name: 'Losartan', query: 'Losartan 50' }] });
     expect(engine.search('qwerty').near).toBeUndefined();
   });
+});
+
+describe('other names', () => {
+  const rx = (reg: string, generic: string, brand = 'None', strength = '') => drug(reg, { generic, brand, strength, classification: 'Prescription Drug (Rx)' });
+  const engine = engineOf([
+    rx('1', 'Losartan Potassium + Hydrochlorothiazide', 'None', '50 mg + 12.5 mg'), rx('2', 'Losartan Potassium', 'None', '50 mg'), rx('3', 'Paracetamol', 'None', '500 mg'),
+    rx('4', 'Co-Amoxiclav', 'None', '625 mg'), rx('5', 'Amoxicillin', 'None', '500 mg'), rx('6', 'Aciclovir', 'None', '400 mg'), rx('7', 'Acyclovir', 'Sample', '400 mg'),
+    rx('8', 'Magnesium Sulfate'), rx('9', 'Pyrazinamide + Ethambutol + Rifampicin + Isoniazid'), rx('10', 'Rifampicin + Isoniazid'),
+  ]);
+
+  test.each([
+    ['losartan hctz', ['1']], ['losartan/hctz 50', ['1']], ['losartan + hydrochlorothiazide', ['1']], ['HCTZ/losartan', ['1']], ['pcm 500', ['3']], ['acetaminophen', ['3']], ['acetamino', ['3']],
+    ['amox clav', ['4']], ['amoxicillin/clavulanate 625', ['4']], ['amoxicillin + clavulanic acid', ['4']], ['amoxicillin', ['5']], ['acyclovir', ['6', '7']], ['aciclovir 400', ['6', '7']], ['mgso4', ['8']], ['HRZE', ['9']], ['pcms', []],
+  ])('%s', (query, expected) => expect(regs(engine, query)).toEqual(expected));
+
+  test('every one is a name in the list', () => {
+    const text = readFileSync(join(__dirname, '../../Combined_All_CPR.csv'), 'utf8').toLowerCase();
+    for (const [name, listed] of Object.entries(OTHER_NAMES)) expect([name, listed.filter((other) => !text.includes(other))]).toEqual([name, []]);
+  });
+});
+
+test('products with a known price come before their equals, and after generics when they are brands', () => {
+  const rx = (reg: string, brand = 'None', strength = '50 mg') => drug(reg, { generic: 'Losartan', brand, strength });
+  const engine = engineOf([rx('1'), rx('2', 'Sample'), rx('3'), rx('4', 'Other'), rx('5', 'None', '100 mg')]);
+  expect(regs(engine, 'losartan 50')).toEqual(['1', '3', '2', '4']);
+  engine.mark(undefined, ['3', '4', '5']);
+  expect(regs(engine, 'losartan 50')).toEqual(['3', '1', '4', '2']);
+  expect(engine.search('other').exact?.reg).toBe('4');
 });
 
 /**

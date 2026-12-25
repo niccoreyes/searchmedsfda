@@ -60,6 +60,9 @@ Only that of the same brand, strength and kind of form. The other prices of the 
 - Shops do not name the maker. Of 2,612 brands with a price, 2,373 have one maker in the FDA list, so the price is that
   maker's product. For the other 239 the card adds "any maker".
 
+Among products that fit a search equally well, those with a price of their own come first, and generics stay before
+brands.
+
 ## Columns of `prices.tsv`
 
 source, ingredients, strength, form, release, volume of one ampoule, brand, title on the page, pieces or containers

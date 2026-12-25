@@ -6,6 +6,8 @@ export interface PricePack {
   medicines: Record<string, PriceRow[]>;
   /** By registration number: the chain that sells an entry without a brand under its own name. */
   houses: Record<string, string>;
+  /** Registration numbers of the entries a card shows a price for. */
+  priced: string[];
   /** Medicines with a brand, as `key|brand`, that the register lists from several makers. A shop does not say which it sells. */
   manyMakers: string[];
 }

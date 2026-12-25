@@ -13,10 +13,21 @@ export const joinUnits = (text: string) =>
 /** Marks that keyboards put around a word, as in "losartan, " or "losartan. ". */
 const MARKS = /^[,;:"'“”‘’]+(?=.)|(?<=.)[.,;:"'“”‘’]+$/g;
 
+/** The number in "MgSO4" is not a strength. */
+const SALT_OR_STRENGTH = /\b(mgso4|nahco3|caco3|feso4)\b|([a-z]{4})-?(?=\d)/gi;
+/** "Losartan/HCTZ" is two names. The list may have them in the other order. */
+const BETWEEN_NAMES = /(?<=[a-z]{3})[+/&](?=[a-z]{3})/gi;
+
 /** The words that are searched for. "losartan50" and "losartan-50" are a name and its strength. */
-export const termsOf = (query: string) => [
-  ...new Set(joinUnits(query.replace(/([a-z]{4})-?(?=\d)/gi, '$1 ')).split(/\s+/).map((word) => word.replace(MARKS, '')).filter(Boolean)),
-];
+export function termsOf(query: string): string[] {
+  const spaced = query
+    .replace(/\bhrze\b/gi, 'rifampicin isoniazid pyrazinamide ethambutol')
+    .replace(SALT_OR_STRENGTH, (_, salt?: string, name?: string) => salt ?? `${name} `)
+    .replace(BETWEEN_NAMES, ' ');
+  const words = joinUnits(spaced).split(/\s+/).map((word) => word.replace(MARKS, '')).filter(Boolean);
+  const names = words.filter((word) => !/^[+/&]$/.test(word));
+  return [...new Set(names.length ? names : words)];
+}
 
 const digit = (text: string, at: number) => text.charCodeAt(at) >= 48 && text.charCodeAt(at) <= 57;
 

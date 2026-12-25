@@ -5,22 +5,23 @@ import type { PricePack } from './pricePack';
 import { readPricePack } from './readPrices';
 
 const state = observable<{ pack?: PricePack; failed: boolean }>({ failed: false });
-let loading: Promise<void> | undefined;
+let loading: Promise<PricePack | undefined> | undefined;
 
-export function loadPrices(): Promise<void> {
+/** Undefined when they cannot be read. */
+export function loadPrices(): Promise<PricePack | undefined> {
   state.set({ ...state.get(), failed: false });
   loading ??= readPricePack().then(
-    (pack) => state.set({ pack, failed: false }),
+    (pack) => (state.set({ pack, failed: false }), pack),
     (error) => {
       console.warn('The prices could not be read.', error);
-      loading = undefined;
       state.set({ failed: true });
+      return (loading = undefined);
     },
   );
   return loading;
 }
 
-/** The dated prices, read when the first medicine is on screen. */
+/** The dated prices. */
 export function usePrices() {
   useEffect(() => {
     if (!state.get().pack) void loadPrices();
