@@ -57,7 +57,7 @@ test.describe('on phones', () => {
     await page.getByRole('listitem').filter({ visible: true }).nth(3).evaluate((card) => {
       let box = card.parentElement!;
       while (!/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement!;
-      box.scrollTo(0, 900);
+      box.scrollTop = 900;
     });
     await expect.poll(() => scrolled(page)).toBeGreaterThan(300);
     const place = await scrolled(page);
