@@ -2,7 +2,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import { shareAsync } from 'expo-sharing';
 
-import type { Prescription } from '../prescription';
+import type { Sheet } from '../prescription';
 import { fileNames } from './names';
 import type { Ask } from './PhonePage';
 
@@ -21,9 +21,9 @@ const ask: Ask = (request) => {
   return page(request);
 };
 
-const printDocument = (rx: Prescription) => ask<string>({ type: 'document', rx });
+const printDocument = (rx: Sheet) => ask<string>({ type: 'document', rx });
 
-export async function printPrescription(rx: Prescription): Promise<void> {
+export async function printPrescription(rx: Sheet): Promise<void> {
   await Print.printAsync({ html: await printDocument(rx), ...LETTER });
 }
 
@@ -36,7 +36,7 @@ function emptyFolder(): Directory {
 }
 
 /** Every page is made before the first is shared, so a failure shares nothing. */
-export async function savePictures(rx: Prescription): Promise<string> {
+export async function savePictures(rx: Sheet): Promise<string> {
   const count = await ask<number>({ type: 'show', rx });
   const pictures: string[] = [];
   for (let i = 0; i < count; i++) pictures.push(await ask<string>({ type: 'picture', rx, page: i }));
@@ -53,7 +53,7 @@ export async function savePictures(rx: Prescription): Promise<string> {
   return count > 1 ? `${count} pictures ready.` : 'Picture ready.';
 }
 
-export async function sharePdf(rx: Prescription): Promise<string> {
+export async function sharePdf(rx: Sheet): Promise<string> {
   const { uri } = await Print.printToFileAsync({ html: await printDocument(rx), ...LETTER });
   const file = new File(emptyFolder(), fileNames(rx, 1, 'pdf')[0]!);
   new File(uri).move(file);

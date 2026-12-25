@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { draftTrouble, form } from '../../form';
-import { missingForSave, savePrescription } from '../../save';
+import { contentsOf, missingForSave, savePrescription } from '../../save';
 import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
 import { showSnackbar } from '../../ui/Snackbar';
@@ -20,8 +20,7 @@ export function RxActions({ onPreview }: { onPreview: () => void }) {
       if (!(await askToUnlock('save'))) return showSnackbar({ text: 'Not saved. The form is still here.' });
       const rx = form.get();
       await savePrescription(rx);
-      const medicines = `${rx.items.length} ${rx.items.length === 1 ? 'medicine' : 'medicines'}`;
-      showSnackbar({ text: `Saved on this device. ${rx.patientName.trim()}, ${medicines}.`, tone: 'success' });
+      showSnackbar({ text: `Saved on this device. ${rx.patientName.trim()}, ${contentsOf(rx)}.`, tone: 'success' });
     } catch (error) {
       showSnackbar({ text: `Not saved. ${error instanceof Error ? error.message : ''}`, tone: 'danger' });
     } finally {

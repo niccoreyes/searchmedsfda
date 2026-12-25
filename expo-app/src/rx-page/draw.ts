@@ -19,15 +19,19 @@ export function pageSvg({ texts, rules, symbolTop, signature }: Page, ink: Ink |
   const { viewBox: art } = SYMBOL;
   return element(
     'svg',
-    { viewBox: `0 0 ${PAGE.width} ${PAGE.height}`, class: 'rx-page', role: 'group', 'aria-label': 'Prescription page', fill: '#000' },
+    { viewBox: `0 0 ${PAGE.width} ${PAGE.height}`, class: 'rx-page', role: 'group', 'aria-label': symbolTop === null ? 'Lab request page' : 'Prescription page', fill: '#000' },
     [
       element('rect', { width: PAGE.width, height: PAGE.height, fill: '#fff' }),
       ...rules.map(({ x, y, width }) => element('rect', { x, y, width, height: RULE_THICKNESS })),
-      element('path', {
-        'fill-rule': 'evenodd',
-        transform: `translate(${SYMBOL.x} ${symbolTop}) scale(${SYMBOL.width / art.width} ${SYMBOL.height / art.height}) translate(${-art.x} ${-art.y})`,
-        d: SYMBOL.path,
-      }),
+      ...(symbolTop === null
+        ? []
+        : [
+            element('path', {
+              'fill-rule': 'evenodd',
+              transform: `translate(${SYMBOL.x} ${symbolTop}) scale(${SYMBOL.width / art.width} ${SYMBOL.height / art.height}) translate(${-art.x} ${-art.y})`,
+              d: SYMBOL.path,
+            }),
+          ]),
       ...texts.map(({ part, text, x, baseline, align, font, size }) =>
         element(
           'text',
@@ -81,7 +85,7 @@ export async function pagePicture(page: Page, ink: Ink | null): Promise<Blob> {
       context.textAlign = align === 'middle' ? 'center' : align;
       context.fillText(text, x, baseline);
     }
-    drawSymbol(context, page.symbolTop);
+    if (page.symbolTop !== null) drawSymbol(context, page.symbolTop);
     if (page.signature && ink) {
       drawInk(context, page.signature, ink);
       if (!inkArrived(canvas, page.signature, ink)) throw new Error('The signature did not appear in the picture. Please try again.');

@@ -58,6 +58,6 @@ export function readWebDraft(draft: string | null, signatureData: string | null,
     };
     return Object.values(medicine).some(Boolean) ? [{ key: newId(), reg: '', ...medicine }] : [];
   });
-  const { id, patientId, date, items, signature, ...fields } = rx;
+  const { id, patientId, date, items, tests, signature, ...fields } = rx;
   return items.length || signature || Object.values(fields).some(Boolean) ? rx : undefined;
 }

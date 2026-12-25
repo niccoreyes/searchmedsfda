@@ -66,18 +66,24 @@ export const VET = 8;
 export const SUPPLEMENT = 16;
 export const DEVICE = 32;
 
+/** How the list marks some animal products by name: "(Vet.)" or "veterinary", also misspelt. */
+const vetWords = (value: string) => (/veterina|\(\s*vet\b/.test(value) ? VET : 0);
+
 /** Each flag depends on a few columns only, so it can be worked out once per distinct value. */
 export const COLUMN_FLAGS = {
+  // The FDA numbers animal products VR, VRP and so on. Most carry no other mark. A brand that only contains
+  // "vet" says nothing: Levetra is for people.
+  reg: (value: string) => (/^v/.test(value) ? VET : 0),
   classification: (value: string) =>
     (value.includes('prescription') || value === 'rx' ? RX : 0) |
     (value.includes('over-the-counter') || value.includes('otc') ? OTC : 0) |
-    (value.includes('veterinary') ? VET : 0) |
+    vetWords(value) |
     (value.includes('supplement') ? SUPPLEMENT : 0) |
     (value.includes('medical device') || value.includes('medicaldevice') ? DEVICE : 0),
-  category: (value: string) => (value.includes('veterinary') ? VET : 0),
+  category: vetWords,
   brand: (value: string) =>
-    (value === 'none' || value === '' ? GENERIC : 0) | (value.includes('(vet.)') || value.includes('vet') ? VET : 0),
-  generic: (value: string) => (value.includes('(vet.)') || value.includes('veterinary') ? VET : 0),
+    (value === 'none' || value === '' ? GENERIC : 0) | vetWords(value),
+  generic: vetWords,
 };
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];

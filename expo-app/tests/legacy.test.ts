@@ -29,7 +29,7 @@ test('every field of a saved draft arrives, dated today', () => {
     id: 'id-0', patientId: 'id-1', date: '2026-12-24',
     clinicName: 'Sample Clinic', clinicAddress: '2 Clinic Road', doctorName: 'Juan Dela Cruz, MD', doctorSpecialty: 'Family Medicine',
     doctorEmail: 'doctor@example.com', doctorPhone: '000 0000', doctorLicence: '0001', doctorPtr: '0002', doctorS2: 'S2-0003',
-    patientName: 'Maria Santos', patientAge: '34', patientSex: 'female', patientAddress: '1 Sample Street', notes: 'Rest.',
+    patientName: 'Maria Santos', patientAge: '34', patientSex: 'female', patientAddress: '1 Sample Street', notes: 'Rest.', testNotes: '', tests: [], printPreparation: false,
     signature: { kind: 'picture', png: PNG },
     items: [{ key: 'id-2', reg: '', generic: 'Amoxicillin', brand: 'Samplemox', strength: '500 mg', form: 'Capsule', quantity: '21', sig: '1 capsule 3 times a day' }],
   });

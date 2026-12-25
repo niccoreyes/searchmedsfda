@@ -1,11 +1,11 @@
-import type { MedicationRequest, Patient } from 'fhir/r4';
+import type { Patient } from 'fhir/r4';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { today } from '../../dates';
-import { fromFhir } from '../../fhir/map';
+import { fromFhir, groupOf, type Request } from '../../fhir/map';
 import { form } from '../../form';
-import { medicineName, type Prescription } from '../../prescription';
+import { medicineName, testLine, type PageKind, type Prescription } from '../../prescription';
 import { store } from '../../store/store';
 import { Banner } from '../../ui/Banner';
 import { Button, IconButton } from '../../ui/Button';
@@ -16,11 +16,11 @@ import { Text } from '../../ui/Text';
 import { space, themed } from '../../ui/tokens';
 
 /** The patient's prescriptions, the one saved last first. */
-function prescriptions(patient: Patient, requests: MedicationRequest[]): Prescription[] {
-  const groups = new Map<string, MedicationRequest[]>();
+function prescriptions(patient: Patient, requests: Request[]): Prescription[] {
+  const groups = new Map<string, Request[]>();
   const newestFirst = [...requests].sort((a, b) => (b.meta?.lastUpdated ?? '').localeCompare(a.meta?.lastUpdated ?? ''));
   for (const request of newestFirst) {
-    const group = request.groupIdentifier?.value ?? '';
+    const group = groupOf(request);
     groups.set(group, [...(groups.get(group) ?? []), request]);
   }
   return [...groups.values()].map((lines) => fromFhir({ patient, requests: lines }));
@@ -31,7 +31,7 @@ function replaceForm(change: () => void, onOpen: () => void) {
   const earlier = form.get();
   change();
   onOpen();
-  if (earlier.patientName || earlier.items.length || earlier.notes) {
+  if (earlier.patientName || earlier.items.length || earlier.notes || earlier.tests.length || earlier.testNotes) {
     showSnackbar({
       text: `Replaced the unfinished form${earlier.patientName ? ` for ${earlier.patientName}` : ''}.`,
       action: { title: 'Undo', onPress: () => form.replace(earlier) },
@@ -41,13 +41,13 @@ function replaceForm(change: () => void, onOpen: () => void) {
 
 interface SavedPatientProps {
   patient: Patient;
-  onOpen: () => void;
+  onOpen: (page: PageKind) => void;
   onDeleted: (id: string) => void;
 }
 
 export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) {
   const styles = useStyles();
-  const [requests, setRequests] = useState<MedicationRequest[]>();
+  const [requests, setRequests] = useState<Request[]>();
   const [error, setError] = useState('');
   const [all, setAll] = useState(false);
   const load = useCallback(() => store.requestsFor(patient.id!).then(setRequests, (reason: Error) => setError(reason.message)), [patient]);
@@ -111,19 +111,26 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
                     {medicineName(item)}
                   </Text>
                 ))}
-                {rx.notes ? (
-                  <Text variant="small" tone="inkMuted" numberOfLines={2}>
-                    Notes: {rx.notes}
+                {rx.tests.length ? (
+                  <Text variant="small" selectable>
+                    <Text variant="label">Request for </Text>
+                    {rx.tests.map(testLine).join(', ')}
                   </Text>
                 ) : null}
+                {[rx.notes, rx.testNotes].filter(Boolean).map((notes, at) => (
+                  <Text key={at} variant="small" tone="inkMuted" numberOfLines={2}>
+                    Notes: {notes}
+                  </Text>
+                ))}
               </View>
-              <Button kind="ghost" size="small" title={verb} label={`${verb} ${name}, ${rx.date}`} onPress={() => replaceForm(() => form.open(rx), onOpen)} />
+              <Button kind="ghost" size="small" title={verb} label={`${verb} ${name}, ${rx.date}`} onPress={() => replaceForm(() => form.open(rx), () => onOpen(rx.items.length ? 'rx' : 'labs'))} />
               <IconButton icon="trash" kind="danger" size="small" plain label={`Delete prescription of ${rx.date} for ${name}`} onPress={() => deleteOne(rx)} />
             </View>
           );
         })}
         <View style={styles.actions}>
-          <Button kind="ghost" size="small" title="New prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), onOpen)} />
+          <Button kind="ghost" size="small" title="New prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('rx'))} />
+          <Button kind="ghost" size="small" title="New lab request" label={`New lab request for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('labs'))} />
           {saved.length > 1 && (
             <Button
               kind="ghost"

@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import type { Drug } from './drugs/pack';
 import { newId } from './ids';
 import { observable } from './observable';
-import { blankPrescription, editItem, type Prescription, type PrescriptionItem } from './prescription';
+import { blankPrescription, editItem, editTest, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
 import { resumeDate, startDate } from './rxDate';
 import { store } from './store/store';
 import type { KeptForm } from './store/types';
@@ -92,8 +92,10 @@ export function refreshDate() {
   if (next !== date) current.set({ ...current.get(), date: next });
 }
 
-const insert = (items: PrescriptionItem[], at: number, item: PrescriptionItem) => [...items.slice(0, at), item, ...items.slice(at)];
+const insert = <T>(items: T[], at: number, item: T): T[] => [...items.slice(0, at), item, ...items.slice(at)];
 const setItems = (items: PrescriptionItem[]) => set({ ...current.get(), items });
+const copied = <T extends { key: string }>(line: T): T => ({ ...line, key: newId() });
+const setTests = (tests: RequestedTest[]) => set({ ...current.get(), tests });
 
 export const form = {
   get: current.get,
@@ -107,7 +109,7 @@ export const form = {
     set(
       saved.date === date
         ? saved
-        : { ...saved, date, id: newId(), items: saved.items.map((item) => ({ ...item, key: newId() })) },
+        : { ...saved, date, id: newId(), items: saved.items.map(copied), tests: saved.tests.map(copied) },
     );
   },
   /** A new prescription for the same patient, with the prescriber's details as they are now. */
@@ -195,6 +197,34 @@ export const form = {
     if (to < 0 || to >= items.length) return;
     [items[from], items[to]] = [items[to]!, items[from]!];
     setItems(items);
+  },
+  /** Adds lab tests, and returns a function that takes them out again. */
+  addTests(tests: Omit<RequestedTest, 'key'>[]): () => void {
+    const added = tests.map((test) => ({ ...test, key: newId() }));
+    const { id } = current.get();
+    const keys = new Set(added.map(({ key }) => key));
+    setTests([...current.get().tests, ...added]);
+    return () => {
+      if (current.get().id === id) setTests(current.get().tests.filter(({ key }) => !keys.has(key)));
+    };
+  },
+  updateTest: (key: string, patch: Parameters<typeof editTest>[1]) =>
+    setTests(current.get().tests.map((test) => (test.key === key ? editTest(test, patch) : test))),
+  /** Returns a function that puts the tests back as they were. */
+  setTests(tests: RequestedTest[]): () => void {
+    const { id, tests: before } = current.get();
+    setTests(tests);
+    return () => {
+      if (current.get().id === id) setTests(before);
+    };
+  },
+  moveTest(key: string, by: -1 | 1) {
+    const tests = [...current.get().tests];
+    const from = tests.findIndex((test) => test.key === key);
+    const to = from + by;
+    if (to < 0 || to >= tests.length) return;
+    [tests[from], tests[to]] = [tests[to]!, tests[from]!];
+    setTests(tests);
   },
 };
 

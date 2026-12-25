@@ -2,6 +2,7 @@ import type { Patient } from 'fhir/r4';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 
+import type { PageKind } from '../../prescription';
 import { store } from '../../store/store';
 import { BackHeader } from '../../ui/BackHeader';
 import { Banner } from '../../ui/Banner';
@@ -18,7 +19,7 @@ import { SavedPatient } from './SavedPatient';
 
 type Loaded = Awaited<ReturnType<typeof store.patients>>;
 
-export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: () => void }) {
+export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: (page: PageKind) => void }) {
   const state = store.state.use((value) => value);
   const [loaded, setLoaded] = useState<Loaded>();
   const [error, setError] = useState('');
@@ -74,11 +75,11 @@ export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: ()
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={{ gap: space.m }}>
-          <BackHeader title="Saved patients" back="the prescription" onBack={onBack} />
+          <BackHeader title="Saved patients" back="the form" onBack={onBack} />
           {state === 'unlocked' && (
             <>
               <Text variant="small" tone="inkMuted">
-                Encrypted, on this device only. Each prescription keeps the patient, medicines, notes, your details and signature.
+                Encrypted, on this device only. Each prescription keeps the patient, medicines, lab tests, notes, your details and signature.
               </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
                 <LockButton />
@@ -111,7 +112,7 @@ export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: ()
         ) : state === 'unlocked' && !list ? (
           <Text tone="inkMuted">Loading…</Text>
         ) : list?.damaged ? undefined : (
-          <EmptyState icon="person" title="Nothing saved yet" text="Write a prescription and press Save." />
+          <EmptyState icon="person" title="Nothing saved yet" text="Write a prescription or lab request and press Save." />
         )
       }
     />

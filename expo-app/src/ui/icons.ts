@@ -1,6 +1,7 @@
 /** Outlines on a 24 x 24 grid, drawn with a 2 px stroke. */
 export const icons = {
   logo: 'M8 21h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2zM12 11v6M9 14h6',
+  labs: 'M7 2h10M8 2v16a4 4 0 0 0 8 0V2M8 12h8',
   search: 'M19 11a8 8 0 1 1-16 0a8 8 0 0 1 16 0M21 21l-4.35-4.35',
   about: 'M22 12a10 10 0 1 1-20 0a10 10 0 0 1 20 0M12 16v-4M12 8h.01',
   share: 'M21 5a3 3 0 1 1-6 0a3 3 0 0 1 6 0M9 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0M21 19a3 3 0 1 1-6 0a3 3 0 0 1 6 0M8.59 13.51l6.83 3.98M15.41 6.51L8.59 10.49',

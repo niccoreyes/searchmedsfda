@@ -97,8 +97,7 @@ function laterBuild(): string {
 const isPhone = (page: Page) => page.viewportSize()!.width < 840;
 const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-app-${name}.png` });
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${name}`) });
-/** Wide screens have no tabs; About is in the header there. */
-const about = (page: Page) => (isPhone(page) ? tab(page, 'About') : page.getByRole('banner').getByRole('link', { name: 'About' }));
+const about = (page: Page) => tab(page, 'About');
 const ready = (page: Page) => expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
 const banner = (page: Page) => page.getByText('A new version of Rx Builder is ready.');
 const controlled = (page: Page) => page.waitForFunction(() => !!navigator.serviceWorker.controller);

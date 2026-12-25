@@ -1,4 +1,4 @@
-import type { Prescription } from '../prescription';
+import type { Sheet } from '../prescription';
 import { pagePicture } from './draw';
 import { loadPages } from './loadPages';
 import { fileNames } from './names';
@@ -7,7 +7,7 @@ import { preparePrint } from './printSheets';
 /** Browsers make a PDF from their print window. */
 export const canSharePdf = false;
 
-export async function printPrescription(rx: Prescription): Promise<void> {
+export async function printPrescription(rx: Sheet): Promise<void> {
   preparePrint(await loadPages(rx));
   // A picture of a signature is decoded before the print window takes its copy.
   await Promise.all(
@@ -23,14 +23,14 @@ export async function printPrescription(rx: Prescription): Promise<void> {
 }
 
 /** Every page is made before any is saved, so a failure saves nothing. */
-export async function makePictures(rx: Prescription): Promise<Blob[]> {
+export async function makePictures(rx: Sheet): Promise<Blob[]> {
   const { pages, ink } = await loadPages(rx);
   const pictures: Blob[] = [];
   for (const page of pages) pictures.push(await pagePicture(page, ink));
   return pictures;
 }
 
-export async function savePictures(rx: Prescription): Promise<string> {
+export async function savePictures(rx: Sheet): Promise<string> {
   const pictures = await makePictures(rx);
   const names = fileNames(rx, pictures.length, 'png');
   for (const [i, picture] of pictures.entries()) {

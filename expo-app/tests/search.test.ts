@@ -17,7 +17,7 @@ describe('search', () => {
   const engine = engineOf([
     drug('1', { generic: 'Zinc', brand: 'Exforge', strength: '50 mg', classification: 'Prescription Drug (Rx)', expiry: '02 October 2028' }),
     drug('2', { generic: 'amlodipine', brand: 'None', classification: 'Over-the-Counter (OTC) Drug', manufacturer: 'Zinc Labs', expiry: '10 January 2027' }),
-    drug('3', { generic: 'Ivermectin', brand: 'Vetmec', classification: 'Prescription Drug (Rx)' }),
+    drug('VR-3', { generic: 'Ivermectin', brand: 'Sample', classification: 'Prescription Drug (Rx)' }),
     drug('4', { generic: 'Zinc', brand: 'None', classification: 'Supplement' }),
     drug('5', { generic: 'Suture', classification: 'Medical Device' }),
   ]);
@@ -31,17 +31,26 @@ describe('search', () => {
 
   test('hides veterinary products, supplements and devices until asked, and counts them', () => {
     expect(engine.search('')).toMatchObject({ total: 2, hidden: 3 });
-    expect(regs(engine, '', NO_FILTERS)).toEqual(['2', '3', '5', '1', '4']);
+    expect(regs(engine, '', NO_FILTERS)).toEqual(['2', 'VR-3', '5', '1', '4']);
     expect(regs(engine, '', { onlyRx: true })).toEqual(['1']);
     expect(regs(engine, '', { onlyOtc: true })).toEqual(['2']);
     expect(regs(engine, '', { onlyGeneric: true, showSupplement: true })).toEqual(['2', '4']);
     expect(engine.search('ivermectin')).toMatchObject({ total: 0, hidden: 1 });
   });
 
+  test('tells animal products by their registration number, not by letters in a brand', () => {
+    const mixed = engineOf([
+      drug('VR-1', { generic: 'Fipronil', brand: 'Sample Spot-On' }), drug('VRP-24-1', { generic: 'Amoxicillin' }), drug('FDA-1', { generic: 'Florfenicol ( Vet. )' }),
+      drug('DRP-1', { generic: 'Levetiracetam', brand: 'Levetra' }),
+    ]);
+    expect(regs(mixed, '')).toEqual(['DRP-1']);
+    expect(mixed.search('', { showVet: true }).total).toBe(4);
+  });
+
   test('sorts either way, keeping list order for equals, and dates by time', () => {
-    expect(regs(engine, '', { ...NO_FILTERS, descending: true })).toEqual(['1', '4', '5', '3', '2']);
-    expect(regs(engine, '', { ...NO_FILTERS, sort: 'expiry' })).toEqual(['3', '4', '5', '2', '1']);
-    expect(regs(engine, '', { ...NO_FILTERS, sort: null })).toEqual(['1', '2', '3', '4', '5']);
+    expect(regs(engine, '', { ...NO_FILTERS, descending: true })).toEqual(['1', '4', '5', 'VR-3', '2']);
+    expect(regs(engine, '', { ...NO_FILTERS, sort: 'expiry' })).toEqual(['VR-3', '4', '5', '2', '1']);
+    expect(regs(engine, '', { ...NO_FILTERS, sort: null })).toEqual(['1', '2', 'VR-3', '4', '5']);
   });
 
   test('pages, and turns a page past the end into the last', () => {
@@ -54,7 +63,7 @@ describe('search', () => {
 
 /**
  * A plain scan of the shipped CSV written after `main.js`: trimmed cells, its seven searched
- * columns, its filter rules and its sort by lower-cased text.
+ * columns, its filter rules (apart from animal products, see below) and its sort by lower-cased text.
  */
 describe('agrees with a plain scan of the whole shipped list', () => {
   const text = readFileSync(join(__dirname, '../../Combined_All_CPR.csv'), 'utf8');
@@ -74,8 +83,8 @@ describe('agrees with a plain scan of the whole shipped list', () => {
       isRx: classification.includes('prescription') || classification === 'rx',
       isOtc: classification.includes('over-the-counter') || classification.includes('otc'),
       isGeneric: brand === 'none' || brand === '',
-      isVet: category.includes('veterinary') || classification.includes('veterinary') ||
-        brand.includes('(vet.)') || brand.includes('vet') || generic.includes('(vet.)') || generic.includes('veterinary'),
+      // Unlike `main.js`, which missed 145 animal products and took Levetra and other human brands for them.
+      isVet: low(row['Registration Number']).startsWith('v') || [category, classification, brand, generic].some((value) => /veterina|\( ?vet/.test(value)),
       isSupplement: classification.includes('supplement'),
       isDevice: classification.includes('medical device') || classification.includes('medicaldevice'),
     };

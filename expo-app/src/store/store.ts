@@ -1,8 +1,9 @@
 import { getRandomBytesAsync } from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
-import type { MedicationRequest, Patient } from 'fhir/r4';
+import type { Patient } from 'fhir/r4';
 
+import { groupOf, type Request } from '../fhir/map';
 import { observable } from '../observable';
 import { patientReference, type FhirStore, type KeptForm, type StoreState } from './types';
 
@@ -27,6 +28,7 @@ async function open(): Promise<SQLite.SQLiteDatabase> {
   await db.execAsync(`
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS patient (id TEXT PRIMARY KEY, updated TEXT, resource TEXT NOT NULL);
+    -- Holds lab tests (ServiceRequest) too.
     CREATE TABLE IF NOT EXISTS medication_request (
       id TEXT PRIMARY KEY, subject TEXT, grouping TEXT, resource TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS by_subject ON medication_request (subject);
@@ -55,7 +57,7 @@ export const store: FhirStore = {
         patient.meta?.lastUpdated ?? '',
         JSON.stringify(patient),
       );
-      const group = requests[0]?.groupIdentifier?.value;
+      const group = requests[0] && groupOf(requests[0]);
       if (!group) return;
       await db.runAsync('DELETE FROM medication_request WHERE grouping = ?', group);
       for (const request of requests) {
@@ -80,7 +82,7 @@ export const store: FhirStore = {
       'SELECT resource FROM medication_request WHERE subject = ?',
       patientReference(patientId),
     );
-    return rows.map((row) => JSON.parse(row.resource) as MedicationRequest);
+    return rows.map((row) => JSON.parse(row.resource) as Request);
   },
   async countPatients() {
     const row = await (await database()).getFirstAsync<{ n: number }>(

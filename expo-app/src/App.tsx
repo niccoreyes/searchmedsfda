@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLifecycle } from './lifecycle';
 import { onShellPainted } from './marks';
+import type { PageKind } from './prescription';
 import { useRoute } from './route';
 import { parentOf, tabOf } from './route.types';
 import { SearchScreen } from './screens/search/SearchScreen';
@@ -22,10 +23,14 @@ import { Text } from './ui/Text';
 import { breakpoint, elevation, radius, space, themed, TOUCH } from './ui/tokens';
 
 const loadRx = () => import('./screens/rx/RxScreen');
+const loadLabsScreen = () => import('./screens/labs/LabsScreen');
+const loadTests = () => import('./screens/labs/BrowseTests');
 const loadPage = () => import('./screens/page/PageScreen');
 const loadSaved = () => import('./screens/saved/SavedScreen');
 const loadAbout = () => import('./screens/about/AboutScreen');
 const RxScreen = lazy(() => loadRx().then((m) => ({ default: m.RxScreen })));
+const LabsScreen = lazy(() => loadLabsScreen().then((m) => ({ default: m.LabsScreen })));
+const BrowseTests = lazy(() => loadTests().then((m) => ({ default: m.BrowseTests })));
 const PageScreen = lazy(() => loadPage().then((m) => ({ default: m.PageScreen })));
 const SavedScreen = lazy(() => loadSaved().then((m) => ({ default: m.SavedScreen })));
 const AboutScreen = lazy(() => loadAbout().then((m) => ({ default: m.AboutScreen })));
@@ -55,60 +60,75 @@ function Shell() {
     openForm().catch((error) => console.warn('The draft could not be read.', error));
     // Fetches the other screens once the first is up, so opening them does not wait.
     const timer = setTimeout(() => {
-      for (const load of [loadRx, loadPage, loadSaved, loadAbout]) load().catch(() => {});
+      for (const load of [loadRx, loadLabsScreen, loadTests, loadPage, loadSaved, loadAbout]) load().catch(() => {});
     }, 1500);
     return () => clearTimeout(timer);
   }, []);
 
-  const back = () => go(parentOf(route) ?? 'search');
-  // Wide screens show Search and the prescription together, so neither needs a tab.
+  // Saved patients open from either form and go back to it.
+  const form = useRef<PageKind>('rx');
+  if (route === 'rx' || route === 'labs') form.current = route;
+  const back = () => go(parentOf(route, form.current) ?? 'search');
+  // Wide screens show each form beside the list it is filled from.
   const together = expanded && (route === 'search' || route === 'rx');
+  const labsTogether = expanded && (route === 'labs' || route === 'tests');
 
   return (
     <View style={styles.app}>
-      <Header about={expanded ? { chosen: route === 'about', open: () => go('about') } : undefined} />
+      <Header />
       <View style={[styles.body, { paddingLeft: insets.left, paddingRight: insets.right }]}>
+        {expanded && <Navigation shape="rail" active={tabOf(route, form.current)} go={go} />}
         <View role="main" style={styles.main}>
           {update && (
             <View style={styles.update}>
               <Banner text="A new version of Rx Builder is ready." action={<Button title="Reload" kind="primary" size="small" onPress={update} />} />
             </View>
           )}
-          {together && Platform.OS === 'web' && <SkipToForm />}
+          {(together || labsTogether) && Platform.OS === 'web' && <SkipToForm />}
           <View style={styles.panes}>
             {/* Search stays mounted so its text and results survive a visit to another screen. */}
             <Pane visible={route === 'search' || together}>
               <SearchScreen />
             </Pane>
             {(route === 'rx' || together) && (
-              <Pane id="rx-pane" beside={together}>
+              <Pane id="form-pane" beside={together}>
                 <RxScreen onPreview={() => go('page')} onSaved={() => go('saved')} />
+              </Pane>
+            )}
+            {(route === 'tests' || labsTogether) && (
+              <Pane key="tests">
+                <BrowseTests onBack={labsTogether ? undefined : back} />
+              </Pane>
+            )}
+            {(route === 'labs' || labsTogether) && (
+              <Pane key="labs" id="form-pane" beside={labsTogether}>
+                <LabsScreen onPreview={() => go('lab-page')} onSaved={() => go('saved')} onBrowse={labsTogether ? undefined : () => go('tests')} />
               </Pane>
             )}
             {route === 'saved' && (
               <Pane key="saved">
                 <SwipeBack onBack={back}>
-                  <SavedScreen onBack={back} onOpen={() => go('rx')} />
+                  <SavedScreen onBack={back} onOpen={go} />
                 </SwipeBack>
               </Pane>
             )}
-            {route === 'page' && (
-              <Pane key="page">
+            {(route === 'page' || route === 'lab-page') && (
+              <Pane key={route}>
                 <SwipeBack onBack={back}>
-                  <PageScreen onBack={back} />
+                  <PageScreen kind={route === 'page' ? 'rx' : 'labs'} onBack={back} />
                 </SwipeBack>
               </Pane>
             )}
             {route === 'about' && (
               <Pane key="about">
-                <AboutScreen onBack={expanded ? back : undefined} />
+                <AboutScreen />
               </Pane>
             )}
           </View>
           <SnackbarHost />
         </View>
       </View>
-      {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} active={tabOf(route)} go={go} />}
+      {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} active={tabOf(route, form.current)} go={go} />}
       <UnlockHost />
       <ConfirmHost />
     </View>
@@ -124,11 +144,11 @@ function SkipToForm() {
       role="button"
       onFocus={() => setSeen(true)}
       onBlur={() => setSeen(false)}
-      onPress={() => document.querySelector<HTMLElement>('#rx-pane input, #rx-pane button')?.focus()}
+      onPress={() => document.querySelector<HTMLElement>('#form-pane input, #form-pane button')?.focus()}
       style={[styles.skip, !seen && styles.unseen]}
     >
       <Text variant="button" tone="accent">
-        Go to the prescription
+        Go to the form
       </Text>
     </Pressable>
   );

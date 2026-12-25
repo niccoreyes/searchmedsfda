@@ -160,7 +160,7 @@ test('a whole prescription by keyboard: Next runs in reading order and no letter
   /** On wide screens the results of the search stand before the form. */
   const skipResults = async () => {
     if (page.viewportSize()!.width < 840) return;
-    await tabTo(button(page, 'Go to the prescription'));
+    await tabTo(button(page, 'Go to the form'));
     await page.keyboard.press('Enter');
   };
   await skipResults();

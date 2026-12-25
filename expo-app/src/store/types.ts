@@ -1,6 +1,6 @@
-import type { MedicationRequest, Patient } from 'fhir/r4';
+import type { Patient } from 'fhir/r4';
 
-import type { PrescriptionResources } from '../fhir/map';
+import type { PrescriptionResources, Request } from '../fhir/map';
 import type { observable } from '../observable';
 import type { Prescription } from '../prescription';
 
@@ -27,7 +27,8 @@ export interface FhirStore {
   save(resources: PrescriptionResources): Promise<void>;
   /** Most recently saved first. `damaged` counts those that are there but cannot be read. */
   patients(): Promise<{ patients: Patient[]; damaged: number }>;
-  requestsFor(patientId: string): Promise<MedicationRequest[]>;
+  /** Medicines and lab tests. */
+  requestsFor(patientId: string): Promise<Request[]>;
   countPatients(): Promise<number>;
   deletePrescription(id: string): Promise<void>;
   /** With all prescriptions of that patient. */

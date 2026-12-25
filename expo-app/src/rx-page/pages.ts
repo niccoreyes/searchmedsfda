@@ -1,5 +1,5 @@
 /** From a prescription to finished pages. Runs in browsers, and on phones inside the app's web view. */
-import type { Prescription, Signature } from '../prescription';
+import type { Sheet, Signature } from '../prescription';
 import { signatureOutline } from '../signature/ink';
 import { findInk } from '../signature/photo';
 import type { Ink } from './draw';
@@ -39,7 +39,7 @@ async function inkOf(signature: Signature): Promise<Ink> {
 }
 
 /** The same without waiting. Nothing when the signature has not been read yet. Fonts must be ready. */
-export function finishPagesNow(rx: Prescription): FinishedPages | undefined {
+export function finishPagesNow(rx: Sheet): FinishedPages | undefined {
   if (rx.signature && lastInk?.signature !== rx.signature) return undefined;
   const ink = rx.signature ? lastInk!.ink : null;
   return { pages: layOut(rx, ink, measure), ink };
@@ -51,7 +51,7 @@ export interface FinishedPages {
 }
 
 /** Fails when there is a signature that cannot be drawn, so no page goes out without it by accident. */
-export async function finishPages(rx: Prescription): Promise<FinishedPages> {
+export async function finishPages(rx: Sheet): Promise<FinishedPages> {
   const ink = rx.signature && (await inkOf(rx.signature));
   return { pages: layOut(rx, ink, measure), ink };
 }

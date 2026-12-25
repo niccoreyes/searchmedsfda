@@ -1,5 +1,6 @@
-import type { MedicationRequest, Patient } from 'fhir/r4';
+import type { Patient } from 'fhir/r4';
 
+import { groupOf, type Request } from '../fhir/map';
 import type { Row } from './database.web';
 import { StorageTrouble, transact } from './database.web';
 import { nameOf, openRecord, sealRecord, type Keys, type Sealed } from './keys.web';
@@ -12,7 +13,7 @@ const DAMAGED = 'A saved prescription is damaged and cannot be read.';
 
 const openPatient = (keys: Keys, row: Row) => openRecord<Patient>(keys, row, 'patient', row.name);
 const openPrescription = (keys: Keys, row: Row) =>
-  openRecord<MedicationRequest[]>(keys, row, 'prescription', row.name, row.patient!).catch(() => {
+  openRecord<Request[]>(keys, row, 'prescription', row.name, row.patient!).catch(() => {
     throw new StorageTrouble(DAMAGED);
   });
 
@@ -31,7 +32,7 @@ export const store: FhirStore = {
     const keys = checkedKeys();
     const name = await nameOf(keys, 'patient', patient.id!);
     const row: Row = { name, ...(await sealRecord(keys, patient, 'patient', name)) };
-    const group = requests[0]?.groupIdentifier?.value;
+    const group = requests[0] && groupOf(requests[0]);
     let prescription: Row | undefined;
     if (group) {
       const own = await nameOf(keys, 'prescription', group);

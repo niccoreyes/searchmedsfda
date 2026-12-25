@@ -39,6 +39,9 @@ function samplePatient(n: number): Prescription {
     doctorS2: '',
     notes: '',
     signature: null,
+    testNotes: '',
+    tests: [],
+    printPreparation: false,
     items: [
       { key: newId(), reg: 'SAMPLE-1', generic: 'Paracetamol', brand: '', strength: '500 mg', form: 'Tablet', quantity: '10', sig: '1 tablet every 6 hours as needed' },
     ],

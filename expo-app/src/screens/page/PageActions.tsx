@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { form } from '../../form';
-import type { Prescription } from '../../prescription';
+import type { PageKind, Sheet } from '../../prescription';
 import { canSharePdf, printPrescription, savePictures, sharePdf } from '../../rx-page/output';
 import { SignatureSheet } from '../../signature/SignatureSheet';
 import { ActionBar } from '../../ui/ActionBar';
@@ -9,9 +9,9 @@ import { Button } from '../../ui/Button';
 import { showSnackbar } from '../../ui/Snackbar';
 import { UnsignedSheet } from './UnsignedSheet';
 
-type Export = (rx: Prescription) => Promise<string | void>;
+type Export = (rx: Sheet) => Promise<string | void>;
 
-export function PageActions() {
+export function PageActions({ kind }: { kind: PageKind }) {
   const [busy, setBusy] = useState(false);
   const [unsigned, setUnsigned] = useState<Export>();
   const [signing, setSigning] = useState(false);
@@ -19,7 +19,7 @@ export function PageActions() {
   const run = async (work: Export) => {
     setBusy(true);
     try {
-      const text = await work(form.get());
+      const text = await work({ ...form.get(), kind });
       if (text) showSnackbar({ text, tone: 'success' });
     } catch (error) {
       showSnackbar({ text: error instanceof Error ? error.message : 'That did not work.', tone: 'danger' });

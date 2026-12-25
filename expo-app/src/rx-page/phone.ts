@@ -2,7 +2,7 @@
  * The part that runs inside the web view on phones, so that they use the same code as browsers for
  * the page and for photos of a signature. `npm run data` packs it into `phone.generated.ts`.
  */
-import type { Prescription } from '../prescription';
+import type { Sheet } from '../prescription';
 import { findInk } from '../signature/photo';
 import { PAGE_CSS, pagePicture, pageSvg, printCss, sheetFor } from './draw';
 import { addFonts, finishPages, type FinishedPages } from './pages';
@@ -16,11 +16,11 @@ export interface PhoneFont {
 
 export type PhoneRequest =
   /** Shows the pages; answers how many there are. */
-  | { type: 'show'; rx: Prescription }
+  | { type: 'show'; rx: Sheet }
   /** Answers one page as a base64 PNG. */
-  | { type: 'picture'; rx: Prescription; page: number }
+  | { type: 'picture'; rx: Sheet; page: number }
   /** Answers a document for the phone's print service. Its sheets fill the paper, whose width in pixels differs per phone. */
-  | { type: 'document'; rx: Prescription }
+  | { type: 'document'; rx: Sheet }
   /** Answers the ink of a photo as a PNG data address, or null. */
   | { type: 'photo'; source: string };
 
@@ -40,7 +40,7 @@ const fontsReady = addFonts(
 );
 
 let last: { key: string; finished: Promise<FinishedPages> } | undefined;
-async function finished(rx: Prescription): Promise<FinishedPages> {
+async function finished(rx: Sheet): Promise<FinishedPages> {
   await fontsReady;
   const key = JSON.stringify(rx);
   if (last?.key !== key) last = { key, finished: finishPages(rx) };

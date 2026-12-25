@@ -1,5 +1,5 @@
 import { today } from '../dates';
-import type { Prescription, PrescriptionItem } from '../prescription';
+import { testLine, type PrescriptionItem, type RequestedTest, type Sheet } from '../prescription';
 import { FONT, SIGNATURE, type Box, type Font, type Page, type TextMark } from './page';
 
 /** Width of `text` in page pixels. */
@@ -9,10 +9,19 @@ const BODY = { size: 43.8, pitch: 62.4, left: 172, right: 1381, firstBaseline: 7
 const WIDTH = BODY.right - BODY.left;
 /** Everything under the clinic's name moves down by this much when there is one. */
 const CLINIC_SHIFT = 42;
+/** On a lab request the tests start higher, because there is no symbol above them. */
+const LABS = { title: 595, firstBaseline: 668, pitch: 62.4, column: { gap: 40 }, indent: 34, small: [{ size: 32, pitch: 43 }, { size: 27, pitch: 36 }] };
 
 interface Line {
   text?: string;
   quantity?: string;
+}
+/** A line of a lab request under its tests, `above` pixels below the line before it. */
+interface Small {
+  text: string;
+  size: number;
+  above: number;
+  bold?: boolean;
 }
 interface Block {
   title: string;
@@ -20,32 +29,21 @@ interface Block {
 }
 
 /** Places the prescription on one or more sheets. `signature` is only the size of its ink. */
-export function layOut(rx: Prescription, signature: { width: number; height: number } | null, measure: Measure): Page[] {
+export function layOut(rx: Sheet, signature: { width: number; height: number } | null, measure: Measure): Page[] {
   const data = trimmed(rx);
   const { wrap, fitSize, splitInTwo } = textTools(measure);
   const shift = data.clinicName ? CLINIC_SHIFT : 0;
   const foot = signatureBlock(data);
-  const firstBaseline = BODY.firstBaseline + shift;
   // The last line stays clear of the tallest possible signature.
-  const capacity = Math.floor((foot.bottom - SIGNATURE.maxHeight - 30 - firstBaseline) / BODY.pitch) + 1;
-
-  const blocks = data.items.map(medicineBlock).filter(({ lines }) => lines.some((line) => line.text || line.quantity));
-  if (data.notes) blocks.push({ title: 'Notes', lines: wrap(`Notes: ${data.notes}`, WIDTH).map((text) => ({ text })) });
-
-  const sheets = paginate(blocks);
-  return sheets.map((lines, index) => ({
+  const lastBaseline = foot.bottom - SIGNATURE.maxHeight - 30;
+  const bodies = data.kind === 'labs' ? labPages() : rxBodies();
+  return bodies.map((body, index) => ({
     texts: [
       ...headerTexts(),
       ...footerTexts(),
-      ...lines.flatMap(({ text, quantity, row }): TextMark[] => {
-        const body = { baseline: firstBaseline + row * BODY.pitch, font: FONT.body, size: BODY.size };
-        return [
-          ...(text ? [{ ...body, part: 'line', text, x: BODY.left, align: 'start' } as const] : []),
-          ...(quantity ? [{ ...body, part: 'quantity', text: quantity, x: BODY.right, align: 'end' } as const] : []),
-        ];
-      }),
-      ...(sheets.length > 1
-        ? [{ part: 'number', text: `Page ${index + 1} of ${sheets.length}`, x: 155, baseline: 1921, align: 'start', font: FONT.sans, size: 28 } as const]
+      ...body,
+      ...(bodies.length > 1
+        ? [{ part: 'number', text: `Page ${index + 1} of ${bodies.length}`, x: 155, baseline: 1921, align: 'start', font: FONT.sans, size: 28 } as const]
         : []),
     ],
     rules: [
@@ -56,9 +54,109 @@ export function layOut(rx: Prescription, signature: { width: number; height: num
       { x: 1188, y: 485 + shift, width: 201 },
       { x: 897, y: 1869, width: 492 },
     ],
-    symbolTop: 503 + shift,
+    symbolTop: data.kind === 'labs' ? null : 503 + shift,
     signature: signature && signatureBox(signature, foot.bottom),
   }));
+
+  function rxBodies(): TextMark[][] {
+    const firstBaseline = BODY.firstBaseline + shift;
+    const capacity = Math.floor((lastBaseline - firstBaseline) / BODY.pitch) + 1;
+    const blocks = data.items.map(medicineBlock).filter(({ lines }) => lines.some((line) => line.text || line.quantity));
+    if (data.notes) blocks.push({ title: 'Notes', lines: wrap(`Notes: ${data.notes}`, WIDTH).map((text) => ({ text })) });
+    return paginate(blocks, capacity).map((lines) =>
+      lines.flatMap(({ text, quantity, row }): TextMark[] => {
+        const mark = { baseline: firstBaseline + row * BODY.pitch, font: FONT.body, size: BODY.size };
+        return [
+          ...(text ? [{ ...mark, part: 'line', text, x: BODY.left, align: 'start' } as const] : []),
+          ...(quantity ? [{ ...mark, part: 'quantity', text: quantity, x: BODY.right, align: 'end' } as const] : []),
+        ];
+      }),
+    );
+  }
+
+  /** The preparation is set smaller when that saves a sheet. */
+  function labPages(): TextMark[][] {
+    const [normal, smaller] = LABS.small.map(labBodies);
+    return smaller!.length < normal!.length ? smaller! : normal!;
+  }
+
+  /** "Request for", then one test per line. A long list stands in two columns before it needs another sheet. */
+  function labBodies(small: { size: number; pitch: number }): TextMark[][] {
+    const top = LABS.firstBaseline + shift;
+    const tests = data.tests.filter((test) => test.name);
+    const rows = Math.floor((lastBaseline - top) / LABS.pitch) + 1;
+    const after = afterTests(data.printPreparation ? tests : [], small);
+    const tall = (lines: Small[]) => lines.reduce((sum, line) => sum + line.above, 0);
+
+    const linesIn = (width: number) =>
+      tests.map((test) => {
+        const [first = '', ...more] = wrap(testLine(test), width, width);
+        // Wrapped again with less room, so that what continues can stand a little to the right.
+        const rest = more.length ? wrap(more.join(' '), width - LABS.indent) : [];
+        return [{ text: first, indent: 0 }, ...rest.map((text) => ({ text, indent: LABS.indent }))];
+      });
+    const half = (WIDTH - LABS.column.gap) / 2;
+    const one = linesIn(WIDTH);
+    const fitsOne = one.flat().length * LABS.pitch + tall(after) <= rows * LABS.pitch;
+    const columns = fitsOne ? 1 : 2;
+    const blocks = fitsOne ? one : linesIn(half);
+    // Fills a page as evenly as it can, so that the second column is not left almost empty.
+    const total = blocks.flat().length;
+    const balanced = columns === 2 && total <= rows * 2 ? Math.ceil(total / 2) : rows;
+
+    const pages: TextMark[][] = [];
+    let column = columns;
+    let row = 0;
+    let lowest = 0;
+    const nextColumn = () => {
+      row = 0;
+      if (column < columns - 1) column++;
+      else {
+        column = 0;
+        lowest = 0;
+        pages.push([{ part: 'line', text: pages.length ? 'Request for (continued)' : 'Request for', x: BODY.left, baseline: LABS.title + shift, align: 'start', font: FONT.bold, size: BODY.size }]);
+      }
+    };
+    nextColumn();
+    for (const lines of blocks) {
+      const limit = columns === 2 && column === 0 ? balanced : rows;
+      if (row && (row >= limit || row + lines.length > rows)) nextColumn();
+      for (const { text, indent } of lines) {
+        pages.at(-1)!.push({ part: 'line', text, x: BODY.left + indent + column * (half + LABS.column.gap), baseline: top + row * LABS.pitch, align: 'start', font: FONT.body, size: BODY.size });
+        lowest = Math.max(lowest, row);
+        row++;
+      }
+    }
+    // Notes and preparation go under the longer column, over the whole width.
+    let baseline = blocks.length ? top + lowest * LABS.pitch : top - LABS.pitch;
+    for (const line of after) {
+      if (baseline + line.above > lastBaseline) {
+        column = columns;
+        nextColumn();
+        baseline = top - LABS.pitch;
+      }
+      baseline += line.above;
+      pages.at(-1)!.push({ part: 'line', text: line.text, x: BODY.left, baseline, align: 'start', font: line.bold ? FONT.bold : FONT.body, size: line.size });
+    }
+    return pages;
+  }
+
+  function afterTests(prepared: RequestedTest[], { size, pitch }: { size: number; pitch: number }): Small[] {
+    const lines: Small[] = [];
+    if (data.testNotes) {
+      wrap(`Notes: ${data.testNotes}`, WIDTH).forEach((text, i) => lines.push({ text, size: BODY.size, above: LABS.pitch * (i ? 1 : 1.5) }));
+    }
+    // Tests with the same preparation share one line.
+    const shared = new Map<string, string[]>();
+    for (const { name, preparation } of prepared) {
+      if (preparation) shared.set(preparation, [...(shared.get(preparation) ?? []), name]);
+    }
+    if (shared.size) lines.push({ text: 'Patient preparation', size, above: pitch * 2, bold: true });
+    for (const [preparation, names] of shared) {
+      for (const text of wrap(`${names.join(', ')}: ${preparation}`, WIDTH, WIDTH, size)) lines.push({ text, size, above: pitch });
+    }
+    return lines;
+  }
 
   function headerTexts(): TextMark[] {
     const label = (text: string, x: number, baseline: number): TextMark => ({
@@ -127,7 +225,7 @@ export function layOut(rx: Prescription, signature: { width: number; height: num
   }
 
   /** Splits a medicine over two sheets only if it cannot fit a sheet of its own. */
-  function paginate(all: Block[]): (Line & { row: number })[][] {
+  function paginate(all: Block[], capacity: number): (Line & { row: number })[][] {
     const pages: (Line & { row: number })[][] = [[]];
     let used = 0;
     const newPage = () => {
@@ -177,10 +275,10 @@ function textTools(measure: Measure) {
   };
 
   /** Keeps every character; a word too long for a line continues on the next. */
-  const wrap = (text: string, width: number, firstWidth = width): string[] => {
+  const wrap = (text: string, width: number, firstWidth = width, size = BODY.size): string[] => {
     const lines: string[] = [];
     let line = '';
-    const fits = (value: string) => measure(value, FONT.body, BODY.size) <= (lines.length ? width : firstWidth);
+    const fits = (value: string) => measure(value, FONT.body, size) <= (lines.length ? width : firstWidth);
     const push = () => {
       lines.push(line.trimEnd());
       line = '';
@@ -213,7 +311,7 @@ function textTools(measure: Measure) {
 }
 
 /** The licence lines stand on the signature rule, and the name above as many as there are. */
-function signatureBlock(rx: Prescription) {
+function signatureBlock(rx: Sheet) {
   const licences = [
     rx.doctorLicence && `LIC NO:  ${rx.doctorLicence}`,
     rx.doctorPtr && `PTR: ${rx.doctorPtr}`,
@@ -237,8 +335,8 @@ function printedDate(date: string): string {
 }
 
 /** Spaces around what was typed are not printed. */
-function trimmed(rx: Prescription): Prescription {
+function trimmed(rx: Sheet): Sheet {
   const trim = <T extends object>(value: T): T =>
     Object.fromEntries(Object.entries(value).map(([name, field]) => [name, typeof field === 'string' ? field.trim() : field])) as T;
-  return { ...trim(rx), items: rx.items.map(trim) };
+  return { ...trim(rx), items: rx.items.map(trim), tests: rx.tests.map(trim) };
 }

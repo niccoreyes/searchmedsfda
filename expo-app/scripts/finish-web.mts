@@ -12,7 +12,8 @@ const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((file) => file !== 'sw.js' && file !== 'metadata.json' && !file.startsWith('images'))
   .sort();
 
-const drugList = files.filter((file) => file.endsWith('.packgz'));
+// The lab tests wait until a lab request is opened.
+const drugList = files.filter((file) => /drugs[^/]*\.packgz$/.test(file));
 if (drugList.length !== 1) throw new Error(`Expected one drug list, found ${drugList.length}`);
 const page = join(dist, 'index.html');
 const preload = `<link rel="preload" as="fetch" crossorigin href="/${drugList[0]}" />`;

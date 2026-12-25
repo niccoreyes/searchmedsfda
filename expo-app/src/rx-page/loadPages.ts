@@ -1,4 +1,4 @@
-import type { Prescription } from '../prescription';
+import type { Sheet } from '../prescription';
 import { FONT_FILES } from './fonts';
 import { addFonts, finishPages, type FinishedPages } from './pages';
 
@@ -30,7 +30,7 @@ export function loadFonts(): Promise<void> {
   return fonts;
 }
 
-export async function loadPages(rx: Prescription): Promise<FinishedPages> {
+export async function loadPages(rx: Sheet): Promise<FinishedPages> {
   await loadFonts();
   return finishPages(rx);
 }

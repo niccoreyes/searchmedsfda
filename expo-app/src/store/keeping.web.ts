@@ -42,18 +42,20 @@ function onUse() {
 }
 
 /** The part of a form that is about a patient. The rest is the prescriber's own. */
-type PatientPart = Pick<Prescription, 'id' | 'patientId' | 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress' | 'items' | 'notes' | 'date'> & {
+type PatientPart = Pick<Prescription, 'id' | 'patientId' | 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress' | 'items' | 'notes' | 'tests' | 'testNotes' | 'printPreparation' | 'date'> & {
   /** The day it was put away. On a later day it is dated afresh. */
   day: string;
 };
 
 function patientPart(rx: Prescription): PatientPart {
   const { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, date } = rx;
-  return { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, date, day: today() };
+  // A form kept by an earlier version has no lab request.
+  const { tests = [], testNotes = '', printPreparation = false } = rx as Partial<Prescription>;
+  return { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, tests, testNotes, printPreparation, date, day: today() };
 }
 
 const hasPatient = (rx: Prescription) =>
-  Boolean(rx.patientName.trim() || rx.patientAge.trim() || rx.patientSex || rx.patientAddress.trim() || rx.notes.trim() || rx.items.length);
+  Boolean(rx.patientName.trim() || rx.patientAge.trim() || rx.patientSex || rx.patientAddress.trim() || rx.notes.trim() || rx.items.length || rx.testNotes?.trim() || rx.tests?.length);
 
 /** Messages, their Undo and open questions can name a patient too. */
 function clearMessages() {

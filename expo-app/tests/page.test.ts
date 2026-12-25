@@ -35,7 +35,7 @@ test('a clinic name moves everything under it down, and nothing at the foot', ()
   const [with_] = layOut(rx({ doctorName: 'A', clinicName: 'Example Clinic' }), INK, measure);
   const baseline = (page: typeof without, text: string) => page!.texts.find((mark) => mark.text === text)!.baseline;
   expect(baseline(with_, 'Name:') - baseline(without, 'Name:')).toBe(42);
-  expect(with_!.symbolTop - without!.symbolTop).toBe(42);
+  expect(with_!.symbolTop! - without!.symbolTop!).toBe(42);
   expect(baseline(with_, 'Signature')).toBe(baseline(without, 'Signature'));
   expect(with_!.signature).toEqual(without!.signature);
 });
@@ -111,4 +111,40 @@ test('turning the phone and back keeps the whole drawing at its size', () => {
 test('strokes survive being saved as a drawing', () => {
   const drawing = { kind: 'strokes', width: 358, height: 560, strokes: [wave] } as const;
   expect(svgToStrokes(strokesToSvg({ ...drawing, strokes: [wave] }))).toEqual(drawing);
+});
+
+describe('a lab request', () => {
+  const lab = (name: string, preparation = '', optional = false) => ({ key: String(id++), test: '', name, codes: [], preparation, optional });
+  const request = (fields: Partial<Prescription>) => layOut({ ...rx(fields), kind: 'labs' }, INK, measure);
+  const linesOf = (pages: ReturnType<typeof request>) => pages.map((page) => page.texts.filter((mark) => mark.part === 'line'));
+
+  test('has one test per line under its own title, and no medicines or symbol', () => {
+    const pages = request({ items: [medicine({ generic: 'Drug' })], notes: 'For the medicines', testNotes: 'For the tests', tests: [lab('CBC'), lab('FBS', 'Fast for 8 hours.', true)] });
+    expect(pages).toHaveLength(1);
+    expect(pages[0]!.symbolTop).toBeNull();
+    expect(linesOf(pages)[0]!.map((mark) => mark.text)).toEqual(['Request for', 'CBC', 'FBS (Optional)', 'Notes: For the tests']);
+  });
+
+  test('prints the preparation when asked, once for tests that share it', () => {
+    const tests = [lab('FBS', 'Fast.'), lab('CBC'), lab('Lipid', 'Fast.')];
+    const all = linesOf(request({ tests, printPreparation: true }))[0]!.map((mark) => mark.text);
+    expect(all.slice(-2)).toEqual(['Patient preparation', 'FBS, Lipid: Fast.']);
+  });
+
+  test('uses two columns, then more sheets, and never loses a test or meets the signature', () => {
+    for (const count of [14, 30, 80]) {
+      const tests = Array.from({ length: count }, (_, i) => lab(`Test${i}`, i % 3 ? '' : `Prepare${i} in this way.`));
+      const pages = request({ tests, printPreparation: true, testNotes: 'Note' });
+      const lines = linesOf(pages);
+      const top = pages[0]!.signature!.y + pages[0]!.signature!.height - SIGNATURE.maxHeight;
+      for (const mark of lines.flat()) expect(mark.baseline).toBeLessThan(top);
+      const text = lines.flat().map((mark) => mark.text);
+      expect(text.filter((line) => /^Test\d+$/.test(line))).toHaveLength(count);
+      expect(text.join(' ').match(/Prepare\d+/g)).toHaveLength(Math.ceil(count / 3));
+      for (const page of lines) {
+        const places = page.map((mark) => `${mark.x} ${mark.baseline}`);
+        expect(new Set(places).size).toBe(places.length);
+      }
+    }
+  });
 });

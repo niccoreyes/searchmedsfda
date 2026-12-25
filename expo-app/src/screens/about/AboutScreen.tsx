@@ -5,7 +5,6 @@ import app from '../../../app.json';
 import { useDrugList } from '../../drugs/list';
 import type { DrugListInfo } from '../../drugs/client.types';
 import { checkForUpdate } from '../../lifecycle';
-import { BackHeader } from '../../ui/BackHeader';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { Heading, Text } from '../../ui/Text';
@@ -14,19 +13,20 @@ import { InstallSection } from './InstallSection';
 import { listDate } from './listDate';
 import { TextLink } from './TextLink';
 
-export function AboutScreen({ onBack }: { onBack?: () => void }) {
+export function AboutScreen() {
   const { info } = useDrugList();
   return (
     <ScrollView contentContainerStyle={screenContent}>
-      {onBack ? <BackHeader title="About Rx Builder" back="Search and Rx" onBack={onBack} /> : <Heading>About Rx Builder</Heading>}
+      <Heading>About Rx Builder</Heading>
       <Text tone="inkMuted">
-        Search the drugs registered with the Philippine FDA and write a prescription you can print or save as a picture or PDF.
+        Search the drugs registered with the Philippine FDA and write prescriptions and lab requests you can print or save as a picture or PDF.
       </Text>
       <Section title="How to use">
         <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge.</Text>
         <Text>2. In Rx, fill in the patient, the quantity and the directions, and sign.</Text>
         <Text>3. Or tap the microphone in Rx and say the medicines one after another.</Text>
-        <Text>4. View the page, then print or save it.</Text>
+        <Text>4. In Labs, type the tests as you write them, one by one or as a list with commas. The patient, your details and the signature are shared with Rx. Open a line to change its name or instructions.</Text>
+        <Text>5. View the page, then print or save it.</Text>
       </Section>
       <Section title="Drug list">
         <Text>{listText(info)}</Text>
@@ -39,6 +39,19 @@ export function AboutScreen({ onBack }: { onBack?: () => void }) {
         <TextLink title="FDA Philippines verification portal" url="https://verification.fda.gov.ph/" />
         <TextLink title="The list on the terminology server" url="https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS" />
       </Section>
+      <Section title="Lab tests">
+        <Text>
+          The tests and packages follow the names used by Hi-Precision Diagnostics, read on 25 December 2026. The preparation is a
+          summary of the test guidelines of Health Online. All of it is in the app, which opens no page of
+          theirs. Each laboratory can have its own rules, and packages change. This app is not connected with either of them.
+        </Text>
+        <Text>
+          Tests carry a LOINC code, version 2.83, where one fits. This material contains content from LOINC (http://loinc.org).
+          LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee
+          and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark
+          of Regenstrief Institute, Inc.
+        </Text>
+      </Section>
       <Section title="Limits">
         <Text>
           The list can be out of date, incomplete or wrong. Check a medicine’s registration with the FDA when it matters. The app
@@ -46,7 +59,7 @@ export function AboutScreen({ onBack }: { onBack?: () => void }) {
         </Text>
       </Section>
       <Section title="Privacy">
-        <Text>Patients and prescriptions stay on this device.</Text>
+        <Text>Patients, prescriptions and lab requests stay on this device.</Text>
         <Text>
           To spell out shorthand such as “bid”, the words you type in Sig and the medicine’s generic name are looked up on the
           terminology server. No patient details go with them, so do not type any in Sig.

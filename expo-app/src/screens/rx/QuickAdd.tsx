@@ -9,6 +9,7 @@ import { expiresSoon, type SearchOptions } from '../../drugs/query';
 import { Button } from '../../ui/Button';
 import { Highlighted } from '../../ui/Highlighted';
 import { Text } from '../../ui/Text';
+import { useReveal } from '../../ui/reveal';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed, TOUCH } from '../../ui/tokens';
 import { names } from '../search/drugText';
@@ -54,6 +55,8 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
 
   const open = text.trim() !== '' && found !== undefined;
   const rows = open ? found.result.rows : [];
+  const all = useRef<ComponentRef<typeof View>>(null);
+  useReveal(all, open);
 
   const change = (next: string) => {
     setText(next);
@@ -89,7 +92,7 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
   };
 
   return (
-    <View style={styles.all}>
+    <View ref={all} style={styles.all}>
       <View style={styles.bar}>
         <TextField
           ref={input}

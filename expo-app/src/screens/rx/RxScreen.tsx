@@ -18,11 +18,11 @@ import { SignatureSection } from './SignatureSection';
 /** The order of the form. Each part has its own file. */
 export function RxScreen({ onPreview, onSaved }: { onPreview: () => void; onSaved: () => void }) {
   const id = useForm((rx) => rx.id);
-  usePrintCommand();
+  usePrintCommand('rx');
   return (
     <View style={{ flex: 1 }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <RxHeader onSaved={onSaved} />
+        <RxHeader kind="rx" onSaved={onSaved} />
         <DraftNotice />
         <FormsAway />
         <PrescriberSection />
@@ -31,7 +31,7 @@ export function RxScreen({ onPreview, onSaved }: { onPreview: () => void; onSave
         <MedicinesSection key={id} />
         <LivePreviewSection />
         <SignatureSection />
-        <NotesSection />
+        <NotesSection name="notes" placeholder="Advice, follow-up date" />
         <KeepingNote />
       </ScrollView>
       <RxActions onPreview={onPreview} />

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOnline } from '../connection';
@@ -11,12 +11,7 @@ import { elevation, radius, space, themed, TOUCH, useColors } from '../ui/tokens
 // The code that draws the QR code is only needed once somebody shares.
 const ShareSheet = lazy(() => import('../screens/about/ShareSheet').then((m) => ({ default: m.ShareSheet })));
 
-interface HeaderProps {
-  /** Where there are no tabs, About is reached from here. */
-  about?: { chosen: boolean; open: () => void };
-}
-
-export function Header({ about }: HeaderProps) {
+export function Header() {
   const styles = useStyles();
   const c = useColors();
   const insets = useSafeAreaInsets();
@@ -30,22 +25,6 @@ export function Header({ about }: HeaderProps) {
           Rx Builder
         </Heading>
         <ListStatus />
-        {about && (
-          <Pressable
-            aria-label="About"
-            style={styles.target}
-            {...(Platform.OS === 'web'
-              ? ({ role: 'link', href: '#about', 'aria-current': about.chosen ? 'page' : undefined } as object)
-              : { role: 'button' as const, onPress: about.open })}
-          >
-            <View style={[styles.share, about.chosen && styles.chosen]}>
-              <Icon name="about" size={14} color={c.onHeader} />
-              <Text variant="caption" tone="onHeader">
-                About
-              </Text>
-            </View>
-          </Pressable>
-        )}
         <Pressable role="button" aria-label="Share this app" onPress={() => { setUsed(true); setSharing(true); }} style={styles.target}>
           <View style={styles.share}>
             <Icon name="share" size={14} color={c.onHeader} />
@@ -124,7 +103,6 @@ const useStyles = themed((c) => ({
     borderWidth: 1,
     borderColor: c.headerLine,
   },
-  chosen: { borderColor: c.onHeader },
   pill: { paddingHorizontal: space.m, paddingVertical: space.xs, borderRadius: radius.full, borderWidth: 1, borderColor: c.headerLine },
   pillText: { color: c.onHeader },
   online: { backgroundColor: c.online, borderColor: c.online },

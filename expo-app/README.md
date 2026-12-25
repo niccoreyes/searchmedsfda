@@ -47,6 +47,8 @@ outside it, because the build reads `../Combined_All_CPR.csv`.
   picture on every platform. After changing this folder, run `npm run data` so the phone apps get the change.
 - Files ending in `.web.ts` are used in browsers; the file without it is used on phones.
 
+The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`.
+
 When `Combined_All_CPR.csv` changes, the build stops until `src/drugs/shipped.json` has the new
 version and file hash.
 

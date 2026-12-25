@@ -34,7 +34,8 @@ export interface Page {
   texts: TextMark[];
   /** Horizontal lines, given by their top edge. */
   rules: { x: number; y: number; width: number }[];
-  symbolTop: number;
+  /** Nothing on a lab request, which starts with words instead. */
+  symbolTop: number | null;
   signature: Box | null;
 }
 

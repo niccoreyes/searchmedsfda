@@ -7,7 +7,7 @@ reading every control of that app and by writing the same prescription in both.
 
 - **Finding:** words in any order over the same seven columns, the column menu, Rx, OTC and generic locks, veterinary, supplement
   and device switches, pages of 25 to 200, cards and table, sorting, highlighted words. 33 searches give the same drugs in
-  the same order over the whole list, apart from expired registrations (`tests/search.test.ts`).
+  the same order over the whole list, apart from expired registrations and veterinary products (`tests/search.test.ts`).
 - **Adding:** the button, a tap on the card, quick add with Enter, a name that is not in the list, a blank medicine.
 - **Writing:** every field, order, duplicate, remove, clear all, live preview, copy as text (identical text).
 - **Signing:** draw, upload a photo, remove; kept for next time.
@@ -21,15 +21,17 @@ reading every control of that app and by writing the same prescription in both.
 | Before | Now |
 | --- | --- |
 | Expired registrations are listed | Left out, and the count says so |
+| 145 veterinary products with VR and VRP numbers are listed among human medicines, and brands such as Levetiracetam with “vet” in the name are hidden with them | A registration number that starts with V, or a veterinary class, makes a product veterinary. Hidden until its chip is on |
 | Quick add also finds veterinary products and devices | Follows the search filters, and says how many it hides |
 | Save and Load keep one draft | The unfinished form is kept by itself. Save keeps the prescription under the patient, encrypted, and needs a name and a medicine |
 | Print and Picture stand on the form | They are one tap further, on View page |
-| Tabs on every width | From 840 wide, search and prescription stand side by side without tabs |
+| Tabs on every width | From 840 wide, a side bar has one entry for each kind of document: Rx, with search and prescription side by side, Labs and About |
 | The page can be opened from a file, without a build | Needs `npm run build:web` |
 
 ## New
 
-Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, undo, dark appearance.
+- **Lab requests:** typed one by one or as a list, with LOINC codes, preparation from the laboratory's guidelines, Hi-Precision packages, shorthand or full names, instructions the doctor can change and keep, and a page of their own. See `labs/README.md`.
+- Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, undo, dark appearance.
 
 ## Not tried yet
 

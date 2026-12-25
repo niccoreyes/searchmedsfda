@@ -1,7 +1,7 @@
-import type { Extension, MedicationRequest, Organization, Patient, Practitioner, PractitionerRole, Signature as FhirSignature } from 'fhir/r4';
+import type { Extension, MedicationRequest, Organization, Patient, Practitioner, PractitionerRole, ServiceRequest, Signature as FhirSignature } from 'fhir/r4';
 
 import { DRUG_SYSTEM } from '../drugs/refresh';
-import { medicineName, type Prescription, type PrescriptionItem, type Signature } from '../prescription';
+import { medicineName, type Prescription, type PrescriptionItem, type RequestedTest, type Signature } from '../prescription';
 import { strokesToSvg, svgToStrokes } from '../signature/svg';
 
 const BASE = 'https://rxbuilder.vercel.app/fhir';
@@ -15,14 +15,28 @@ const NAMES = {
   strength: `${EXTENSION}/dosage-strength`,
   form: `${EXTENSION}/dosage-form`,
 } as const;
+/** Which test of the app's own list a request names, for when it has no LOINC code. */
+const TEST = `${BASE}/lab-test`;
+/** Whether the page of the lab request also prints how the patient prepares. */
+const PRINTED = `${EXTENSION}/printed-preparation`;
+const OPTIONAL = `${EXTENSION}/optional-test`;
+const LOINC = 'http://loinc.org';
+/** The LOINC release the codes and names come from. */
+export const LOINC_VERSION = '2.83';
 const GROUP = `${BASE}/prescription`;
 const LINE = `${GROUP}/line`;
 const NUMBERS = { doctorLicence: `${BASE}/prc-licence`, doctorPtr: `${BASE}/ptr`, doctorS2: `${BASE}/s2` } as const;
 
+/** One medicine or one lab test. */
+export type Request = MedicationRequest | ServiceRequest;
 export interface PrescriptionResources {
   patient: Patient;
-  requests: MedicationRequest[];
+  requests: Request[];
 }
+
+/** The prescription a request belongs to. */
+export const groupOf = (request: Request): string =>
+  (request.resourceType === 'ServiceRequest' ? request.requisition : request.groupIdentifier)?.value ?? '';
 
 export function toFhir(rx: Prescription, savedAt = new Date().toISOString()): PrescriptionResources {
   const patient: Patient = {
@@ -34,39 +48,59 @@ export function toFhir(rx: Prescription, savedAt = new Date().toISOString()): Pr
     ...(rx.patientAddress && { address: [{ text: rx.patientAddress }] }),
     ...(rx.patientAge && { extension: [ageExtension(rx.patientAge)] }),
   };
-  const contained = prescriber(rx);
-  const requests = rx.items.map(
+  const common = (key: string, index: number) => ({
+    id: key,
+    meta: { lastUpdated: savedAt },
+    contained: prescriber(rx),
+    // Position on the page, so the printed order survives a reload.
+    identifier: [{ system: LINE, value: String(index + 1) }],
+    status: 'active' as const,
+    intent: 'order' as const,
+    subject: { reference: `Patient/${rx.patientId}`, display: rx.patientName },
+    requester: { reference: '#prescriber-role' },
+    ...(rx.date && { authoredOn: rx.date }),
+  });
+  const signed: Extension[] = rx.signature ? [{ url: SIGNATURE, valueSignature: toFhirSignature(rx.signature, savedAt) }] : [];
+  const medicines = rx.items.map(
     (item, index): MedicationRequest => ({
       resourceType: 'MedicationRequest',
-      id: item.key,
-      meta: { lastUpdated: savedAt },
-      contained,
-      // Position in the prescription, so the printed order survives a reload.
-      identifier: [{ system: LINE, value: String(index + 1) }],
+      ...common(item.key, index),
       groupIdentifier: { system: GROUP, value: rx.id },
-      status: 'active',
-      intent: 'order',
       medicationCodeableConcept: medication(item),
-      subject: { reference: `Patient/${rx.patientId}`, display: rx.patientName },
-      requester: { reference: '#prescriber-role' },
-      ...(rx.date && { authoredOn: rx.date }),
       ...(item.sig && { dosageInstruction: [{ text: item.sig }] }),
       ...(item.quantity && { dispenseRequest: { quantity: toQuantity(item.quantity) } }),
       ...(rx.notes && { note: [{ text: rx.notes }] }),
-      ...(rx.signature && { extension: [{ url: SIGNATURE, valueSignature: toFhirSignature(rx.signature, savedAt) }] }),
+      ...(signed.length && { extension: signed }),
     }),
   );
-  return { patient, requests };
+  const tests = rx.tests.map(
+    (test, index): ServiceRequest => ({
+      resourceType: 'ServiceRequest',
+      ...common(test.key, index),
+      requisition: { system: GROUP, value: rx.id },
+      ...requestedTest(test),
+      ...(test.preparation && { patientInstruction: test.preparation }),
+      ...(rx.testNotes && { note: [{ text: rx.testNotes }] }),
+      extension: [
+        ...signed,
+        ...(test.optional ? [{ url: OPTIONAL, valueBoolean: true }] : []),
+        ...(rx.printPreparation ? [{ url: PRINTED, valueBoolean: true }] : []),
+      ],
+    }),
+  );
+  return { patient, requests: [...medicines, ...tests.map(({ extension, ...test }) => (extension?.length ? { ...test, extension } : test))] };
 }
 
 /** Reads one prescription. Given the lines of several, it takes the one saved last. */
 export function fromFhir({ patient, requests }: PrescriptionResources): Prescription {
-  const line = (r: MedicationRequest) => Number(r.identifier?.find((i) => i.system === LINE)?.value ?? 0);
-  const saved = (r: MedicationRequest) => r.meta?.lastUpdated ?? '';
-  const last = requests.reduce<MedicationRequest | undefined>((a, b) => (a && saved(a) >= saved(b) ? a : b), undefined);
+  const line = (r: Request) => Number(r.identifier?.find((i) => i.system === LINE)?.value ?? 0);
+  const saved = (r: Request) => r.meta?.lastUpdated ?? '';
+  const last = requests.reduce<Request | undefined>((a, b) => (a && saved(a) >= saved(b) ? a : b), undefined);
   const sorted = requests
-    .filter((r) => r.groupIdentifier?.value === last?.groupIdentifier?.value)
+    .filter((r) => last && groupOf(r) === groupOf(last))
     .sort((a, b) => line(a) - line(b));
+  const medicines = sorted.filter((r): r is MedicationRequest => r.resourceType === 'MedicationRequest');
+  const tests = sorted.filter((r): r is ServiceRequest => r.resourceType === 'ServiceRequest');
   const first = sorted[0];
   const within = first?.contained ?? [];
   const doctor = within.find((r): r is Practitioner => r.resourceType === 'Practitioner');
@@ -76,14 +110,16 @@ export function fromFhir({ patient, requests }: PrescriptionResources): Prescrip
   const number = (name: keyof typeof NUMBERS) => doctor?.identifier?.find((i) => i.system === NUMBERS[name])?.value ?? '';
   const age = patient.extension?.find((e) => e.url === AGE);
   return {
-    id: first?.groupIdentifier?.value ?? '',
+    id: first ? groupOf(first) : '',
     patientId: patient.id!,
     patientName: patient.name?.[0]?.text ?? '',
     patientAge: age?.valueString ?? (age?.valueAge ? String(age.valueAge.value) : ''),
     patientSex: patient.gender === 'male' || patient.gender === 'female' ? patient.gender : '',
     patientAddress: patient.address?.[0]?.text ?? '',
     date: first?.authoredOn ?? '',
-    notes: first?.note?.[0]?.text ?? '',
+    notes: medicines[0]?.note?.[0]?.text ?? '',
+    testNotes: tests[0]?.note?.[0]?.text ?? '',
+    printPreparation: flag(tests[0], PRINTED),
     doctorName: doctor?.name?.[0]?.text ?? '',
     doctorSpecialty: role?.specialty?.[0]?.text ?? '',
     clinicName: clinic?.name ?? '',
@@ -94,7 +130,8 @@ export function fromFhir({ patient, requests }: PrescriptionResources): Prescrip
     doctorPtr: number('doctorPtr'),
     doctorS2: number('doctorS2'),
     signature: fromFhirSignature(first?.extension?.find((e) => e.url === SIGNATURE)?.valueSignature),
-    items: sorted.map((request) => {
+    tests: tests.map(fromRequestedTest),
+    items: medicines.map((request) => {
       const concept = request.medicationCodeableConcept;
       const named = (name: keyof typeof NAMES) => concept?.extension?.find((e) => e.url === NAMES[name])?.valueString ?? '';
       const quantity = request.dispenseRequest?.quantity;
@@ -159,6 +196,35 @@ function medication(item: PrescriptionItem): MedicationRequest['medicationCodeab
     ...(text && { text }),
   };
 }
+
+/**
+ * A line that asks for one LOINC test is coded as that test. One that asks for several, such as
+ * "Serum Electrolytes (Na,K)", names them as details, because codings side by side mean the same thing.
+ */
+function requestedTest({ test, name, codes }: RequestedTest): Pick<ServiceRequest, 'code' | 'orderDetail'> {
+  const coding = codes.map(({ code, name: display }) => ({ system: LOINC, version: LOINC_VERSION, code, display }));
+  const own = test ? [{ system: TEST, code: test }] : [];
+  const several = coding.length > 1;
+  const all = [...(several ? [] : coding), ...own];
+  return {
+    code: { ...(all.length && { coding: all }), ...(name && { text: name }) },
+    ...(several && { orderDetail: coding.map((one) => ({ coding: [one] })) }),
+  };
+}
+
+function fromRequestedTest(request: ServiceRequest): RequestedTest {
+  const coding = [request.code, ...(request.orderDetail ?? [])].flatMap((concept) => concept?.coding ?? []);
+  return {
+    key: request.id!,
+    test: coding.find((c) => c.system === TEST)?.code ?? '',
+    name: request.code?.text ?? '',
+    codes: coding.filter((c) => c.system === LOINC).map((c) => ({ code: c.code!, name: c.display ?? '' })),
+    preparation: request.patientInstruction ?? '',
+    optional: flag(request, OPTIONAL),
+  };
+}
+
+const flag = (request: ServiceRequest | undefined, url: string) => request?.extension?.find((e) => e.url === url)?.valueBoolean ?? false;
 
 function ageExtension(age: string): Extension {
   return isPlainNumber(age)

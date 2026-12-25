@@ -48,8 +48,7 @@ async function open(page: Page) {
 
 /** Tabs are links; the Rx one also speaks how many medicines there are. */
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${name}`) });
-/** Wide screens have no tabs; About is in the header there. */
-const about = (page: Page) => (isPhone(page) ? tab(page, 'About') : page.getByRole('banner').getByRole('link', { name: 'About' }));
+const about = (page: Page) => tab(page, 'About');
 
 async function toForm(page: Page) {
   if (isPhone(page)) await tab(page, 'Rx').click();
@@ -235,15 +234,11 @@ test('Back in the browser and the tabs lead where they say', async ({ page }) =>
   await about(page).click();
   await expect(page.getByRole('heading', { name: 'About Rx Builder' })).toBeVisible();
   await expect(about(page)).toHaveAttribute('aria-current', 'page');
-  if (isPhone(page)) await tab(page, 'Rx').click();
-  else {
-    await expect(page.getByRole('navigation')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Back to Search and Rx' }).click();
-    await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
-  }
+  await tab(page, 'Rx').click();
+  if (!isPhone(page)) await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
   await page.getByRole('button', { name: 'Saved patients' }).click();
   await expect(page.getByRole('heading', { name: 'Saved patients' })).toBeVisible();
-  if (isPhone(page)) await expect(tab(page, 'Rx')).toHaveAttribute('aria-current', 'page');
+  await expect(tab(page, 'Rx')).toHaveAttribute('aria-current', 'page');
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Prescription', exact: true })).toBeVisible();
   await page.goBack();
@@ -344,13 +339,14 @@ test('takes a newer drug list and keeps the old one when that fails', async ({ p
   site.close();
 });
 
-test('wide screens show search and prescription together at either address, without tabs', async ({ page }) => {
-  test.skip(isPhone(page), 'Phones have tabs instead.');
+test('wide screens show search and prescription together at either address, as one entry of the side bar', async ({ page }) => {
+  test.skip(isPhone(page), 'Phones have a tab for each.');
   for (const address of ['/#search', '/#rx']) {
     await page.goto(address);
     await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
     await expect(page.getByLabel('Patient name')).toBeVisible();
-    await expect(page.getByRole('navigation')).toHaveCount(0);
+    await expect(tab(page, 'Rx')).toHaveAttribute('aria-current', 'page');
+    await expect(tab(page, 'Search')).toHaveCount(0);
   }
 });
 

@@ -1,3 +1,5 @@
+import type { MedicationRequest } from 'fhir/r4';
+
 import { fromFhir, toFhir } from '../src/fhir/map';
 import { blankPrescription, editItem, type Prescription } from '../src/prescription';
 
@@ -19,6 +21,13 @@ const rx: Prescription = {
   doctorPtr: '0002',
   doctorS2: 'S2-0003',
   notes: 'Return after 7 days.\nBring the X-ray.',
+  testNotes: 'Fax the result.',
+  printPreparation: true,
+  tests: [
+    { key: 't1', test: 'fbs', name: 'Fasting Blood Sugar', codes: [{ code: '1558-6', name: 'Fasting glucose [Mass/volume] in Serum or Plasma' }], preparation: 'Fast 8 hours.', optional: true },
+    { key: 't2', test: 'na-k', name: 'Serum Electrolytes (Na,K)', codes: [{ code: '2951-2', name: 'Sodium [Moles/volume] in Serum or Plasma' }, { code: '2823-3', name: 'Potassium [Moles/volume] in Serum or Plasma' }], preparation: '', optional: false },
+    { key: 't3', test: '', name: 'Sample <i>assay</i>', codes: [], preparation: '', optional: false },
+  ],
   signature: { kind: 'strokes', width: 600, height: 200, strokes: [[[10, 10, 0], [200.5, 90, 16]], [[300, 100, 0]]] },
   items: [
     { key: 'a', reg: 'DR-1', generic: 'Amoxicillin', brand: 'Samplemox', strength: '500 mg', form: 'Capsule', quantity: '21', sig: '1 capsule 3 times a day' },
@@ -45,13 +54,13 @@ test('the prescriber and clinic are described inside every request', () => {
       ['PractitionerRole', 'prescriber-role'], ['Practitioner', 'prescriber'], ['Organization', 'clinic'],
     ]);
     expect(request.requester).toEqual({ reference: '#prescriber-role' });
-    expect(request.note).toEqual([{ text: rx.notes }]);
+    expect(request.note).toEqual([{ text: request.resourceType === 'ServiceRequest' ? rx.testNotes : rx.notes }]);
   }
   expect(toFhir({ ...rx, clinicName: '', clinicAddress: '' }).requests[0]!.contained).toHaveLength(2);
 });
 
 test('a custom medicine has text and no code', () => {
-  const [coded, , custom] = toFhir(rx).requests.map((r) => r.medicationCodeableConcept!);
+  const [coded, , custom] = toFhir(rx).requests.map((r) => (r as MedicationRequest).medicationCodeableConcept!);
   expect(coded!.coding).toEqual([expect.objectContaining({ code: 'DR-1', display: 'Samplemox' })]);
   expect(custom!.coding).toBeUndefined();
   expect(custom!.text).toBe('Zinc oxide + calamine Lotion');
@@ -93,4 +102,20 @@ test('the next patient starts empty, with the same prescriber and signature', ()
   const next = blankPrescription(() => `id-${n++}`, rx);
   expect(next).toMatchObject({ doctorName: rx.doctorName, clinicName: rx.clinicName, doctorS2: rx.doctorS2, signature: rx.signature });
   expect(next).toMatchObject({ id: 'id-0', patientId: 'id-1', patientName: '', patientSex: '', notes: '', items: [] });
+});
+
+test('lab tests carry LOINC codes, and a line for several tests names each of them', () => {
+  const [fasting, electrolytes, typed] = toFhir(rx).requests.filter((r) => r.resourceType === 'ServiceRequest');
+  expect(fasting).toMatchObject({
+    status: 'active', intent: 'order', requisition: { value: 'rx-1' }, patientInstruction: 'Fast 8 hours.',
+    code: { text: 'Fasting Blood Sugar', coding: [{ system: 'http://loinc.org', version: '2.83', code: '1558-6', display: 'Fasting glucose [Mass/volume] in Serum or Plasma' }, { code: 'fbs' }] },
+  });
+  expect(electrolytes!.orderDetail!.map((detail) => detail.coding![0]!.code)).toEqual(['2951-2', '2823-3']);
+  expect(electrolytes!.code!.coding!.some((coding) => coding.system === 'http://loinc.org')).toBe(false);
+  expect(typed!.code).toEqual({ text: 'Sample <i>assay</i>' });
+});
+
+test('a lab request without medicines survives too', () => {
+  const labs = { ...rx, items: [], notes: '' };
+  expect(fromFhir(toFhir(labs))).toEqual(labs);
 });
