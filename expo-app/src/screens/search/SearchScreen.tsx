@@ -7,7 +7,7 @@ import { Results } from './Results';
 import { useDrugSearch } from './useDrugSearch';
 
 export function SearchScreen() {
-  const { query, search, found } = useDrugSearch();
+  const { query, search, found, more } = useDrugSearch();
   return (
     <View style={{ flex: 1 }}>
       {/* The search box stays in view; everything below it scrolls. */}
@@ -29,7 +29,7 @@ export function SearchScreen() {
             spellCheck={false}
           />
       </View>
-      <Results query={query} found={found} onClear={() => search('')} />
+      <Results query={query} found={found} onMore={more} onClear={() => search('')} />
       <DropZone />
     </View>
   );

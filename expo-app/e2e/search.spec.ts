@@ -41,7 +41,7 @@ const cards = (page: Page) => page.getByRole('listitem');
 async function open(page: Page) {
   await page.goto('/');
   await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
-  await expect(status(page)).toContainText('first 50 shown');
+  await expect(status(page)).toContainText('listed');
 }
 
 async function find(page: Page, query: string) {
@@ -86,24 +86,53 @@ test('the column menu narrows the search', async ({ page }) => {
   expect(await total(page)).toBeLessThanOrEqual(everywhere);
 });
 
-test('pages by keyboard and starts again at the top on a new search', async ({ page }) => {
+test('more drugs come while scrolling, and a new search starts at the top', async ({ page }) => {
   await open(page);
-  await find(page, 'para');
+  await find(page, 'cefuroxime');
   const all = await total(page);
-  await page.getByLabel('Per page').selectOption('25');
-  await expect(status(page)).toContainText('first 25 shown');
-  const next = page.getByRole('button', { name: 'Next page' });
-  await next.focus();
-  await page.keyboard.press('Enter');
-  await expect(status(page)).toContainText('26–50 shown');
-  await expect(page.getByText(`Page 2 of ${Math.ceil(all / 25)}`)).toBeVisible();
-  await page.getByRole('button', { name: 'Previous page' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(status(page)).toContainText('first 25 shown');
-  await next.click();
+  expect(all).toBeGreaterThan(100);
+  const end = page.getByText(`All ${all} are listed`);
+  await expect(end).toHaveCount(0);
+  const top = () => cards(page).first().boundingBox();
+  const scroll = (by: number) =>
+    page.evaluate((by) => {
+      const list = [...document.querySelectorAll<HTMLElement>('*')].find((el) => el.scrollHeight > el.clientHeight + 50 && /auto|scroll/.test(getComputedStyle(el).overflowY) && el.querySelector('[role=listitem], table'))!;
+      list.scrollTop += by;
+    }, by);
+  await expect(async () => {
+    await scroll(1e6);
+    await expect(end).toBeVisible({ timeout: 100 });
+  }).toPass({ timeout: 20_000, intervals: [100] });
+  await expect(page.getByRole('button', { name: /^(Next|Previous) page/ })).toHaveCount(0);
   await find(page, 'amox');
-  await expect(status(page)).toContainText('first 25 shown');
-  await expect.poll(() => status(page).evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(0);
+  await expect(status(page)).toBeInViewport();
+  await expect.poll(async () => (await top())?.y ?? -1).toBeGreaterThan(0);
+
+  if (!isPhone(page)) {
+    await view(page, 'Table');
+    const rows = page.locator('tbody tr');
+    await expect(rows).not.toHaveCount(0);
+    await page.waitForTimeout(500);
+    const before = await rows.count();
+    expect(before).toBe(50);
+    await scroll(1e6);
+    await expect.poll(() => rows.count()).toBeGreaterThan(before);
+    await page.waitForTimeout(300);
+    const regs = await rows.evaluateAll((all) => all.map((row) => (row as HTMLTableRowElement).innerText));
+    expect(new Set(regs).size).toBe(regs.length);
+  }
+});
+
+test('the list does not grow by itself, nor while another screen is open', async ({ page }) => {
+  await open(page);
+  const more = page.getByRole('button', { name: /^Show more/, includeHidden: true });
+  await page.waitForTimeout(500);
+  const before = await more.first().getAttribute('aria-label');
+  expect(before).toMatch(/^Show more, 50 of/);
+  await page.waitForTimeout(500);
+  await page.getByRole('navigation').getByRole('link', { name: 'About' }).click();
+  await page.waitForTimeout(1000);
+  expect(await more.first().getAttribute('aria-label')).toBe(before);
 });
 
 test('table on wide screens, sortable list on narrow ones', async ({ page }) => {
@@ -260,4 +289,20 @@ test('common searches answer within 50 ms', async ({ page }) => {
   });
   console.log(test.info().project.name, 'median ms', JSON.stringify(times));
   for (const [query, ms] of Object.entries(times)) expect(ms, query).toBeLessThan(50);
+});
+
+test('the Tab key gets past the results, and can ask for more', async ({ page, browserName }) => {
+  test.skip(isPhone(page));
+  await open(page);
+  await page.getByRole('button', { name: /^Add to Rx/ }).first().focus();
+  const more = page.getByRole('button', { name: /^Show more, 50 of/ });
+  await expect(async () => {
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(more).toBeFocused({ timeout: 5 });
+  }).toPass({ intervals: [5], timeout: 20_000 });
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: /^Show more, 100 of/ })).toBeVisible();
+  // Goes on with the first new drug, not after the list.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await expect(page.getByRole('button', { name: /^Add to Rx/ }).and(page.locator(':focus'))).toBeVisible();
 });

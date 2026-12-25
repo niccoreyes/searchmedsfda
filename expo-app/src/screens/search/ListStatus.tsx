@@ -20,15 +20,8 @@ const REFRESH_TEXT: Record<RefreshState, string> = {
   failed: 'Could not check for a newer list. Using this one.',
 };
 
-/** "first 50 shown" or "51–100 shown", when not everything is on the page. */
-function shown({ total, page, rows }: Found['result'], perPage: number) {
-  if (total <= rows.length) return '';
-  const before = (page - 1) * perPage;
-  return page === 1 ? `, first ${rows.length} shown` : `, ${(before + 1).toLocaleString()}–${(before + rows.length).toLocaleString()} shown`;
-}
-
 /** How many were found, or how the drug list itself is doing. */
-export function ListStatus({ found, perPage }: { found: Found | undefined; perPage: number }) {
+export function ListStatus({ found }: { found: Found | undefined }) {
   const { info, failed, refresh } = useDrugList();
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
@@ -38,11 +31,11 @@ export function ListStatus({ found, perPage }: { found: Found | undefined; perPa
   const searching = found !== undefined && found.query.trim() !== '';
   let text = 'Loading the drug list…';
   if (searching) {
-    text = `${found.result.total.toLocaleString()} found${shown(found.result, perPage)}`;
+    text = `${found.result.total.toLocaleString()} found`;
   } else if (info) {
     const from = info.source === 'file' ? ` from your file ${info.name}` : `, list ${info.version}`;
     text = `${info.count.toLocaleString()} ${info.count === 1 ? 'drug' : 'drugs'}${from}`;
-    if (found) text += `. ${found.result.total.toLocaleString()} listed${shown(found.result, perPage)}.`;
+    if (found) text += `. ${found.result.total.toLocaleString()} listed.`;
   }
   return (
     <View style={{ gap: space.s }}>

@@ -28,7 +28,11 @@ const hasEarlierApp = async () => (await caches.keys()).some((name) => name.star
 
 async function offer() {
   // A first install needs no reload. The worker replacing the earlier app takes over by itself.
-  if (registration?.waiting && navigator.serviceWorker.controller && !(await hasEarlierApp())) setReady(true);
+  const waits = () => registration?.waiting?.state === 'installed' && navigator.serviceWorker.controller !== null;
+  if (!waits() || (await hasEarlierApp())) return;
+  // In Safari the first worker can look like a waiting one for a moment, while it takes over.
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  if (waits()) setReady(true);
 }
 
 /** The scripts this page started with. Screens opened later add theirs, so this is read at the start. */

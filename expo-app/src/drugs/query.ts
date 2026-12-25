@@ -18,7 +18,6 @@ export const COLUMN_TITLES: Record<Column, string> = {
 
 /** In table order. */
 export const SORTABLE = ['generic', 'brand', 'strength', 'form', 'classification', 'manufacturer', 'reg', 'expiry'] as const;
-export const PER_PAGE = [25, 50, 100, 200] as const;
 
 export interface Filters {
   onlyRx: boolean;

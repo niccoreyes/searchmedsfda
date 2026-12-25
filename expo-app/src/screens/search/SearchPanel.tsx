@@ -18,7 +18,7 @@ const SORTS = SORTABLE.map((value) => ({ value, title: `Sort by ${COLUMN_TITLES[
 
 /** Filters, choices and the count. Scrolls away with the results. */
 export function SearchPanel({ found, table }: { found: Found | undefined; table: boolean }) {
-  const { field, view, sort, descending, perPage } = useSearchOptions();
+  const { field, view, sort, descending } = useSearchOptions();
   const narrow = useWindowDimensions().width < breakpoint.medium;
   return (
     <View style={{ gap: space.m }}>
@@ -61,7 +61,7 @@ export function SearchPanel({ found, table }: { found: Found | undefined; table:
           />
         </View>
       )}
-      <ListStatus found={found} perPage={perPage} />
+      <ListStatus found={found} />
     </View>
   );
 }

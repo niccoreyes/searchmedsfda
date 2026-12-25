@@ -1,12 +1,14 @@
 import { memo, useMemo, useState, type ReactNode } from 'react';
-import { SectionList, View } from 'react-native';
+import { ScrollView, SectionList, View } from 'react-native';
 
 import { form, useForm } from '../../form';
 import { askLoinc, type Catalogue, type LabPackage, type LabTest } from '../../labs/catalogue';
 import { useLabs, loadLabs } from '../../labs/list';
-import { ask, mostRequested, usePrefs, type LabPrefs } from '../../labs/prefs';
+import { onRequest } from '../../labs/packages';
+import { ask, mostRequested, usePrefs, writtenName, type LabPrefs } from '../../labs/prefs';
 import { searchLabs } from '../../labs/search';
 import type { LoincCode } from '../../prescription';
+import { ActionBar } from '../../ui/ActionBar';
 import { BackHeader } from '../../ui/BackHeader';
 import { Button } from '../../ui/Button';
 import { Choice } from '../../ui/Choice';
@@ -15,57 +17,76 @@ import { Highlighted } from '../../ui/Highlighted';
 import { Icon } from '../../ui/Icon';
 import { Heading, Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { radius, space, themed, TOUCH, useColors } from '../../ui/tokens';
-import { addLabs, addPackage } from './addLabs';
+import { HEIGHT, radius, space, themed, TOUCH, useColors } from '../../ui/tokens';
+import { addLabs, addPackage, removePackage } from './addLabs';
 
-type Row = { test: LabTest } | { pack: LabPackage } | { code: LoincCode };
+type Item = { test: LabTest } | { pack: LabPackage } | { code: LoincCode };
 interface Group {
   title: string;
-  data: Row[];
+  items: Item[];
 }
 
-const keyOf = (row: Row) => ('test' in row ? row.test.id : 'pack' in row ? `package ${row.pack.id}` : row.code.code);
+const MOST = 'Most requested';
+const PACKAGES = 'Packages';
+/** From this width on, the categories stand beside the tests instead of above them. */
+const BESIDE = 520;
+const RAIL = 176;
+/** The narrowest tile that still holds most names on one line. */
+const TILE = 150;
 
-function groupsOf(catalogue: Catalogue, query: string, used: LabPrefs['used']): Group[] {
-  const groups: Group[] = query.trim()
-    ? (() => {
-        const { tests, packages, others } = searchLabs(catalogue, query);
-        return [
-          { title: 'Tests', data: tests.map((test) => ({ test })) },
-          { title: 'Hi-Precision packages', data: packages.map((pack) => ({ pack })) },
-          { title: 'Others in LOINC', data: others.map((code) => ({ code })) },
-        ];
-      })()
-    : [
-        { title: 'Most requested', data: mostRequested(catalogue, used).map((test) => ({ test })) },
-        { title: 'Hi-Precision packages', data: catalogue.packages.map((pack) => ({ pack })) },
-        ...catalogue.groups.map((title) => ({ title, data: catalogue.tests.filter((test) => test.group === title).map((test) => ({ test })) })),
-      ];
-  return groups.filter(({ data }) => data.length);
+const keyOf = (item: Item) => ('test' in item ? item.test.id : 'pack' in item ? `package ${item.pack.id}` : item.code.code);
+
+/** One category, what is asked for most first. */
+function inCategory(catalogue: Catalogue, category: string, used: LabPrefs['used']): Item[] {
+  if (category === MOST) return mostRequested(catalogue, used).map((test) => ({ test }));
+  if (category === PACKAGES) return catalogue.packages.map((pack) => ({ pack }));
+  const rank = new Map(catalogue.top.map((test, at) => [test, at]));
+  return catalogue.tests
+    .filter((test) => test.group === category)
+    .sort((a, b) => (rank.get(a) ?? rank.size) - (rank.get(b) ?? rank.size))
+    .map((test) => ({ test }));
 }
 
-/** Every test and package, to tick as on a paper request. Beside the form on wide screens. */
+function matching(catalogue: Catalogue, query: string): Group[] {
+  const { tests, packages, others } = searchLabs(catalogue, query);
+  return [
+    { title: 'Tests', items: tests.map((test) => ({ test })) },
+    { title: 'Hi-Precision packages', items: packages.map((pack) => ({ pack })) },
+    { title: 'Others in LOINC', items: others.map((code) => ({ code })) },
+  ].filter(({ items }) => items.length);
+}
+
+/** Splits into rows. Packages take a whole one, and official names are long. */
+function inRows(items: Item[], columns: number): Item[][] {
+  const width = !items[0] || 'pack' in items[0] ? 1 : 'code' in items[0] ? Math.ceil(columns / 2) : columns;
+  return Array.from({ length: Math.ceil(items.length / width) }, (_, row) => items.slice(row * width, (row + 1) * width));
+}
+
+/** Every test and package, one category at a time, to tick as on a paper request. Beside the form on wide screens. */
 export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
   const styles = useStyles();
   const { catalogue, failed } = useLabs();
   const [query, setQuery] = useState('');
-  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set(['Hi-Precision packages', 'More tests']));
+  const [category, setCategory] = useState(MOST);
+  const [width, setWidth] = useState(0);
   // Taken once: a list that reorders itself under the finger is hard to tick.
   const [used] = useState(usePrefs((prefs) => prefs.used));
-  const groups = useMemo(() => (catalogue ? groupsOf(catalogue, query, used) : []), [catalogue, query, used]);
   const searching = query.trim() !== '';
-  const shown = useMemo(
-    () => groups.map((group) => ({ ...group, count: group.data.length, open: searching || !closed.has(group.title), data: searching || !closed.has(group.title) ? group.data : [] })),
-    [groups, closed, searching],
+  const beside = width >= BESIDE;
+  const columns = Math.max(1, Math.floor((width - space.l * 2 - (beside ? RAIL : 0) + space.s) / (TILE + space.s)));
+
+  const groups = useMemo(
+    () => (!catalogue ? [] : searching ? matching(catalogue, query) : [{ title: category, items: inCategory(catalogue, category, used) }]),
+    [catalogue, searching, query, category, used],
   );
-  const toggle = (title: string) => {
-    const next = new Set(closed);
-    if (!next.delete(title)) next.add(title);
-    setClosed(next);
+  const sections = useMemo(() => groups.map(({ title, items }) => ({ title, data: inRows(items, columns) })), [groups, columns]);
+  const open = (next: string) => {
+    setQuery('');
+    setCategory(next);
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       <View style={styles.top}>
         {onBack && <BackHeader title="Tests and packages" back="the lab request" onBack={onBack} />}
         <TextField
@@ -85,118 +106,242 @@ export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
           spellCheck={false}
         />
       </View>
-      <SectionList
-        sections={shown}
-        keyExtractor={keyOf}
-        keyboardShouldPersistTaps="handled"
-        stickySectionHeadersEnabled={false}
-        initialNumToRender={24}
-        contentContainerStyle={styles.list}
-        renderSectionHeader={({ section }) => (
-          <View style={styles.group}>
-            <Heading level={3} style={{ flexShrink: 1 }}>
-              {section.title}
-            </Heading>
-            {!searching && (
-              <Button title={section.open ? 'Hide' : `Show ${section.count}`} label={`${section.open ? 'Hide' : `Show ${section.count}`} in ${section.title}`} kind="ghost" size="small" expanded={section.open} onPress={() => toggle(section.title)} />
+      {width > 0 && (
+        <View style={{ flex: 1, flexDirection: beside ? 'row' : 'column' }}>
+          {catalogue && <Categories catalogue={catalogue} beside={beside} active={searching ? '' : category} onOpen={open} />}
+          <SectionList
+            // Another category or search starts at the top.
+            key={searching ? `find ${query}` : category}
+            style={{ flex: 1 }}
+            sections={sections}
+            keyExtractor={(row) => keyOf(row[0]!)}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            stickySectionHeadersEnabled={false}
+            initialNumToRender={16}
+            contentContainerStyle={[styles.list, beside && styles.listBeside]}
+            renderSectionHeader={({ section }) => (searching ? <Heading level={3} style={styles.found}>{section.title}</Heading> : null)}
+            renderItem={({ item: row }) => (
+              <View style={styles.row}>
+                {row.map((item) =>
+                  'test' in item ? (
+                    <TestTile key={keyOf(item)} test={item.test} query={query} />
+                  ) : 'pack' in item ? (
+                    <PackageTile key={keyOf(item)} pack={item.pack} byId={catalogue!.byId} />
+                  ) : (
+                    <CodeTile key={keyOf(item)} code={item.code} query={query} />
+                  ),
+                )}
+                {/* Keeps the tiles of the last row as wide as the others. */}
+                {!('test' in row[0]!) ? null : Array.from({ length: columns - row.length }, (_, at) => <View key={at} style={styles.gap} />)}
+              </View>
             )}
-          </View>
-        )}
-        renderItem={({ item, index, section }) => (
-          <View style={[styles.row, index === 0 && styles.first, index === section.data.length - 1 && styles.last]}>
-            {'test' in item ? (
-              <TestChoice test={item.test} query={query} />
-            ) : 'pack' in item ? (
-              <PackageChoice pack={item.pack} />
-            ) : (
-              <CodeChoice code={item.code} query={query} />
-            )}
-          </View>
-        )}
-        ListEmptyComponent={
-          failed ? (
-            <EmptyState icon="alert" title="The list of tests could not be loaded" action={<Button title="Try again" size="small" onPress={() => void loadLabs()} />} />
-          ) : !catalogue ? (
-            <Text tone="inkMuted" style={{ padding: space.l }}>
-              Loading…
-            </Text>
-          ) : (
-            <EmptyState icon="search" title="No test with that name" text="Type it in the request to print it as you write it." />
-          )
-        }
-      />
+            ListEmptyComponent={
+              failed ? (
+                <EmptyState icon="alert" title="The list of tests could not be loaded" action={<Button title="Try again" size="small" onPress={() => void loadLabs()} />} />
+              ) : !catalogue ? (
+                <Text tone="inkMuted" style={{ padding: space.l }}>
+                  Loading…
+                </Text>
+              ) : (
+                <EmptyState icon="search" title="No test with that name" text="Type it in the request to print it as you write it." />
+              )
+            }
+          />
+        </View>
+      )}
+      {onBack && <Chosen onDone={onBack} />}
     </View>
   );
 }
 
-const TestChoice = memo(function TestChoice({ test, query }: { test: LabTest; query: string }) {
-  const chosen = useForm((rx) => rx.tests.some((line) => line.test === test.id));
-  const preparation = usePrefs((prefs) => prefs.notes[test.id]) ?? test.preparation;
-  const press = () => (chosen ? form.setTests(form.get().tests.filter((line) => line.test !== test.id)) : addLabs([ask(test)]));
-  return (
-    <Tick chosen={chosen} label={test.name} onPress={press}>
-      <Text variant="label">
-        <Highlighted text={test.name} query={query} />
-      </Text>
-      {preparation || test.checked ? (
-        <Text variant="meta" tone="inkMuted" numberOfLines={2}>
-          {preparation || 'No preparation'}
+/** All categories in view, each with how many of its tests are on the request. */
+function Categories({ catalogue, beside, active, onOpen }: { catalogue: Catalogue; beside: boolean; active: string; onOpen: (category: string) => void }) {
+  const styles = useStyles();
+  const tests = useForm((rx) => rx.tests);
+  const chosen = new Map<string, number>();
+  for (const line of tests) {
+    const group = catalogue.byId.get(line.test)?.group;
+    if (group) chosen.set(group, (chosen.get(group) ?? 0) + 1);
+  }
+  const items = [MOST, PACKAGES, ...catalogue.groups].map((name) => {
+    const count = chosen.get(name) ?? 0;
+    const on = name === active;
+    return (
+      <Choice
+        key={name}
+        type="radio"
+        group="lab-category"
+        label={count ? `${name}, ${count} on the request` : name}
+        checked={on}
+        onPress={() => onOpen(name)}
+        height={beside ? HEIGHT.normal : HEIGHT.small}
+        style={[beside ? styles.railItem : styles.chip, on && styles.active]}
+      >
+        <Text variant="label" tone={on ? 'accent' : 'inkButton'} style={beside && { flex: 1, minWidth: 0 }}>
+          {name}
         </Text>
-      ) : null}
-    </Tick>
-  );
-});
-
-const CodeChoice = memo(function CodeChoice({ code, query }: { code: LoincCode; query: string }) {
-  const chosen = useForm((rx) => rx.tests.some((line) => !line.test && line.codes[0]?.code === code.code));
-  const press = () => (chosen ? form.setTests(form.get().tests.filter((line) => line.test || line.codes[0]?.code !== code.code)) : addLabs([askLoinc(code)]));
+        {count > 0 && (
+          <View style={styles.count}>
+            <Text variant="caption" style={styles.countText} maxFontSizeMultiplier={1.3}>
+              {count}
+            </Text>
+          </View>
+        )}
+      </Choice>
+    );
+  });
   return (
-    <Tick chosen={chosen} label={code.name} onPress={press}>
-      <Text variant="label">
-        <Highlighted text={code.name} query={query} />
-      </Text>
-      <Text variant="meta" tone="inkMuted">
-        LOINC {code.code}
-      </Text>
-    </Tick>
+    <ScrollView
+      horizontal={!beside}
+      role="radiogroup"
+      aria-label="Categories"
+      keyboardShouldPersistTaps="handled"
+      showsHorizontalScrollIndicator={false}
+      style={beside ? styles.rail : styles.strip}
+      contentContainerStyle={beside ? styles.railContent : styles.stripContent}
+    >
+      {items}
+    </ScrollView>
+  );
+}
+
+/** What is on the request so far, and the way back to it. */
+function Chosen({ onDone }: { onDone: () => void }) {
+  const tests = useForm((rx) => rx.tests);
+  return (
+    <ActionBar>
+      <View role="status" style={{ flex: 1, minWidth: 0, justifyContent: 'center' }}>
+        <Text variant="label">{tests.length ? `${tests.length} on the request` : 'Nothing on the request yet'}</Text>
+        {tests.length > 0 && (
+          <Text variant="meta" tone="inkMuted" numberOfLines={1}>
+            {/* The newest first, since only the start fits. */}
+            {tests.map((test) => test.name).reverse().join(', ')}
+          </Text>
+        )}
+      </View>
+      <Button title="Done" kind="primary" onPress={onDone} />
+    </ActionBar>
+  );
+}
+
+const TestTile = memo(function TestTile({ test, query }: { test: LabTest; query: string }) {
+  const { catalogue } = useLabs();
+  const chosen = useForm((rx) => rx.tests.some((line) => line.test === test.id));
+  /** The line that asks for this test together with others, such as the lipid profile for HDL. */
+  const within = useForm((rx) => rx.tests.find((line) => line.test !== test.id && test.covers.every((id) => catalogue?.byId.get(line.test)?.covers.includes(id)))?.name);
+  const preparation = usePrefs((prefs) => prefs.notes[test.id]) ?? test.preparation;
+  const name = usePrefs((prefs) => writtenName(test, prefs.fullNames));
+  const press = () => (chosen ? form.setTests(form.get().tests.filter((line) => line.test !== test.id)) : addLabs([ask(test)], { quiet: true }));
+  const included = !chosen && within ? `Included in ${within}` : '';
+  // A search may have found the test by the name that is not written.
+  const other = name === test.name ? test.short : test.name;
+  const detail = included || (query.trim() && other !== name ? other : preparation);
+  return (
+    <Tile chosen={chosen} label={included ? `${test.name}, ${included.toLowerCase()}` : test.name} onPress={press} detail={detail && <Highlighted text={detail} query={included ? '' : query} />} accent={included !== ''}>
+      <Highlighted text={name} query={query} />
+    </Tile>
   );
 });
 
-function Tick({ chosen, label, onPress, children }: { chosen: boolean; label: string; onPress: () => void; children: ReactNode }) {
+const CodeTile = memo(function CodeTile({ code, query }: { code: LoincCode; query: string }) {
+  const chosen = useForm((rx) => rx.tests.some((line) => !line.test && line.codes[0]?.code === code.code));
+  const press = () => (chosen ? form.setTests(form.get().tests.filter((line) => line.test || line.codes[0]?.code !== code.code)) : addLabs([askLoinc(code)], { quiet: true }));
+  return (
+    <Tile chosen={chosen} label={code.name} onPress={press} detail={`LOINC ${code.code}`} lines={4}>
+      <Highlighted text={code.name} query={query} />
+    </Tile>
+  );
+});
+
+interface TileProps {
+  chosen: boolean;
+  label: string;
+  onPress: () => void;
+  detail: ReactNode;
+  /** Shows the detail as part of what is chosen. */
+  accent?: boolean;
+  lines?: number;
+  children: ReactNode;
+}
+
+function Tile({ chosen, label, onPress, detail, accent = false, lines = 2, children }: TileProps) {
   const styles = useStyles();
   const c = useColors();
   return (
-    <Choice type="checkbox" label={label} checked={chosen} onPress={onPress} style={styles.tick}>
-      <View style={[styles.box, chosen && styles.chosen]}>{chosen && <Icon name="check" size={16} color={c.onPrimary} />}</View>
-      <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
+    <Choice type="checkbox" label={label} checked={chosen} onPress={onPress} style={[styles.tile, chosen && styles.tileChosen]}>
+      <View style={[styles.box, chosen && styles.boxChosen]}>{chosen && <Icon name="check" size={14} color={c.onPrimary} />}</View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text variant="label" tone={chosen ? 'accent' : 'ink'} numberOfLines={lines}>
+          {children}
+        </Text>
+        {detail ? (
+          <Text variant="meta" tone={chosen || accent ? 'accent' : 'inkMuted'} numberOfLines={1}>
+            {detail}
+          </Text>
+        ) : null}
+      </View>
     </Choice>
   );
 }
 
-const PackageChoice = memo(function PackageChoice({ pack }: { pack: LabPackage }) {
+const PackageTile = memo(function PackageTile({ pack, byId }: { pack: LabPackage; byId: Catalogue['byId'] }) {
   const styles = useStyles();
+  const tests = useForm((rx) => rx.tests);
+  const fullNames = usePrefs((prefs) => prefs.fullNames);
+  const { all, missing } = onRequest(pack, tests, byId);
+  const have = all.length - missing.length;
+  const complete = missing.length === 0;
   return (
-    <View style={styles.pack}>
+    <View role="group" aria-label={pack.name} style={[styles.pack, complete && styles.tileChosen]}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text variant="label">{pack.name}</Text>
-        <Text variant="meta" tone="inkMuted">
-          {[...pack.tests, ...pack.imaging].map((test) => test.short).join(', ')}
+        <Text variant="label" tone={complete ? 'accent' : 'ink'}>
+          {pack.name}
         </Text>
+        <Text variant="meta" tone={complete ? 'accent' : 'inkMuted'}>
+          {all.map((test) => writtenName(test, fullNames)).join(', ')}
+        </Text>
+        {have > 0 && (
+          <Text variant="caption" tone="accent" style={{ marginTop: space.xs }}>
+            {complete ? `All ${all.length} on the request` : `${have} of ${all.length} on the request`}
+          </Text>
+        )}
       </View>
-      <Button title="Add" label={`Add the ${pack.name}`} kind="ghost" size="small" icon="plus" onPress={() => addPackage(pack)} />
+      {complete ? (
+        <Button title="Remove" label={`Remove the ${pack.name}`} kind="ghost" size="small" onPress={() => removePackage(pack, byId)} />
+      ) : (
+        <Button
+          title={have ? `Add ${missing.length} more` : `Add ${all.length}`}
+          label={have ? `Add the other ${missing.length} of the ${pack.name}` : `Add the ${pack.name}`}
+          kind="ghost"
+          size="small"
+          icon="plus"
+          onPress={() => addPackage(pack, missing)}
+        />
+      )}
     </View>
   );
 });
 
 const useStyles = themed((c) => ({
   top: { gap: space.m, paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: space.s },
-  list: { paddingHorizontal: space.l, paddingBottom: space.xl * 2 },
-  group: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.s, minHeight: TOUCH, marginTop: space.xs },
-  row: { borderWidth: 1, borderBottomWidth: 0, borderColor: c.line, backgroundColor: c.surface },
-  first: { borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
-  last: { borderBottomWidth: 1, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
-  tick: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.m, paddingVertical: space.s },
-  box: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center', borderRadius: radius.small, borderWidth: 1.5, borderColor: c.edge },
-  chosen: { backgroundColor: c.primary, borderColor: c.primary },
-  pack: { flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.m },
+  list: { paddingHorizontal: space.l, paddingTop: space.xs, paddingBottom: space.xl * 2 },
+  listBeside: { paddingLeft: space.s },
+  found: { marginTop: space.s, marginBottom: space.s },
+  row: { flexDirection: 'row', gap: space.s, marginBottom: space.s },
+  gap: { flexGrow: 1, flexShrink: 1, flexBasis: 0, paddingHorizontal: 11 },
+  rail: { flexGrow: 0, flexShrink: 0, width: RAIL },
+  railContent: { paddingTop: space.xs, paddingLeft: space.l, paddingBottom: space.xl, gap: 2 },
+  railItem: { minHeight: HEIGHT.normal, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.s, paddingVertical: space.xs, borderRadius: radius.control, borderWidth: 1, borderColor: 'transparent' },
+  strip: { flexGrow: 0, flexShrink: 0 },
+  stripContent: { gap: space.s, paddingHorizontal: space.l, paddingVertical: space.s },
+  chip: { minHeight: HEIGHT.small, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.m, borderRadius: radius.full, borderWidth: 1, borderColor: c.line, backgroundColor: c.sunken },
+  active: { backgroundColor: c.accentSoft, borderColor: c.accentLine },
+  count: { minWidth: 20, alignItems: 'center', paddingHorizontal: 5, paddingVertical: 1, borderRadius: radius.full, backgroundColor: c.primary },
+  countText: { color: c.onPrimary },
+  tile: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.control, borderWidth: 1, borderStyle: 'solid', borderColor: c.line, backgroundColor: c.surface },
+  tileChosen: { borderColor: c.accent, backgroundColor: c.accentSoft },
+  box: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center', borderRadius: radius.small, borderWidth: 1.5, borderColor: c.edge },
+  boxChosen: { backgroundColor: c.primary, borderColor: c.primary },
+  pack: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingLeft: space.m, paddingRight: space.xs, paddingVertical: space.s, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
 }));

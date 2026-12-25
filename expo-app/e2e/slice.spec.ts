@@ -99,7 +99,7 @@ async function sign(page: Page) {
 test('searches, writes, saves, prints and exports a prescription', async ({ page }) => {
   await open(page);
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('para');
-  await expect(page.getByText(/found, first 50 shown/)).toBeVisible();
+  await expect(page.getByText(/^[\d,]+ found$/)).toBeVisible();
   await shot(page, '1-search');
   await fill(page);
   await shot(page, '2-form');

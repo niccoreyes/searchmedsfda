@@ -11,6 +11,15 @@ export interface PackageMatch {
   beyond: string[];
 }
 
+/** What of the package is asked for: the lines of the request that belong to it, and its tests that are still missing. */
+export function onRequest<T extends Pick<RequestedTest, 'test'>>({ tests, imaging }: LabPackage, asked: T[], byId: Catalogue['byId']) {
+  const all = [...tests, ...imaging];
+  const inside = new Set(all.flatMap((test) => test.covers));
+  const lines = asked.filter(({ test }) => byId.get(test)?.covers.every((id) => inside.has(id)));
+  const have = new Set(asked.flatMap(({ test }) => byId.get(test)?.covers ?? []));
+  return { lines, all, missing: all.filter((test) => !test.covers.every((id) => have.has(id))) };
+}
+
 /** Fewer lines than this fit too many packages to mean anything. */
 const LEAST = 3;
 

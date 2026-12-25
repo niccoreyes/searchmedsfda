@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { askFor, askLoinc, plainName, readPack } from '../src/labs/catalogue';
-import { matchPackage } from '../src/labs/packages';
+import { matchPackage, onRequest } from '../src/labs/packages';
 import { ask, countUse, mostRequested, rememberNote, renamed, setFullNames } from '../src/labs/prefs';
 import { namedTest, readList, searchLabs, splitLines } from '../src/labs/search';
 
@@ -172,5 +172,14 @@ describe('packages', () => {
   it('stays quiet when only a few common tests are asked for', () => {
     expect(matchPackage(labs, lines('cbc', 'ua'))).toBeUndefined();
     expect(matchPackage(labs, [])).toBeUndefined();
+  });
+
+  it('counts what of a package is asked for, also inside other lines', () => {
+    const pack = labs.packages.find(({ tests }) => tests.some(({ id }) => id === 'lipid') && tests.some(({ id }) => id === 'fbs')) ?? labs.packages[0]!;
+    const everything = [...pack.tests, ...pack.imaging].map((test) => askFor(test));
+    const other = askFor(labs.tests.find((test) => ![...pack.tests, ...pack.imaging].some((own) => test.covers.some((id) => own.covers.includes(id))))!);
+    expect(onRequest(pack, [], labs.byId).missing).toHaveLength(everything.length);
+    expect(onRequest(pack, [other, ...everything.slice(1)], labs.byId)).toMatchObject({ lines: everything.slice(1), missing: [{ id: everything[0]!.test }] });
+    expect(onRequest(pack, [other, ...everything], labs.byId).missing).toEqual([]);
   });
 });

@@ -10,8 +10,4 @@ const state = observable<SearchState>({ ...DEFAULT_OPTIONS, view: 'cards' });
 
 export const useSearchOptions = () => state.use((value) => value);
 
-/** A change to what is searched or how much is shown goes back to the first page. */
-export function setSearchOptions(patch: Partial<SearchState>) {
-  const keepsPage = 'sort' in patch || 'descending' in patch || 'view' in patch;
-  state.set({ ...state.get(), ...(!keepsPage && { page: 1 }), ...patch });
-}
+export const setSearchOptions = (patch: Partial<SearchState>) => state.set({ ...state.get(), ...patch });

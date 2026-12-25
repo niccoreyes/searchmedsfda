@@ -86,17 +86,48 @@ test('finds a test by its short name, and takes one that is not known', async ({
 test('ticks tests and adds a package from the list', async ({ page }) => {
   await open(page);
   if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
-  await expect(page.getByText('Most requested')).toBeVisible();
+  const category = (name: string) => page.getByRole('radio', { name: new RegExp(`^${name}`) });
+  const tile = (name: string) => page.getByRole('checkbox', { name, exact: true });
+  await expect(category('Most requested')).toBeChecked();
   await shot(page, 'browse');
-  await page.getByRole('checkbox', { name: 'ESR' }).first().click();
-  await expect(page.getByRole('checkbox', { name: 'ESR' }).first()).toBeChecked();
+  // No test is offered twice.
+  const names = await page.getByRole('checkbox').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label')));
+  expect(new Set(names).size).toBe(names.length);
+
+  await tile('ESR').click();
+  await expect(tile('ESR')).toBeChecked();
+  await expect(category('Blood count')).toHaveAccessibleName(/, 1 on the request$/);
+  await category('Blood count').click();
+  await expect(tile('ESR')).toBeChecked();
+  await shot(page, 'browse-category');
+
+  await category('Packages').click();
+  const renal = page.getByRole('group', { name: 'Renal Health Care' });
+  await renal.getByRole('button', { name: 'Add the Renal Health Care' }).click();
+  await expect(renal).toContainText(/All \d+ on the request/);
+  await shot(page, 'browse-packages');
+  await renal.getByRole('button', { name: 'Remove the Renal Health Care' }).click();
+  await expect(renal).not.toContainText('on the request');
   await page.getByRole('searchbox', { name: 'Search tests' }).fill('renal');
-  await page.getByRole('button', { name: 'Add the Renal Health Care' }).click();
+  await renal.getByRole('button', { name: 'Add the Renal Health Care' }).click();
   await shot(page, 'browse-search');
-  if (isPhone(page)) await page.getByRole('button', { name: 'Back to the lab request' }).click();
+  if (isPhone(page)) {
+    await expect(page.getByText(/^\d+ on the request$/)).toBeVisible();
+    await page.getByRole('button', { name: 'Done' }).click();
+  }
   await expect(lines(page).first()).toContainText('ESR');
   await expect(lines(page).filter({ hasText: 'Cystatin' })).toHaveCount(0);
   expect(await lines(page).count()).toBeGreaterThan(8);
+});
+
+test('shows which tests another line already covers', async ({ page }) => {
+  await open(page);
+  await field(page).fill('lipid profile');
+  await field(page).press('Enter');
+  await expect(lines(page)).toHaveCount(1);
+  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await page.getByRole('searchbox', { name: 'Search tests' }).fill('hdl');
+  await expect(page.getByRole('checkbox', { name: /included in/ }).first()).toBeVisible();
 });
 
 test('prints the tests on a page of their own, with the preparation only when asked', async ({ page }) => {
@@ -141,9 +172,16 @@ test('writes full names when shorthand is off, and remembers the doctor\'s own i
 test('offers what is asked for most in one tap', async ({ page }) => {
   await open(page);
   const most = page.getByRole('checkbox', { name: 'HbA1c', exact: true });
-  await most.first().click();
+  await most.click();
   await expect(lines(page)).toHaveCount(1);
-  await most.first().click();
+  if (isPhone(page)) {
+    // What is on the request is not offered again.
+    await expect(most).toHaveCount(0);
+    await page.getByRole('button', { name: 'Undo' }).click();
+  } else {
+    await expect(most).toBeChecked();
+    await most.click();
+  }
   await expect(page.getByRole('list', { name: 'Tests on the request' })).toHaveCount(0);
 });
 
