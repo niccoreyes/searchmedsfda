@@ -104,7 +104,10 @@ const controlled = (page: Page) => page.waitForFunction(() => !!navigator.servic
 const cacheNames = (page: Page) => page.evaluate(async () => (await caches.keys()).join(' '));
 
 async function toForm(page: Page) {
-  if (isPhone(page)) await tab(page, 'Rx').click();
+  if (!isPhone(page)) return;
+  const side = page.getByRole('tab', { name: /^Prescription/ });
+  if (!(await side.isVisible())) await tab(page, 'Rx').click();
+  await side.click();
   await expect(page.getByLabel('Patient name')).toBeVisible();
 }
 

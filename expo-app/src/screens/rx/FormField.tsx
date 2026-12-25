@@ -12,6 +12,7 @@ type FormFieldProps = Omit<TextFieldProps, 'id' | 'ref' | 'value' | 'onChangeTex
 };
 
 const mounted = new Map<TextName, TextFieldRef>();
+export const focusField = (name: TextName) => mounted.get(name)?.focus();
 
 /** A text field tied to one value of the prescription. */
 export const FormField = memo(function FormField({ name, next, ...props }: FormFieldProps) {

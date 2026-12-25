@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { today } from '../../dates';
 import { fromFhir, groupOf, type Request } from '../../fhir/map';
 import { form } from '../../form';
+import { forgetPlaces } from '../rx/place';
 import { medicineName, testLine, type PageKind, type Prescription } from '../../prescription';
 import { store } from '../../store/store';
 import { Banner } from '../../ui/Banner';
@@ -30,6 +31,7 @@ function prescriptions(patient: Patient, requests: Request[]): Prescription[] {
 function replaceForm(change: () => void, onOpen: () => void) {
   const earlier = form.get();
   change();
+  forgetPlaces();
   onOpen();
   if (earlier.patientName || earlier.items.length || earlier.notes || earlier.tests.length || earlier.testNotes) {
     showSnackbar({
