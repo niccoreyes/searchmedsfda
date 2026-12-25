@@ -1,6 +1,7 @@
 /**
  * MedExpress: the list its order page shows, one category and page at a time. The server remembers the
- * page asked for in the session, so asking and loading go in pairs.
+ * page asked for in the session, so asking and loading go in pairs. The price kept is the one on the
+ * product's own page: for medicines free of VAT it is lower than the one in the list.
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,4 +35,14 @@ for (const category of [1, 2]) {
     }
   }
 }
-save('medexpress', listings);
+const priced: Listing[] = [];
+for (const listing of listings) {
+  const id = listing.url.split('=')[1]!;
+  cookie ||= (await polite(`${site}/order`)).headers.getSetCookie().map((part) => part.split(';')[0]).join('; ');
+  const { text, read } = await page(join(dir, `product-${id}.html`), listing.url, { Cookie: cookie });
+  const name = /<h1[^>]*>(.*?)<\/h1>/s.exec(text)?.[1];
+  const price = /<h3[^>]*h3-style2[^>]*>\s*PHP\s*([\d,]+\.\d\d)\s*(?:\/\s*([A-Za-z]+))?/.exec(text);
+  if (!name || plain(name) !== listing.title || !price) continue;
+  priced.push({ ...listing, price: Number(price[1]!.replaceAll(',', '')), each: price[2], read });
+}
+save('medexpress', priced);
