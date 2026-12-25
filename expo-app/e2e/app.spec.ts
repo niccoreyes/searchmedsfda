@@ -254,8 +254,7 @@ test('shows a way to reload when the app cannot start', async ({ page }) => {
 test('the status settles: up to date, offline, updating and no answer', async ({ page, context }) => {
   const server = await site(dist);
   const status = (name: string) => page.getByRole('banner').getByRole('img', { name: new RegExp(`^${name}\\.`) });
-  // On phones the two sides of a document take its place, so About shows it.
-  await page.goto(`${server.url}${isPhone(page) ? '#about' : ''}`);
+  await page.goto(`${server.url}#about`);
   await expect(status('FHIR')).toBeVisible({ timeout: 8_000 });
   await context.setOffline(true);
   await expect(status('Offline')).toBeVisible({ timeout: 1_000 });

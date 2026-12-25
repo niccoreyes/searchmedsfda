@@ -242,7 +242,8 @@ test('a loaded file is labelled, stays after a reload, and can be undone', async
   await sheet.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByText("Using your file mine.csv, not the app's drug list.")).toBeVisible();
   await expect(page.getByText('1 drug from your file mine.csv')).toBeVisible();
-  await expect(page.getByRole('img', { name: /file you loaded/ })).toBeVisible();
+  // On phones the header holds the two sides of the document, and says this on the other screens.
+  if (page.viewportSize()!.width >= 840) await expect(page.getByRole('img', { name: /file you loaded/ })).toBeVisible();
   await expect(page.getByText('Testgeneric')).toHaveCount(0);
   await expect(page.getByText('Household remedy', { exact: true })).toBeVisible();
 

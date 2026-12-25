@@ -78,6 +78,8 @@ function content(rx: Prescription | PatientPart): string {
  * `alsoKept` is false when another tab was locked, because that tab sees to the kept copy.
  */
 async function putPatientAway(alsoKept: boolean) {
+  // A form left on screen overnight moves on first: a change halfway would look like typing.
+  refreshDate();
   const shown = form.get();
   const kept = await readKept().catch(() => undefined);
   const found = [...(kept && alsoKept ? [kept] : []), { rx: shown, changed: form.lastChange() }].filter(({ rx }) => hasPatient(rx));
@@ -128,8 +130,6 @@ function putAway(alsoKept: boolean): Promise<void> {
 
 function checkIdle() {
   if (!idle()) return;
-  // Left on screen overnight.
-  refreshDate();
   if (vault.vaultState.get() === 'unlocked') {
     vault.lock();
     clearMessages();
