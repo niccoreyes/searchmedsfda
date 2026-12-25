@@ -70,6 +70,7 @@ async function fill(page: Page) {
   await expect(page.getByText(/found/)).toBeVisible();
   await page.getByRole('button', { name: /^Add to Rx: Salbutamol/i }).first().click();
   await toForm(page);
+  await page.getByRole('button', { name: 'Add your details' }).click();
   for (const [label, value] of Object.entries({
     'Patient name': 'Maria Santos Patiño', Age: '34', 'Patient address': '12 Example Street, Sample City',
     'Quantity 1': '30', 'Sig 1': '1 tablet once a day', 'Quantity 2': '10', 'Sig 2': '1 nebule every 6 hours as needed',
@@ -238,13 +239,18 @@ test('Back in the browser and the tabs lead where they say', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'About Rx Builder' })).toBeVisible();
   await expect(about(page)).toHaveAttribute('aria-current', 'page');
   await tab(page, 'Rx').click();
-  if (!isPhone(page)) await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
+  await toForm(page);
   await page.getByRole('button', { name: 'Saved patients' }).click();
   await expect(page.getByRole('heading', { name: 'Saved patients' })).toBeVisible();
   await expect(tab(page, 'Rx')).toHaveAttribute('aria-current', 'page');
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Prescription', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: isPhone(page) ? 'No patient yet' : 'Prescription', exact: true })).toBeVisible();
   await page.goBack();
+  if (isPhone(page)) {
+    await expect(page.getByRole('tab', { name: 'Medicines' })).toHaveAttribute('aria-selected', 'true');
+    await page.goBack();
+  }
   await expect(page.getByRole('heading', { name: 'About Rx Builder' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
@@ -359,7 +365,15 @@ test('a tap anywhere on a card adds the drug once, and can be undone', async ({ 
   const card = page.getByRole('listitem').first();
   await expect(card).toContainText('Neozep');
   await card.click({ position: { x: 80, y: 20 } });
-  await page.getByRole('button', { name: 'Undo' }).click();
+  const added = card.getByRole('button', { name: /^Added, take off Rx/ });
+  await expect(added).toBeVisible();
+  // A tap on the card never takes it off again, only the button does.
+  await page.waitForTimeout(500);
+  await card.click({ position: { x: 80, y: 20 } });
+  await expect(added).toBeVisible();
+  await added.click();
+  await expect(added).toHaveCount(0);
+  await page.waitForTimeout(500);
   await card.getByRole('button', { name: /^Add to Rx/ }).click();
   await toForm(page);
   await expect(page.getByRole('group', { name: /^Medicine \d/ })).toHaveCount(1);
