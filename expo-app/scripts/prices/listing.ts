@@ -36,8 +36,9 @@ export interface Read {
   size?: number;
 }
 
-const BUNDLE = /\b(buy\s*\d|free|bundle|promo|twin ?pack|pack of|assorted|starter|kit)\b|\d\s*\+\s*\d+\s*(pcs|s)\b|\bx\s*\d+\s*(pcs|s|bottles?|boxes|box)?\s*$/i;
-const COUNT = /(?<![\d./])(\d+)\s*(?:'?s|pcs?\.?|pieces?|tablets?|tabs?|capsules?|caps?|softgels?|sachets?|vials?|ampou?les?|nebules?|lozenges|bottles?|patch(?:es)?|suppositor(?:y|ies))(?![a-z\d])(?:\s+only)?/gi;
+const BUNDLE = /(?<![\d.])\d{1,3}\s*(\+|plus)\s*\d{1,3}(?![\d.]|\s*(mg|mcg|g|iu|ml|%|\/))|\b(buy\s*\d|free|bundle|promo|twin ?pack|pack of|assorted|starter|kit)\b|\d\s*\+\s*\d+\s*(pcs|s)\b|\bx\s*\d+\s*(pcs|s|bottles?|boxes|box)?\s*$/i;
+/** "30s", "100pcs", "7 tablets", "1 tablet only". "40 TAB" is part of a name. */
+const COUNT = /(?<![\d./])(?:(\d+)\s*(?:'?s|pcs\.?|pieces|tablets|tabs|capsules|caps|softgels|sachets|vials|ampou?les|nebules|lozenges|bottles|patches|suppositories)|(1)\s*(?:pc\.?|piece|tablet|capsule|softgel|sachet|vial|ampou?le|nebule|lozenge|bottle|patch|suppository))(?![a-z\d])(?:\s+only)?/gi;
 const AMOUNT = /(?<![a-z\d.])(\d+(?:[.,]\d+)*\s*\/\s*)*\d+(?:[.,]\d+)*\s*(?:mg|mcg|µg|μg|ug|gm|g|iu|units?|meq|%|ml)(?![a-z])(?:\s*(?:\/|\+|per|-|,|and)?\s*(?:\d+(?:[.,]\d+)*\s*)?(?:mg|mcg|µg|μg|ug|gm|g|iu|units?|meq|%|ml|dose|actuation|puff)(?![a-z]))*/i;
 const FORM_WORD = /\b(film|fc|tab|tabs|tablets?|caps?|capsules?|softgel|syr|syrup|susp|suspension|solution|soln?|cream|crm|ointment|oint|gel|lotion|drops?|drps|inj|injection|vial|amp|ampou?le|neb|nebule|inhaler|powder|pow|granules|sachet|supp|suppository|patch|lozenges?|chewable|chew|oral|ophth|opth|nasal|sr|xr|er|mr|cr|od|for|forte?\s+syrup)\b/i;
 
@@ -99,9 +100,13 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   if (!form) return undefined;
 
   const counts = new Set<number>();
-  const bare = (text: string) => text.replace(COUNT, (_, count) => (counts.add(Number(count)), ' '));
-  const stripped = bare(title);
-  const strippedHead = bare(head);
+  const bare = (text: string, into: Set<number>) => text.replace(COUNT, (_, many, one) => (into.add(Number(many ?? one)), ' '));
+  const stripped = bare(title, counts);
+  const described = new Set<number>();
+  const strippedHead = bare(head, described);
+  // A shop's description is only believed about one piece; its other counts have been wrong.
+  if (!counts.size) for (const count of described) counts.add(count);
+  const fromTitle = counts.size > 0 && bare(title, new Set()) !== title;
 
   // Brand: the words before the ingredient, the form or the first number.
   const cut = Math.min(inTitle.at, FORM_WORD.exec(stripped)?.index ?? Infinity, /(?<![a-z])\d+(\.\d+)?\s*(mg|mcg|g\b|ml|%|iu)|\s\d+(\.\d+)?\s*\/|\(/.exec(stripped)?.index ?? Infinity, stripped.length);
@@ -159,9 +164,13 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   if (counts.size > 1) return { medicine, brand };
   const size = sizes.size === 1 ? [...sizes][0] : undefined;
   let pack: number | undefined;
-  if (PIECE.test(form)) pack = each && /^(tablet|capsule|piece|sachet|patch)$/.test(each) ? 1 : count;
+  const eachOne = !!each && /^(tablet|capsule|piece|sachet|patch)$/.test(each);
+  // "30S" priced "per tablet" could be either.
+  if (PIECE.test(form)) pack = eachOne ? (count && count > 1 ? undefined : 1) : count && count > 1 && !fromTitle ? undefined : count;
   else if (BY_SIZE.test(form)) pack = count ?? (each === 'bottle' || each === 'piece' || size ? 1 : undefined);
   else pack = each && /^(ampule|ampoule|vial|piece)$/.test(each) ? 1 : count;
+  // Eye drops under 1 ml are single doses, sold several to a box.
+  if (/eye/.test(form) && size !== undefined && size < 1) pack = undefined;
   if (PACKED.test(keyOf(medicine)) && PIECE.test(form) && !(count && count > 1)) pack = undefined;
   return { medicine, brand, pack, size };
 }

@@ -81,6 +81,10 @@ test('a listing is read with its pack only when the page says it', () => {
   expect(read('Furosemide 10mg/ml Solution for Injection 2ml')).toMatchObject({ key: 'furosemide|10mg/ml|injection||2' });
   // Another size is another medicine, which the FDA list here does not have.
   expect(read('Furosemide 10mg/ml Solution for Injection 4ml')?.key).toBe('furosemide|10mg/ml|injection||4');
+  // A number in a name is no count, and a count in the description alone is not believed.
+  expect(read('NORVASC 40 TAB 5MG')).toMatchObject({ pack: undefined });
+  expect(read('Norvasc 5mg Tablet', { text: 'Amlodipine 5 mg 20 pcs Tablet' })).toMatchObject({ pack: undefined });
+  expect(read('NORVASC TAB 5MG 30S', { each: 'Tablet' })).toMatchObject({ pack: undefined });
   // A box of pills that the shop calls one piece.
   expect(read('Pillx Tablet 150mcg/30mcg 1pc')).toMatchObject({ pack: undefined });
 });
@@ -96,6 +100,8 @@ test.each([
   'Amlodipine 5mg',
   'Paracetamol Syrup 250mg 60ml',
   'Furosemide 10mg/ml Solution for Injection',
+  'Norvasc 5mg 9+1 Tablet',
+  'Biogesic 500 mg 8 Plus 2 Tablet',
 ])('%s is not read', (title) => {
   expect(read(title)).toBeUndefined();
 });

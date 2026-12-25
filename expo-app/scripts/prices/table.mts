@@ -41,7 +41,16 @@ for (const line of readFileSync(join(root, 'data/mrp.tsv'), 'utf8').split('\n'))
   row(source, medicine, '', title, 1, size ? Number(size) : undefined, Number(price), undefined, read, url);
 }
 
-const sorted = [...new Set(rows)].sort();
+// A shop's "1 piece" may be a whole bottle: not when it costs about what a counted pack of the same brand does.
+const cells = rows.map((line) => line.split('\t'));
+const counted = cells.filter((own) => Number(own[8]) > 1 || /\b\d\d+\s*s\b|-\d\d+s(\b|-)/i.test(`${own[7]} ${own[13]}`));
+const sure = cells.map((own) => {
+  const whole =
+    own[8] === '1' && own[9] === '' && own[6] !== '' &&
+    counted.some((other) => other !== own && other.slice(1, 7).join() === own.slice(1, 7).join() && Math.abs(Number(other[10]) / Number(own[10]) - 1) < 0.25);
+  return whole ? [...own.slice(0, 8), '', ...own.slice(9)] : own;
+});
+const sorted = [...new Set(sure.map((own) => own.join('\t')))].sort();
 const header = ['source', 'ingredients', 'strength', 'form', 'release', 'volume', 'brand', 'title', 'pack', 'size', 'price', 'promo', 'read', 'url'].join('\t');
 writeFileSync(join(root, 'data/prices.tsv'), `${header}\n${sorted.join('\n')}\n`);
 writeFileSync(join(cache, 'left.json'), JSON.stringify(left, null, 1));
