@@ -49,6 +49,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
     sig: item.sig,
     generic: item.generic,
     form: item.form,
+    quantity: { value: item.quantity, strength: item.strength, onChange: (quantity) => form.updateItem(item.key, { quantity }) },
     onChange: (sig) => form.updateItem(item.key, { sig }),
   });
 

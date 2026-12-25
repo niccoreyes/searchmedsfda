@@ -321,6 +321,8 @@ test('replaces today’s app and gives way to it again, keeping what it stored',
   await page.reload();
   await ready(page);
   await expect.poll(() => cacheNames(page), { timeout: 30_000 }).toMatch(/^rx-expo-\w+$/);
+  // Leaving today's app breaks off the fonts it was still reading, which it reports.
+  watched.splice(0, watched.length, ...watched.filter((text) => !text.startsWith('Export fonts failed to load')));
   server.close();
 });
 
