@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useForm } from '../../form';
 import { usePrintCommand } from '../../rx-page/printCommand';
 import { screenContent } from '../../ui/tokens';
+import { CopiedNotes } from '../rx/CopiedNotes';
 import { DraftNotice } from '../rx/DraftNotice';
 import { KeepingNote } from '../rx/KeepingNote';
 import { NotesSection } from '../rx/NotesSection';
@@ -33,6 +34,7 @@ export function LabsScreen({ onPreview, onSaved, onBrowse }: LabsScreenProps) {
         <FormsAway />
         <PrescriberSection />
         <PatientSection />
+        <CopiedNotes name="testNotes" />
         <TestsSection key={id} onBrowse={onBrowse} />
         <SignatureSection />
         <NotesSection name="testNotes" placeholder="Impression, when to come back with the results" />

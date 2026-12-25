@@ -1,10 +1,10 @@
 import { today } from '../dates';
-import { draftTrouble, form, restoreDraft } from '../form';
+import { draftTrouble, form, readKept, refreshDate, restoreDraft, useForm } from '../form';
 import { newId } from '../ids';
 import { describeImport, newWebDraft } from '../legacy/importWebDraft.web';
 import { observable } from '../observable';
-import { blankPrescription, type Prescription } from '../prescription';
-import { startDate } from '../rxDate';
+import { blankPrescription, hasPatient, type Prescription } from '../prescription';
+import { withDay } from '../rxDate';
 import { dismissQuestion } from '../ui/ConfirmSheet.web';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
 import { store } from './store.web';
@@ -42,20 +42,20 @@ function onUse() {
 }
 
 /** The part of a form that is about a patient. The rest is the prescriber's own. */
-type PatientPart = Pick<Prescription, 'id' | 'patientId' | 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress' | 'items' | 'notes' | 'tests' | 'testNotes' | 'printPreparation' | 'date'> & {
-  /** The day it was put away. On a later day it is dated afresh. */
+type PatientPart = Pick<
+  Prescription,
+  'id' | 'patientId' | 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress' | 'items' | 'notes' | 'tests' | 'testNotes' | 'printPreparation' | 'date' | 'datePicked' | 'notesFrom'
+> & {
+  /** The day the form is of. An earlier version wrote the day it was put away, and no `datePicked`. */
   day: string;
 };
 
 function patientPart(rx: Prescription): PatientPart {
-  const { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, date } = rx;
+  const { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, date, day = today(), datePicked = false, notesFrom } = rx;
   // A form kept by an earlier version has no lab request.
   const { tests = [], testNotes = '', printPreparation = false } = rx as Partial<Prescription>;
-  return { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, tests, testNotes, printPreparation, date, day: today() };
+  return { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, tests, testNotes, printPreparation, date, day, datePicked, ...(notesFrom && { notesFrom }) };
 }
-
-const hasPatient = (rx: Prescription) =>
-  Boolean(rx.patientName.trim() || rx.patientAge.trim() || rx.patientSex || rx.patientAddress.trim() || rx.notes.trim() || rx.items.length || rx.testNotes?.trim() || rx.tests?.length);
 
 /** Messages, their Undo and open questions can name a patient too. */
 function clearMessages() {
@@ -64,9 +64,13 @@ function clearMessages() {
   waitingForms.set([]);
 }
 
-/** Two tabs showing the same form put it away twice. */
-const same = (a: Prescription | PatientPart, b: Prescription | PatientPart) =>
-  JSON.stringify({ ...patientPart(a as Prescription), date: '' }) === JSON.stringify({ ...patientPart(b as Prescription), date: '' });
+/** Two tabs showing the same form put it away twice, and each may have moved it on to a later day, which gives it a new id and date. */
+const same = (a: Prescription | PatientPart, b: Prescription | PatientPart) => content(a) === content(b);
+function content(rx: Prescription | PatientPart): string {
+  const { id, date, day, datePicked, notesFrom, items, tests, ...rest } = patientPart(rx as Prescription);
+  const bare = (lines: { key: string }[]) => lines.map((line) => ({ ...line, key: '' }));
+  return JSON.stringify({ ...rest, items: bare(items), tests: bare(tests) });
+}
 
 /**
  * Takes the patient out of the form on screen and out of the copy in localStorage: into the
@@ -75,7 +79,7 @@ const same = (a: Prescription | PatientPart, b: Prescription | PatientPart) =>
  */
 async function putPatientAway(alsoKept: boolean) {
   const shown = form.get();
-  const kept = await store.readDraft().catch(() => undefined);
+  const kept = await readKept().catch(() => undefined);
   const found = [...(kept && alsoKept ? [kept] : []), { rx: shown, changed: form.lastChange() }].filter(({ rx }) => hasPatient(rx));
   if (!found.length) return;
   const distinct = found.filter(({ rx }, i) => !found.slice(0, i).some((earlier) => same(earlier.rx, rx)));
@@ -93,7 +97,7 @@ async function putPatientAway(alsoKept: boolean) {
     await vault.putFormsAway(distinct.map(({ rx }) => patientPart(rx)));
   }
 
-  const now = await store.readDraft().catch(() => undefined);
+  const now = await readKept().catch(() => undefined);
   let prescriber = shown;
   if (now && distinct.some(({ rx }) => same(rx, now.rx))) {
     prescriber = { ...blankPrescription(newId, now.rx), date: today() };
@@ -124,6 +128,8 @@ function putAway(alsoKept: boolean): Promise<void> {
 
 function checkIdle() {
   if (!idle()) return;
+  // Left on screen overnight.
+  refreshDate();
   if (vault.vaultState.get() === 'unlocked') {
     vault.lock();
     clearMessages();
@@ -159,10 +165,11 @@ export async function bringFormsBack() {
   waitingForms.set(found.filter(({ part }) => !same(part, form.get())));
 }
 
-async function showAgain({ keys, part: { day, date, ...part } }: WaitingForm) {
-  form.update({ ...part, date: day === today() ? date : startDate() });
+async function showAgain({ keys, part }: WaitingForm) {
+  const { notesFrom, ...rest } = form.get();
+  form.replace({ ...rest, ...withDay(part, part.day) });
   // The encrypted copy goes only once the form is kept again.
-  const kept = await store.readDraft().catch(() => undefined);
+  const kept = await readKept().catch(() => undefined);
   if (kept && same(kept.rx, form.get())) await vault.forgetForms(keys);
 }
 
@@ -205,7 +212,7 @@ export async function openForm() {
 function bringOver() {
   const earlier = newWebDraft();
   if (!earlier) return;
-  form.replace({ ...earlier.rx, date: startDate() });
+  form.replace(earlier.rx);
   earlier.seen();
   showSnackbar({ text: describeImport(earlier.rx), tone: 'success', action: { title: 'Show', onPress: () => (location.hash = 'rx') } });
 }
@@ -225,13 +232,22 @@ function offerEarlier() {
       title: 'Bring over',
       onPress: () => {
         const mine = form.get();
-        form.replace({ ...rx, signature: rx.signature ?? mine.signature, date: startDate() });
+        form.replace({ ...rx, signature: rx.signature ?? mine.signature });
         seen();
         showSnackbar({ text: describeImport(rx), tone: 'success', action: { title: 'Undo', onPress: () => form.replace(mine) } });
       },
     },
     onClose: seen,
   });
+}
+
+/** Nothing is left on screen because the form was locked away. What is printed then would be a signed, empty page. */
+export const isLockedAway = () => vault.vaultState.get() === 'locked' && vault.vaultInfo.get().forms > 0 && !hasPatient(form.get());
+export function useLockedAway(): boolean {
+  const locked = vault.vaultState.use((state) => state === 'locked');
+  const away = vault.vaultInfo.use(({ forms }) => forms > 0);
+  const empty = useForm((rx) => !hasPatient(rx));
+  return locked && away && empty;
 }
 
 /** One short line saying how long the form is kept. */

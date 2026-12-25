@@ -1,10 +1,26 @@
 import { today } from './dates';
+import { newId } from './ids';
+import type { Prescription } from './prescription';
 
-/** The day the app itself last filled in. A different date in the form was picked by the doctor. */
-let filledIn = '';
+const copied = <T extends { key: string }>(line: T): T => ({ ...line, key: newId() });
 
-/** For a new, opened or loaded prescription: always today, never the day it was saved with. */
-export const startDate = (): string => (filledIn = today());
+/** The same content as a prescription of its own, so that saving it leaves the earlier record as it was. */
+export const asNew = (rx: Prescription): Prescription => ({ ...rx, id: newId(), items: rx.items.map(copied), tests: rx.tests.map(copied) });
 
-/** For a form that is already open, when the app comes back to the front. */
-export const resumeDate = (date: string): string => (date && date !== filledIn ? date : startDate());
+/** The one rule for a form on a later day: a new prescription, dated today unless the doctor picked the date. */
+export function onToday(rx: Prescription): Prescription {
+  const day = today();
+  if (rx.day === day) return rx.date ? rx : { ...rx, date: day };
+  // A picked day that has come is a date like any other.
+  const datePicked = Boolean(rx.datePicked) && rx.date !== day;
+  return { ...asNew(rx), day, datePicked, date: datePicked ? rx.date : day };
+}
+
+/**
+ * Forms kept by an earlier version do not say which day they are of, or whether their date was
+ * picked. That version never dated a form ahead by itself, but could leave an old date behind.
+ */
+export function withDay<T extends Pick<Prescription, 'date' | 'day' | 'datePicked'>>(rx: T, lastDay: string): T {
+  const { date, day = lastDay } = rx;
+  return rx.datePicked === undefined ? { ...rx, day: date < day ? date : day, datePicked: date > day } : { ...rx, day };
+}

@@ -1,12 +1,16 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { useForm } from '../../form';
+import { refreshDate, useForm } from '../../form';
 import type { PageKind } from '../../prescription';
 import { Preview } from '../../rx-page/Preview';
+import { useLockedAway } from '../../store/keeping';
 import { BackHeader } from '../../ui/BackHeader';
 import { Banner } from '../../ui/Banner';
+import { Button } from '../../ui/Button';
+import { EmptyState } from '../../ui/EmptyState';
 import { screenContent, themed } from '../../ui/tokens';
+import { askToUnlock } from '../unlock/unlock';
 import { PageActions } from './PageActions';
 
 export function PageScreen({ kind, onBack }: { kind: PageKind; onBack: () => void }) {
@@ -15,16 +19,28 @@ export function PageScreen({ kind, onBack }: { kind: PageKind; onBack: () => voi
   const rx = useMemo(() => ({ ...current, kind }), [current, kind]);
   const [problem, setProblem] = useState<string>();
   const onProblem = useCallback((reason?: string) => setProblem(reason), []);
+  const locked = useLockedAway();
+  useEffect(refreshDate, []);
+  const unlock = () => void askToUnlock('open').catch((error: Error) => setProblem(error.message));
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={screenContent}>
         <BackHeader title={kind === 'rx' ? 'Prescription page' : 'Lab request page'} back="the form" onBack={onBack} />
         {problem && <Banner tone="danger" text={problem} />}
-        <View style={styles.sheet}>
-          <Preview rx={rx} onProblem={onProblem} />
-        </View>
+        {locked ? (
+          <EmptyState
+            icon="lock-closed"
+            title={kind === 'rx' ? 'The prescription is locked away' : 'The lab request is locked away'}
+            text="Unlock to see it here again."
+            action={<Button title="Unlock" kind="primary" onPress={unlock} />}
+          />
+        ) : (
+          <View style={styles.sheet}>
+            <Preview rx={rx} onProblem={onProblem} />
+          </View>
+        )}
       </ScrollView>
-      <PageActions kind={kind} />
+      <PageActions kind={kind} locked={locked} />
     </View>
   );
 }

@@ -13,6 +13,9 @@ type FormFieldProps = Omit<TextFieldProps, 'id' | 'ref' | 'value' | 'onChangeTex
 
 const mounted = new Map<TextName, TextFieldRef>();
 
+/** Puts the cursor in a field, which also brings it into view. */
+export const focusField = (name: TextName) => mounted.get(name)?.focus();
+
 /** A text field tied to one value of the prescription. */
 export const FormField = memo(function FormField({ name, next, ...props }: FormFieldProps) {
   const value = useForm((rx) => rx[name]);
@@ -32,7 +35,7 @@ export const FormField = memo(function FormField({ name, next, ...props }: FormF
       {...(!props.multiline && {
         enterKeyHint: next ? 'next' : 'done',
         submitBehavior: next ? 'submit' : 'blurAndSubmit',
-        onSubmitEditing: () => next && mounted.get(next)?.focus(),
+        onSubmitEditing: () => next && focusField(next),
       })}
       {...props}
     />

@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 
-import { form, useForm } from '../form';
+import { form, refreshDate, useForm } from '../form';
 import type { PageKind } from '../prescription';
+import { isLockedAway } from '../store/keeping.web';
 
 /**
  * While the form is on screen, the browser's own Print command (Ctrl+P, Cmd+P or its menu) prints the
@@ -24,6 +25,8 @@ export function usePrintCommand(kind: PageKind): void {
         await loadPages({ ...form.get(), kind });
         if (!current) return;
         print = () => {
+          if (isLockedAway()) return;
+          refreshDate();
           const finished = finishPagesNow({ ...form.get(), kind });
           if (finished) undo = preparePrint(finished);
         };

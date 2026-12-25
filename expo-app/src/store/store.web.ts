@@ -71,6 +71,19 @@ export const store: FhirStore = {
     return (await Promise.all(rows.map((row) => openPrescription(keys, row)))).flat();
   },
 
+  async lastSaved(id) {
+    const keys = checkedKeys();
+    const name = await nameOf(keys, 'prescription', id);
+    const row = await transact('readonly', (access) => {
+      checkSame(access);
+      const own = access.store('prescriptions').get(name) as IDBRequest<Row | undefined>;
+      return () => own.result;
+    });
+    if (!row) return undefined;
+    const requests = await openPrescription(keys, row).catch(() => []);
+    return requests[0]?.meta?.lastUpdated ?? '';
+  },
+
   async countPatients() {
     checkedKeys();
     return transact('readonly', (access) => {

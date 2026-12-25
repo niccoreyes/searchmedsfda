@@ -4,6 +4,7 @@ import { useForm } from '../../form';
 import { usePrintCommand } from '../../rx-page/printCommand';
 import { screenContent } from '../../ui/tokens';
 import { FormsAway } from '../unlock/unlock';
+import { CopiedNotes } from './CopiedNotes';
 import { DraftNotice } from './DraftNotice';
 import { KeepingNote } from './KeepingNote';
 import { LivePreviewSection } from './LivePreviewSection';
@@ -27,6 +28,7 @@ export function RxScreen({ onPreview, onSaved }: { onPreview: () => void; onSave
         <FormsAway />
         <PrescriberSection />
         <PatientSection />
+        <CopiedNotes name="notes" />
         {/* The next patient starts without a trace of the last one's removed medicines. */}
         <MedicinesSection key={id} />
         <LivePreviewSection />
