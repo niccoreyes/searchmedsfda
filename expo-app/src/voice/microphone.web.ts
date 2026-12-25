@@ -7,7 +7,7 @@ interface Recognition extends EventTarget {
   start: () => void;
   stop: () => void;
   abort: () => void;
-  onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void;
+  onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }> & { isFinal: boolean }> }) => void;
   onerror: (event: { error: string }) => void;
   onend: () => void;
 }
@@ -20,6 +20,13 @@ const AGREED = 'rx-expo-voice';
 const SILENCE = 60_000;
 const agent = navigator.userAgent;
 const isAndroid = /Android/.test(agent);
+/** Phones chime at each start, and hear one phrase at a time. iPads call themselves Macs. */
+const isPhone = isAndroid || /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+/** So many starts without a word, and it waits for a tap instead of starting over and over. */
+const UNHEARD = isPhone ? 2 : 6;
+const RESTART = 300;
+/** Some browsers never say that they have stopped. */
+const LAST_WORDS = 2000;
 
 const BLOCKED = 'The microphone is blocked. Allow it for this site in the browser, or type below.';
 const TROUBLE: Record<string, string> = {
@@ -30,28 +37,35 @@ const TROUBLE: Record<string, string> = {
   'language-not-supported': 'The speech service does not know this language here. Type below instead.',
 };
 
-/** Browsers stop by themselves after a pause, so listening starts again until the doctor stops it. */
-function create({ onWords, onLive, onStop }: Handlers): Microphone {
+/** Browsers stop by themselves after a pause, so listening starts again until the doctor stops it or says nothing more. */
+function create({ transcript, onHeard, onStop }: Handlers): Microphone {
   let session: Recognition | undefined;
+  let on = false;
   let quiet: ReturnType<typeof setTimeout> | undefined;
-  /** Sessions in a row that ended at once with nothing heard. */
-  let idle = 0;
+  let next: ReturnType<typeof setTimeout> | undefined;
+  /** Sessions in a row in which nothing was heard. */
+  let unheard = 0;
+  let everHeard = false;
 
   const finish = (trouble?: string) => {
-    if (!session) return;
-    const last = session;
-    session = undefined;
+    if (!on) return;
+    on = false;
     clearTimeout(quiet);
+    clearTimeout(next);
     document.removeEventListener('visibilitychange', hidden);
-    last.onend = last.onresult = last.onerror = () => {};
-    last.abort();
-    onLive('');
+    if (session) {
+      session.onend = session.onresult = session.onerror = () => {};
+      session.abort();
+      session = undefined;
+    }
+    transcript.settle();
+    onHeard();
     onStop(trouble);
   };
   const hidden = () => document.hidden && finish();
   const awake = () => {
     clearTimeout(quiet);
-    quiet = setTimeout(() => finish('Stopped listening after a minute of silence.'), SILENCE);
+    quiet = setTimeout(finish, SILENCE);
   };
 
   const listen = () => {
@@ -61,32 +75,29 @@ function create({ onWords, onLive, onStop }: Handlers): Microphone {
     // Chrome on Android repeats earlier words when it listens on.
     recognition.continuous = !isAndroid;
     const began = Date.now();
-    let given = 0;
-    let live = '';
+    let heard = false;
+    transcript.begin();
     recognition.onresult = ({ results }) => {
-      idle = 0;
+      if (session !== recognition) return;
+      // Chrome on Android calls unfinished words final too, with no confidence in them.
+      const list = Array.from(results, (result) => ({ words: result[0]!.transcript, final: result.isFinal && !(isAndroid && result[0]!.confidence === 0) }));
+      if (!transcript.hear(list)) return;
+      heard = everHeard = true;
       awake();
-      live = '';
-      for (let i = given; i < results.length; i++) {
-        const words = results[i]![0]!.transcript.trim();
-        if (!results[i]!.isFinal) live += ` ${words}`;
-        else if (i === given) {
-          given++;
-          if (words) onWords(words);
-        }
-      }
-      live = live.trim();
-      onLive(live);
+      onHeard();
     };
     recognition.onerror = ({ error }) => {
-      if (error !== 'no-speech' && error !== 'aborted') finish(TROUBLE[error] ?? `The microphone stopped (${error}). Try again, or type below.`);
+      if (session === recognition && error !== 'no-speech' && error !== 'aborted') finish(TROUBLE[error] ?? `The microphone stopped (${error}). Try again, or type below.`);
     };
     recognition.onend = () => {
+      if (session !== recognition) return;
+      session = undefined;
       // Some browsers end without settling the last words.
-      if (live) onWords(live);
-      onLive('');
-      if (Date.now() - began < 1000 && !live && !given && ++idle > 3) finish('The microphone keeps stopping here. Type below, or use the microphone on your keyboard.');
-      else if (session === recognition) listen();
+      transcript.settle();
+      onHeard();
+      unheard = heard ? 0 : unheard + 1;
+      if (unheard < UNHEARD) next = setTimeout(listen, RESTART);
+      else finish(everHeard || Date.now() - began > 1000 ? undefined : 'The microphone keeps stopping here. Type below, or use the microphone on your keyboard.');
     };
     session = recognition;
     try {
@@ -98,27 +109,21 @@ function create({ onWords, onLive, onStop }: Handlers): Microphone {
 
   return {
     start() {
-      if (session) return;
-      idle = 0;
+      if (on) return;
+      on = true;
+      unheard = 0;
       document.addEventListener('visibilitychange', hidden);
       awake();
       listen();
     },
     stop() {
-      if (!session) return;
-      const last = session;
+      if (!on) return;
+      if (!session) return finish();
       // The last words still arrive after stopping.
-      last.onend = ((end) => () => {
-        const wait = session === last;
-        session = undefined;
-        if (wait) end();
-      })(() => {
-        clearTimeout(quiet);
-        document.removeEventListener('visibilitychange', hidden);
-        onLive('');
-        onStop();
-      });
-      last.stop();
+      session.onend = () => finish();
+      clearTimeout(quiet);
+      quiet = setTimeout(finish, LAST_WORDS);
+      session.stop();
     },
   };
 }

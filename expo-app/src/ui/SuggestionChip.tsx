@@ -5,8 +5,17 @@ import { slop } from './slop';
 import { Text } from './Text';
 import { HEIGHT, space, themed, useColors } from './tokens';
 
+interface SuggestionChipProps {
+  title: string;
+  /** Why it is suggested, in quieter words after the title. */
+  note?: string;
+  label?: string;
+  main?: boolean;
+  onPress: () => void;
+}
+
 /** One answer to tap. `main` marks the most likely one. */
-export function SuggestionChip({ title, label = title, main, onPress }: { title: string; label?: string; main?: boolean; onPress: () => void }) {
+export function SuggestionChip({ title, note, label = title, main, onPress }: SuggestionChipProps) {
   const styles = useStyles();
   const c = useColors();
   return (
@@ -21,6 +30,7 @@ export function SuggestionChip({ title, label = title, main, onPress }: { title:
       {main && <Icon name="check" size={15} color={c.accent} />}
       <Text variant="label" tone={main ? 'accent' : 'inkButton'} style={{ flexShrink: 1 }}>
         {title}
+        {note && <Text variant="small" tone="inkMuted">{`  ${note}`}</Text>}
       </Text>
     </Pressable>
   );
