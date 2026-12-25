@@ -102,6 +102,17 @@ export function useLabelRoom(hideLabel = false) {
   return { minHeight: HEIGHT.field, paddingTop: Platform.OS === 'web' ? ('1.4375rem' as unknown as number) : 7 + 16 * fontScale, paddingBottom: 5 };
 }
 
+/** For a field of up to three lines. Text that scrolls must not pass under the label, as it does in padding. */
+export function useGrowRoom() {
+  const { fontScale } = useWindowDimensions();
+  if (Platform.OS !== 'web') {
+    const label = 7 + 16 * fontScale;
+    return { marginTop: label, paddingTop: 0, minHeight: HEIGHT.field - label, maxHeight: 5 + 62 * fontScale };
+  }
+  const rem = (size: number) => `${size}rem` as unknown as number;
+  return { paddingTop: 0, borderTopWidth: rem(1.4375), borderColor: 'transparent', borderStyle: 'solid' as const, lineHeight: rem(1.25), maxHeight: rem(5.5) };
+}
+
 export const useFieldStyles = themed((c) => ({
   group: { overflow: 'hidden', borderWidth: 1, borderColor: c.line, borderRadius: radius.card, backgroundColor: c.line },
   line: { flexBasis: '100%', paddingHorizontal: space.m, paddingVertical: space.s },
@@ -128,7 +139,5 @@ export const useFieldStyles = themed((c) => ({
   },
   /** A field that is pressed rather than typed in. */
   press: { flex: 1, minHeight: HEIGHT.large - 2, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m },
-  /** Three lines under the label. */
-  grow: { maxHeight: Platform.OS === 'web' ? ('5.5rem' as unknown as number) : 100, ...(Platform.OS === 'web' && { lineHeight: '1.25rem' as unknown as number }) },
   tall: { minHeight: 72, textAlignVertical: 'top', paddingVertical: space.m },
 }));

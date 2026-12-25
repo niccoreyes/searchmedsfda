@@ -18,6 +18,9 @@ const LETTER = /[a-z0-9\u00b5-\u024f]/;
 /** What may stand before the first ingredient: marks, and amounts as in "0.9% sodium chloride". */
 const LEAD = /^(?:[\s.:;"'([\]]|\d[\d.]*(?:%|mg|mcg|g|ml)?(?=\s))*/;
 
+/** "Carnitine" is as good a start as "L-carnitine", and "tocopherol" as "d-alpha tocopherol". */
+const TWIN = /^(?:dl|d|l)-(?:alpha[- ])?/;
+
 /** One ingredient, with nothing before it or in brackets. */
 const SIMPLE = /^[a-z](?:(?! and )[^+/&;,()])*$/;
 
@@ -53,7 +56,10 @@ export function genericFits(text: string): Uint8Array {
   let line = 0;
   for (const name of text.split('\n')) {
     ingredientStarts(name).forEach((at, i, all) => {
-      fits[line + at] = all.length === 1 ? FIT.plain : i ? FIT.otherOfSeveral : FIT.firstOfSeveral;
+      const fit = all.length === 1 ? FIT.plain : i ? FIT.otherOfSeveral : FIT.firstOfSeveral;
+      fits[line + at] = fit;
+      const mark = TWIN.exec(name.slice(at, at + 10));
+      if (mark) fits[line + at + mark[0].length] = fit;
     });
     line += name.length + 1;
   }

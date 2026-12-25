@@ -92,6 +92,8 @@ export function QuickAdd({ text, onText, addTyped, onAdded }: QuickAddProps) {
     // At once, so that a second press of the key does not add the same medicine again.
     latest.current.text = next;
     onText(next);
+    // The next medicine must not start under the matches of the last one.
+    if (!next.trim()) setFound(undefined);
     setActive(-1);
     setUndecided('');
   };

@@ -81,8 +81,7 @@ export class DrugEngine {
     const expired = this.expiredRows().rows;
     const best = asked.sort === 'best' && wanted > 0;
     const order = asked.sort ? this.order(asked.sort === 'best' ? 'generic' : asked.sort, asked.sort !== 'best' && asked.descending) : undefined;
-    // Vitamin C is listed as ascorbic acid, and is ranked under that name.
-    const named = terms.includes('c') && terms.some((term) => term === 'vitamin' || term === 'vit') ? ['ascorbic', ...terms.filter((term) => amountsOf(term))] : undefined;
+    const named = asVitamin(terms);
     const rankOf = best ? this.ranking(named ?? terms, columns, named ? columns.map((column) => markTerms(column, named)) : marks) : undefined;
 
     // Rows of equal rank keep the order.
@@ -118,7 +117,7 @@ export class DrugEngine {
       from = Math.max(0, from - size);
     }
     const exact = best ? this.exactRow(terms, matches, total) : undefined;
-    const near = !total && !hidden && field === 'all' ? this.near(query, terms, marks, asked) : [];
+    const near = !total && !hidden && field === 'all' ? this.near(terms, marks, asked) : [];
     return {
       total, hidden, page, pages, rows: rows.map((i) => this.pack.row(i)),
       ...(exact !== undefined && { exact: this.pack.row(exact) }),
@@ -193,7 +192,7 @@ export class DrugEngine {
   }
 
   /** Listed names for the first word that is nowhere in the list. */
-  private near(query: string, terms: string[], marks: Marks[], options: SearchOptions): NonNullable<SearchResult['near']> {
+  private near(terms: string[], marks: Marks[], options: SearchOptions): NonNullable<SearchResult['near']> {
     const word = terms.find((term, t) => /^[a-zñ-]{4,}$/.test(term) && !marks.some(({ found }) => found.some((bits) => bits & (1 << t))));
     if (!word) return [];
     const most = word.length < 6 ? 1 : 2;
@@ -209,7 +208,7 @@ export class DrugEngine {
       // The list has misspelt entries too.
       if (found.some((other) => other.count > count * 20 && lettersApart(other.name, name, 1) === 1)) continue;
       const shown = name[0]!.toUpperCase() + name.slice(1);
-      const instead = query.trim().split(/\s+/).map((typed) => (typed.toLowerCase() === word ? shown : typed)).join(' ');
+      const instead = terms.map((term) => (term === word ? shown : term)).join(' ');
       if (this.search(instead, { ...options, page: 1, perPage: 1 }).total) closest.push({ name: shown, query: instead });
     }
     return closest;
@@ -348,6 +347,16 @@ function ofRank({ rows, ranks }: Matches, rank: number, total: number, skip = 0,
   const found: number[] = [];
   for (let i = 0; i < total && found.length < most; i++) if (ranks[i] === rank && skip-- <= 0) found.push(rows[i]!);
   return found;
+}
+
+/** Vitamins that are listed under another name, and are ranked under both. */
+const VITAMINS: Record<string, string> = {
+  b1: 'thiamine', b2: 'riboflavin', b6: 'pyridoxine', b12: 'cyanocobalamin', c: 'ascorbic', d: 'cholecalciferol', d3: 'cholecalciferol', e: 'tocopher', k: 'phytomenadione',
+};
+function asVitamin(terms: string[]): string[] | undefined {
+  const which = terms.find((term) => Object.hasOwn(VITAMINS, term));
+  if (!which || !terms.some((term) => term === 'vitamin' || term === 'vit')) return undefined;
+  return [VITAMINS[which]!, `vitamin ${which}`, ...terms.filter((term) => amountsOf(term))];
 }
 
 const excludedBy = (asked: SearchOptions) => (asked.showVet ? 0 : VET) | (asked.showSupplement ? 0 : SUPPLEMENT) | (asked.showDevice ? 0 : DEVICE);

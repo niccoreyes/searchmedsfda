@@ -83,12 +83,20 @@ describe('best match', () => {
     expect(regs(engine, 'omeprazole')).toEqual(['7', '6']);
     expect(regs(engine, 'hyzaar')).toEqual(['1']);
     expect(regs(engine, 'vitamin c')[0]).toBe('10');
+    const vitamins = engineOf([rx('1', 'Vitamin B1 + B6 + B12', 'None', '100 mg'), rx('2', 'Cyanocobalamin (Vitamin B12)', 'Sample', '1 mg'), rx('3', 'd-Alpha Tocopherol (Vitamin E)', 'None', '400 IU'), rx('4', 'Zinc + Vitamin E', 'None', '10 mg')]);
+    expect(regs(vitamins, 'vitamin b12')).toEqual(['2', '1']);
+    expect(regs(vitamins, 'vitamin e').slice(0, 2)).toEqual(['3', '4']);
   });
 
   test('reads a number and its unit as one word, and never as part of a longer number', () => {
     expect(regs(engine, 'losartan 50mg')).toEqual(regs(engine, 'losartan 50 mg'));
     expect(regs(engine, 'losartan 10')).toEqual([]);
     expect(regs(engine, 'losartan 100mg')).toEqual(['4']);
+  });
+
+  test('reads a name with a mark or a strength against it', () => {
+    for (const query of ['losartan, 50', 'losartan. 50', '“losartan” 50mg', 'losartan50', 'losartan-50mg']) expect([query, regs(engine, query)]).toEqual([query, regs(engine, 'losartan 50')]);
+    expect(engine.search('losartn, 50').near).toEqual([{ name: 'Losartan', query: 'Losartan 50' }]);
   });
 
   test('names one product only when a single one has the typed name and strength', () => {

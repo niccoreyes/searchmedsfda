@@ -408,7 +408,8 @@ test('a newer list never puts another medicine under the highlight of quick add'
   const box = page.getByRole('combobox', { name: 'Find by name' });
   const options = page.getByRole('listbox', { name: 'Matches' }).getByRole('option');
   await box.fill('losartan');
-  await expect(options).toHaveCount(10);
+  // The last row adds the words as typed.
+  await expect(options).toHaveCount(11);
   await box.press('ArrowDown');
   await box.press('ArrowDown');
   const chosen = await options.nth(1).innerText();
@@ -421,6 +422,6 @@ test('a newer list never puts another medicine under the highlight of quick add'
   await expect(page.getByRole('group', { name: 'Medicine 1' })).not.toContainText('Newerbrand');
   // The next word is looked up in the new list.
   await box.fill('losartan');
-  await expect(options).toHaveCount(2);
+  await expect(options).toHaveCount(3);
   site.close();
 });

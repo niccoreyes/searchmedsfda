@@ -2,7 +2,7 @@ import { useImperativeHandle, useRef, useState, type ComponentRef, type ReactNod
 import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 
 import { IconButton } from './Button';
-import { FieldShell, useFieldStyles, useLabelRoom, type FieldShellProps } from './FieldShell';
+import { FieldShell, useFieldStyles, useGrowRoom, useLabelRoom, type FieldShellProps } from './FieldShell';
 import { useGrow } from './grow';
 import { Icon } from './Icon';
 import type { IconName } from './icons';
@@ -29,6 +29,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
   const styles = useFieldStyles();
   const c = useColors();
   const room = useLabelRoom(hideLabel);
+  const growRoom = useGrowRoom();
   const [focused, setFocused] = useState(false);
   const field = useRef<TextFieldRef>(null);
   useImperativeHandle(ref, () => field.current!, []);
@@ -55,7 +56,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[styles.input, room, input.multiline && styles.tall, grow && styles.grow]}
+          style={[styles.input, room, input.multiline && styles.tall, grow && growRoom]}
           {...(error || hint ? { 'aria-describedby': `${id}-note` } : {})}
           {...(error && { 'aria-invalid': true })}
           {...submit}

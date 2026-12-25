@@ -10,8 +10,13 @@ const SLASH = /([\d%lgu])[ \t]*\/[ \t]*(?=\d)/g;
 export const joinUnits = (text: string) =>
   text.toLowerCase().replace(THOUSANDS, '$1').replace(UNIT, (_, digit: string, unit: string) => digit + (SAME[unit] ?? unit)).replace(SLASH, '$1/');
 
-/** The words that are searched for. */
-export const termsOf = (query: string) => [...new Set(joinUnits(query).split(/\s+/).filter(Boolean))];
+/** Marks that keyboards put around a word, as in "losartan, " or "losartan. ". */
+const MARKS = /^[,;:"'“”‘’]+(?=.)|(?<=.)[.,;:"'“”‘’]+$/g;
+
+/** The words that are searched for. "losartan50" and "losartan-50" are a name and its strength. */
+export const termsOf = (query: string) => [
+  ...new Set(joinUnits(query.replace(/([a-z]{4})-?(?=\d)/gi, '$1 ')).split(/\s+/).map((word) => word.replace(MARKS, '')).filter(Boolean)),
+];
 
 const digit = (text: string, at: number) => text.charCodeAt(at) >= 48 && text.charCodeAt(at) <= 57;
 

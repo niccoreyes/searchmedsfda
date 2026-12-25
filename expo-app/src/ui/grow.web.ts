@@ -8,6 +8,6 @@ export function useGrow(field: RefObject<ComponentRef<typeof TextInput> | null>,
     const element = field.current as unknown as HTMLTextAreaElement | null;
     if (!on || !element) return;
     element.style.height = 'auto';
-    element.style.height = `${element.scrollHeight}px`;
+    element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
   }, [field, on, text, width]);
 }
