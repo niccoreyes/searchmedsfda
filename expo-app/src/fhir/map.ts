@@ -131,21 +131,23 @@ export function fromFhir({ patient, requests }: PrescriptionResources): Prescrip
     doctorS2: number('doctorS2'),
     signature: fromFhirSignature(first?.extension?.find((e) => e.url === SIGNATURE)?.valueSignature),
     tests: tests.map(fromRequestedTest),
-    items: medicines.map((request) => {
-      const concept = request.medicationCodeableConcept;
-      const named = (name: keyof typeof NAMES) => concept?.extension?.find((e) => e.url === NAMES[name])?.valueString ?? '';
-      const quantity = request.dispenseRequest?.quantity;
-      return {
-        key: request.id!,
-        reg: concept?.coding?.find((c) => c.system === DRUG_SYSTEM)?.code ?? '',
-        generic: named('generic'),
-        brand: named('brand'),
-        strength: named('strength'),
-        form: named('form'),
-        quantity: [quantity?.value, quantity?.unit].filter((v) => v !== undefined).join(' '),
-        sig: request.dosageInstruction?.[0]?.text ?? '',
-      };
-    }),
+    items: medicines.map(medicineOf),
+  };
+}
+
+export function medicineOf(request: MedicationRequest): PrescriptionItem {
+  const concept = request.medicationCodeableConcept;
+  const named = (name: keyof typeof NAMES) => concept?.extension?.find((e) => e.url === NAMES[name])?.valueString ?? '';
+  const quantity = request.dispenseRequest?.quantity;
+  return {
+    key: request.id!,
+    reg: concept?.coding?.find((c) => c.system === DRUG_SYSTEM)?.code ?? '',
+    generic: named('generic'),
+    brand: named('brand'),
+    strength: named('strength'),
+    form: named('form'),
+    quantity: [quantity?.value, quantity?.unit].filter((v) => v !== undefined).join(' '),
+    sig: request.dosageInstruction?.[0]?.text ?? '',
   };
 }
 

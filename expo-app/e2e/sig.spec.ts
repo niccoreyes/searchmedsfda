@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { setPassphrase } from './passphrase';
+
 // In WebKit, requests from a page with an offline worker cannot be answered by the test.
 test.use({ serviceWorkers: 'block' });
 
@@ -235,4 +237,170 @@ test('the keyboard reaches a chip, and large text keeps it on the page', async (
   await suggested(page).getByRole('button', { name: 'Clear quantity “18”' }).focus();
   await page.keyboard.press('Enter');
   await expect(quantity(page)).toHaveValue('');
+});
+
+const parts = (page: Page, number = 1) => page.getByRole('group', { name: `Build sig ${number}` });
+const part = (page: Page, name: string, number = 1) => parts(page, number).getByRole('button', { name, exact: true });
+
+/** The fields of a medicine typed by hand. */
+async function describe(page: Page, form: string, strength: string, number = 1) {
+  await page.getByLabel(`Strength ${number}`, { exact: true }).fill(strength);
+  await page.getByLabel(`Form ${number}`, { exact: true }).fill(form);
+}
+
+test('four taps write a sig without the server, the quantity follows, and undo goes back part by part', async ({ page }) => {
+  await start(page, 'down');
+  await describe(page, 'Tablet', '5 mg');
+  await expect(sig(page)).toHaveValue('');
+  await expect(parts(page)).toContainText('Common wording');
+  for (const [name, now] of [['1 tablet', '1 tablet'], ['twice a day', '1 tablet twice a day'], ['after meals', '1 tablet twice a day after meals'], ['for 7 days', '1 tablet twice a day after meals for 7 days']] as const) {
+    await part(page, name).click();
+    await expect(sig(page)).toHaveValue(now);
+  }
+  await expect(quantity(page)).toHaveValue('');
+  await suggested(page).getByRole('button', { name: 'Quantity 14, 2 a day for 7 days' }).click();
+  await expect(quantity(page)).toHaveValue('14');
+  await part(page, 'Undo “for 7 days”').click();
+  await expect(sig(page)).toHaveValue('1 tablet twice a day after meals');
+  await part(page, 'for 5 days').click();
+  await suggested(page).getByRole('button', { name: 'Quantity 10, 2 a day for 5 days' }).click();
+  for (const name of ['Undo “for 5 days”', 'Undo “after meals”', 'Undo “twice a day”', 'Clear sig']) await part(page, name).click();
+  await expect(sig(page)).toHaveValue('');
+  await expect(part(page, '1 tablet')).toBeVisible();
+});
+
+test('typing narrows the chips, and a chip keeps every typed letter', async ({ page }) => {
+  await start(page, 'down');
+  await describe(page, 'Syrup', '250 mg/5 mL');
+  await expect(parts(page)).toContainText('Type the amount in mL first.');
+  await expect(parts(page).getByRole('button')).toHaveCount(0);
+  await sig(page).pressSequentially('Give 5');
+  await part(page, 'Give 5 mL').click();
+  await expect(sig(page)).toHaveValue('Give 5 mL');
+  await sig(page).press('End');
+  await sig(page).pressSequentially(' THR');
+  await part(page, 'three times a day').click();
+  await expect(sig(page)).toHaveValue('Give 5 mL THRee times a day');
+  await part(page, 'Back to “Give 5 mL THR”').click();
+  await expect(sig(page)).toHaveValue('Give 5 mL THR');
+  await sig(page).fill('as told');
+  await expect(parts(page)).toHaveCount(0);
+});
+
+test('Enter never takes a part', async ({ page }) => {
+  await start(page, 'down');
+  await describe(page, 'Tablet', '5 mg');
+  await sig(page).fill('1 tablet tw');
+  await expect(part(page, 'twice a day')).toBeVisible();
+  await sig(page).press('Enter');
+  await expect(sig(page)).toHaveValue('1 tablet tw');
+});
+
+test('shorthand after a part is still asked of SNOMED CT', async ({ page }) => {
+  const asked = await start(page, 'bid');
+  await describe(page, 'Tablet', '5 mg');
+  await part(page, '1 tablet').click();
+  await page.waitForTimeout(600);
+  expect(asked).toHaveLength(0);
+  await sig(page).press('End');
+  await sig(page).pressSequentially(' bid');
+  await expect(parts(page)).toHaveCount(0);
+  await suggestions(page).getByRole('button', { name: 'Use: 1 tablet twice a day' }).click();
+  await expect(sig(page)).toHaveValue('1 tablet twice a day');
+  await expect(part(page, 'for 7 days')).toBeVisible();
+});
+
+test('with two medicines only the one being written shows what comes next', async ({ page }) => {
+  await start(page, 'down');
+  await describe(page, 'Tablet', '5 mg');
+  await page.getByRole('button', { name: 'Custom medicine, not in the list' }).click();
+  await page.getByLabel('Generic name 2', { exact: true }).fill('Tobramycin');
+  await describe(page, 'Ophthalmic Solution', '0.3%', 2);
+  await part(page, '1 tablet').click();
+  await part(page, 'once a day').click();
+  await part(page, '1 drop', 2).click();
+  await expect(parts(page)).toHaveCount(0);
+  await part(page, 'in both eyes', 2).click();
+  await part(page, 'four times a day', 2).click();
+  await expect(page.getByLabel('Sig 2', { exact: true })).toHaveValue('1 drop in both eyes four times a day');
+  await expect(sig(page)).toHaveValue('1 tablet once a day');
+});
+
+test('the keyboard goes from part to part, on a narrow phone with large text in the dark', async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await start(page, 'down');
+  await describe(page, 'Tablet', '5 mg');
+  await part(page, '1 tablet').focus();
+  await page.keyboard.press('Enter');
+  await expect(part(page, 'once a day')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(part(page, 'in the morning')).toBeFocused();
+  await expect(sig(page)).toHaveValue('1 tablet once a day');
+  const height = async () => (await parts(page).boundingBox())!.height;
+  expect(await height()).toBeLessThan(130);
+  await parts(page).evaluate((row) => row.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: `e2e/screenshots/${info.project.name}-sig-320-dark.png` });
+  await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await part(page, 'for 30 days').focus();
+  await expect(part(page, 'for 30 days')).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(sig(page)).toHaveValue('1 tablet once a day for 30 days');
+  await page.screenshot({ path: `e2e/screenshots/${info.project.name}-sig-320-large.png` });
+});
+
+test('own earlier sigs come first while unlocked, and nothing of them stays readable', async ({ page }, info) => {
+  await start(page, 'down');
+  await describe(page, 'Tablet', '5 mg');
+  const mine = 'One tablet every morning, skip if dizzy';
+  await sig(page).fill(mine);
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  await save.click();
+  await setPassphrase(page);
+  await expect(page.getByText('Saved on this device. Maria Santos, 1 medicine.')).toBeVisible();
+
+  const next = async (strength: string) => {
+    await page.getByRole('button', { name: 'New prescription' }).click();
+    const clear = page.getByRole('button', { name: 'Clear and start new' });
+    if (await clear.isVisible({ timeout: 1000 }).catch(() => false)) await clear.click();
+    await page.getByRole('button', { name: 'Custom medicine, not in the list' }).click();
+    await page.getByLabel('Generic name 1', { exact: true }).fill('amlodipine');
+    await describe(page, 'Tablet', strength);
+  };
+  await next('5 mg');
+  const own = parts(page).getByRole('group', { name: 'From your saved prescriptions' });
+  await expect(own.getByRole('button')).toHaveText([mine]);
+  await expect(sig(page)).toHaveValue('');
+  await own.evaluate((row) => row.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: `e2e/screenshots/${info.project.name}-sig-earlier.png` });
+  // Another strength is another medicine here.
+  await page.getByLabel('Strength 1', { exact: true }).fill('10 mg');
+  await expect(own).toHaveCount(0);
+  await expect(part(page, '1 tablet')).toBeVisible();
+  await page.getByLabel('Strength 1', { exact: true }).fill('5 mg');
+  await sig(page).fill('one t');
+  await own.getByRole('button', { name: mine }).click();
+  await expect(sig(page)).toHaveValue('one tablet every morning, skip if dizzy');
+  await part(page, 'Back to “one t”').click();
+  await sig(page).fill('');
+  await expect(own.getByRole('button')).toHaveText([mine]);
+
+  // Only the unfinished form is readable, and it does not hold them.
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('skip if dizzy');
+  const again = async () => {
+    await page.getByRole('button', { name: 'Custom medicine, not in the list' }).click();
+    await page.getByLabel('Generic name 1', { exact: true }).fill('Amlodipine');
+    await describe(page, 'Tablet', '5 mg');
+    await expect(part(page, '1 tablet')).toBeVisible();
+    await page.waitForTimeout(500);
+  };
+  await page.getByRole('button', { name: 'Lock saved patients' }).click();
+  await expect(page.getByText('No medicines yet')).toBeVisible();
+  await again();
+  await expect(own).toHaveCount(0);
+  await page.reload();
+  await expect(part(page, '1 tablet')).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(own).toHaveCount(0);
 });

@@ -44,6 +44,7 @@ reading every control of that app and by writing the same prescription in both.
 - **GAMOT mark and filter:** medicines on the PhilHealth YAKAP GAMOT list, by generic name, salt, strength and form, or matched by meaning where the FDA entry words them differently. The list in effect is chosen by the date. See `data/README.md`.
 - **Medicine details:** prices read from three shops and a maker's list, each with its provider and date, the same brand first and then other brands of the same medicine and strength, and government ceilings apart. See `data/PRICES.md`.
 - Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, a suggested quantity worked out from the sig, undo, dark appearance, months and days for a child's age.
+- **Chips for the sig:** how much, where, how often, when and how long, by dosage form, tapped one after another or narrowed by typing, without a connection. They are common wording, not dosing advice, and none is picked. Syrups, oral drops and injections get no amount: the doctor types it. The doctor's own sigs for the same medicine, strength and form come first, read from saved prescriptions while these are unlocked.
 - **Health records:** opens from a record system, or connects to one, with SMART on FHIR, and sends orders back. Browsers only. See `README.md`.
 
 ## Not tried yet

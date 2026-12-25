@@ -42,7 +42,7 @@ const GROUPS: [Group, RegExp][] = [
   ['drops', /op\w*h\w*mic|\beye\b|\bear\b|\botic\b|nasal|\bdrops?\b/],
   ['liquid', /syrup|suspension|solution|elixir|liquid|granules|powder|gargle/],
 ];
-const groupOf = (text: string) => GROUPS.find(([, form]) => form.test(text))?.[0];
+export const groupOf = (text: string) => GROUPS.find(([, form]) => form.test(text))?.[0];
 
 /** Whole things that can be counted, by the words that name them in a sig or a form. */
 const WHOLE: [Unit, string][] = [
@@ -66,7 +66,7 @@ const MEASURED: [Unit, string][] = [
 ];
 const UNITS = [...WHOLE, ...MEASURED].map(([unit, words]) => [unit, new RegExp(`^(?:${words})$`)] as const);
 const unitOf = (word: string) => UNITS.find(([, words]) => words.test(word))?.[0];
-const named = (form: string) => WHOLE.filter(([, words]) => new RegExp(`\\b(?:${words})\\b`).test(form.replace(/film.coated/g, ''))).map(([unit]) => unit);
+export const wholeUnits = (form: string) => WHOLE.filter(([, words]) => new RegExp(`\\b(?:${words})\\b`).test(form.replace(/film.coated/g, ''))).map(([unit]) => unit);
 
 /** Whether a medicine in this group is counted by this unit. */
 const COUNTED: Partial<Record<Unit, (Group | undefined)[]>> = {
@@ -480,7 +480,7 @@ export function quantityFor({ words, strength, form }: Medicine): QuantityIdea[]
   const formText = form.toLowerCase().trim();
   const strengthText = strength.toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').trim();
   const group = groupOf(formText) ?? groupOf(strengthText);
-  const own = named(groupOf(formText) ? formText : strengthText);
+  const own = wholeUnits(groupOf(formText) ? formText : strengthText);
   const sig = plain(words).replace(/ ,?(?: and)? ?then stop$/, '');
   if (group === 'none' || !sig || UNREAD.test(sig)) return [];
 
