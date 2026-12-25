@@ -47,13 +47,17 @@ export function flushDraft() {
   if (draftTrouble.get() !== 'other tab') write();
 }
 
-function write() {
+function keep() {
   store.writeDraft({ rx: current.get(), changed }).then(
     () => {
       if (draftTrouble.get() === 'failed') draftTrouble.set('');
     },
     () => draftTrouble.set('failed'),
   );
+}
+
+function write() {
+  keep();
   announceWrite();
 }
 
@@ -109,8 +113,8 @@ export function refreshDate() {
   if (next === current.get()) return;
   current.set(next);
   // Kept at once, so that a reload finds this prescription and does not make another. Nobody
-  // changed the form, so `changed` stays.
-  if (hasPatient(next) && draftTrouble.get() !== 'other tab') write();
+  // changed the form, so `changed` stays and the other tabs have nothing to choose between.
+  if (hasPatient(next) && draftTrouble.get() !== 'other tab') keep();
 }
 
 const insert = <T>(items: T[], at: number, item: T): T[] => [...items.slice(0, at), item, ...items.slice(at)];
