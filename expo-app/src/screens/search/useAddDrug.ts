@@ -8,8 +8,9 @@ import { noteAdded } from '../rx/place';
 import { drugTitle } from './drugText';
 
 /** A second tap this soon is one tap that bounced. */
-const BOUNCE = 400;
+export const BOUNCE = 400;
 let last = { reg: '', at: 0 };
+export const justAdded = () => Date.now() - last.at < BOUNCE;
 
 /** A medicine reworded on the form is not the one in the list any more. */
 export const useAdded = ({ reg }: Drug) => useForm((rx) => reg !== '' && rx.items.some((item) => item.reg === reg));

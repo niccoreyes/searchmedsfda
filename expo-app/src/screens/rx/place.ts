@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
-import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
+import { useEffect, useRef, type ComponentRef, type RefObject } from 'react';
+import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, View } from 'react-native';
 
 import { useTappedAgain } from '../../again';
 import { form } from '../../form';
+import { observable } from '../../observable';
 import type { Doc } from '../../route.types';
 import { space } from '../../ui/tokens';
 import { target, useArrival } from './lead';
@@ -14,11 +15,28 @@ interface Place {
   /** Something came from the list since the form was last seen. */
   added: boolean;
 }
+/** The form on the screen. */
+let shown: RefObject<ScrollViewInstance | null> | undefined;
+/** A medicine that waits for its quantity, added from the list. */
+export const toWrite = observable<string | undefined>(undefined);
+
+/** Moves a part of the form to just under the header, so that the keyboard leaves it in view. */
+export function bringUp(part: ComponentRef<typeof View> | null) {
+  const form = shown?.current;
+  const inside = form?.getInnerViewRef();
+  if (part && inside) part.measureLayout(inside as unknown as ComponentRef<typeof View>, (_x, y) => form!.scrollTo({ y: Math.max(0, y - space.s), animated: false }));
+}
+
 const places: Partial<Record<Doc, Place>> = {};
 
 export const noteAdded = (doc: Doc) => {
   const { id } = form.get();
   places[doc] = { offset: 0, ...(places[doc]?.id === id && places[doc]), id, added: true };
+};
+/** The form opens at this medicine. */
+export const writeNext = (key: string) => {
+  delete places.rx;
+  toWrite.set(key);
 };
 export const forgetPlaces = () => {
   delete places.rx;
@@ -35,6 +53,12 @@ export function usePlace(doc: Doc, alone: boolean) {
   useArrival();
   const offset = useRef(0);
   const height = useRef(0);
+  useEffect(() => {
+    shown = scroll;
+    return () => {
+      if (shown === scroll) shown = undefined;
+    };
+  }, []);
   useEffect(
     () => () => {
       places[doc] = { id: form.get().id, offset: offset.current, added: false };

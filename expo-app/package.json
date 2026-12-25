@@ -38,7 +38,7 @@
     "typescript": "6.0.3"
   },
   "scripts": {
-    "data": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-drug-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-lab-data.mts",
+    "data": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-drug-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-lab-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-yakap-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-price-data.mts",
     "start": "npm run data && expo start",
     "build:web": "npm run data && expo export -p web --clear && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/finish-web.mts",
     "serve": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/serve.mts",

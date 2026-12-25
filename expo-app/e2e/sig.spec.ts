@@ -153,8 +153,8 @@ test('what stands below the suggestions stays put while typing goes on', async (
   await sig(page).fill('1 tablet once a day');
   await expect(suggested(page).getByRole('button').first()).toBeVisible();
   const below = page.getByRole('button', { name: 'Remove medicine 1' });
-  // From the field, because the browser may scroll it into view.
-  const gap = async () => below.evaluate((button, field) => button.getBoundingClientRect().y - field!.getBoundingClientRect().y, await sig(page).elementHandle());
+  // From the foot of the field, because the browser may scroll it into view, and a long sig takes another line.
+  const gap = async () => below.evaluate((button, field) => button.getBoundingClientRect().y - field!.getBoundingClientRect().bottom, await sig(page).elementHandle());
   const before = await gap();
   await sig(page).press('End');
   for (const letter of ' after breakfast') {

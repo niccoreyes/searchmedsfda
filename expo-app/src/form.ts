@@ -81,6 +81,12 @@ export async function readKept(): Promise<KeptForm | undefined> {
   return { rx: withDay(rx, changed ? fromLocalDate(new Date(changed)) : rx.date), changed };
 }
 
+/** A page the browser brings back with its Back button heard nothing while it was away. */
+export async function noticeOtherWrite() {
+  const kept = await store.readDraft();
+  if (kept && kept.changed !== changed) draftTrouble.set('other tab');
+}
+
 function show(kept: KeptForm) {
   current.set({ ...blank(), ...kept.rx });
   changed = kept.changed;

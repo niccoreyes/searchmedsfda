@@ -359,18 +359,21 @@ test('wide screens show search and prescription together at either address, as o
   }
 });
 
-test('a tap anywhere on a card adds the drug once, and can be undone', async ({ page }) => {
+test('a tap on a card tells more and never adds; the button adds and takes off', async ({ page }) => {
   await open(page);
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
   const card = page.getByRole('listitem').first();
   await expect(card).toContainText('Neozep');
   await card.click({ position: { x: 80, y: 20 } });
+  const sheet = page.getByRole('dialog', { name: 'Medicine details' });
+  await expect(sheet).toContainText('Neozep');
+  await page.waitForTimeout(500);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(card.getByRole('button', { name: /^Add to Rx/ })).toBeVisible();
+  await card.getByRole('button', { name: /^Add to Rx/ }).click();
   const added = card.getByRole('button', { name: /^Added, take off Rx/ });
   await expect(added).toBeVisible();
-  // A tap on the card never takes it off again, only the button does.
   await page.waitForTimeout(500);
-  await card.click({ position: { x: 80, y: 20 } });
-  await expect(added).toBeVisible();
   await added.click();
   await expect(added).toHaveCount(0);
   await page.waitForTimeout(500);
@@ -408,7 +411,8 @@ test('a newer list never puts another medicine under the highlight of quick add'
   const box = page.getByRole('combobox', { name: 'Find by name' });
   const options = page.getByRole('listbox', { name: 'Matches' }).getByRole('option');
   await box.fill('losartan');
-  await expect(options).toHaveCount(10);
+  // The last row adds the words as typed.
+  await expect(options).toHaveCount(11);
   await box.press('ArrowDown');
   await box.press('ArrowDown');
   const chosen = await options.nth(1).innerText();
@@ -421,6 +425,6 @@ test('a newer list never puts another medicine under the highlight of quick add'
   await expect(page.getByRole('group', { name: 'Medicine 1' })).not.toContainText('Newerbrand');
   // The next word is looked up in the new list.
   await box.fill('losartan');
-  await expect(options).toHaveCount(2);
+  await expect(options).toHaveCount(3);
   site.close();
 });

@@ -1,10 +1,11 @@
 import { today } from '../dates';
-import { draftTrouble, form, readKept, refreshDate, restoreDraft, useForm } from '../form';
+import { draftTrouble, form, noticeOtherWrite, readKept, refreshDate, restoreDraft, useForm } from '../form';
 import { newId } from '../ids';
 import { describeImport, newWebDraft } from '../legacy/importWebDraft.web';
 import { observable } from '../observable';
 import { blankPrescription, hasPatient, type Prescription } from '../prescription';
 import { withDay } from '../rxDate';
+import { leaveRecord, startRecord } from '../smart/connection.web';
 import { dismissQuestion } from '../ui/ConfirmSheet.web';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
 import { store } from './store.web';
@@ -62,6 +63,7 @@ function clearMessages() {
   hideSnackbar();
   dismissQuestion();
   waitingForms.set([]);
+  leaveRecord();
 }
 
 /** Two tabs showing the same form put it away twice, and each may have moved it on to a later day, which gives it a new id and date. */
@@ -130,6 +132,7 @@ function putAway(alsoKept: boolean): Promise<void> {
 
 function checkIdle() {
   if (!idle()) return;
+  leaveRecord();
   if (vault.vaultState.get() === 'unlocked') {
     vault.lock();
     clearMessages();
@@ -204,8 +207,10 @@ export async function openForm() {
   onUse();
   for (const event of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(event, onUse, { capture: true, passive: true });
   document.addEventListener('visibilitychange', checkIdle);
+  addEventListener('pageshow', ({ persisted }) => persisted && noticeOtherWrite().catch(() => {}));
   setInterval(checkIdle, CHECK_EVERY);
   await vault.refresh().catch(() => {});
+  await startRecord();
 }
 
 /** The form of the earlier web app, when there is none here yet. */

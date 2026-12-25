@@ -6,8 +6,9 @@ import { Button } from '../../ui/Button';
 import { highlightParts } from '../../ui/highlight';
 import { Icon } from '../../ui/Icon';
 import { radius, space, TOUCH, useColors, type Colors } from '../../ui/tokens';
-import { ClassBadge, ExpiryBadge } from './DrugBadges';
-import { addLabel, drugClass } from './drugText';
+import { showDetails, tapDetails } from '../details/details';
+import { ClassBadge, ExpiryBadge, GamotBadge } from './DrugBadges';
+import { addLabel, detailsLabel, drugClass } from './drugText';
 import { takeOff, useAdded } from './useAddDrug';
 import type { DrugTableProps } from './DrugTable.types';
 
@@ -29,7 +30,7 @@ export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: Drug
       tabIndex={0}
       style={{ overflowX: 'auto', border: `1px solid ${c.line}`, borderRadius: radius.card, background: c.surface }}
     >
-      <table style={{ width: '100%', minWidth: 1200, borderCollapse: 'collapse', color: c.ink, font: '0.875rem/1.25rem system-ui, sans-serif' }}>
+      <table style={{ width: '100%', minWidth: 1280, borderCollapse: 'collapse', color: c.ink, font: '0.875rem/1.25rem system-ui, sans-serif' }}>
         <thead>
           <tr>
             {SORTABLE.map((column) => (
@@ -75,11 +76,14 @@ const Row = memo(function Row({ drug, query, onAdd }: Pick<DrugTableProps, 'quer
   const added = useAdded(drug);
   const mark: CSSProperties = { color: c.info, backgroundColor: c.infoSoft };
   return (
-    <tr>
+    <tr style={{ cursor: 'pointer' }} onClick={(event) => !(event.target as Element).closest('button') && tapDetails(drug)}>
       {SORTABLE.map((column) => (
         <td key={column} style={{ ...cell, overflowWrap: 'break-word', maxWidth: 240, ...(MAIN.has(column) && { fontWeight: 600 }), ...(column === 'brand' && { color: c.accent, fontWeight: 500 }), ...(SMALL.has(column) && { color: c.inkMuted, fontSize: '0.75rem' }), ...(column === 'generic' && { minWidth: 200 }) }}>
           {column === 'classification' ? (
-            <ClassBadge classification={drug.classification} />
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: space.xs }}>
+              <ClassBadge classification={drug.classification} />
+              <GamotBadge drug={drug} />
+            </div>
           ) : HIGHLIGHTED.has(column) ? (
             highlightParts(column === 'category' ? drugClass(drug) : drug[column], query).map((part, i) =>
               part.match ? (
@@ -97,7 +101,10 @@ const Row = memo(function Row({ drug, query, onAdd }: Pick<DrugTableProps, 'quer
         </td>
       ))}
       <td style={cell}>
-        <Button title={added ? 'Added' : 'Add'} label={addLabel(drug, added)} kind={added ? 'added' : 'primary'} size="small" onPress={() => (added ? void takeOff(drug) : onAdd(drug))} />
+        <div style={{ display: 'flex', gap: space.s }}>
+          <Button title={added ? 'Added' : 'Add'} label={addLabel(drug, added)} kind={added ? 'added' : 'primary'} size="small" onPress={() => (added ? void takeOff(drug) : onAdd(drug))} />
+          <Button title="Details" label={detailsLabel(drug)} kind="ghost" size="small" onPress={() => showDetails(drug)} />
+        </div>
       </td>
     </tr>
   );

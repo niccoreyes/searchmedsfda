@@ -12,6 +12,7 @@ import { DISMISS_ON_DRAG } from '../../ui/keyboard';
 import { Text } from '../../ui/Text';
 import { breakpoint, space } from '../../ui/tokens';
 import { CompactRow } from './CompactRow';
+import { DidYouMean } from './DidYouMean';
 import { DrugCard } from './DrugCard';
 import { setSearchOptions, useSearchOptions } from './options';
 import { SearchPanel } from './SearchPanel';
@@ -40,17 +41,19 @@ interface ResultsProps {
   query: string;
   found: Found | undefined;
   onMore: () => void;
-  onClear: () => void;
+  onSearch: (query: string) => void;
   onTests: (words: string) => void;
+  /** Puts the words on the prescription as they are. */
+  onTyped: (words: string) => void;
 }
 
-export function Results({ query, found, onMore, onClear, onTests }: ResultsProps) {
+export function Results({ query, found, onMore, onSearch, onTests, onTyped }: ResultsProps) {
   const options = useSearchOptions();
   const { width } = useWindowDimensions();
   const add = useAddDrug();
   const list = useRef<FlatList>(null);
   const scroll = useRef<ScrollViewInstance>(null);
-  const { view, sort, descending, field, onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice } = options;
+  const { view, sort, descending, field, onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice } = options;
 
   const toTop = () => {
     list.current?.scrollToOffset({ offset: 0 });
@@ -59,7 +62,7 @@ export function Results({ query, found, onMore, onClear, onTests }: ResultsProps
   useTappedAgain(toTop);
 
   // A new search, filter or order starts at the top.
-  const start = [query, sort, descending, field, onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice].join('\n');
+  const start = [query, sort, descending, field, onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice].join('\n');
   useEffect(() => {
     list.current?.scrollToOffset({ offset: 0, animated: false });
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -71,7 +74,7 @@ export function Results({ query, found, onMore, onClear, onTests }: ResultsProps
   const rows = result?.rows ?? [];
   const header = <SearchPanel found={found} table={table} />;
   const footer = result && rows.length ? <End shown={rows.length} total={result.total} onMore={onMore} /> : null;
-  const empty = result ? <NoResults found={found!} onClear={onClear} onTests={onTests} /> : null;
+  const empty = result ? <NoResults found={found!} {...{ onSearch, onTests, onTyped }} /> : null;
 
   // Asked again whenever the list moves or grows, so that a jump to the very end never leaves the reader there.
   const seen = useRef({ offset: 0, height: 0, content: 0 });
@@ -158,10 +161,10 @@ function End({ shown, total, onMore }: { shown: number; total: number; onMore: (
   );
 }
 
-function NoResults({ found, onClear, onTests }: { found: Found } & Pick<ResultsProps, 'onClear' | 'onTests'>) {
+function NoResults({ found, onSearch, onTests, onTyped }: { found: Found } & Pick<ResultsProps, 'onSearch' | 'onTests' | 'onTyped'>) {
   const options = useSearchOptions();
   const { info } = useDrugList();
-  const { hidden } = found.result;
+  const { hidden, near } = found.result;
   const { catalogue } = useLabs();
   const words = found.query.trim();
   const tests = useMemo(() => (catalogue && words ? searchLabs(catalogue, words).tests.length : 0), [catalogue, words]);
@@ -173,11 +176,15 @@ function NoResults({ found, onClear, onTests }: { found: Found } & Pick<ResultsP
       title="No drugs found"
       text={hidden ? `${hidden.toLocaleString()} ${hidden === 1 ? 'match is' : 'matches are'} hidden by the filters.` : info?.count ? where : ''}
       action={
+        <View style={{ alignItems: 'center', gap: space.m }}>
+        {near && <DidYouMean near={near} onSearch={onSearch} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.s }}>
           {tests > 0 && <Button title={`Show ${tests} in lab tests`} kind="primary" icon="labs" onPress={() => onTests(words)} />}
           {hidden > 0 && <Button title="Show hidden" kind={tests ? 'ghost' : 'primary'} onPress={() => setSearchOptions(NO_FILTERS)} />}
           {filtered && <Button title="Clear filters" onPress={() => setSearchOptions(DEFAULT_FILTERS)} />}
-          {found.query ? <Button title="Clear search" onPress={onClear} /> : null}
+          {words && options.field === 'all' ? <Button title={`Add “${words}” to Rx as typed`} kind="ghost" icon="plus" onPress={() => onTyped(words)} /> : null}
+          {found.query ? <Button title="Clear search" onPress={() => onSearch('')} /> : null}
+        </View>
         </View>
       }
     />

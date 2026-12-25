@@ -1,18 +1,20 @@
 import { View } from 'react-native';
 
 import { Text } from './Text';
+import { Titled } from './Titled';
 import { radius, space, themed } from './tokens';
 
-/** A short fact about the thing it sits on, such as Rx, OTC or Expiring soon. Not a control. */
-export function Badge({ text, tone = 'neutral' }: { text: string; tone?: 'warning' | 'info' | 'success' | 'danger' | 'neutral' }) {
+/** A short fact about the thing it sits on, such as Rx, OTC or Expiring soon. Not a control. `title` gives the full meaning of an abbreviation. */
+export function Badge({ text, title, tone = 'neutral' }: { text: string; title?: string; tone?: 'warning' | 'info' | 'success' | 'danger' | 'neutral' }) {
   const styles = useStyles();
-  return (
+  const badge = (
     <View style={[styles.badge, styles[tone]]}>
       <Text variant="caption" tone={tone === 'neutral' ? 'inkMuted' : tone}>
         {text}
       </Text>
     </View>
   );
+  return title ? <Titled title={title}>{badge}</Titled> : badge;
 }
 
 /** How many, on the top right of a navigation icon, inside a view that holds only that icon. The navigation button speaks the number. */

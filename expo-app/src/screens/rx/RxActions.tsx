@@ -7,6 +7,7 @@ import { contentsOf, saveForm } from '../../save';
 import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
 import { showSnackbar } from '../../ui/Snackbar';
+import { SendButton } from '../record/record';
 import { askToUnlock } from '../unlock/unlock';
 import { leadTo } from './lead';
 
@@ -34,6 +35,7 @@ export function RxActions({ kind, onPreview }: { kind: PageKind; onPreview: () =
     <ActionBar>
       <Button title="Save" size="large" icon="save" disabled={saving} onPress={save} style={GROW} />
       <Button title="View page" size="large" icon="page" kind="primary" onPress={onPreview} style={MAIN} />
+      <SendButton kind={kind} />
     </ActionBar>
   );
 }

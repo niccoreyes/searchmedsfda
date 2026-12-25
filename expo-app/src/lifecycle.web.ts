@@ -56,7 +56,9 @@ function register() {
     void servesThisPage().then((same) => setReady(!same));
   });
   navigator.serviceWorker.register('/sw.js').then(
-    (result) => {
+    // Browsers that refuse the worker quietly answer with nothing.
+    (result: ServiceWorkerRegistration | undefined) => {
+      if (!result) return;
       registration = result;
       void offer();
       result.addEventListener('updatefound', () => result.installing?.addEventListener('statechange', offer));

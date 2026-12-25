@@ -23,7 +23,8 @@ describe('search', () => {
   ]);
 
   test('looks in the columns of today, or in the chosen one', () => {
-    expect(regs(engine, 'zinc')).toEqual(['2', '1']);
+    // Zinc by name comes before Zinc as the maker.
+    expect(regs(engine, 'zinc')).toEqual(['1', '2']);
     expect(regs(engine, '50 EXFO')).toEqual(['1']);
     expect(regs(engine, 'zinc', { field: 'manufacturer' })).toEqual(['2']);
     expect(regs(engine, '2028')).toEqual([]);
@@ -48,7 +49,7 @@ describe('search', () => {
   });
 
   test('sorts either way, keeping list order for equals, and dates by time', () => {
-    expect(regs(engine, '', { ...NO_FILTERS, descending: true })).toEqual(['1', '4', '5', 'VR-3', '2']);
+    expect(regs(engine, '', { ...NO_FILTERS, sort: 'generic', descending: true })).toEqual(['1', '4', '5', 'VR-3', '2']);
     expect(regs(engine, '', { ...NO_FILTERS, sort: 'expiry' })).toEqual(['VR-3', '4', '5', '2', '1']);
     expect(regs(engine, '', { ...NO_FILTERS, sort: null })).toEqual(['1', '2', 'VR-3', '4', '5']);
   });
@@ -58,6 +59,58 @@ describe('search', () => {
     const past = engine.search('', { ...NO_FILTERS, perPage: 2, page: 9 });
     expect([past.page, past.rows.length]).toEqual([3, 1]);
     expect(engine.search('zzzz', { page: 4 })).toEqual({ total: 0, hidden: 0, page: 1, pages: 1, rows: [] });
+  });
+});
+
+describe('best match', () => {
+  const rx = (reg: string, generic: string, brand: string, strength: string) => drug(reg, { generic, brand, strength });
+  const engine = engineOf([
+    rx('1', 'Losartan Potassium + Hydrochlorothiazide', 'Hyzaar', '50 mg/12.5 mg'),
+    rx('2', 'Amlodipine + Losartan', 'None', '5 mg/50 mg'),
+    rx('3', 'Losartan Potassium', 'Cozaar', '50 mg'),
+    rx('4', 'Losartan Potassium', 'None', '100 mg'),
+    rx('5', 'Losartan Potassium', 'None', '50mg'),
+    rx('6', 'Esomeprazole', 'None', '20 mg'),
+    rx('7', 'Omeprazole', 'Risek', '20 mg'),
+    rx('8', 'Ascorbic Acid + Zinc', 'None', '500 mg'),
+    drug('9', { generic: 'Calcitriol', category: 'Vitamin' }),
+    drug('10', { generic: 'Ascorbic Acid', category: 'Vitamin', strength: '500 mg' }),
+  ]);
+
+  test('puts the plain medicine first, the exact strength next, and generics before brands', () => {
+    expect(regs(engine, 'losartan')).toEqual(['4', '5', '3', '1', '2']);
+    expect(regs(engine, 'losartan 50')).toEqual(['5', '3', '1', '2']);
+    expect(regs(engine, 'omeprazole')).toEqual(['7', '6']);
+    expect(regs(engine, 'hyzaar')).toEqual(['1']);
+    expect(regs(engine, 'vitamin c')[0]).toBe('10');
+    const vitamins = engineOf([rx('1', 'Vitamin B1 + B6 + B12', 'None', '100 mg'), rx('2', 'Cyanocobalamin (Vitamin B12)', 'Sample', '1 mg'), rx('3', 'd-Alpha Tocopherol (Vitamin E)', 'None', '400 IU'), rx('4', 'Zinc + Vitamin E', 'None', '10 mg')]);
+    expect(regs(vitamins, 'vitamin b12')).toEqual(['2', '1']);
+    expect(regs(vitamins, 'vitamin e').slice(0, 2)).toEqual(['3', '4']);
+  });
+
+  test('reads a number and its unit as one word, and never as part of a longer number', () => {
+    expect(regs(engine, 'losartan 50mg')).toEqual(regs(engine, 'losartan 50 mg'));
+    expect(regs(engine, 'losartan 10')).toEqual([]);
+    expect(regs(engine, 'losartan 100mg')).toEqual(['4']);
+  });
+
+  test('reads a name with a mark or a strength against it', () => {
+    for (const query of ['losartan, 50', 'losartan. 50', '“losartan” 50mg', 'losartan50', 'losartan-50mg']) expect([query, regs(engine, query)]).toEqual([query, regs(engine, 'losartan 50')]);
+    expect(engine.search('losartn, 50').near).toEqual([{ name: 'Losartan', query: 'Losartan 50' }]);
+  });
+
+  test('names one product only when a single one has the typed name and strength', () => {
+    expect(engine.search('omeprazole 20').exact?.reg).toBe('7');
+    expect(engine.search('cozaar').exact?.reg).toBe('3');
+    const family = engineOf([rx('1', 'Salbutamol', 'Ventolin', '2 mg/5 mL'), rx('2', 'Salbutamol', 'Ventolin Inhaler', '100 mcg')]);
+    expect(family.search('ventolin').exact).toBeUndefined();
+    expect(family.search('ventolin 2mg/5ml').exact?.reg).toBe('1');
+    for (const query of ['losartan', 'losartan 50', 'losar', '50', 'omeprazole 2', 'esomeprazole 40']) expect([query, engine.search(query).exact]).toEqual([query, undefined]);
+  });
+
+  test('offers a listed name for a misspelt one, and searches nothing else by itself', () => {
+    expect(engine.search('losartn 50')).toMatchObject({ total: 0, near: [{ name: 'Losartan', query: 'Losartan 50' }] });
+    expect(engine.search('qwerty').near).toBeUndefined();
   });
 });
 
@@ -91,13 +144,16 @@ describe('agrees with a plain scan of the whole shipped list', () => {
   });
   const full = engineOf(drugsFromCsv(text));
 
+  /** A typed number is a whole one, and may stand apart from its unit: "500" is not in "2500 mg". */
+  const holds = (text: string, term: string) =>
+    /^\d+(mg)?$/.test(term) ? new RegExp(`(?<!\\d|\\d[.,])${parseInt(term, 10)}${term.endsWith('mg') ? '(?:mg|\\s+mg(?![a-z]))' : '(?![\\d]|[.,]\\d)'}`).test(text) : text.includes(term);
   const scan = (query: string, column: string | undefined, o: Partial<SearchOptions>) => {
-    const terms = low(query).split(/\s+/).filter(Boolean);
+    const terms = low(query).replace(/(\d) (mg)\b/g, '$1$2').split(/\s+/).filter(Boolean);
     return data
       .filter((d) =>
         !(o.onlyRx && !d.isRx) && !(o.onlyOtc && !d.isOtc) && !(o.onlyGeneric && !d.isGeneric) &&
         !(!o.showVet && d.isVet) && !(!o.showSupplement && d.isSupplement) && !(!o.showDevice && d.isDevice) &&
-        terms.every((t) => (column ? low(d.row[column]) : d.all).includes(t)))
+        terms.every((t) => holds(column ? low(d.row[column]) : d.all, t)))
       .map((d) => d.row);
   };
   const sorted = (found: Record<string, string>[], key: string, descending: boolean) =>
@@ -124,13 +180,16 @@ describe('agrees with a plain scan of the whole shipped list', () => {
   test.each(cases)('%j %j', (query, options) => {
     const column = options.field && HEADER[options.field];
     const expected = sorted(scan(query, column, options), 'Generic Name', false);
-    const found = full.search(query, options);
+    const found = full.search(query, { sort: 'generic', ...options });
     // Rows are handed out with tidied spacing.
     const reg = (d: Record<string, string>) => d['Registration Number']!.replace(/\s+/g, ' ');
     expect(found.total).toBe(expected.length);
     expect(found.hidden).toBe(scan(query, column, NO_FILTERS).length - expected.length);
     expect(found.rows.map((d) => d.reg)).toEqual(expected.slice(0, 50).map(reg));
-    const last = full.search(query, { ...options, page: found.pages });
+    const last = full.search(query, { sort: 'generic', ...options, page: found.pages });
+    // Best match changes the order only.
+    const best = full.search(query, { ...options, perPage: rows.length });
+    expect(best.rows.map((d) => d.reg).sort()).toEqual(expected.map(reg).sort());
     expect(last.rows.map((d) => d.reg)).toEqual(expected.slice((found.pages - 1) * 50).map(reg));
   });
 });

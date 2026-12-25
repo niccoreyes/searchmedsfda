@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import type { HeardMedicine, Pick } from '../../voice/ear';
+import type { HeardMedicine, NameOption, Pick } from '../../voice/ear';
 import type { SnomedCheck } from '../../voice/useHeard';
 import { IconButton } from '../../ui/Button';
 import { GroupLine } from '../../ui/FieldShell';
@@ -18,6 +18,9 @@ interface HeardRowProps {
 }
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** A brand says what is in it, unless that is a long list. */
+const titleOf = ({ name, brand, ingredients }: NameOption) => capital(name) + (brand && ingredients.length && ingredients.length < 3 ? ` (${ingredients.join(' + ')})` : '');
 
 /** One medicine that was heard: what will be added, how sure that is, and the question if there is one. */
 export function HeardRow({ medicine, check, alias, onPick }: HeardRowProps) {
@@ -50,7 +53,7 @@ export function HeardRow({ medicine, check, alias, onPick }: HeardRowProps) {
       {asks === 'name' && (
         <Question text={options.length > 1 ? 'These sound alike. Which one?' : options.length ? 'Did you mean this?' : 'Not in the FDA list.'}>
           {options.map((option) => (
-            <SuggestionChip key={option.name} title={capital(option.name)} onPress={() => onPick({ name: option.name })} />
+            <SuggestionChip key={option.name} title={titleOf(option)} onPress={() => onPick({ name: option.name })} />
           ))}
           {medicine.inexact && <SuggestionChip title={`Keep “${heard}”`} onPress={() => onPick({ name: heard })} />}
         </Question>
@@ -81,7 +84,8 @@ function strengthQuestion({ strengthIs, strength }: HeardMedicine) {
   return 'Which strength did you say?';
 }
 
-function Question({ text, children }: { text: string; children: React.ReactNode }) {
+/** A doubt about one line, with its answers. */
+export function Question({ text, children }: { text: string; children: React.ReactNode }) {
   const styles = useStyles();
   const c = useColors();
   return (

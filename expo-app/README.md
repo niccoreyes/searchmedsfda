@@ -22,7 +22,7 @@ To go back to the earlier app, remove `../vercel.json`: Vercel then serves the r
 ## Headers, updates and framing
 
 - The Content-Security-Policy allows the app's own files and `https://tx.fhirlab.net` only. `npm run serve`
-  sends the same headers, so the browser tests run under it.
+  sends the same headers, so the browser tests run under it. `/ehr.html` is the one exception, see below.
 - `frame-ancestors 'self'`: no other site may show the app in a frame, because a hidden frame could lead
   someone to press buttons over saved patients. A health record system that launches the app inside its own
   page needs its address added there.
@@ -30,6 +30,46 @@ To go back to the earlier app, remove `../vercel.json`: Vercel then serves the r
   presses Reload. Going back to the earlier app needs its `sw.js` at the same address.
 - `public/index.html` gives no `og:url`, so both live addresses preview as themselves. The preview picture
   is taken from `rxbuilder.vercel.app`, because previews need a complete address.
+
+## Connecting to a health record
+
+Browsers only, and optional: the entry is in About. It follows [SMART App Launch 2.2](https://hl7.org/fhir/smart-app-launch/)
+in the same window, without pop-ups. Whoever runs the record system registers Rx Builder with these details:
+
+| | |
+| --- | --- |
+| Kind of client | Public, authorization code with PKCE (S256), no secret |
+| Client id | `rx-builder`, or any other; the doctor can type it |
+| Launch address and redirect address | `https://<this site>/ehr.html`, the same for both |
+| Scopes | `launch` (or `launch/patient`), `patient/Patient.r`, `patient/MedicationRequest.cs`, `patient/ServiceRequest.cs`; their `.read` and `.write` forms on servers without version 2 scopes |
+| CORS | This site, for the discovery document, the token address and the FHIR address, with the headers `Authorization` and `Content-Type` |
+| Encryption | `https` addresses only. The sign-in page and the token address must be on the same host |
+
+- **Launch.** A server that never worked on this device is asked about first, by its host name. Those in `KNOWN`
+  in `src/smart/address.ts` are not. If its sign-in page is on another host, that is asked about too, because a false
+  server could send the doctor to the real one's sign-in page and collect the access. A record system must
+  therefore also check `aud`, as the specification demands.
+- **Patient.** Shown first. The form changes only after a tap, and a form for somebody else is never overwritten without it.
+- **Sending.** One question, then a FHIR batch. Every order carries an identifier that never changes. The record is searched
+  for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that
+  supports neither could. The drawn signature is not sent. Later changes here do not change what was sent.
+- **What is kept.** The access and the patient are in `sessionStorage` of that tab, and go with Disconnect, Lock, 15 minutes
+  without use, or the end of the access. There is no refresh token. `localStorage` holds only the addresses and
+  client ids that worked. The one-time code is taken out of the address before anything is drawn. A browser's
+  request for `/ehr.html` does carry it to the host of this site, where it is useless without the PKCE key.
+- **After the first release with `/ehr.html`,** a browser that still runs the version before opens that one. Its
+  Reload message then continues the launch.
+
+### Why `/ehr.html` has its own policy
+
+A browser can only reach addresses in `connect-src`, and nobody can list every hospital's server beforehand. `/ehr.html` is
+the same app under a policy that differs in one place, `connect-src 'self' https:`. Every other address stays as strict as
+before. As soon as the page knows which server is meant, it adds a second policy that leaves only this app, the terminology server and that
+one server (`reachOnly` in `src/smart/connection.web.ts`). Another server needs a fresh page.
+
+What remains: if hostile code ever ran inside `/ehr.html`, the browser would not stop it from sending data to
+another server before that second policy is in place. `script-src 'self'` is what keeps such code out, on every page. If all
+record systems are known one day, list them in place of `https:`.
 
 ## Where things are
 
@@ -40,7 +80,9 @@ To go back to the earlier app, remove `../vercel.json`: Vercel then serves the r
 - `src/signature` – drawing a signature, or finding it in a photo.
 - `src/legacy` – reads the draft of today's app without changing it, and brings it over once.
 - `src/drugs` – the drug list: packing, search, and the check for a newer list. In browsers it runs in `worker.ts`.
+- `src/market` – the PhilHealth YAKAP GAMOT list, and finding an FDA entry on it.
 - `src/fhir` – prescription to FHIR R4 `Patient` and `MedicationRequest`, and back. The prescriber and clinic are contained in the request.
+- `src/smart`, `src/screens/record` – signing in to a health record, reading its patient and sending orders.
 - `src/store` – the only code that saves patients. For browsers: `keys.web.ts` encrypts, `database.web.ts` stores,
   `vault.web.ts` locks and unlocks, `keeping.web.ts` looks after the unfinished form.
 - `src/screens/unlock` – asks for the passphrase or passkey. On phones it does nothing.
@@ -48,7 +90,7 @@ To go back to the earlier app, remove `../vercel.json`: Vercel then serves the r
   picture on every platform. After changing this folder, run `npm run data` so the phone apps get the change.
 - Files ending in `.web.ts` are used in browsers; the file without it is used on phones.
 
-The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`.
+The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`. The PhilHealth YAKAP GAMOT list is `data/yakap.tsv`, and the FDA entries matched with it by meaning are `data/yakap-meaning.tsv`, both explained in `data/README.md`. The medicine prices are `data/prices.tsv` and `data/mrp.tsv`, explained in `data/PRICES.md`; `src/market` matches them to the drug list.
 
 When `Combined_All_CPR.csv` changes, the build stops until `src/drugs/shipped.json` has the new
 version and file hash.

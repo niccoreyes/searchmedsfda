@@ -13,7 +13,7 @@ export function VoiceButton() {
     );
   return (
     <>
-      <IconButton size="large" icon="mic" label="Add medicines by voice" onPress={() => void open()} />
+      <IconButton plain icon="mic" label="Add medicines by voice" onPress={() => void open()} />
       {Sheet && <Sheet onClose={() => setSheet(undefined)} />}
     </>
   );

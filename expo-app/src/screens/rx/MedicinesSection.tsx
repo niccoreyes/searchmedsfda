@@ -6,11 +6,13 @@ import type { PrescriptionItem } from '../../prescription';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { confirm } from '../../ui/ConfirmSheet';
-import { hideSnackbar, showSnackbar } from '../../ui/Snackbar';
+import { announce, hideSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { radius, space, themed } from '../../ui/tokens';
 import { QuickAdd } from './QuickAdd';
+import { focusField } from '../../ui/fields';
 import { MedicineCard, type CardFocus } from './MedicineCard';
+import { bringUp, toWrite } from './place';
 
 const nameOf = (item: PrescriptionItem) => item.generic || item.brand || 'the new medicine';
 const count = (n: number) => `${n} ${n === 1 ? 'medicine' : 'medicines'}`;
@@ -29,6 +31,8 @@ export function MedicinesSection() {
   const [focus, setFocus] = useState<{ key: string; on: CardFocus }>();
   const [removed, setRemoved] = useState<Removed>();
   const [said, setSaid] = useState('');
+  const [text, setText] = useState('');
+  const quickAdd = useRef<ComponentRef<typeof View>>(null);
   const undoButton = useRef<ComponentRef<typeof View>>(null);
   const addButton = useRef<ComponentRef<typeof View>>(null);
   const toAdd = useRef(false);
@@ -93,12 +97,39 @@ export function MedicinesSection() {
     },
     [say],
   );
-  const addCustom = (name: string) => {
+  const write = useCallback((key: string) => setFocus({ key, on: 'quantity' }), []);
+  const waiting = toWrite.use((key) => key);
+  useEffect(() => {
+    if (!waiting) return;
+    toWrite.set(undefined);
+    write(waiting);
+  }, [waiting, write]);
+  const addTyped = (name: string) => {
     setRemoved(undefined);
-    const key = form.addCustom(name);
+    announce(`Added ${name} as typed.`);
+    return form.addCustom(name);
+  };
+  const addUnlisted = () => {
+    const name = text.trim();
+    setText('');
+    if (name) return write(addTyped(name));
+    setRemoved(undefined);
     // Without a name that is what to type next.
-    if (name) showSnackbar({ text: `Added ${name} as typed.`, tone: 'success' });
-    else setFocus({ key, on: 'generic' });
+    setFocus({ key: form.addCustom(), on: 'generic' });
+  };
+  /** The next medicine without a quantity, from this one on and round to the first. */
+  const goOn = useCallback(
+    (key: string) => {
+      const all = form.get().items;
+      const at = all.findIndex((item) => item.key === key);
+      const open = [...all.slice(at + 1), ...all.slice(0, at)].find((item) => !item.quantity.trim());
+      if (open) write(open.key);
+    },
+    [write],
+  );
+  const addAnother = () => {
+    focusField('items');
+    bringUp(quickAdd.current);
   };
   const clear = async () => {
     const yes = await confirm({
@@ -124,6 +155,8 @@ export function MedicinesSection() {
       onDuplicate={duplicate}
       onRemove={remove}
       onFocused={focused}
+      goesOn={items.some((other) => other !== item && !other.quantity.trim())}
+      onNext={goOn}
     />
   ));
   if (gone) {
@@ -138,14 +171,23 @@ export function MedicinesSection() {
   }
 
   return (
-    <Section bare title="Medicines" action={items.length > 0 ? <Button title="Clear all" label="Clear all medicines" kind="danger" size="small" onPress={clear} /> : null}>
-      <QuickAdd onCustom={addCustom} button={addButton} />
+    <Section bare title="Medicines" action={
+        <View style={styles.actions}>
+          <Button ref={addButton} title="Not in the list" label="Custom medicine, not in the list" kind="quiet" size="small" onPress={addUnlisted} />
+          {items.length > 0 && <Button title="Clear all" label="Clear all medicines" kind="danger" size="small" onPress={clear} />}
+        </View>
+      }
+    >
+      <View ref={quickAdd}>
+        <QuickAdd text={text} onText={setText} addTyped={addTyped} onAdded={write} />
+      </View>
       {items.length === 0 && (
         <Text variant="small" tone="inkFaint" style={styles.none}>
           No medicines yet. Add one here, or choose from the list of medicines.
         </Text>
       )}
       {rows}
+      {items.length > 0 && <Button title="Add another medicine" kind="ghost" size="large" icon="plus" onPress={addAnother} />}
       <Text role="status" aria-live="polite" style={styles.said}>
         {said}
       </Text>
@@ -154,6 +196,7 @@ export function MedicinesSection() {
 }
 
 const useStyles = themed((c) => ({
+  actions: { flexDirection: 'row', gap: space.s },
   removed: {
     flexDirection: 'row',
     flexWrap: 'wrap',

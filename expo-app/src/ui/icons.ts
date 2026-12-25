@@ -8,6 +8,8 @@ export const icons = {
   close: 'M18 6L6 18M6 6l12 12',
   plus: 'M12 5v14M5 12h14',
   check: 'M20 6L9 17l-5-5',
+  minus: 'M5 12h14',
+  list: 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
   back: 'M15 18l-6-6l6-6',
   next: 'M9 18l6-6l-6-6',
   down: 'M6 9l6 6l6-6',

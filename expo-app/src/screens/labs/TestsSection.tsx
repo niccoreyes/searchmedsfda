@@ -84,7 +84,7 @@ export function TestsSection({ alone }: { alone: boolean }) {
                 test={test}
                 index={index}
                 count={tests.length}
-                known={catalogue?.byId.get(test.test)}
+                catalogue={catalogue}
                 open={open === test.key}
                 onOpen={() => setOpen(open === test.key ? undefined : test.key)}
                 onMove={(by) => move(test.key, by)}

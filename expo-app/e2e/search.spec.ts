@@ -188,37 +188,190 @@ test('table on wide screens, sortable list on narrow ones', async ({ page }) => 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('quick add works from the keyboard and follows the filters', async ({ page }) => {
+const box = (page: Page) => page.getByRole('combobox', { name: 'Find by name' });
+const options = (page: Page) => page.getByRole('listbox', { name: 'Matches' }).getByRole('option');
+const medicine = (page: Page, number: number) => page.getByRole('group', { name: `Medicine ${number}`, exact: true });
+const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
+
+async function openForm(page: Page) {
   await open(page);
   if (page.viewportSize()!.width < 840) await page.getByRole('tab', { name: /^Prescription/ }).click();
-  const box = page.getByRole('combobox', { name: 'Find by name' });
-  const options = page.getByRole('listbox', { name: 'Matches' }).getByRole('option');
+}
 
-  await box.fill('losartan');
-  await expect(options).toHaveCount(10);
-  const second = (await options.nth(1).innerText()).split('\n')[0]!.split('  ')[0]!;
-  await box.press('ArrowDown');
-  await box.press('ArrowDown');
-  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await box.press('Enter');
-  await expect(box).toHaveValue('');
-  await expect(box).toBeFocused();
-  await expect(page.getByRole('group', { name: 'Medicine 1' })).toContainText(second.replace(/\s*\(.*/, ''));
+test('quick add works from the keyboard and follows the filters', async ({ page }) => {
+  await openForm(page);
+  await box(page).fill('losartan');
+  // Ten matches, and the words as typed.
+  await expect(options(page)).toHaveCount(11);
+  const second = (await options(page).nth(1).innerText()).split('\n')[0]!.split('  ')[0]!;
+  await box(page).press('ArrowDown');
+  await box(page).press('ArrowDown');
+  await expect(options(page).nth(1)).toHaveAttribute('aria-selected', 'true');
+  await box(page).press('Enter');
+  await expect(box(page)).toHaveValue('');
+  await expect(medicine(page, 1)).toContainText(second.replace(/\s*\(.*/, ''));
+  await expect(isPhone(page) ? field(page, 'Quantity 1') : box(page)).toBeFocused();
 
-  // Enter straight after typing still takes the first match of those words.
-  await box.pressSequentially('amoxicillin');
-  await box.press('Enter');
-  await expect(page.getByRole('group', { name: 'Medicine 2' })).toContainText(/Amoxicillin/i);
-
-  await box.fill('foley catheter');
+  await box(page).fill('foley catheter');
   await expect(page.getByText(/No matches.*hidden by the search filters/)).toBeVisible();
-  await box.press('Enter');
-  await expect(page.getByRole('group', { name: 'Medicine 3' })).toContainText('foley catheter');
+  await box(page).press('Enter');
+  await expect(page.getByText('Nothing was added.')).toBeVisible();
+  await expect(medicine(page, 2)).toHaveCount(0);
+  await options(page).last().click();
+  await expect(medicine(page, 2)).toContainText('foley catheter');
+});
 
-  await box.fill('neozep');
-  await options.first().click();
-  await expect(box).toBeFocused();
-  await expect(page.getByRole('group', { name: 'Medicine 4' })).toBeVisible();
+test('the plain medicine comes first, and the key never picks between products', async ({ page }) => {
+  await openForm(page);
+  for (const [i, name] of ['losartan', 'metformin', 'omeprazole', 'amlodipine 5mg'].entries()) {
+    await box(page).fill('');
+    // At once, before the matches are there, and again when they are.
+    await box(page).pressSequentially(name);
+    await box(page).press('Enter');
+    await expect(page.getByText(/^(Tap|Choose) the one you want/)).toBeVisible();
+    await box(page).press('Enter');
+    await expect(options(page).first()).toContainText(new RegExp(`^${name.split(' ')[0]}`, 'i'));
+    await expect(options(page).first()).not.toContainText(/\+/);
+    await expect(medicine(page, 1), `${i}`).toHaveCount(0);
+    await expect(box(page)).toHaveValue(name);
+  }
+  // Only one product has this name and strength.
+  await box(page).fill('cozaar 50');
+  await box(page).press('Enter');
+  await expect(medicine(page, 1)).toContainText(/cozaar/i);
+  await expect(medicine(page, 1)).toContainText('50 mg');
+  await expect(medicine(page, 2)).toHaveCount(0);
+});
+
+test('a misspelt name leads to the listed one, in quick add and in the search', async ({ page }) => {
+  await open(page);
+  await search(page).fill('amoxicilin 500');
+  await page.getByRole('button', { name: 'Search for Amoxicillin 500' }).click();
+  await expect(search(page)).toHaveValue('Amoxicillin 500');
+  await expect(cards(page).first()).toContainText(/^Amoxicillin/);
+  await openForm(page);
+  await box(page).fill('azitromycin');
+  await page.getByRole('button', { name: 'Search for Azithromycin' }).click();
+  await expect(options(page).first()).toContainText(/^Azithromycin/);
+  await expect(medicine(page, 1)).toHaveCount(0);
+});
+
+test('a name that is not in the list goes from the search to its quantity', async ({ page }) => {
+  await open(page);
+  await search(page).fill('VCO oil zinc cream');
+  await page.getByRole('button', { name: 'Add “VCO oil zinc cream” to Rx as typed' }).click();
+  await expect(medicine(page, 1)).toContainText('VCO oil zinc cream');
+  await expect(field(page, 'Quantity 1')).toBeFocused();
+});
+
+for (const size of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
+  test(`three medicines without scrolling at ${size.width} px`, async ({ page }) => {
+    test.skip(!isPhone(page), 'With a real keyboard the cursor stays in the box');
+    await page.setViewportSize(size);
+    await openForm(page);
+    const wanted = ['losartan 50', 'metformin 500', 'amoxicillin 500mg'];
+    for (const [i, name] of wanted.entries()) {
+      const n = i + 1;
+      if (i) await page.getByRole('button', { name: 'Add another medicine' }).tap();
+      await (i ? expect(box(page)).toBeFocused() : box(page).tap());
+      await expect(box(page)).toBeInViewport({ ratio: 1 });
+      await page.keyboard.type(name);
+      await expect(options(page).first()).toContainText(new RegExp(`^${name.split(' ')[0]}`, 'i'));
+      await expect(options(page).first()).toBeInViewport();
+      await options(page).first().tap();
+      await expect(field(page, `Quantity ${n}`)).toBeFocused();
+      // The upper half stays free above the keyboard.
+      await expect.poll(async () => (await medicine(page, n).boundingBox())!.y).toBeLessThan(size.height / 4);
+      await page.keyboard.type(`${n}0`);
+      await page.keyboard.press('Enter');
+      await expect(field(page, `Sig ${n}`)).toBeFocused();
+      await page.keyboard.type(`1 capsule on day ${n}`);
+      if (i === 2) await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-loop-${size.width}.png` });
+    }
+    for (const [i, name] of wanted.entries()) {
+      await expect(medicine(page, i + 1)).toContainText(new RegExp(name.split(' ')[0]!, 'i'));
+      await expect(field(page, `Quantity ${i + 1}`)).toHaveValue(`${i + 1}0`);
+      await expect(field(page, `Sig ${i + 1}`)).toHaveValue(`1 capsule on day ${i + 1}`);
+    }
+  });
+}
+
+test('the matches of the last medicine never open under the next one', async ({ page }) => {
+  await openForm(page);
+  await box(page).fill('losartan 50');
+  await options(page).first().click();
+  await expect(medicine(page, 1)).toContainText(/losartan/i);
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      const first = document.getElementById('quick-add-option-0');
+      if (first) seen.push(first.innerText);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  await box(page).fill('metformin 500');
+  await expect(options(page).first()).toContainText(/^Metformin/);
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.filter((text) => !/^Metformin/i.test(text))).toEqual([]);
+});
+
+test('a suggested quantity still goes to the medicine that was just picked', async ({ page }) => {
+  await openForm(page);
+  for (const n of [1, 2]) {
+    await box(page).fill('amoxicillin 500mg');
+    await options(page).filter({ hasText: /capsule/i }).first().click();
+    await field(page, `Sig ${n}`).fill(`1 capsule three times a day for ${n * 7} days`);
+    await medicine(page, n).getByRole('button', { name: new RegExp(`^Quantity ${n * 21},`) }).click();
+  }
+  await expect(field(page, 'Quantity 1')).toHaveValue('21');
+  await expect(field(page, 'Quantity 2')).toHaveValue('42');
+});
+
+test('the key on Sig goes to the next medicine without a quantity', async ({ page }) => {
+  await openForm(page);
+  for (const name of ['Alpha cream', 'Bravo cream']) {
+    await box(page).fill(name);
+    await options(page).last().click();
+  }
+  await field(page, 'Sig 2').fill('thin layer');
+  await field(page, 'Sig 2').press('Enter');
+  await expect(field(page, 'Quantity 1')).toBeFocused();
+  await field(page, 'Quantity 1').fill('1');
+  await field(page, 'Quantity 2').fill('1');
+  await field(page, 'Sig 1').fill('thin layer');
+  await field(page, 'Sig 1').press('Enter');
+  await expect(field(page, 'Sig 1')).toHaveValue('thin layer');
+});
+
+test('a long sig takes up to three lines and never runs under its label', async ({ page }) => {
+  await openForm(page);
+  await box(page).fill('Alpha cream');
+  await options(page).last().click();
+  const sig = field(page, 'Sig 1');
+  const height = async () => (await sig.boundingBox())!.height;
+  const short = await height();
+  await sig.fill('apply a thin layer to both hands and both feet twice a day after washing, '.repeat(4));
+  await expect.poll(height).toBeGreaterThan(short + 30);
+  expect(await height()).toBeLessThan(short + 60);
+  // The part that scrolls starts below the label.
+  const label = (await medicine(page, 1).getByText('Sig', { exact: true }).boundingBox())!;
+  const top = await sig.evaluate((area) => area.getBoundingClientRect().y + area.clientTop);
+  expect(top).toBeGreaterThanOrEqual(label.y + label.height - 2);
+  await sig.fill('thin layer');
+  await expect.poll(height).toBe(short);
+});
+
+test('an age in months or days is one tap, and years need none', async ({ page }) => {
+  await openForm(page);
+  const unit = page.getByRole('group', { name: 'Unit of the age' });
+  await field(page, 'Age').fill('8');
+  await unit.getByRole('button', { name: '8 months' }).click();
+  await expect(field(page, 'Age')).toHaveValue('8 months');
+  await unit.getByRole('button', { name: 'Back to 8 years' }).click();
+  await expect(field(page, 'Age')).toHaveValue('8');
+  await field(page, 'Age').fill('37');
+  await expect(unit).toHaveCount(0);
 });
 
 test('a loaded file is labelled, stays after a reload, and can be undone', async ({ page }) => {
@@ -319,11 +472,15 @@ test('the Tab key gets past the results, and can ask for more', async ({ page, b
     await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
     await expect(more).toBeFocused({ timeout: 5 });
   }).toPass({ intervals: [5], timeout: 20_000 });
+  const last = await page.getByRole('button', { name: /^Details and prices/ }).last().getAttribute('aria-label');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: /^Show more, 100 of/ })).toBeVisible();
   // Goes on with the first new drug, not after the list.
   await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
-  await expect(page.getByRole('button', { name: /^Add to Rx/ }).and(page.locator(':focus'))).toBeVisible();
+  const details = page.getByRole('button', { name: /^Details and prices/ });
+  await expect(details.and(page.locator(':focus'))).toBeVisible();
+  const before = await details.evaluateAll((all) => all[all.indexOf(document.activeElement as HTMLElement) - 1]?.getAttribute('aria-label'));
+  expect(before).toBe(last);
 });
 
 test('shows the drug class, and finds by it', async ({ page }) => {
@@ -340,4 +497,55 @@ test('shows the drug class, and finds by it', async ({ page }) => {
     await expect(page.getByRole('columnheader', { name: 'Drug class' })).toHaveAttribute('aria-sort', 'ascending');
     await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-search-class-table.png` });
   }
+});
+
+test('medicines on the GAMOT list are marked, and can be shown alone', async ({ page }) => {
+  await open(page);
+  await find(page, 'amlodipine');
+  const mark = page.getByRole('img', { name: 'On the PhilHealth YAKAP GAMOT list' });
+  await expect(mark.first()).toBeVisible();
+  await expect(mark.first()).toHaveText('GAMOT');
+  await expect(mark.first()).toHaveAttribute('title', 'On the PhilHealth YAKAP GAMOT list');
+  const plain = await total(page);
+  await toggle(page, /^GAMOT only/);
+  await expect.poll(() => total(page)).toBeLessThan(plain);
+  const few = await total(page);
+  expect(few).toBeGreaterThan(0);
+  // Each one says so, in every view.
+  for (let n = 0; n < 5; n++) await expect(cards(page).nth(n).getByRole('img', { name: /GAMOT/ })).toBeVisible();
+  await view(page, isPhone(page) ? 'List' : 'Table');
+  const rows = isPhone(page) ? cards(page) : page.locator('tbody tr');
+  for (let n = 0; n < 5; n++) await expect(rows.nth(n).getByRole('img', { name: /GAMOT/ })).toBeVisible();
+  // A combination is not one of its parts.
+  await find(page, 'amlodipine losartan');
+  await expect(page.getByText('No drugs found')).toBeVisible();
+  await toggle(page, /^GAMOT only/);
+  await expect.poll(() => total(page)).toBeGreaterThan(0);
+  await expect(mark).toHaveCount(0);
+  await page.getByRole('navigation').getByRole('link', { name: 'About' }).click();
+  await expect(page.getByText(/PhilHealth Circular No\. 2026-00\d\d, .*in effect since 1 \w+ 202\d/)).toBeVisible();
+});
+
+test.describe('without the GAMOT list', () => {
+  // Its own copy of the list would answer in place of the network.
+  test.use({ serviceWorkers: 'block' });
+  test('the search works as before', async ({ page, context }) => {
+    await context.route(/yakap.*packgz/, (route) => route.abort());
+    await open(page);
+    await find(page, 'amlodipine');
+    await expect(chip(page, /^Rx only/)).toBeVisible();
+    await expect(chip(page, /^GAMOT/)).toHaveCount(0);
+    await expect(page.getByText('GAMOT')).toHaveCount(0);
+  });
+});
+
+test('three badges leave room for the name on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.clock.setFixedTime(new Date(2026, 11, 25, 9));
+  await open(page);
+  await find(page, 'atenolol therabloc');
+  const card = cards(page).filter({ hasText: 'Expiring soon' }).filter({ hasText: 'GAMOT' }).first();
+  await expect(card).toBeVisible();
+  expect((await card.getByText('Expiring soon').boundingBox())!.x).toBeGreaterThan(160);
+  expect((await card.getByText('Atenolol', { exact: true }).first().boundingBox())!.height).toBeLessThan(30);
 });

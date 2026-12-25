@@ -4,11 +4,13 @@ import { ScrollView } from 'react-native';
 import app from '../../../app.json';
 import { useDrugList } from '../../drugs/list';
 import type { DrugListInfo } from '../../drugs/client.types';
+import { useGamotList } from '../../market/list';
 import { checkForUpdate } from '../../lifecycle';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { Heading, Text } from '../../ui/Text';
 import { screenContent } from '../../ui/tokens';
+import { RecordSection } from '../record/record';
 import { InstallSection } from './InstallSection';
 import { listDate } from './listDate';
 import { useShareApp } from './shareApp';
@@ -16,6 +18,7 @@ import { TextLink } from './TextLink';
 
 export function AboutScreen() {
   const { info } = useDrugList();
+  const gamot = useGamotList();
   const { share, sheet } = useShareApp();
   return (
     <ScrollView contentContainerStyle={screenContent}>
@@ -26,7 +29,7 @@ export function AboutScreen() {
       <Button title="Share Rx Builder" icon="share" size="large" onPress={share} />
       {sheet}
       <Section title="How to use">
-        <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge.</Text>
+        <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge. Tap a medicine for its details and prices.</Text>
         <Text>2. In Rx, fill in the patient, the quantity and the directions, and sign.</Text>
         <Text>3. Or tap the microphone in Rx and say the medicines one after another.</Text>
         <Text>4. In Labs, type the tests as you write them, one by one or as a list with commas. The patient, your details and the signature are shared with Rx. Open a line to change its name or instructions.</Text>
@@ -43,6 +46,24 @@ export function AboutScreen() {
         <TextLink title="FDA Philippines verification portal" url="https://verification.fda.gov.ph/" />
         <TextLink title="The list on the terminology server" url="https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS" />
       </Section>
+      {gamot && (
+        <Section title="PhilHealth YAKAP GAMOT">
+          <Text>
+            {`A medicine marked GAMOT is on the list in effect today: ${gamot.title}, in effect since ${listDate(gamot.from.replaceAll('-', '.'))}, with ${gamot.count} preparations.`}
+          </Text>
+          <Text>
+            The mark means that the generic name, strength and form are the same as those printed there, even where the FDA entry
+            spells them differently. It is left out whenever the two cannot be matched for certain, so a medicine without it can
+            still be covered.
+          </Text>
+          <Text>
+            It does not mean that a patient will get this brand or pack. PhilHealth pays a fixed fee for each preparation, up to a
+            yearly limit, through accredited GAMOT facilities and with a prescription from an authorised physician. Pack sizes are not
+            compared. Ask the facility or PhilHealth. This app is not connected with PhilHealth.
+          </Text>
+          <TextLink title="PhilHealth circulars" url="https://www.philhealth.gov.ph/circulars/" />
+        </Section>
+      )}
       <Section title="Lab tests">
         <Text>
           The tests and packages follow the names used by Hi-Precision Diagnostics, read on 25 December 2026. The preparation is a
@@ -63,7 +84,7 @@ export function AboutScreen() {
         </Text>
       </Section>
       <Section title="Privacy">
-        <Text>Patients, prescriptions and lab requests stay on this device until you print, send or save a page.</Text>
+        <Text>Patients, prescriptions and lab requests stay on this device until you print, send or save a page, or send them to a health record you connected to.</Text>
         <Text>
           To spell out shorthand such as “bid”, the words you type in Sig and the medicine’s generic name are looked up on the
           terminology server. No patient details go with them, so do not type any in Sig.
@@ -74,6 +95,7 @@ export function AboutScreen() {
         </Text>
         <Text>Saved patients are encrypted. The form you have not finished yet is not, until you lock the app. Clearing the browser’s data deletes everything.</Text>
       </Section>
+      <RecordSection />
       <InstallSection />
       <Section title="This app">
         <Text>Version {app.expo.version}. Developed by Thomas Reyes.</Text>

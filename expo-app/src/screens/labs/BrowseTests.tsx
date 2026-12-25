@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ScrollView, SectionList, View } from 'react-native';
+import { Pressable, ScrollView, SectionList, View, type ScrollViewInstance } from 'react-native';
 
 import { useTappedAgain } from '../../again';
 import { crossing } from '../../crossing';
@@ -9,7 +9,7 @@ import { askLoinc, askTyped, type Catalogue, type LabPackage, type LabTest } fro
 import { useLabs, loadLabs } from '../../labs/list';
 import { onRequest } from '../../labs/packages';
 import { ask, mostRequested, usePrefs, writtenName, type LabPrefs } from '../../labs/prefs';
-import { readList, searchLabs, splitLines } from '../../labs/search';
+import { readLines, searchLabs, type ReadLine } from '../../labs/search';
 import type { LoincCode } from '../../prescription';
 import { Button } from '../../ui/Button';
 import { Choice } from '../../ui/Choice';
@@ -17,11 +17,13 @@ import { EmptyState } from '../../ui/EmptyState';
 import { Highlighted } from '../../ui/Highlighted';
 import { Icon } from '../../ui/Icon';
 import { DISMISS_ON_DRAG } from '../../ui/keyboard';
+import { Sheet } from '../../ui/Sheet';
+import { showSnackbar } from '../../ui/Snackbar';
 import { Heading, Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { HEIGHT, radius, space, themed, TOUCH, useColors } from '../../ui/tokens';
 import { useSearchOptions } from '../search/options';
-import { addLabs, addPackage, removePackage } from './addLabs';
+import { addLabs, addList, addPackage, removePackage } from './addLabs';
 
 type Item = { test: LabTest } | { pack: LabPackage } | { code: LoincCode };
 interface Group {
@@ -36,6 +38,16 @@ const BESIDE = 520;
 const RAIL = 176;
 /** The narrowest tile that still holds most names on one line. */
 const TILE = 150;
+
+/** Shorter names for the row of categories on narrow screens. */
+const BRIEF: Record<string, string> = {
+  'Blood count and clotting': 'Blood count',
+  'Sugar and diabetes': 'Sugar',
+  'Kidney, electrolytes and minerals': 'Kidney',
+  'Cholesterol and heart': 'Heart',
+  'Liver, pancreas and proteins': 'Liver',
+  'Thyroid and hormones': 'Thyroid',
+};
 
 const keyOf = (item: Item) => ('test' in item ? item.test.id : 'pack' in item ? `package ${item.pack.id}` : item.code.code);
 
@@ -52,9 +64,13 @@ function inCategory(catalogue: Catalogue, category: string, used: LabPrefs['used
 
 function matching(catalogue: Catalogue, query: string): Group[] {
   const { tests, packages, others } = searchLabs(catalogue, query);
-  return [
+  const own: Group[] = [
     { title: 'Tests', items: tests.map((test) => ({ test })) },
     { title: 'Hi-Precision packages', items: packages.map((pack) => ({ pack })) },
+  ];
+  return [
+    // A package is likelier than a rare test.
+    ...(tests[0]?.common ? own : own.reverse()),
     { title: 'Others in LOINC', items: others.map((code) => ({ code })) },
   ].filter(({ items }) => items.length);
 }
@@ -80,11 +96,20 @@ export function BrowseTests({ onMedicines }: { onMedicines: (words: string) => v
     setQuery(asked.words);
     crossing.set(undefined);
   }, [asked]);
+  // The next patient starts from the first category again.
+  const id = useForm((rx) => rx.id);
+  const [shownFor, setShownFor] = useState(id);
+  if (id !== shownFor) {
+    setShownFor(id);
+    setCategory(MOST);
+    if (!asked) setQuery('');
+  }
   const list = useRef<SectionList<Item[], { title: string }>>(null);
   useTappedAgain(() => sections.length && list.current?.scrollToLocation({ sectionIndex: 0, itemIndex: 0, viewOffset: 100 }));
   const searching = query.trim() !== '';
   /** A whole list, typed or pasted with commas. */
-  const several = splitLines(query).length > 1;
+  const lines = useMemo(() => (catalogue ? readLines(catalogue, query) : []), [catalogue, query]);
+  const several = lines.length > 1;
   const beside = width >= BESIDE;
   const columns = Math.max(1, Math.floor((width - space.l * 2 - (beside ? RAIL : 0) + space.s) / (TILE + space.s)));
 
@@ -93,9 +118,9 @@ export function BrowseTests({ onMedicines }: { onMedicines: (words: string) => v
     [catalogue, several, searching, query, category, used],
   );
   const sections = useMemo(() => groups.map(({ title, items }) => ({ title, data: inRows(items, columns) })), [groups, columns]);
-  const addList = () => {
-    if (!catalogue || !several) return;
-    addLabs(readList(catalogue, query));
+  const addAll = () => {
+    if (!several) return;
+    addList(lines);
     setQuery('');
   };
   const open = (next: string) => {
@@ -117,7 +142,7 @@ export function BrowseTests({ onMedicines }: { onMedicines: (words: string) => v
           onClear={() => setQuery('')}
           inputMode="search"
           enterKeyHint={several ? 'done' : 'search'}
-          onSubmitEditing={addList}
+          onSubmitEditing={addAll}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="off"
@@ -157,7 +182,7 @@ export function BrowseTests({ onMedicines }: { onMedicines: (words: string) => v
             )}
             ListEmptyComponent={
               catalogue && several ? (
-                <YourList catalogue={catalogue} text={query} onAdd={addList} />
+                <YourList lines={lines} onAdd={addAll} />
               ) : failed ? (
                 <EmptyState icon="alert" title="The list of tests could not be loaded" action={<Button title="Try again" size="small" onPress={() => void loadLabs()} />} />
               ) : !catalogue ? (
@@ -175,44 +200,49 @@ export function BrowseTests({ onMedicines }: { onMedicines: (words: string) => v
   );
 }
 
-/** All categories in view, each with how many of its tests are on the request. */
+/** The categories, each with how many of its tests are on the request. A row that slides has a button for all of them. */
 function Categories({ catalogue, beside, active, onOpen }: { catalogue: Catalogue; beside: boolean; active: string; onOpen: (category: string) => void }) {
   const styles = useStyles();
+  const c = useColors();
   const tests = useForm((rx) => rx.tests);
   const chosen = new Map<string, number>();
   for (const line of tests) {
     const group = catalogue.byId.get(line.test)?.group;
     if (group) chosen.set(group, (chosen.get(group) ?? 0) + 1);
   }
-  const items = [MOST, PACKAGES, ...catalogue.groups].map((name) => {
+  const [all, setAll] = useState(false);
+  const strip = useRef<ScrollViewInstance>(null);
+  const places = useRef<Record<string, number>>({});
+  useEffect(() => {
+    if (!beside && active) strip.current?.scrollTo({ x: Math.max(0, (places.current[active] ?? 0) - space.l), animated: false });
+  }, [active, beside]);
+  const names = [MOST, PACKAGES, ...catalogue.groups];
+  const spoken = (name: string) => (chosen.has(name) ? `${name}, ${chosen.get(name)} on the request` : name);
+  const items = names.map((name) => {
     const count = chosen.get(name) ?? 0;
     const on = name === active;
-    return (
+    const choice = (
       <Choice
         key={name}
         type="radio"
         group="lab-category"
-        label={count ? `${name}, ${count} on the request` : name}
+        label={spoken(name)}
         checked={on}
         onPress={() => onOpen(name)}
         height={beside ? HEIGHT.normal : HEIGHT.small}
         style={[beside ? styles.railItem : styles.chip, on && styles.active]}
       >
         <Text variant="label" tone={on ? 'accent' : 'inkButton'} style={beside && { flex: 1, minWidth: 0 }}>
-          {name}
+          {beside ? name : (BRIEF[name] ?? name)}
         </Text>
-        {count > 0 && (
-          <View style={styles.count}>
-            <Text variant="caption" style={styles.countText} maxFontSizeMultiplier={1.3}>
-              {count}
-            </Text>
-          </View>
-        )}
+        <Count count={count} />
       </Choice>
     );
+    return beside ? choice : <View key={name} onLayout={({ nativeEvent }) => (places.current[name] = nativeEvent.layout.x)}>{choice}</View>;
   });
-  return (
+  const row = (
     <ScrollView
+      ref={strip}
       horizontal={!beside}
       role="radiogroup"
       aria-label="Categories"
@@ -224,19 +254,64 @@ function Categories({ catalogue, beside, active, onOpen }: { catalogue: Catalogu
       {items}
     </ScrollView>
   );
+  if (beside) return row;
+  return (
+    <View style={styles.bar}>
+      <View style={styles.all}>
+        <Button title="All" label="All categories" icon="list" kind="ghost" size="small" expanded={all} onPress={() => setAll(true)} />
+      </View>
+      {row}
+      <Sheet visible={all} title="Categories" icon="list" onClose={() => setAll(false)}>
+        <View style={styles.grid}>
+          {names.map((name) => (
+            <Pressable
+              key={name}
+              role="button"
+              aria-label={spoken(name)}
+              {...{ 'aria-current': name === active }}
+              android_ripple={{ color: c.line }}
+              onPress={() => {
+                setAll(false);
+                onOpen(name);
+              }}
+              style={({ pressed }) => [styles.cell, name === active && styles.active, pressed && styles.pressed]}
+            >
+              <Text variant="label" tone={name === active ? 'accent' : 'inkButton'} style={{ flex: 1, minWidth: 0 }}>
+                {name}
+              </Text>
+              <Count count={chosen.get(name) ?? 0} />
+            </Pressable>
+          ))}
+        </View>
+      </Sheet>
+    </View>
+  );
+}
+
+/** How many tests of a category are on the request. */
+function Count({ count }: { count: number }) {
+  const styles = useStyles();
+  if (!count) return null;
+  return (
+    <View style={styles.count}>
+      <Text variant="caption" style={styles.countText} maxFontSizeMultiplier={1.3}>
+        {count}
+      </Text>
+    </View>
+  );
 }
 
 /** What a list typed with commas would add. A line that is not known keeps its words. */
-function YourList({ catalogue, text, onAdd }: { catalogue: Catalogue; text: string; onAdd: () => void }) {
+function YourList({ lines: read, onAdd }: { lines: ReadLine[]; onAdd: () => void }) {
   const styles = useStyles();
-  const lines = readList(catalogue, text);
+  const lines = read.flatMap(({ asked }) => asked);
   return (
     <View role="group" aria-label="Your list" style={styles.pack}>
       <View style={{ flex: 1, minWidth: 0, paddingVertical: space.xs }}>
         <Text variant="label">Your list</Text>
         {lines.map((line, at) => (
           <Text key={at} variant="small" tone="inkMuted">
-            {line.test || line.codes.length ? line.name : `${line.name} (as typed)`}
+            {line.test || line.codes.length ? line.name : `${line.name} (${line.unsure ? 'to check' : 'as typed'})`}
           </Text>
         ))}
       </View>
@@ -246,19 +321,19 @@ function YourList({ catalogue, text, onAdd }: { catalogue: Catalogue; text: stri
 }
 
 function NoTest({ words, onMedicines, onAdded }: { words: string; onMedicines: (words: string) => void; onAdded: () => void }) {
-  const { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice } = useSearchOptions();
+  const { onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice } = useSearchOptions();
   const [medicines, setMedicines] = useState(0);
   useEffect(() => {
     let wanted = true;
     setMedicines(0);
-    const filters = { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice };
+    const filters = { onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice };
     drugClient
       .ready()
       .then(() => drugClient.search(words, { ...filters, field: 'all', sort: null, page: 1, perPage: 1 }))
       .then(({ total }) => wanted && setMedicines(total))
       .catch(() => {});
     return () => void (wanted = false);
-  }, [words, onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice]);
+  }, [words, onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice]);
   const add = () => {
     addLabs([askTyped(words)]);
     onAdded();
@@ -284,13 +359,18 @@ const TestTile = memo(function TestTile({ test, query }: { test: LabTest; query:
   const within = useForm((rx) => rx.tests.find((line) => line.test !== test.id && test.covers.every((id) => catalogue?.byId.get(line.test)?.covers.includes(id)))?.name);
   const preparation = usePrefs((prefs) => prefs.notes[test.id]) ?? test.preparation;
   const name = usePrefs((prefs) => writtenName(test, prefs.fullNames));
-  const press = () => (chosen ? form.setTests(form.get().tests.filter((line) => line.test !== test.id)) : addLabs([ask(test)], { quiet: true }));
+  const add = () => addLabs([ask(test)], { quiet: true });
+  const press = () => {
+    if (chosen) form.setTests(form.get().tests.filter((line) => line.test !== test.id));
+    else if (within) showSnackbar({ text: `${name} is part of ${within}.`, action: { title: 'Add anyway', onPress: add } });
+    else add();
+  };
   const included = !chosen && within ? `Included in ${within}` : '';
   // A search may have found the test by the name that is not written.
   const other = name === test.name ? test.short : test.name;
   const detail = included || (query.trim() && other !== name ? other : preparation);
   return (
-    <Tile chosen={chosen} label={included ? `${test.name}, ${included.toLowerCase()}` : test.name} onPress={press} detail={detail && <Highlighted text={detail} query={included ? '' : query} />} accent={included !== ''}>
+    <Tile chosen={chosen} label={included ? `${test.name}, ${included.toLowerCase()}` : test.name} onPress={press} detail={detail && <Highlighted text={detail} query={included ? '' : query} />} included={included !== ''}>
       <Highlighted text={name} query={query} />
     </Tile>
   );
@@ -311,24 +391,24 @@ interface TileProps {
   label: string;
   onPress: () => void;
   detail: ReactNode;
-  /** Shows the detail as part of what is chosen. */
-  accent?: boolean;
+  /** Another line of the request asks for it already. */
+  included?: boolean;
   children: ReactNode;
 }
 
-function Tile({ chosen, label, onPress, detail, accent = false, children }: TileProps) {
+function Tile({ chosen, label, onPress, detail, included = false, children }: TileProps) {
   const styles = useStyles();
   const c = useColors();
   return (
     <Choice type="checkbox" label={label} checked={chosen} onPress={onPress} style={[styles.tile, chosen && styles.tileChosen]}>
-      <View style={[styles.box, chosen && styles.boxChosen]}>{chosen && <Icon name="check" size={14} color={c.onPrimary} />}</View>
+      <View style={[styles.box, included && styles.boxIncluded, chosen && styles.boxChosen]}>{chosen ? <Icon name="check" size={14} color={c.onPrimary} /> : included && <Icon name="minus" size={14} color={c.accent} />}</View>
       <View style={{ flex: 1, minWidth: 0 }}>
         {/* Never cut: the end can be all that tells two tests apart, such as the specimen. */}
         <Text variant="label" tone={chosen ? 'accent' : 'ink'}>
           {children}
         </Text>
         {detail ? (
-          <Text variant="meta" tone={chosen || accent ? 'accent' : 'inkMuted'} numberOfLines={1}>
+          <Text variant="meta" tone={chosen || included ? 'accent' : 'inkMuted'} numberOfLines={1}>
             {detail}
           </Text>
         ) : null}
@@ -385,8 +465,13 @@ const useStyles = themed((c) => ({
   rail: { flexGrow: 0, flexShrink: 0, width: RAIL },
   railContent: { paddingTop: space.xs, paddingLeft: space.l, paddingBottom: space.xl, gap: 2 },
   railItem: { minHeight: HEIGHT.normal, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.s, paddingVertical: space.xs, borderRadius: radius.control, borderWidth: 1, borderColor: 'transparent' },
-  strip: { flexGrow: 0, flexShrink: 0 },
-  stripContent: { gap: space.s, paddingHorizontal: space.l, paddingVertical: space.s },
+  bar: { flexDirection: 'row', alignItems: 'center' },
+  all: { paddingLeft: space.l, paddingRight: space.s, borderRightWidth: 1, borderColor: c.line },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
+  cell: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 0, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.m, paddingVertical: space.xs, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
+  pressed: { backgroundColor: c.line },
+  strip: { flex: 1 },
+  stripContent: { gap: space.s, paddingLeft: space.s, paddingRight: space.l, paddingVertical: space.s },
   chip: { minHeight: HEIGHT.small, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.m, borderRadius: radius.full, borderWidth: 1, borderColor: c.line, backgroundColor: c.sunken },
   active: { backgroundColor: c.accentSoft, borderColor: c.accentLine },
   count: { minWidth: 20, alignItems: 'center', paddingHorizontal: 5, paddingVertical: 1, borderRadius: radius.full, backgroundColor: c.primary },
@@ -394,6 +479,7 @@ const useStyles = themed((c) => ({
   tile: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.control, borderWidth: 1, borderStyle: 'solid', borderColor: c.line, backgroundColor: c.surface },
   tileChosen: { borderColor: c.accent, backgroundColor: c.accentSoft },
   box: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center', borderRadius: radius.small, borderWidth: 1.5, borderColor: c.edge },
+  boxIncluded: { borderColor: c.accent },
   boxChosen: { backgroundColor: c.primary, borderColor: c.primary },
   pack: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingLeft: space.m, paddingRight: space.xs, paddingVertical: space.s, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
 }));

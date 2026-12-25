@@ -39,7 +39,9 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  const wanted = request.mode === 'navigate' ? '/' : request;
+  // The page for health records comes with its own security headers, so it is kept on its own.
+  const page = new URL(request.url).pathname === '/ehr.html' ? '/ehr.html' : '/';
+  const wanted = request.mode === 'navigate' ? page : request;
   event.respondWith(
     caches
       .open(CACHE)
