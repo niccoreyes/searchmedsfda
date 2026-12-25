@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useForm } from '../../form';
 import { Button } from '../../ui/Button';
 import { Card, Section } from '../../ui/Card';
+import { focusField } from '../../ui/fields';
 import { FieldGroup, fieldRow } from '../../ui/FieldShell';
 import { Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
-import { focusField, FormField } from './FormField';
+import { FormField } from './FormField';
 import { line, narrow, wide } from './layout';
+import { target } from './lead';
 
 /** One line unless it is being filled in, so that the patient comes first. */
 export function PrescriberSection() {
@@ -17,6 +19,11 @@ export function PrescriberSection() {
   const licence = useForm((rx) => rx.doctorLicence.trim());
   const ptr = useForm((rx) => rx.doctorPtr.trim());
   const [editing, setEditing] = useState(false);
+
+  const wanted = target.use((field) => field === 'doctorName' || field === 'doctorLicence');
+  useLayoutEffect(() => {
+    if (wanted) setEditing(true);
+  }, [wanted]);
 
   const known = name !== '' && licence !== '';
   const open = () => {

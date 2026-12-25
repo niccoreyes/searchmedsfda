@@ -78,7 +78,19 @@ export interface Prescription extends PrescriptionFields {
   /** Whether the lab request also prints how the patient prepares. */
   printPreparation: boolean;
   signature: Signature | null;
+  /** The day an unfinished form is of. On a later day it becomes a prescription of its own, see `rxDate.ts`. */
+  day?: string;
+  /** The doctor picked a date other than today's, so it stays on a later day. */
+  datePicked?: boolean;
+  /** The date of the record that notes were copied from, until they are edited. */
+  notesFrom?: Partial<Record<NotesName, string>>;
 }
+
+export type NotesName = 'notes' | 'testNotes';
+
+/** Whether anything is written that is about a patient. A form kept by an earlier version has no lab request. */
+export const hasPatient = (rx: Prescription) =>
+  Boolean(rx.patientName.trim() || rx.patientAge.trim() || rx.patientSex || rx.patientAddress.trim() || rx.notes.trim() || rx.items.length || rx.testNotes?.trim() || rx.tests?.length);
 
 export type PageKind = 'rx' | 'labs';
 /** What goes on paper. It is the prescription unless `kind` says otherwise. */

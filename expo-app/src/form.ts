@@ -1,11 +1,12 @@
 import { Platform } from 'react-native';
 
+import { fromLocalDate, today } from './dates';
 import type { Drug } from './drugs/pack';
 import { newId } from './ids';
 import { sameTest } from './labs/catalogue';
 import { observable } from './observable';
-import { blankPrescription, editItem, editTest, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
-import { resumeDate, startDate } from './rxDate';
+import { blankPrescription, editItem, editTest, hasPatient, type NotesName, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
+import { asNew, onToday, withDay } from './rxDate';
 import { store } from './store/store';
 import type { KeptForm } from './store/types';
 import { announceWrite, onOtherWrite } from './tabs';
@@ -25,7 +26,7 @@ export const draftTrouble = observable<'' | 'other tab' | 'failed'>('');
 onOtherWrite(() => draftTrouble.set('other tab'));
 
 function blank(earlier?: Prescription): Prescription {
-  return { ...blankPrescription(newId, earlier), date: startDate() };
+  return { ...blankPrescription(newId, earlier), day: today(), datePicked: false };
 }
 
 function set(next: Prescription) {
@@ -65,62 +66,82 @@ export function keepThisTab() {
 /** After another tab wrote: show what it kept. Returns a function that brings this screen's form back. */
 export async function takeOtherTab(): Promise<() => void> {
   const mine = current.get();
-  const theirs = await store.readDraft();
+  const theirs = await readKept();
   draftTrouble.set('');
   if (theirs) show(theirs);
-  return () => set(mine);
+  return () => form.replace(mine);
+}
+
+/** The form as it was kept, by this version or an earlier one. */
+export async function readKept(): Promise<KeptForm | undefined> {
+  const kept = await store.readDraft();
+  if (!kept) return undefined;
+  // Without a time, its own date says best which day it is of.
+  const { rx, changed } = kept;
+  return { rx: withDay(rx, changed ? fromLocalDate(new Date(changed)) : rx.date), changed };
 }
 
 function show(kept: KeptForm) {
-  current.set({ ...blank(), ...kept.rx, date: startDate() });
+  current.set({ ...blank(), ...kept.rx });
   changed = kept.changed;
+  refreshDate();
 }
 
 /**
- * Brings back the last unfinished form, dated today, unless typing has already begun. Returns
+ * Brings back the last unfinished form, moved on to today, unless typing has already begun. Returns
  * whether there is a form now that must not be replaced.
  */
 export async function restoreDraft(): Promise<boolean> {
-  const kept = await store.readDraft();
+  const kept = await readKept();
   if (kept && !touched) show(kept);
   return touched || kept !== undefined;
 }
 
-/** Moves the date on when the app comes back on a later day, unless the doctor picked one. */
+/** Moves the form on to today when the app comes back, and before anything is saved or printed. */
 export function refreshDate() {
-  const { date } = current.get();
-  const next = resumeDate(date);
-  if (next !== date) current.set({ ...current.get(), date: next });
+  const next = onToday(current.get());
+  if (next === current.get()) return;
+  current.set(next);
+  // Kept at once, so that a reload finds this prescription and does not make another. Nobody
+  // changed the form, so `changed` stays.
+  if (hasPatient(next) && draftTrouble.get() !== 'other tab') write();
 }
 
 const insert = <T>(items: T[], at: number, item: T): T[] => [...items.slice(0, at), item, ...items.slice(at)];
 const setItems = (items: PrescriptionItem[]) => set({ ...current.get(), items });
-const copied = <T extends { key: string }>(line: T): T => ({ ...line, key: newId() });
 const setTests = (tests: RequestedTest[]) => set({ ...current.get(), tests });
+
+/** An empty prescription for the patient of a saved one, with the prescriber's details as they are now. */
+function forPatientOf(saved: Prescription): Prescription {
+  const { patientId, patientName, patientAge, patientSex, patientAddress } = saved;
+  return { ...blank(current.get().doctorName ? current.get() : saved), patientId, patientName, patientAge, patientSex, patientAddress };
+}
 
 export const form = {
   get: current.get,
-  update: (patch: Partial<Prescription>) => set({ ...current.get(), ...patch }),
+  update(patch: Partial<Prescription>) {
+    const { notesFrom, ...rx } = current.get();
+    set({ ...rx, ...(notesFrom && { notesFrom: { ...notesFrom, ...('notes' in patch && { notes: '' }), ...('testNotes' in patch && { testNotes: '' }) } }), ...patch });
+  },
+  pickDate: (date: string) => set({ ...current.get(), date, datePicked: date !== '' && date !== today() }),
+  /** The doctor has seen where the notes are from. */
+  keepNotes: (name: NotesName) => set({ ...current.get(), notesFrom: { ...current.get().notesFrom, [name]: '' } }),
   /**
-   * Loads a saved prescription, dated today. One from an earlier day becomes a new prescription for
-   * the same patient, so that saving it leaves the record of that day as it was.
+   * Opens the record of today as it was saved, to correct it. One of another day is repeated: a new
+   * prescription for the same patient, from the prescriber as they are now.
    */
   open(saved: Prescription) {
-    const date = startDate();
-    set(
-      saved.date === date
-        ? saved
-        : { ...saved, date, id: newId(), items: saved.items.map(copied), tests: saved.tests.map(copied) },
-    );
+    const { date, items, tests, notes, testNotes, printPreparation } = saved;
+    if (date === today()) return set({ ...saved, day: date, datePicked: false });
+    const notesFrom = { ...(notes && { notes: date }), ...(testNotes && { testNotes: date }) };
+    set(asNew({ ...forPatientOf(saved), items, tests, notes, testNotes, printPreparation, notesFrom }));
   },
-  /** A new prescription for the same patient, with the prescriber's details as they are now. */
-  startFor(saved: Prescription) {
-    const { patientId, patientName, patientAge, patientSex, patientAddress } = saved;
-    const prescriber = current.get().doctorName ? current.get() : saved;
-    set({ ...blank(prescriber), patientId, patientName, patientAge, patientSex, patientAddress });
-  },
-  /** Puts back a form that `open`, `startFor` or `startNew` replaced. */
-  replace: (earlier: Prescription) => set(earlier),
+  /** A new prescription for the same patient. */
+  startFor: (saved: Prescription) => set(forPatientOf(saved)),
+  /** Makes the form a prescription of its own, because the record with its id is of an earlier day. */
+  detach: () => set(asNew(current.get())),
+  /** Puts back a form that `open`, `startFor` or `startNew` replaced, or that was locked away. */
+  replace: (earlier: Prescription) => set(onToday(earlier)),
   lastChange: () => changed,
   /** Takes the patient off the screen, and leaves writing that down to the caller. */
   clearPatient(prescriber: Prescription = current.get()) {

@@ -1,7 +1,8 @@
-import { useState, type ComponentRef, type Ref } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 
 import { IconButton } from './Button';
+import { fields } from './fields';
 import { FieldShell, useFieldStyles, useLabelRoom, type FieldShellProps } from './FieldShell';
 import { Icon } from './Icon';
 import type { IconName } from './icons';
@@ -25,6 +26,14 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
   const c = useColors();
   const room = useLabelRoom(hideLabel);
   const [focused, setFocused] = useState(false);
+  const field = useRef<TextFieldRef>(null);
+  useImperativeHandle(ref, () => field.current!, []);
+  useLayoutEffect(() => {
+    const own = field.current!;
+    fields.set(id, own);
+    // The next patient's field may have taken the name already.
+    return () => void (fields.get(id) === own && fields.delete(id));
+  }, [id]);
   return (
     <FieldShell {...{ id, label, shortLabel, hideLabel, hint, error, box, focused }}>
         {icon && (
@@ -33,7 +42,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
           </View>
         )}
         <TextInput
-          ref={ref}
+          ref={field}
           id={id}
           aria-label={label}
           placeholderTextColor={c.inkFaint}

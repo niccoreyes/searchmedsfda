@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Platform, Pressable, View, type TextInputKeyPressEvent } from 'react-native';
 
+import { useForm } from '../../form';
 import { askLoinc, askTyped, type Catalogue, type LabTest } from '../../labs/catalogue';
 import { ask } from '../../labs/prefs';
 import { namedPackage, namedTest, readLines, searchLabs, splitLines, type ReadLine } from '../../labs/search';
@@ -10,6 +11,7 @@ import { Text } from '../../ui/Text';
 import { useReveal } from '../../ui/reveal';
 import { KEEPS_FOCUS, TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed, TOUCH, useColors } from '../../ui/tokens';
+import { useNeeded } from '../rx/lead';
 import { addLabs, addList, addPackage } from './addLabs';
 
 interface Match {
@@ -40,6 +42,8 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
   const list = useMemo((): ReadLine[] => (catalogue ? readLines(catalogue, text) : splitLines(text).map((name) => ({ asked: [askTyped(name)] }))), [catalogue, text]);
   const several = list.length > 1;
   const exact = catalogue && !several ? keyOfExact(catalogue, text) : undefined;
+  const some = useForm((rx) => rx.tests.length > 0);
+  const needed = useNeeded('add-test', some || text !== '');
 
   const matches = useMemo((): Match[] => {
     const words = text.trim();
@@ -142,6 +146,7 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
           autoCorrect={false}
           autoComplete="off"
           spellCheck={false}
+          {...(needed && { error: needed })}
           {...{
             role: 'combobox' as const,
             'aria-expanded': open,

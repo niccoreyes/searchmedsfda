@@ -8,4 +8,7 @@ export async function openForm(): Promise<void> {
   await restoreDraft();
 }
 
+/** Whether the form is empty because it was locked away. */
+export const useLockedAway = () => false;
+
 export const useKeepingNote = () => 'This form is kept by itself. Save adds it to Saved.';

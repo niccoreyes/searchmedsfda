@@ -14,6 +14,7 @@ export function DateField({ value, onChange, ...shell }: DateFieldProps) {
         type: 'date',
         value,
         onChange: (event: { target: HTMLInputElement }) => onChange(event.target.value),
+        ...(shell.hint && { 'aria-describedby': `${shell.id}-note` }),
         style: [styles.input, room, NATIVE],
       })}
     </FieldShell>
