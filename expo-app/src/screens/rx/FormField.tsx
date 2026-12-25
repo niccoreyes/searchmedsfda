@@ -33,7 +33,7 @@ export const FormField = memo(function FormField({ name, next, ...props }: FormF
       {...(!props.multiline && {
         enterKeyHint: next ? 'next' : 'done',
         submitBehavior: next ? 'submit' : 'blurAndSubmit',
-        onSubmitEditing: () => next && mounted.get(next)?.focus(),
+        onSubmitEditing: () => next && focusField(next),
       })}
       {...props}
     />

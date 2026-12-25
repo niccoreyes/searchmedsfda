@@ -1,4 +1,6 @@
+import { fromLocalDate, today } from './dates';
 import { toFhir } from './fhir/map';
+import { form, refreshDate } from './form';
 import type { Prescription } from './prescription';
 import { store } from './store/store';
 
@@ -12,6 +14,17 @@ export function missingForSave(rx: Prescription): string | undefined {
 }
 
 export const savePrescription = (rx: Prescription) => store.save(toFhir(rx));
+
+/** Saves the form and returns what was saved. It replaces a record of today, never one of an earlier day. */
+export async function saveForm(): Promise<Prescription> {
+  refreshDate();
+  const { id } = form.get();
+  const saved = await store.lastSaved(id);
+  if (saved !== undefined && fromLocalDate(new Date(saved)) !== today() && form.get().id === id) form.detach();
+  const rx = form.get();
+  await savePrescription(rx);
+  return rx;
+}
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 /** "2 medicines and 1 lab test", leaving out what there is none of. */

@@ -6,6 +6,13 @@ export function fromLocalDate(date: Date): string {
 
 export const today = (): string => fromLocalDate(new Date());
 
+/** "1 Dec 2026", for a line of text. */
+export function inWords(day: string): string {
+  const [year, month, date] = day.split('-').map(Number);
+  return `${date} ${MONTHS[month! - 1]} ${year}`;
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 /** Noon, so that no time zone or clock change can move it to another day. */
 export function toLocalDate(day: string): Date {
   const [year, month, date] = day.split('-').map(Number);

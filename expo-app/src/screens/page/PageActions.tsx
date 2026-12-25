@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { form } from '../../form';
+import { form, refreshDate } from '../../form';
 import type { PageKind, Sheet } from '../../prescription';
 import { canSharePdf, printPrescription, savePictures, sharePdf } from '../../rx-page/output';
 import { SignatureSheet } from '../../signature/SignatureSheet';
@@ -11,14 +11,20 @@ import { UnsignedSheet } from './UnsignedSheet';
 
 type Export = (rx: Sheet) => Promise<string | void>;
 
-export function PageActions({ kind }: { kind: PageKind }) {
+export function PageActions({ kind, locked }: { kind: PageKind; locked: boolean }) {
   const [busy, setBusy] = useState(false);
   const [unsigned, setUnsigned] = useState<Export>();
   const [signing, setSigning] = useState(false);
 
+  // A question left open must not come back with the page after unlocking.
+  useEffect(() => {
+    if (locked) setUnsigned(undefined);
+  }, [locked]);
+
   const run = async (work: Export) => {
     setBusy(true);
     try {
+      refreshDate();
       const text = await work({ ...form.get(), kind });
       if (text) showSnackbar({ text, tone: 'success' });
     } catch (error) {
@@ -31,9 +37,9 @@ export function PageActions({ kind }: { kind: PageKind }) {
 
   return (
     <ActionBar>
-      <Button title="Picture" label="Save picture" icon="picture" disabled={busy} onPress={() => start(savePictures)} style={GROW} />
-      {canSharePdf && <Button title="PDF" label="Share PDF" icon="share" disabled={busy} onPress={() => start(sharePdf)} style={GROW} />}
-      <Button title="Print" icon="print" kind="primary" disabled={busy} onPress={() => start(printPrescription)} style={GROW} />
+      <Button title="Picture" label="Save picture" icon="picture" disabled={busy || locked} onPress={() => start(savePictures)} style={GROW} />
+      {canSharePdf && <Button title="PDF" label="Share PDF" icon="share" disabled={busy || locked} onPress={() => start(sharePdf)} style={GROW} />}
+      <Button title="Print" icon="print" kind="primary" disabled={busy || locked} onPress={() => start(printPrescription)} style={GROW} />
       <UnsignedSheet
         visible={unsigned !== undefined}
         onClose={() => setUnsigned(undefined)}

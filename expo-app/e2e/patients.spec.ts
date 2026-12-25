@@ -52,7 +52,8 @@ async function write(page: Page, name: string, medicine = 'Zinc oxide') {
 
 async function saveFirst(page: Page, name = 'Maria Santos') {
   await toForm(page);
-  await button(page, 'Add your details').click();
+  // The prescriber's fields are folded until something is typed there.
+  if (!(await field(page, 'Prescriber name').isVisible())) await button(page, 'Add your details').click();
   await field(page, 'Prescriber name').fill('Juan Dela Cruz, MD');
   await field(page, 'PRC number').fill('0012345');
   await write(page, name);
@@ -363,6 +364,219 @@ test('the passphrase can be changed, and a forgotten one means starting again', 
   await button(page, 'Saved patients').click();
   await expect(page.getByText('1 patient, last saved first')).toBeVisible();
   await expect(page.getByRole('listitem').getByText('Pedro Reyes')).toBeVisible();
+});
+
+/** Local time on a day of December 2026. */
+const december = (day: number, hour = 9) => new Date(2026, 11, day, hour);
+/** The app is put aside and picked up again: timers that were due fire once, as when a computer wakes up. */
+const wait = (page: Page, hours: number) => page.clock.fastForward(hours * 60 * MINUTE);
+const sheetText = (page: Page) => page.getByRole('main').locator('svg.rx-page').first();
+const countPrints = (page: Page) => page.evaluate(() => (window.print = () => void ((window as { printed?: number }).printed = ((window as { printed?: number }).printed ?? 0) + 1)));
+const prints = (page: Page) => page.evaluate(() => (window as { printed?: number }).printed ?? 0);
+
+test('saving on a later day leaves the record of the first day as it was', async ({ page }) => {
+  await page.clock.install({ time: december(1) });
+  await saveFirst(page);
+  await button(page, 'Custom medicine, not in the list').click();
+  await field(page, 'Generic name 2').fill('Cetirizine');
+  // A correction on the same day stays one record.
+  await button(page, 'Save').click();
+  await expect(page.getByText('Saved on this device. Maria Santos, 2 medicines.')).toBeVisible();
+
+  await wait(page, 24);
+  await expect(field(page, 'Patient name')).toHaveValue('');
+  await button(page, 'Unlock').click();
+  await unlock(page);
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(field(page, 'Date')).toHaveValue('2026-12-02');
+  await expect(page.getByText(/was locked away earlier/)).toHaveCount(0);
+  await button(page, 'Remove medicine 2').click();
+  for (let i = 0; i < 2; i++) {
+    await button(page, 'Save').click();
+    await expect(page.getByText('Saved on this device. Maria Santos, 1 medicine.')).toBeVisible();
+  }
+
+  await button(page, 'Saved patients').click();
+  await button(page, 'Earlier (1) prescriptions of Maria Santos').click();
+  await expect(button(page, 'Open Maria Santos, 2026-12-02')).toBeVisible();
+  await expect(button(page, 'Repeat Maria Santos, 2026-12-01')).toBeVisible();
+  await expect(page.getByText('Zinc oxide')).toHaveCount(2);
+  await expect(page.getByText('Cetirizine')).toHaveCount(1);
+});
+
+test('a record saved the day before under today’s date is not replaced either', async ({ page }) => {
+  await page.clock.install({ time: december(1) });
+  await toForm(page);
+  await write(page, 'Maria Santos');
+  await field(page, 'Date').fill('2026-12-02');
+  await button(page, 'Save').click();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  await button(page, 'Lock saved patients').click();
+  await wait(page, 24);
+  await button(page, 'Saved patients').click();
+  await unlock(page);
+  await button(page, 'Open Maria Santos, 2026-12-02').click();
+  await button(page, 'Edit name and strength of medicine 1').click();
+  await field(page, 'Generic name 1').fill('Cetirizine');
+  for (let i = 0; i < 2; i++) {
+    await button(page, 'Save').click();
+    await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+    await page.getByRole('button', { name: 'Close message' }).click();
+  }
+  await button(page, 'Saved patients').click();
+  await button(page, 'Earlier (1) prescriptions of Maria Santos').click();
+  await expect(page.getByText('Zinc oxide')).toHaveCount(1);
+  await expect(page.getByText('Cetirizine')).toHaveCount(1);
+});
+
+test('a form closed in the evening is dated afresh the next day, unless its date was picked', async ({ page, context }) => {
+  await page.clock.install({ time: december(1, 20) });
+  await saveFirst(page);
+  await page.close();
+  const next = await context.newPage();
+  await next.clock.install({ time: december(2) });
+  await toForm(next);
+  await button(next, 'Unlock').click();
+  await unlock(next);
+  await expect(field(next, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(field(next, 'Date')).toHaveValue('2026-12-02');
+  await button(next, 'View page').click();
+  await expect(sheetText(next).getByText('12/02/2026')).toBeVisible();
+  await next.goBack();
+
+  await expect(next.getByText('Date you chose')).toHaveCount(0);
+  await field(next, 'Date').fill('2026-12-10');
+  await next.close();
+  const later = await context.newPage();
+  await later.clock.install({ time: december(3) });
+  await toForm(later);
+  await button(later, 'Unlock').click();
+  await unlock(later);
+  await expect(field(later, 'Date')).toHaveValue('2026-12-10');
+  await expect(later.getByText('Date you chose')).toBeVisible();
+  await shot(later, '13-date');
+});
+
+test('two tabs asleep over midnight bring one form back, not two', async ({ page, context }) => {
+  await context.clock.install({ time: december(1) });
+  await saveFirst(page);
+  const other = await context.newPage();
+  await toForm(other);
+  await expect(field(other, 'Patient name')).toHaveValue('Maria Santos');
+  await context.clock.fastForward(24 * 60 * MINUTE);
+  for (const tab of [page, other]) await expect(field(tab, 'Patient name')).toHaveValue('');
+  await button(page, 'Unlock').click();
+  await unlock(page);
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(field(page, 'Date')).toHaveValue('2026-12-02');
+  await expect(page.getByText(/locked away/).filter({ hasNotText: 'After 15 minutes' })).toHaveCount(0);
+});
+
+test('without a passphrase, a page left open overnight prints the new date', async ({ page }) => {
+  await page.clock.install({ time: december(1, 22) });
+  await toForm(page);
+  await write(page, 'Maria Santos');
+  await button(page, 'View page').click();
+  await expect(sheetText(page).getByText('12/01/2026')).toBeVisible();
+  await wait(page, 10);
+  await expect(sheetText(page).getByText('12/02/2026')).toBeVisible();
+});
+
+test('a form kept by the version before this one is read, and dated today', async ({ page }) => {
+  await page.clock.install({ time: december(2) });
+  const item = { key: 'm', reg: '', generic: 'Zinc oxide', brand: '', strength: '', form: '', quantity: '', sig: '' };
+  await page.addInitScript(([draft]) => {
+    if (!localStorage.getItem('rx-expo-draft')) localStorage.setItem('rx-expo-draft', draft!);
+  }, [JSON.stringify({ rx: { id: 'a', patientId: 'b', patientName: 'Maria Santos', date: '2026-12-01', items: [item] }, changed: +december(1, 23) })]);
+  await toForm(page);
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(field(page, 'Date')).toHaveValue('2026-12-02');
+  await expect(page.getByText('Zinc oxide').first()).toBeVisible();
+  await button(page, 'Save').click();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+});
+
+test('a repeated prescription has the prescriber’s details of now, and says where its notes are from', async ({ page }) => {
+  await page.clock.install({ time: december(1) });
+  await toForm(page);
+  await button(page, 'Add your details').click();
+  await field(page, 'Clinic name').fill('Old Example Clinic');
+  await field(page, 'PTR number').fill('0000001');
+  await field(page, 'Additional notes').fill('Return in a week.');
+  await saveFirst(page);
+  await wait(page, 24);
+  await field(page, 'Clinic name').fill('New Example Clinic');
+  await field(page, 'PTR number').fill('0000002');
+  await button(page, 'Saved patients').click();
+  await unlock(page);
+  // What was locked away came back first, and is about to be replaced.
+  await button(page, 'Repeat Maria Santos, 2026-12-01').click();
+  await expect(field(page, 'Patient address')).toHaveValue('12 Example Street');
+  await expect(field(page, 'Additional notes')).toHaveValue('Return in a week.');
+  const line = page.getByText('Notes copied from 1 Dec 2026');
+  await expect(line).toBeVisible();
+  await shot(page, '14-notes');
+  await button(page, 'Show the copied notes').click();
+  await expect(field(page, 'Additional notes')).toBeFocused();
+  await page.reload();
+  await expect(line).toBeVisible();
+
+  await button(page, 'View page').click();
+  await expect(sheetText(page).getByText('New Example Clinic')).toBeVisible();
+  await expect(sheetText(page).getByText('PTR: 0000002')).toBeVisible();
+  await expect(sheetText(page).getByText('Zinc oxide')).toBeVisible();
+  await page.goBack();
+  await button(page, 'Clear notes').click();
+  await expect(field(page, 'Additional notes')).toHaveValue('');
+  await expect(line).toHaveCount(0);
+});
+
+for (const [route, title] of [['page', 'The prescription is locked away'], ['lab-page', 'The lab request is locked away']] as const) {
+  test(`a locked page cannot be printed, and is unlocked in place: ${route}`, async ({ page }) => {
+    await page.clock.install({ time: december(1) });
+    await saveFirst(page);
+    await page.goto(`/#${route}`);
+    await expect(sheetText(page).getByText('Maria Santos')).toBeVisible();
+    await countPrints(page);
+    // The question about a missing signature is open when the app locks.
+    await button(page, 'Print').click();
+    await expect(button(page, 'Export unsigned')).toBeVisible();
+    await page.clock.runFor(16 * MINUTE);
+
+    await expect(page.getByText(title)).toBeVisible();
+    await expect(button(page, 'Export unsigned')).toHaveCount(0);
+    await expect(page.locator('svg.rx-page')).toHaveCount(0);
+    for (const name of ['Print', 'Save picture']) {
+      await expect(button(page, name)).toBeDisabled();
+      await button(page, name).click({ force: true });
+    }
+    await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+    await expect(page.locator('#rx-print')).toHaveCount(0);
+    expect(await prints(page)).toBe(0);
+    await shot(page, `15-locked-${route}`);
+
+    await button(page, 'Unlock').click();
+    await unlock(page);
+    await expect(sheetText(page).getByText('Maria Santos')).toBeVisible();
+    await button(page, 'Print').click();
+    await button(page, 'Export unsigned').click();
+    await expect.poll(() => prints(page)).toBe(1);
+  });
+}
+
+test('the Print command on a locked form does not print an empty prescription', async ({ page }) => {
+  await saveFirst(page);
+  // Ready once the page would be printed.
+  await expect.poll(async () => {
+    await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+    return page.locator('#rx-print').count();
+  }).toBe(1);
+  await button(page, 'Lock saved patients').click();
+  await expect(field(page, 'Patient name')).toHaveValue('');
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('#rx-print')).toHaveCount(0);
 });
 
 const SENSOR = 'Use Face ID, Touch ID or fingerprint';
