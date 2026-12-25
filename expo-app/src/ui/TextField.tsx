@@ -25,7 +25,7 @@ export interface TextFieldProps extends Omit<TextInputProps, 'id' | 'style'>, Fi
 /** With a real keyboard fields keep the focus after Enter: Safari would go on from the top of the page. */
 export const REAL_KEYBOARD = Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 
-/** Give `multiline` with `hideLabel` for notes, whose text would scroll under the label. Pass `inputMode`, `autoComplete` and `enterKeyHint` whenever they fit. */
+/** Give `multiline` with `hideLabel` for notes, whose text would scroll under the label. With `numberOfLines` 1 it looks like any other field, and can grow. Pass `inputMode`, `autoComplete` and `enterKeyHint` whenever they fit. */
 export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, icon, onClear, end, grow = false, ref, onFocus, onBlur, ...input }: TextFieldProps) {
   const styles = useFieldStyles();
   const c = useColors();
@@ -63,7 +63,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[styles.input, room, input.multiline && styles.tall, grow && growRoom]}
+          style={[styles.input, room, input.multiline && (input.numberOfLines === 1 ? styles.low : styles.tall), grow && growRoom]}
           {...(error || hint ? { 'aria-describedby': `${id}-note` } : {})}
           {...(error && { 'aria-invalid': true })}
           {...submit}

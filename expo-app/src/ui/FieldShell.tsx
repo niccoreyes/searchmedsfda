@@ -139,5 +139,7 @@ export const useFieldStyles = themed((c) => ({
   },
   /** A field that is pressed rather than typed in. */
   press: { flex: 1, minHeight: HEIGHT.large - 2, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m },
+  /** Several lines are allowed, one is in use. */
+  low: { textAlignVertical: 'center', paddingVertical: 11 },
   tall: { minHeight: 72, textAlignVertical: 'top', paddingVertical: space.m },
 }));

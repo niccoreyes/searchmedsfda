@@ -1,314 +1,314 @@
 # Blood count and clotting
-cbc	CBC with platelet count	CBC w/ plt	cbc;complete blood count;cbc plt;cbcpc;cbc pc;hemogram;fbc	58410-2			CBC and Platelet	cbc platelet hgb-hct wbc-diff
-hgb-hct	Hemoglobin and Hematocrit	H&H	h&h;hgb;hct;hb;crit	24360-0				
-platelet	Platelet count	Plt count	plt;thrombocyte	777-3				
-wbc-diff	WBC and differential count	WBC w/ diff	white cell count;leukocyte				WBC & Diff. Count	
+cbc	CBC with platelet count	CBC w/ plt	CBC;complete blood count;CBC plt;CBCPC;CBC PC;hemogram;FBC;CBC with platelet;CBC w/ platelet;CBC with diff;CBC w/ diff;CBC with differential	58410-2			CBC and Platelet	cbc platelet hgb-hct wbc-diff
+hgb-hct	Hemoglobin and Hematocrit	H&H	H&H;~Hgb;~Hct;~Hb;~crit;~Hematocrit;~Hemoglobin	24360-0				
+platelet	Platelet count	Plt count	plt;~thrombocyte	777-3				
+wbc-diff	WBC and differential count	WBC w/ diff	~white cell count;~leukocyte				WBC & Diff. Count	
 esr	ESR		erythrocyte sedimentation rate;sed rate;ESR (Automated)	30341-2			ESR (Automated)	
 retic	Reticulocyte count	Retic count	retic	17849-1			Reticulocyte Count	
-pbs	Peripheral blood smear	PBS	pbs;blood film	5909-7			Peripheral Blood Smear (PBS)	
-blood-type	Blood typing and Rh	ABO/Rh typing	abo rh;blood type;blood group;Blood & Rh Typing	882-1			Blood Typing & Rh Typing	
-coombs	Coombs test (Direct and Indirect)	Coombs (DAT/IAT)	dat;iat;antiglobulin	1007-4 1008-2			Coombs Test (Direct and Indirect)	
+pbs	Peripheral blood smear	PBS	PBS;blood film	5909-7			Peripheral Blood Smear (PBS)	
+blood-type	Blood typing and Rh	ABO/Rh typing	ABO Rh;blood type;blood group;Blood & Rh Typing;Blood typing	882-1			Blood Typing & Rh Typing	
+coombs	Coombs test (Direct and Indirect)	Coombs (DAT/IAT)	DAT;IAT;antiglobulin	1007-4 1008-2			Coombs Test (Direct and Indirect)	
 ferritin	Ferritin			2276-4	No alcohol before.	Radioactive medicines from the last 3–4 days	Ferritin (CMIA)	
-iron	Serum Iron	Iron	fe	2498-4	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	Iron (Direct w/FerroZine)	
-tibc	TIBC with Iron	TIBC w/ Iron	iron studies;tibc + fe;iron panel	50190-8	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	TIBC with Iron	tibc iron
+iron	Serum Iron	Iron	Fe	2498-4	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	Iron (Direct w/FerroZine)	
+tibc	TIBC with Iron	TIBC w/ Iron	~iron studies;TIBC + Fe;~iron panel;TIBC	50190-8	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	TIBC with Iron	tibc iron
 transferrin	Transferrin			3034-6	Draw in the morning.	Ofloxacin	Transferrin	
-tsat	Transferrin Saturation	TSAT	tsat	2502-3	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	Transferrin Saturation	
-hgb-elec	Hemoglobin Electrophoresis	Hgb electrophoresis	hb electrophoresis;thalassemia	43113-0			Electrophoresis (Hemoglobin)	
+tsat	Transferrin Saturation	TSAT	TSAT	2502-3	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	Transferrin Saturation	
+hgb-elec	Hemoglobin Electrophoresis	Hgb electrophoresis	Hb electrophoresis;~thalassemia	43113-0			Electrophoresis (Hemoglobin)	
 g6pd	G6PD		glucose 6 phosphate dehydrogenase	32546-4			G6PD Quantitative (>6 m/o)	
-epo	Erythropoietin	EPO	epo	15061-5			Erythropoietin	
+epo	Erythropoietin	EPO	EPO	15061-5			Erythropoietin	
 haptoglobin	Haptoglobin			4542-7			Haptoglobin	
-pt	Prothrombin Time (PT) with INR	PT w/ INR	protime;inr;ptpa;pt inr	34528-0	No fatty meal before.		Prothrombin Time (PT)	
-ptt	Activated Partial Thromboplastin Time (aPTT)	aPTT	ptt;aptt;Activated Partial Thromboplastin	14979-9	No fatty meal before.		Activated Partial Thromboplastin Time (PTT/ aPTT)	
+pt	Prothrombin Time (PT) with INR	PT w/ INR	protime;INR;PTPA;PT INR;PT;Prothrombin time	34528-0	No fatty meal before.		Prothrombin Time (PT)	
+ptt	Activated Partial Thromboplastin Time (aPTT)	aPTT	PTT;aPTT;Activated Partial Thromboplastin	14979-9	No fatty meal before.		Activated Partial Thromboplastin Time (PTT/ aPTT)	
 fibrinogen	Fibrinogen		factor 1;Fibrinogen/ Factor1	3255-7	No fatty meal before.		Fibrinogen/Factor 1	
 d-dimer	D-Dimer		ddimer	48065-7			D-Dimer	
-protein-c	Protein C		thrombophilia	27818-4	No fatty meal before.		Protein C	
-protein-s	Protein S		thrombophilia	27822-6	No fatty meal before.		Protein S	
-antithrombin	Antithrombin III	AT III	at3	27811-9			Anti-thrombin III	
-factor-8	Factor VIII		factor 8;hemophilia a	3209-4			Factor 8	
-factor-9	Factor IX		factor 9;hemophilia b	3187-2			Factor 9	
-vwf-ag	Von Willebrand Factor Antigen	vWF Ag	vwf	27816-8			Von Willebrand Factor Antigen	
+protein-c	Protein C		~thrombophilia	27818-4	No fatty meal before.		Protein C	
+protein-s	Protein S		~thrombophilia	27822-6	No fatty meal before.		Protein S	
+antithrombin	Antithrombin III	AT III	AT3	27811-9			Anti-thrombin III	
+factor-8	Factor VIII		Factor 8;~hemophilia a	3209-4			Factor 8	
+factor-9	Factor IX		factor 9;~hemophilia b	3187-2			Factor 9	
+vwf-ag	Von Willebrand Factor Antigen	vWF Ag	vWF	27816-8			Von Willebrand Factor Antigen	
 vwf-act	Von Willebrand Activity	vWF activity	ristocetin;Von Wilbrand Activity	6014-5	Bring the ABO blood type result. The laboratory has a form to fill in.		Von Willebrand Activity	
-sct	Silica Clotting Time	SCT	sct	101256-6	No fatty meal before.		Silica Clotting Time (SCT)	
-nlr	Neutrophil/Lymphocyte Ratio	NLR	nlr				Neutrophil/Lymphocyte Ratio	
+sct	Silica Clotting Time	SCT	SCT	101256-6	No fatty meal before.		Silica Clotting Time (SCT)	
+nlr	Neutrophil/Lymphocyte Ratio	NLR	NLR				Neutrophil/Lymphocyte Ratio	
 bma	Bone marrow smear		bone marrow aspirate	10355-6			Bone Marrow Smear	
 # Sugar and diabetes
-fbs	Fasting Blood Sugar	FBS	fbs;fpg;fasting glucose;glucose	1558-6	Fast 8–12 hours, water allowed.		FBS/FPG (HEXOKINASE)	
-rbs	Random Blood Sugar	RBS	rbs;random glucose;glucose	2345-7			RBS (HEXOKINASE)	
-hba1c	HbA1c		a1c;glycosylated hemoglobin;glycated;hba1c;Glycosylated Hb (HbA1C)	4548-4			HbA1c (Hemoglobin A1c)	
-ppbs	2-hour Postprandial Blood Sugar	2h PPBS	2h ppbs;2hppbs;post prandial	1521-4	Draw 2 hours after a full meal. Only water in between.		2H PPBS (HEXOKINASE)	
-ogtt-75	75 g OGTT (non-pregnant)	75 g OGTT	ogtt;oral glucose tolerance;OGTT Non-Pregnant (75 gms)	72171-2	Fast 8–12 hours. Finish the glucose drink within 5 minutes.		OGTT Non-Pregnant (75 gms)	
-ogtt-75p	75 g OGTT (pregnant)	75 g OGTT (pregnant)	ogtt;gdm;gestational diabetes	81324-6	Fast 8–12 hours. Finish the glucose drink within 5 minutes.		OGTT-Pregnant (75 gms)	
-gct-50	50 g Glucose Challenge Test	50 g GCT	gct;ogct;gestational diabetes	1504-0	No fasting. Finish the glucose drink within 5 minutes.		GCT- Pregnant (50 gms) (For send in clients only)	
+fbs	Fasting Blood Sugar	FBS	FBS;FPG;fasting glucose;glucose	1558-6	Fast 8–12 hours, water allowed.		FBS/FPG (HEXOKINASE)	
+rbs	Random Blood Sugar	RBS	RBS;random glucose;glucose	2345-7			RBS (HEXOKINASE)	
+hba1c	HbA1c		A1C;glycosylated hemoglobin;glycated;HbA1c;Glycosylated Hb (HbA1C);Hemoglobin A1c	4548-4			HbA1c (Hemoglobin A1c)	
+ppbs	2-hour Postprandial Blood Sugar	2h PPBS	2h PPBS;2hPPBS;post prandial	1521-4	Draw 2 hours after a full meal. Only water in between.		2H PPBS (HEXOKINASE)	
+ogtt-75	75 g OGTT (non-pregnant)	75 g OGTT	OGTT;oral glucose tolerance;OGTT Non-Pregnant (75 gms);OGTT 75g	72171-2	Fast 8–12 hours. Finish the glucose drink within 5 minutes.		OGTT Non-Pregnant (75 gms)	
+ogtt-75p	75 g OGTT (pregnant)	75 g OGTT (pregnant)	OGTT;~GDM;~gestational diabetes;OGTT 75g	81324-6	Fast 8–12 hours. Finish the glucose drink within 5 minutes.		OGTT-Pregnant (75 gms)	
+gct-50	50 g Glucose Challenge Test	50 g GCT	GCT;OGCT;~gestational diabetes	1504-0	No fasting. Finish the glucose drink within 5 minutes.		GCT- Pregnant (50 gms) (For send in clients only)	
 insulin	Fasting Insulin		insulin	27873-9	Fast 8 hours, water allowed. No biotin (vitamin B7) for 8 hours before.		Insulin (ECLIA)	
-homa	Insulin Resistance (HOMA-IR)	HOMA-IR	homa ir;Insulin Resistance (HOMA)		Fast 8–12 hours, water allowed. No biotin (vitamin B7) for 8 hours before.		Insulin Resistance (HOMA)	
+homa	Insulin Resistance (HOMA-IR)	HOMA-IR	HOMA IR;Insulin Resistance (HOMA)		Fast 8–12 hours, water allowed. No biotin (vitamin B7) for 8 hours before.		Insulin Resistance (HOMA)	
 c-peptide	C-Peptide		cpeptide	1986-9	Fast 8–12 hours, water allowed. No biotin (vitamin B7) for 8 hours before.		C-PEPTIDE	
 fructosamine	Fructosamine		Fructosamine Assay	15069-8		Levodopa, oxytetracycline, vitamin C	Fructosamine Assay	
-glycomark	GlycoMark (1,5-AG)	1,5-AG	anhydroglucitol;GlycoMark (1,5 AG)	53835-5		Cough syrups with senega or polygala, steroids, canagliflozin, acarbose, feeding through a vein	GlycoMark (1,5-AG)	
-anti-gad	Anti-GAD		gad65;lada;type 1 diabetes;Anti-GAD (CLIA)	56540-8			Anti-GAD (CLIA)	
-islet	Islet Cell Antibodies	Islet cell Ab	ica	5265-4			Islet Cell Antibodies	
-insulin-ab	Insulin Antibody	Insulin Ab	iaa	8072-1			Insulin Ab	
+glycomark	GlycoMark (1,5-AG)	1,5-AG	~anhydroglucitol;GlycoMark (1,5 AG)	53835-5		Cough syrups with senega or polygala, steroids, canagliflozin, acarbose, feeding through a vein	GlycoMark (1,5-AG)	
+anti-gad	Anti-GAD		GAD65;~LADA;~type 1 diabetes;Anti-GAD (CLIA)	56540-8			Anti-GAD (CLIA)	
+islet	Islet Cell Antibodies	Islet cell Ab	ICA	5265-4			Islet Cell Antibodies	
+insulin-ab	Insulin Antibody	Insulin Ab	IAA	8072-1			Insulin Ab	
 # Kidney, electrolytes and minerals
-bun	BUN		blood urea nitrogen;urea	3094-0			BUN (KINETIC)	
-creatinine	Serum Creatinine	Crea	crea;creat;scr;Creatinine	2160-0	No heavy red meat for 24 hours and no hard exercise for 8 hours before.	Levodopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole, acetylcysteine	Creatinine (ENZYMATIC)	
-egfr	eGFR		e-gfr;estimated gfr;E-GFR (>/=19 Y/O)	98979-8	No heavy red meat for 24 hours and no hard exercise for 8 hours before.	Levodopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole, acetylcysteine	e-GFR (>/=19 y/o)	
-uric	Serum Uric acid	BUA	uric acid;bua;sua;gout;blood uric acid	3084-1		Levodopa, methyldopa, calcium dobesilate, etamsylate, paracetamol, metamizole, acetylcysteine	Uric Acid (ENZYMATIC)	
-na	Sodium (Na)	Na	na;serum sodium;Na (Sodium)	2951-2			Sodium (ISE)	
-k	Potassium (K)	K	k;serum potassium;K (Potassium)	2823-3	No forearm exercise or fist clenching before and during the blood draw.		Potassium	
-cl	Chloride (Cl)	Cl	cl;serum chloride;Cl (Chloride)	2075-0		Perchlorate	Chloride	
-na-k	Serum Electrolytes (Na,K)	Na/K	electrolytes;na k;nak;serum electrolytes	2951-2 2823-3	No forearm exercise or fist clenching before and during the blood draw.		Sodium (ISE)	na k
-na-k-cl	Serum Electrolytes (Na,K,Cl)	Na/K/Cl	electrolytes;na k cl;serum electrolytes	2951-2 2823-3 2075-0	No forearm exercise or fist clenching before and during the blood draw.		Sodium (ISE)	na k cl
-abg	Arterial Blood Gas	ABG	abg;blood gas	24336-0				
-co2	CO2 / Bicarbonate	HCO3	tco2;hco3;C02/Bicarbonate	2028-9			CO2 ***	
-calcium	Total Calcium	Total Ca	ca;serum calcium	17861-6			T. Calcium (COLORIMETRIC)	
-ica	Ionized Calcium	iCa	ica;free calcium	1995-0	Fast 4 hours, water allowed.		Ionized Calcium	
-magnesium	Magnesium	Mg	mg	19123-9			Magnesium (COLORIMETRIC)	
-phosphorus	Inorganic Phosphorus	Phos	phosphate;po4;ipo4	2777-1	Fast 8–12 hours, water allowed.	Liposomal amphotericin B	IPO4 (MOLYBDATE UV)	
+bun	BUN		blood urea nitrogen;urea;~kidney;~KFT;~kidney function;~renal function;~kidney function test;~renal function test	3094-0			BUN (KINETIC)	
+creatinine	Serum Creatinine	Crea	crea;creat;SCr;Creatinine;~kidney;~KFT;~kidney function;~renal function;~kidney function test;~renal function test	2160-0	No heavy red meat for 24 hours and no hard exercise for 8 hours before.	Levodopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole, acetylcysteine	Creatinine (ENZYMATIC)	
+egfr	eGFR		e-GFR;Estimated GFR;E-GFR (>/=19 Y/O);~KFT;~kidney function;~renal function;~kidney function test;~renal function test	98979-8	No heavy red meat for 24 hours and no hard exercise for 8 hours before.	Levodopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole, acetylcysteine	e-GFR (>/=19 y/o)	
+uric	Serum Uric acid	BUA	uric acid;BUA;SUA;~gout;blood uric acid	3084-1		Levodopa, methyldopa, calcium dobesilate, etamsylate, paracetamol, metamizole, acetylcysteine	Uric Acid (ENZYMATIC)	
+na	Sodium (Na)	Na	Na;serum sodium;Na (Sodium)	2951-2			Sodium (ISE)	
+k	Potassium (K)	K	K;serum potassium;K (Potassium)	2823-3	No forearm exercise or fist clenching before and during the blood draw.		Potassium	
+cl	Chloride (Cl)	Cl	Cl;serum chloride;Cl (Chloride)	2075-0		Perchlorate	Chloride	
+na-k	Serum Electrolytes (Na,K)	Na/K	electrolytes;Na K;NaK;serum electrolytes	2951-2 2823-3	No forearm exercise or fist clenching before and during the blood draw.		Sodium (ISE)	na k
+na-k-cl	Serum Electrolytes (Na,K,Cl)	Na/K/Cl	electrolytes;Na K Cl;serum electrolytes	2951-2 2823-3 2075-0	No forearm exercise or fist clenching before and during the blood draw.		Sodium (ISE)	na k cl
+abg	Arterial Blood Gas	ABG	ABG;blood gas	24336-0				
+co2	CO2 / Bicarbonate	HCO3	TCO2;HCO3;C02/Bicarbonate	2028-9			CO2 ***	
+calcium	Total Calcium	Total Ca	Ca;serum calcium	17861-6			T. Calcium (COLORIMETRIC)	
+ica	Ionized Calcium	iCa	ICA;free calcium	1995-0	Fast 4 hours, water allowed.		Ionized Calcium	
+magnesium	Magnesium	Mg	Mg	19123-9			Magnesium (COLORIMETRIC)	
+phosphorus	Inorganic Phosphorus	Phos	phosphate;PO4;iPO4	2777-1	Fast 8–12 hours, water allowed.	Liposomal amphotericin B	IPO4 (MOLYBDATE UV)	
 cystatin	Cystatin C with eGFR	Cystatin C w/ eGFR	cystatin;Cystatin w/ EGFR	33863-2			Cystatin C with EGFR (>/=19 y/o)	
 osmolality	Serum Osmolality	Serum Osm	osm	2692-2			Serum Osmolality	
-zinc	Zinc		zn	5763-8			Zinc	
-copper	Copper		cu	5631-7	No herbal or mineral supplements for 4 days before.		Copper	
+zinc	Zinc		Zn	5763-8			Zinc	
+copper	Copper		Cu	5631-7	No herbal or mineral supplements for 4 days before.		Copper	
 # Cholesterol and heart
-lipid	Complete Lipid profile	Lipid profile	lipid panel;cholesterol;tc tg hdl ldl;lipoprotein profile;hdl/ldl/vldl;Lipoprotein Profile (HDL/LDL/VLDL)	24331-1	Fast 10–12 hours, water allowed.		Lipid Profile	chol tg hdl ldl
-chol	Total Cholesterol	Total Chol	cholesterol;tc	2093-3		Paracetamol, metamizole	Cholesterol (CHOD-PAP)	
-tg	Triglycerides	TG	tg;trigs	2571-8	Fast 10–12 hours, water allowed.	Vitamin C, etamsylate, calcium dobesilate, paracetamol, metamizole	Triglycerides (ENZYMATIC)	
-hdl	HDL Cholesterol	HDL	hdl-c	2085-9		Paracetamol, metamizole	HDL (DIRECT MEASURE- PEG)	
-ldl	LDL Cholesterol (Direct)	Direct LDL	ldl-c	18262-6				
-lpa	Lipoprotein (a)	Lp(a)	lp(a);lpa	10835-7			Lipoprotein (a)	
-apob	Apolipoprotein B	Apo B	apob;apo b	1884-6			Apolipoprotein B	
-apoa1	Apolipoprotein A1	Apo A1	apoa1;apo a1	1869-7	No smoking for 4 hours before.		Apolipoprotein A1	
-sdldl	Small Dense LDL	sdLDL	sdldl	90364-1	Fast 10–12 hours, water allowed.		Small Dense LDL (sdLDL)	
-hscrp	High-sensitivity CRP	hsCRP	hscrp;hs-crp	30522-7			High Sensitive CRP	
+lipid	Complete Lipid profile	Lipid profile	lipid panel;cholesterol;TC TG HDL LDL;lipoprotein profile;HDL/LDL/VLDL;Lipoprotein Profile (HDL/LDL/VLDL)	24331-1	Fast 10–12 hours, water allowed.		Lipid Profile	chol tg hdl ldl
+chol	Total Cholesterol	Total Chol	cholesterol;TC	2093-3		Paracetamol, metamizole	Cholesterol (CHOD-PAP)	
+tg	Triglycerides	TG	TG;trigs	2571-8	Fast 10–12 hours, water allowed.	Vitamin C, etamsylate, calcium dobesilate, paracetamol, metamizole	Triglycerides (ENZYMATIC)	
+hdl	HDL Cholesterol	HDL	HDL-C	2085-9		Paracetamol, metamizole	HDL (DIRECT MEASURE- PEG)	
+ldl	LDL Cholesterol (Direct)	Direct LDL	LDL-C	18262-6				
+lpa	Lipoprotein (a)	Lp(a)	Lp(a);Lpa	10835-7			Lipoprotein (a)	
+apob	Apolipoprotein B	Apo B	ApoB;Apo B	1884-6			Apolipoprotein B	
+apoa1	Apolipoprotein A1	Apo A1	ApoA1;Apo A1	1869-7	No smoking for 4 hours before.		Apolipoprotein A1	
+sdldl	Small Dense LDL	sdLDL	sdLDL	90364-1	Fast 10–12 hours, water allowed.		Small Dense LDL (sdLDL)	
+hscrp	High-sensitivity CRP	hsCRP	hsCRP;hs-CRP	30522-7			High Sensitive CRP	
 homocysteine	Homocysteine			13965-9		Methotrexate, carbamazepine, phenytoin, nitrous oxide, S-adenosylmethionine	Homocysteine (CMIA)	
-trop-i	Troponin I (High-sensitivity)	hs-Trop I	trop i;hstni	89579-7			High Sensitive Troponin-I	
-trop-i-q	Troponin I (Qualitative)	Trop I (Quali)	trop i quali;Troponin I (Quali)	76399-5			Troponin I (Qualitative)	
-trop-t	Troponin T (Quantitative)	Trop T (Quanti)	trop t	6598-7	No biotin (vitamin B7) for 8 hours before.		Troponin T (Quantitative)	
-trop-t-q	Troponin T (Qualitative)	Trop T (Quali)	trop t quali;Troponin T (Quali)	33204-9	No biotin (vitamin B7) for 8 hours before.		Troponin T (Qualitative)	
-ck	CK Total	CK Total	cpk;creatine kinase;ck-tot	2157-6	No alcohol or hard exercise for 24 hours before.	Hydroxocobalamin	CK Total (KINETIC)	
-ckmb	CK-MB		ckmb	13969-1		Hydroxocobalamin, cefoxitin	CKMB	
-ckmm	CK-MM		ckmm	2155-0	No alcohol or hard exercise for 24 hours before.	Hydroxocobalamin, cefoxitin	CKMM	
+trop-i	Troponin I (High-sensitivity)	hs-Trop I	Trop I;hsTnI	89579-7			High Sensitive Troponin-I	
+trop-i-q	Troponin I (Qualitative)	Trop I (Quali)	Trop I quali;Troponin I (Quali)	76399-5			Troponin I (Qualitative)	
+trop-t	Troponin T (Quantitative)	Trop T (Quanti)	Trop T	6598-7	No biotin (vitamin B7) for 8 hours before.		Troponin T (Quantitative)	
+trop-t-q	Troponin T (Qualitative)	Trop T (Quali)	Trop T quali;Troponin T (Quali)	33204-9	No biotin (vitamin B7) for 8 hours before.		Troponin T (Qualitative)	
+ck	CK Total	CK Total	CPK;creatine kinase;CK-Tot	2157-6	No alcohol or hard exercise for 24 hours before.	Hydroxocobalamin	CK Total (KINETIC)	
+ckmb	CK-MB		CKMB	13969-1		Hydroxocobalamin, cefoxitin	CKMB	
+ckmm	CK-MM		CKMM	2155-0	No alcohol or hard exercise for 24 hours before.	Hydroxocobalamin, cefoxitin	CKMM	
 ldh	LDH		lactate dehydrogenase	2532-0			LDH (KINETIC)	
-ntprobnp	NT-proBNP		bnp;pro bnp	33762-6	No biotin (vitamin B7) for 8 hours before.		NTproBNP	
+ntprobnp	NT-proBNP		~BNP;Pro BNP	33762-6	No biotin (vitamin B7) for 8 hours before.		NTproBNP	
 myoglobin	Serum Myoglobin		myoglobin	2639-3			Myoglobin (Serum)	
-plac	PLAC Test (Lp-PLA2)	Lp-PLA2	lp-pla2;plac;Plac Test				PLAC TEST	
+plac	PLAC Test (Lp-PLA2)	Lp-PLA2	Lp-PLA2;PLAC;Plac Test				PLAC TEST	
 # Liver, pancreas and proteins
-alt	ALT		sgpt;alanine aminotransferase	1742-6			SGPT / ALT (KINETIC)	
-ast	AST		sgot;aspartate aminotransferase	1920-8			SGOT / AST (KINETIC)	
-alp	Alkaline Phosphatase	ALP	alp;alk phos;alkphos	6768-6			ALP (COLORIMETRIC)	
-ggt	GGT		gamma gt;ggtp	2324-2	No alcohol for 24 hours before.		GGT (ENZYMATIC)	
-bilirubin	Bilirubin (B1B2)	B1B2	tb db ib;tbili;direct indirect bilirubin;total bilirubin	34543-9	Fast 4 hours if possible, water allowed. Limit yellow food such as carrots and pumpkin for 3–4 days, no alcohol. Wait 24 hours after a radioactive scan.	Theophylline, vitamin C, aspirin, morphine, phenylbutazone	Bilirubin (DIAZO)	
-albumin	Albumin		alb	1751-7			Albumin (COLORIMETRIC)	
-tpag	Total Protein with A/G Ratio	TPAG	tpag;tp ag;protein albumin globulin;Total Protein A/G Ratio	2885-2 1751-7 10834-0 1759-0			Total Protein/ALB/GLOB	total-protein albumin
-total-protein	Total Protein	Total Protein	tp	2885-2			T. Protein (COLORIMETRIC)	
-ammonia	Ammonia	NH3	nh3	16362-6	No smoking for 8–12 hours before. No hard exercise.	Temozolomide, sulfasalazine	Ammonia (NH3)	
+alt	ALT		SGPT;alanine aminotransferase;~liver;~LFT;~liver function;~liver function test	1742-6			SGPT / ALT (KINETIC)	
+ast	AST		SGOT;aspartate aminotransferase;~liver;~LFT;~liver function;~liver function test	1920-8			SGOT / AST (KINETIC)	
+alp	Alkaline Phosphatase	ALP	ALP;alk phos;alkphos;~liver;~LFT;~liver function;~liver function test	6768-6			ALP (COLORIMETRIC)	
+ggt	GGT		Gamma GT;GGTP;~liver;~LFT;~liver function;~liver function test	2324-2	No alcohol for 24 hours before.		GGT (ENZYMATIC)	
+bilirubin	Bilirubin (B1B2)	B1B2	TB DB IB;~tbili;direct indirect bilirubin;~total bilirubin;~liver;~LFT;~liver function;~liver function test	34543-9	Fast 4 hours if possible, water allowed. Limit yellow food such as carrots and pumpkin for 3–4 days, no alcohol. Wait 24 hours after a radioactive scan.	Theophylline, vitamin C, aspirin, morphine, phenylbutazone	Bilirubin (DIAZO)	
+albumin	Albumin		ALB	1751-7			Albumin (COLORIMETRIC)	
+tpag	Total Protein with A/G Ratio	TPAG	TPAG;TP AG;protein albumin globulin;Total Protein A/G Ratio;~liver;~LFT;~liver function;~liver function test	2885-2 1751-7 10834-0 1759-0			Total Protein/ALB/GLOB	total-protein albumin
+total-protein	Total Protein	Total Protein	TP	2885-2			T. Protein (COLORIMETRIC)	
+ammonia	Ammonia	NH3	NH3	16362-6	No smoking for 8–12 hours before. No hard exercise.	Temozolomide, sulfasalazine	Ammonia (NH3)	
 amylase	Amylase			1798-8	No alcohol for 24 hours before.	Icodextrin, used in peritoneal dialysis	Amylase (ENZYMATIC)	
 lipase	Lipase			3040-3		Paracetamol	Lipase (ENZYMATIC)	
-fib4	FIB-4 Index	FIB-4	fibrosis 4;fib4;Fibrosis-4 (FIB-4)			Hydroxocobalamin, sulfasalazine, calcium dobesilate	Fibrosis-4 Index (FIB-4)	
-ceruloplasmin	Ceruloplasmin		wilson	2064-4			Ceruloplasmin	
-a1at	Alpha 1 Antitrypsin	A1AT	aat	6771-0			Alpha 1 Antitrypsin	
-spep	Serum Protein Electrophoresis	SPEP	spep	24351-9			Electrophoresis (Protein)	
+fib4	FIB-4 Index	FIB-4	fibrosis 4;FIB4;Fibrosis-4 (FIB-4)			Hydroxocobalamin, sulfasalazine, calcium dobesilate	Fibrosis-4 Index (FIB-4)	
+ceruloplasmin	Ceruloplasmin		~wilson	2064-4			Ceruloplasmin	
+a1at	Alpha 1 Antitrypsin	A1AT	AAT	6771-0			Alpha 1 Antitrypsin	
+spep	Serum Protein Electrophoresis	SPEP	SPEP	24351-9			Electrophoresis (Protein)	
 prealbumin	Prealbumin			14338-8			Prealbumin	
 lactate	Lactic Acid	Lactate	lactate	2524-7	Rest for at least 30 minutes before. Do not clench the fist during the blood draw.	Etamsylate, calcium dobesilate, paracetamol, metamizole	Lactic Acid	
-fibroscan	FibroScan		liver stiffness;elastography	77615-3	Fast at least 3 hours. Comfortable clothes.		FIBROSCAN	
+fibroscan	FibroScan		~liver stiffness;~elastography	77615-3	Fast at least 3 hours. Comfortable clothes.		FIBROSCAN	
 liver-fast	Liver Fast		liverfast		For ages 15 and up. Fast 10–12 hours, water allowed. Limit yellow food such as carrots and pumpkin for 3–4 days, no alcohol. Wait 24 hours after a radioactive scan.	Theophylline, vitamin C, aspirin, morphine	Liver Fast Promo	
 # Urine
-ua	Complete Urinalysis	UA	ua;u/a;urinalysis;cua;urine exam	24356-8	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.		Complete Urinalysis	
-urine-cs	Urine Culture and Sensitivity	Urine C/S	urine c/s;urine gs/cs;uti	630-4	Wash the hands and clean the genital area first. Midstream urine in the sterile container, without touching its inside.		C/S URINE	
-uacr	Urine Microalbumin/Creatinine Ratio	UACR	uacr;acr;albumin creatinine;microalb;microalbumin/crea ratio	9318-7	No meat or hard exercise for 8–12 hours before. Not during a urinary tract infection.	Levodopa, methyldopa, calcium dobesilate, etamsylate, paracetamol, metamizole, acetylcysteine	Microalbumin/Creat. Ratio	
-microalbumin	Urine Microalbumin	Urine microalb	micral;albuminuria;Urine Microalbumin/MICRAL	14957-5	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.		Urine Microalbumin/MICRAL	
-upcr	Urine Protein/Creatinine Ratio	UPCR	upcr;pcr;protein/crea ratio;Protein/Creatinine Ratio	2890-2	No heavy meat or hard exercise for 8–12 hours before. First morning or midstream clean-catch urine. After menstruation, wait 3 full days.	Within 8 hours: levodopa, calcium dobesilate, etamsylate, paracetamol, metamizole	Protein/Creatinine Ratio	
+ua	Complete Urinalysis	UA	UA;U/A;urinalysis;CUA;urine exam	24356-8	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.		Complete Urinalysis	
+urine-cs	Urine Culture and Sensitivity	Urine C/S	Urine C/S;Urine GS/CS;~UTI	630-4	Wash the hands and clean the genital area first. Midstream urine in the sterile container, without touching its inside.		C/S URINE	
+uacr	Urine Microalbumin/Creatinine Ratio	UACR	UACR;ACR;~albumin creatinine;~microalb;microalbumin/crea ratio	9318-7	No meat or hard exercise for 8–12 hours before. Not during a urinary tract infection.	Levodopa, methyldopa, calcium dobesilate, etamsylate, paracetamol, metamizole, acetylcysteine	Microalbumin/Creat. Ratio	
+microalbumin	Urine Microalbumin	Urine microalb	micral;~albuminuria;Urine Microalbumin/MICRAL	14957-5	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.		Urine Microalbumin/MICRAL	
+upcr	Urine Protein/Creatinine Ratio	UPCR	UPCR;~PCR;protein/crea ratio;Protein/Creatinine Ratio	2890-2	No heavy meat or hard exercise for 8–12 hours before. First morning or midstream clean-catch urine. After menstruation, wait 3 full days.	Within 8 hours: levodopa, calcium dobesilate, etamsylate, paracetamol, metamizole	Protein/Creatinine Ratio	
 u24-protein	24-hour Urine Protein	24h urine protein	24h urine;24 hr	2889-4	Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Levodopa, methyldopa, cefoxitin, calcium dobesilate, phenazopyridine	24H Urine Protein	
 u24-albumin	24-hour Urine Albumin	24h urine albumin	24h urine;24 hr	1755-8	Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24 Hour Urine Albumin	
-u24-crcl	24-hour Urine Creatinine Clearance	24h urine CrCl	crcl;creatinine clearance;24h;24 hour Urine Creatinine Clearance	2164-2	Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Levodopa, methyldopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole	24H Creatinine Clearance	
-u24-calcium	24-hour Urine Calcium	24h urine Ca	24h urine;stones	6874-2	Get a container with preservative from the laboratory first. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24H Urine Calcium	
-u24-uric	24-hour Urine Uric Acid	24h urine uric acid	24h urine;stones	3087-4	Get a container with preservative from the laboratory first. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24H Urine Uric Acid	
-u24-cortisol	24-hour Urine Free Cortisol	24h UFC	24h urine;cushing;ufc	14158-0	No hard exercise. List current medicines on the request. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24 Hr Urine Free Cortisol	
-u24-metaneph	24-hour Urine Metanephrines	24h urine metanephrines	24h urine;pheochromocytoma;pheo	2609-6	No coffee, tea, cocoa, alcohol, banana or vanilla for 48 hours before and during the collection. No nicotine, stress or hard exercise. List current medicines on the request. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Many medicines	24-hour Urine Metanephrines	
-u24-vma	24-hour Urine VMA, HVA and 5-HIAA	24h urine VMA/HVA/5-HIAA	24h urine;vma	3122-9 2436-4 1695-6	No alcohol, coffee, tea, tobacco, bananas or citrus fruit for 3–5 days before. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Captopril, enalapril	24-hr Urine VMA, HVA, and 5-HIAA Panel	
+u24-crcl	24-hour Urine Creatinine Clearance	24h urine CrCl	CrCl;~creatinine clearance;~24h;24 hour Urine Creatinine Clearance	2164-2	Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Levodopa, methyldopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole	24H Creatinine Clearance	
+u24-calcium	24-hour Urine Calcium	24h urine Ca	24h urine;~stones	6874-2	Get a container with preservative from the laboratory first. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24H Urine Calcium	
+u24-uric	24-hour Urine Uric Acid	24h urine uric acid	24h urine;~stones	3087-4	Get a container with preservative from the laboratory first. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24H Urine Uric Acid	
+u24-cortisol	24-hour Urine Free Cortisol	24h UFC	24h urine;~cushing;UFC	14158-0	No hard exercise. List current medicines on the request. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24 Hr Urine Free Cortisol	
+u24-metaneph	24-hour Urine Metanephrines	24h urine metanephrines	24h urine;~pheochromocytoma;~pheo	2609-6	No coffee, tea, cocoa, alcohol, banana or vanilla for 48 hours before and during the collection. No nicotine, stress or hard exercise. List current medicines on the request. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Many medicines	24-hour Urine Metanephrines	
+u24-vma	24-hour Urine VMA, HVA and 5-HIAA	24h urine VMA/HVA/5-HIAA	24h urine;VMA	3122-9 2436-4 1695-6	No alcohol, coffee, tea, tobacco, bananas or citrus fruit for 3–5 days before. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Captopril, enalapril	24-hr Urine VMA, HVA, and 5-HIAA Panel	
 ru-creatinine	Random Urine Creatinine	Random urine crea	spot urine	2161-8	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.	Within 8 hours: levodopa, calcium dobesilate, etamsylate, paracetamol, metamizole	Random Urine Creatinine	
 ru-protein	Random Urine Protein	Random urine protein	spot urine	2888-6	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.	Levodopa, methyldopa, cefoxitin, phenazopyridine, calcium dobesilate	Random Urine Protein	
-ru-sodium	Random Urine Sodium	Random urine Na	spot urine;una	2955-3	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.		Random Urine Sodium	
+ru-sodium	Random Urine Sodium	Random urine Na	spot urine;UNa	2955-3	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.		Random Urine Sodium	
 ru-potassium	Random Urine Potassium	Random urine K	spot urine	2828-2	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.		Random Urine Potassium	
 ru-osm	Random Urine Osmolality	Random urine osm	spot urine	2695-5			Random Urine Osmolality	
-urine-hcg	Pregnancy Test (Urine)	Urine hCG	urine hcg;pt	2106-3	First morning urine is best, any time is possible.		Pregnancy Test (Urine)	
-stone	Kidney Stone Analysis	Stone analysis	calculus	74446-6	Catch the stone when it passes with the urine, or send the one removed.		Kidney Stone Analysis By FTIR	
-bence-jones	Bence Jones Protein	Bence Jones	bjp	1928-1	First morning or midstream clean-catch urine.		Bence Jones Protein	
-drug-test	Drug Test (Meth and THC)	Drug test	shabu;marijuana;dt;Drug Test (Meth & THC)				Methamphetamine/Shabu (IDTOMIS)	
+urine-hcg	Pregnancy Test (Urine)	Urine hCG	Urine hCG;PT	2106-3	First morning urine is best, any time is possible.		Pregnancy Test (Urine)	
+stone	Kidney Stone Analysis	Stone analysis	~calculus	74446-6	Catch the stone when it passes with the urine, or send the one removed.		Kidney Stone Analysis By FTIR	
+bence-jones	Bence Jones Protein	Bence Jones	BJP	1928-1	First morning or midstream clean-catch urine.		Bence Jones Protein	
+drug-test	Drug Test (Meth and THC)	Drug test	~shabu;~marijuana;DT;Drug Test (Meth & THC)				Methamphetamine/Shabu (IDTOMIS)	
 # Stool
-fecalysis	Fecalysis		stool exam;s/e;fa;routine fecalysis;ova and parasites	10704-5	Fresh stool in a clean, dry, closed container, without urine or water. Write the date and time on it. Bring it at once, watery or soft stool within about 15 minutes.		Routine Fecalysis	
-fobt	Occult Blood (FIT)	FOBT (FIT)	fobt;fit;guaiac;occult	29771-3	Not with bleeding hemorrhoids, blood in the urine, or within 3 days of menstruation. Remove toilet cleaner and flush twice first. No special diet.		Occult Bld(FIT)Test w/Kit	
-stool-cs	Stool Culture and Sensitivity	Stool C/S	stool c/s	625-4	Stool in a clean, wide container with a screw cap. Bring it within 2 hours.		C/S STOOL	
-hp-stool	H. pylori Stool Antigen	H. pylori stool Ag	helicobacter;hpsa	17780-8			H. pylori Stool Antigen	
-calprotectin	Fecal Calprotectin		ibd	38445-3	No vitamin C the day before. Not during menstruation. Write the date and time on the container and bring it within 1 hour.		Calprotectin (Quanti)	
+fecalysis	Fecalysis		stool exam;S/E;FA;routine fecalysis;ova and parasites	10704-5	Fresh stool in a clean, dry, closed container, without urine or water. Write the date and time on it. Bring it at once, watery or soft stool within about 15 minutes.		Routine Fecalysis	
+fobt	Occult Blood (FIT)	FOBT (FIT)	FOBT;FIT;guaiac;~occult	29771-3	Not with bleeding hemorrhoids, blood in the urine, or within 3 days of menstruation. Remove toilet cleaner and flush twice first. No special diet.		Occult Bld(FIT)Test w/Kit	
+stool-cs	Stool Culture and Sensitivity	Stool C/S	Stool C/S	625-4	Stool in a clean, wide container with a screw cap. Bring it within 2 hours.		C/S STOOL	
+hp-stool	H. pylori Stool Antigen	H. pylori stool Ag	~helicobacter;~H pylori;HpSA	17780-8			H. pylori Stool Antigen	
+calprotectin	Fecal Calprotectin		~IBD	38445-3	No vitamin C the day before. Not during menstruation. Write the date and time on the container and bring it within 1 hour.		Calprotectin (Quanti)	
 cdiff	Clostridium difficile	C. difficile	c diff;cdiff	34468-9			Clostridium difficile	
-concentration	Stool Concentration Technique	Stool concentration	kato katz;ova	10701-1			Concentration Technique	
+concentration	Stool Concentration Technique	Stool concentration	kato katz;~ova	10701-1			Concentration Technique	
 # Thyroid and hormones
-tsh	TSH		thyroid stimulating hormone	3016-3	No biotin (vitamin B7) for 8 hours before.		TSH (ECLIA)	
-ft4	FT4		free t4;free thyroxine	3024-7	No biotin (vitamin B7) for 8 hours before.	Furosemide, levothyroxine	FT4 ( ECLIA)	
-ft3	FT3		free t3	3051-0	No biotin (vitamin B7) for 8 hours before.	Furosemide, liothyronine, levothyroxine	FT3 (ECLIA)	
-t4	T4		total t4;thyroxine	3026-2	No biotin (vitamin B7) for 8 hours before.		T4 (ECLIA)	
-t3	T3		total t3	3053-6	No biotin (vitamin B7) for 8 hours before.	Amiodarone, phenytoin, phenylbutazone, salicylates	T3 (ECLIA)	
-anti-tpo	Anti-TPO		thyroid peroxidase;anti-thyroxine peroxidase;hashimoto	8099-4			Anti Thyroxine Peroxidase	
-anti-tg	Thyroglobulin Antibody	Anti-Tg	anti-tg;tgab;Thyroglobulin Ab (CMIA)	8098-6			Thyroglobulin Ab (CMIA)	
-trab	TSH Receptor Antibody	TRAb	trab;graves	5385-0	No biotin (vitamin B7) for 8 hours before.	Heparin	TSH Receptor Antibody (ECLIA)	
-thyroglobulin	Thyroglobulin		tg	3013-0	No biotin (vitamin B7) for 8 hours before.		Thyroglobulin (ECLIA)	
-tbg	Thyroxine Binding Globulin	TBG	tbg	3021-3			Thyroxine Binding Globulin	
-calcitonin	Calcitonin		medullary	1992-7	Fast 8–12 hours, water allowed.		Calcitonin Assay	
-pth	Intact PTH	iPTH	parathyroid;ipth	2731-8	Fast 10–12 hours, water allowed. No biotin (vitamin B7) for 8 hours before.		PTH (ECLIA)	
+tsh	TSH		thyroid stimulating hormone;~thyroid;~TFT;~thyroid function;~thyroid function test;~thyroid panel	3016-3	No biotin (vitamin B7) for 8 hours before.		TSH (ECLIA)	
+ft4	FT4		Free T4;free thyroxine;~thyroid;~TFT;~thyroid function;~thyroid function test;~thyroid panel	3024-7	No biotin (vitamin B7) for 8 hours before.	Furosemide, levothyroxine	FT4 ( ECLIA)	
+ft3	FT3		Free T3;~thyroid;~TFT;~thyroid function;~thyroid function test;~thyroid panel	3051-0	No biotin (vitamin B7) for 8 hours before.	Furosemide, liothyronine, levothyroxine	FT3 (ECLIA)	
+t4	T4		Total T4;thyroxine	3026-2	No biotin (vitamin B7) for 8 hours before.		T4 (ECLIA)	
+t3	T3		Total T3	3053-6	No biotin (vitamin B7) for 8 hours before.	Amiodarone, phenytoin, phenylbutazone, salicylates	T3 (ECLIA)	
+anti-tpo	Anti-TPO		thyroid peroxidase;anti-thyroxine peroxidase;~hashimoto;~thyroid	8099-4			Anti Thyroxine Peroxidase	
+anti-tg	Thyroglobulin Antibody	Anti-Tg	Anti-Tg;TgAb;Thyroglobulin Ab (CMIA)	8098-6			Thyroglobulin Ab (CMIA)	
+trab	TSH Receptor Antibody	TRAb	TRAb;~graves	5385-0	No biotin (vitamin B7) for 8 hours before.	Heparin	TSH Receptor Antibody (ECLIA)	
+thyroglobulin	Thyroglobulin		Tg	3013-0	No biotin (vitamin B7) for 8 hours before.		Thyroglobulin (ECLIA)	
+tbg	Thyroxine Binding Globulin	TBG	TBG	3021-3			Thyroxine Binding Globulin	
+calcitonin	Calcitonin		~medullary	1992-7	Fast 8–12 hours, water allowed.		Calcitonin Assay	
+pth	Intact PTH	iPTH	~parathyroid;iPTH	2731-8	Fast 10–12 hours, water allowed. No biotin (vitamin B7) for 8 hours before.		PTH (ECLIA)	
 cortisol	Serum Cortisol (AM)	AM Cortisol	cortisol	9813-7	No biotin (vitamin B7) for 8 hours before.	Prednisone, prednisolone, methylprednisolone	Cortisol (ECLIA)	
-cortisol-saliva	Salivary Cortisol		midnight cortisol;cushing	2142-8	Collect at the requested time, 60 minutes after food, medicine or toothbrushing and 10 minutes after rinsing the mouth. Keep the swab in the mouth for 2 minutes without touching or chewing it.		Cortisol (Saliva)	
-dst	Dexamethasone Suppression Test	DST	dst;cushing	47851-1			Dexamethasone Supp. Test	
+cortisol-saliva	Salivary Cortisol		midnight cortisol;~cushing	2142-8	Collect at the requested time, 60 minutes after food, medicine or toothbrushing and 10 minutes after rinsing the mouth. Keep the swab in the mouth for 2 minutes without touching or chewing it.		Cortisol (Saliva)	
+dst	Dexamethasone Suppression Test	DST	DST;~cushing	47851-1			Dexamethasone Supp. Test	
 acth	ACTH		corticotropin	2141-0	Draw between 7 and 10 in the morning. No biotin (vitamin B7) for 8 hours before.		ACTH (ECLIA)	
 aldosterone	Aldosterone			1763-2	Fast 8–12 hours. Draw between 7 and 10 in the morning. Rest 30 minutes before, standing or lying down as requested.		Aldosterone	
-arr	Aldosterone/Renin Ratio	ARR	arr;conn;hyperaldosteronism	30894-0	Fast 8–12 hours. Draw between 7 and 10 in the morning, at least 2 hours after getting out of bed. Rest 30 minutes before, standing or lying down as requested.		Aldosterone:Renin Ratio	
+arr	Aldosterone/Renin Ratio	ARR	ARR;~conn;~hyperaldosteronism	30894-0	Fast 8–12 hours. Draw between 7 and 10 in the morning, at least 2 hours after getting out of bed. Rest 30 minutes before, standing or lying down as requested.		Aldosterone:Renin Ratio	
 renin	Direct Renin		renin	35570-1	Fast 8–12 hours. Draw between 7 and 10 in the morning. Rest 30 minutes before, standing or lying down as requested.		Direct Renin	
-prolactin	Prolactin	PRL	prl	2842-3	Draw 3–4 hours after waking up. No biotin (vitamin B7) for 8 hours before.		Prolactin (ECLIA)	
+prolactin	Prolactin	PRL	PRL	2842-3	Draw 3–4 hours after waking up. No biotin (vitamin B7) for 8 hours before.		Prolactin (ECLIA)	
 fsh	FSH		follicle stimulating	15067-2	No biotin (vitamin B7) for 8 hours before.		FSH (ECLIA)	
 lh	LH		luteinizing	10501-5	No biotin (vitamin B7) for 8 hours before.		LH (ECLIA)	
-estradiol	Estradiol		e2	2243-4	No biotin (vitamin B7) for 8 hours before.	Fulvestrant, steroids	ESTRADIOL (ECLIA)	
-progesterone	Progesterone		p4	2839-9	No biotin (vitamin B7) for 8 hours before.		Progesterone (ECLIA)	
+estradiol	Estradiol		E2	2243-4	No biotin (vitamin B7) for 8 hours before.	Fulvestrant, steroids	ESTRADIOL (ECLIA)	
+progesterone	Progesterone		P4	2839-9	No biotin (vitamin B7) for 8 hours before.		Progesterone (ECLIA)	
 testosterone	Total Testosterone	Total Testo	testosterone	2986-8	No biotin (vitamin B7) for 8 hours before.	Nandrolone	Testosterone (ECLIA)	
 free-testo	Free Testosterone	Free Testo		2991-8			Free Testosterone (ELISA)	
 shbg	SHBG		sex hormone binding globulin	13967-5	Fast 8 hours. No biotin (vitamin B7) for 8 hours before.		SHBG (ECLIA)	
-dheas	DHEA-S		dheas	2191-5	Not for babies of 60 days or younger.		DHEAS (CMIA)	
-ohp17	17-Hydroxyprogesterone	17-OHP	17-ohp;cah	1668-3			17 Hydroxyprogesterone	
-amh	Anti-Mullerian Hormone	AMH	amh;ovarian reserve	38476-8	No biotin (vitamin B7) for 8 hours before.		Anti Mullerian Hormone Anti Mullerian Hormone with Dilution	
-bhcg	Beta-hCG (Quantitative)	β-hCG (Quanti)	beta hcg;bhcg;serum hcg;pregnancy	21198-7	No biotin (vitamin B7) for 8 hours before.		B-HCG (ECLIA)	
-serum-pt	Pregnancy Test (Serum)	Serum hCG (Quali)	serum hcg qualitative	2118-8			Pregnancy Test (Serum)	
-gh	Growth Hormone	GH	gh	2963-7	Fast 8–12 hours, water allowed. Rest for at least 30 minutes before. No biotin (vitamin B7) for 8 hours before.	Pegvisomant	Growth Hormone (ECLIA)	
+dheas	DHEA-S		DHEAS	2191-5	Not for babies of 60 days or younger.		DHEAS (CMIA)	
+ohp17	17-Hydroxyprogesterone	17-OHP	17-OHP;~CAH	1668-3			17 Hydroxyprogesterone	
+amh	Anti-Mullerian Hormone	AMH	AMH;~ovarian reserve	38476-8	No biotin (vitamin B7) for 8 hours before.		Anti Mullerian Hormone Anti Mullerian Hormone with Dilution	
+bhcg	Beta-hCG (Quantitative)	β-hCG (Quanti)	Beta hCG;bhCG;Serum hCG;~pregnancy	21198-7	No biotin (vitamin B7) for 8 hours before.		B-HCG (ECLIA)	
+serum-pt	Pregnancy Test (Serum)	Serum hCG (Quali)	Serum hCG qualitative	2118-8			Pregnancy Test (Serum)	
+gh	Growth Hormone	GH	GH	2963-7	Fast 8–12 hours, water allowed. Rest for at least 30 minutes before. No biotin (vitamin B7) for 8 hours before.	Pegvisomant	Growth Hormone (ECLIA)	
 igf1	IGF-1		insulin like growth factor;somatomedin	2484-4			Insulin Growth Factor 1	
 gastrin	Gastrin			2333-3	Fast 10–12 hours, water allowed.		Gastrin (RIA)	
 # Vitamins and nutrition
-vit-d	Vitamin D (25-OH)	25-OH Vit D	vitamin d;vitd;25-oh;25 hydroxy	62292-8			25-OH Vitamin D (CMIA)	
-b12	Vitamin B12	Vit B12	b12;cobalamin	2132-9	No biotin (vitamin B7) for 8 hours before.	Vitamin B12 injections from the last 2 weeks	Vitamin B12 (ECLIA)	
-folate	Folate		folic acid;b9	2284-8	Fast 8–12 hours, water allowed.	Methotrexate, folinic acid	Folic Acid/Folate (CMIA)	
+vit-d	Vitamin D (25-OH)	25-OH Vit D	Vitamin D;Vit D;25-OH;25 hydroxy	62292-8			25-OH Vitamin D (CMIA)	
+b12	Vitamin B12	Vit B12	B12;cobalamin	2132-9	No biotin (vitamin B7) for 8 hours before.	Vitamin B12 injections from the last 2 weeks	Vitamin B12 (ECLIA)	
+folate	Folate		folic acid;B9	2284-8	Fast 8–12 hours, water allowed.	Methotrexate, folinic acid	Folic Acid/Folate (CMIA)	
 vit-ae	Vitamin A and E	Vit A and E	retinol;tocopherol	96600-2	No vitamin A or E supplements for 3 days before.		Vitamin A/E (UPLC)	
 vit-b1	Vitamin B1	Vit B1	thiamine	32554-8			Vitamin B1 (HPLC)	
 vit-b6	Vitamin B6	Vit B6	pyridoxine	62236-5			Vitamin B6 (HPLC)	
 vit-c	Vitamin C	Vit C	ascorbic	1903-4	Fast overnight if possible. No vitamin C the day before.		Vitamin C	
 vit-k1	Vitamin K1	Vit K1	phylloquinone;Vitamin K1 (HPLC)	9622-2			Vitamin K1 (HPLC)	
 # Infection
-crp	CRP		c-reactive protein	1988-5			CRP (C-Reactive Protein) CRP (C-Reactive Protein) with dilution/titer	
-procalcitonin	Procalcitonin	PCT	pct	33959-8	No biotin (vitamin B7) for 8 hours before.		Procalcitonin (ECLIA)	
-blood-cs	Blood Culture and Sensitivity	Blood C/S	blood c/s;bcs	600-7	Collect before antibiotics are started, or list them on the request.		C/S BLOOD AUTOMATED	
-sputum-cs	Sputum Culture and Sensitivity	Sputum C/S	sputum c/s;sputum gs/cs	6460-0	Collect in the morning. Rinse the mouth with water, no toothbrushing before. Cough from deep in the chest.		C/S SPUTUM	
-wound-cs	Wound Culture and Sensitivity	Wound C/S	wound c/s;discharge	6462-6	Collect before antibiotics are started, or list them on the request.		C/S WOUND DISCHARGE	
-gram	Gram Stain	G/S	gs	664-3	Collect before antibiotics or antifungals are started, or list them on the request.		G/S (Gram Stain)	
-koh	KOH Smear (Skin)	KOH (Skin)	fungal;tinea	644-5	Collect before antifungals are started, or list them on the request.		KOH (Skin scraping)	
+crp	CRP		C-reactive protein	1988-5			CRP (C-Reactive Protein) CRP (C-Reactive Protein) with dilution/titer	
+procalcitonin	Procalcitonin	PCT	PCT	33959-8	No biotin (vitamin B7) for 8 hours before.		Procalcitonin (ECLIA)	
+blood-cs	Blood Culture and Sensitivity	Blood C/S	Blood C/S;BCS	600-7	Collect before antibiotics are started, or list them on the request.		C/S BLOOD AUTOMATED	
+sputum-cs	Sputum Culture and Sensitivity	Sputum C/S	Sputum C/S;Sputum GS/CS	6460-0	Collect in the morning. Rinse the mouth with water, no toothbrushing before. Cough from deep in the chest.		C/S SPUTUM	
+wound-cs	Wound Culture and Sensitivity	Wound C/S	Wound C/S;~discharge	6462-6	Collect before antibiotics are started, or list them on the request.		C/S WOUND DISCHARGE	
+gram	Gram Stain	G/S	GS	664-3	Collect before antibiotics or antifungals are started, or list them on the request.		G/S (Gram Stain)	
+koh	KOH Smear (Skin)	KOH (Skin)	~fungal;~tinea	644-5	Collect before antifungals are started, or list them on the request.		KOH (Skin scraping)	
 fungal-cs	Fungal Culture and Sensitivity	Fungal C/S		580-1	Collect before antifungals are started, or list them on the request.		Fungal Culture and Sensitivity	
-dengue-ns1	Dengue NS1		ns1	75377-2	From the 3rd day of fever, request both NS1 and IgG/IgM.		Dengue NSI (Qualitative)	
-dengue-igg-igm	Dengue IgG/IgM		dengue duo	87546-8	From the 3rd day of fever, request both NS1 and IgG/IgM.		Dengue (IgM/IgG)	
-typhoid	Typhoid IgG/IgM	Typhidot	typhidot;salmonella				Typhoid Screening IgG/IgM	
+dengue-ns1	Dengue NS1		NS1;Dengue NS1/IgG/IgM	75377-2	From the 3rd day of fever, request both NS1 and IgG/IgM.		Dengue NSI (Qualitative)	
+dengue-igg-igm	Dengue IgG/IgM		dengue duo;Dengue NS1/IgG/IgM	87546-8	From the 3rd day of fever, request both NS1 and IgG/IgM.		Dengue (IgM/IgG)	
+typhoid	Typhoid IgG/IgM	Typhidot	typhidot;~salmonella				Typhoid Screening IgG/IgM	
 lepto	Leptospirosis IgG/IgM	Lepto IgG/IgM	lepto	23200-9 23202-5			LAT IgG and IgM Screening	
-malaria	Malarial Smear	Malaria smear	bfmp;malaria	32206-5	Collect while the fever starts.		Malarial Smear (MS)	
+malaria	Malarial Smear	Malaria smear	BFMP;~malaria	32206-5	Collect while the fever starts.		Malarial Smear (MS)	
 chikungunya	Chikungunya Antibodies	Chikungunya Ab	chik	93976-9			Chikungunya Antibodies	
-flu-covid	Influenza A/B and COVID-19 Antigen	Flu A/B + COVID Ag	flu;rat;covid	97099-6	Gently clean the nose with a tissue before the swab.		FLU A & B / COVID-19 ANTIGEN	
-afb	Sputum AFB (DSSM)	Sputum AFB	afb;dssm;tb;acid fast	11477-7	Collect in the morning. Rinse the mouth with water, no toothbrushing before. Cough from deep in the chest.		AFB (DSSM) Sputum	
-genexpert	MTB GeneXpert (Sputum)	GeneXpert (Sputum)	xpert;tb pcr;rifampicin		Collect in the morning. Rinse the mouth with water, no toothbrushing before. Cough from deep in the chest. List current or past tuberculosis medicines on the request.		MTB PCR w/ RIF Resistance (Sputum and ETA)	
-quantiferon	QuantiFERON-TB	IGRA (QFT)	igra;latent tb	71773-6			TB Quantiferon	
-mtb-cs	MTB Culture and Sensitivity	MTB C/S	tb culture	539-7	Collect in the morning. Rinse the mouth with water, no toothbrushing before. Cough from deep in the chest.		MTB C/S	
-aso	ASO Titer	ASO	anti streptolysin o;rheumatic	5370-2			ASO (Anti Streptolysin O) ; ASO (Anti Streptolysin O) with dilution/titer	
-hp-igg	H. pylori IgG		helicobacter	16126-5			H. Pylori IgG	
-ubt	Urea Breath Test	UBT	h pylori;ubt	29891-9	No food, drinks or smoking for 2 hours before. Not for pregnancy, breastfeeding or children under 5.	Antibiotics and bismuth from the last 4 weeks, stomach acid blockers such as omeprazole from the last 2 weeks	Urea Breath Test	
-hbsag	HBsAg (Screening)	HBsAg	hepa b;hepatitis b surface antigen;HBsAg (RAPID) Screening	5196-1			HBsAg(RAPID)Screening	
-hbsag-titer	HBsAg with Titer	HBsAg w/ titer	hepa b;HBsAg (TITER)	5196-1			HbsAg with TITER (CMIA)	
-hbsag-quant	HBsAg Quantification	qHBsAg	hepa b;qhbsag;HBsAg II QUANTIFICATION	63557-3			HBsAg II Quantification	
-anti-hbs	Anti-HBs		hepa b;a-hbs;immunity;Anti-HBs (CMIA)	16935-9			Anti HBs (CMIA)	
-anti-hbc	Anti-HBc Total		hepa b;a-hbc;core	13952-7			Anti HBc Total (CMIA)	
-anti-hbc-igm	Anti-HBc IgM		hepa b;core igm	24113-3			Anti HBc IgM (CMIA)	
-hbeag	HBeAg		hepa b	13954-3			HBeAg (CMIA)	
-anti-hbe	Anti-HBe		hepa b	13953-5			Anti HBe (CMIA)	
-hbv-dna	HBV DNA (Viral load)	HBV DNA	hepa b pcr;hbvdna;HBVDNA (PCR Method)	42595-9			HBV viral load	
-anti-hav-igm	Anti-HAV IgM		hepa a;a-hav;A-HAV IgM;A-HAV IgM (Hepa-A)	13950-1			Anti HAV IgM (CMIA)	
-anti-hav-igg	Anti-HAV IgG		hepa a;a-hav;A-HAV IgG	40724-7			Anti HAV IgG (CMIA)	
-anti-hcv	Anti-HCV		hepa c;a-hcv	13955-0			Anti HCV (CMIA)	
-hcv-rna	HCV RNA (Viral load)	HCV RNA	hepa c pcr;hcvrna;HCV-RNA (PCR Method) Quanti	11011-4			HCV Viral Load	
-hiv	HIV 1 & 2 (Screening)	HIV 1&2	hiv;hiv quali;HIV 1&2 (Quali)	31201-7	Counselling and signed consent first. No biotin (vitamin B7) for 8 hours before.		HIV 1 & 2 (Quali)	
-hiv-combo	HIV Antigen/Antibody Combo	HIV Ag/Ab	hiv eclia;p24	56888-1	Counselling and signed consent first. No biotin (vitamin B7) for 8 hours before.		HIV 1 & 2 (ECLIA)	hiv-combo hiv
-hiv-vl	HIV-1 Viral Load	HIV VL	hiv pcr;hiv rna;HIV 1 (PCR Viral load)	20447-9			HIV 1 Viral Load	
-cd4	CD4 Count	CD4	cd4	24467-3			CD4	
-rpr	RPR		vdrl;syphilis;RPR (Quali);RPR (Quanti)	20507-0			RPR (Rapid Plasma Reagin)	
-tppa	TP-PA		syphilis;treponema;TP-PA (Quanti);TP-PA (Quali)	24312-1			TP-PA (Qualitative) TP-PA (Quantitative)	
-ctng	Chlamydia/Gonorrhea PCR (Urine)	CT/NG PCR (Urine)	ct/ng;std;sti;gc	44806-8	No urination for at least 1 hour before, no cleaning of the area. First part of the urine, not midstream.		CT/NG PCR Test (Urine)	
-ctng-swab	Chlamydia/Gonorrhea PCR (Swab)	CT/NG PCR (Swab)	ct/ng;std;sti;gc;CT/NG PCR Test (Swab)	44807-6	For female patients.		CT/NG PCR Test (Swab)	
-hsv-igg	HSV 1 & 2 IgG	HSV 1&2 IgG	herpes;HSV 1 &2 IgG;HSV 1/2 IgG	36921-5	No biotin (vitamin B7) for 8 hours before.		HSV 1&2 IgG (ECLIA)	
-cmv-igg	CMV IgG		cytomegalovirus	22244-8			CMV IgG (CMIA)	
-cmv-igm	CMV IgM		cytomegalovirus	30325-5			CMV IgM (CMIA)	
-ebv-igg	EBV IgG		epstein barr	30339-6			Epstein Barr Virus IgG	
-ebv-igm	EBV IgM		epstein barr;mono	30340-4			Epstein Barr Virus IgM	
-rubella-igg	Rubella IgG		german measles;Rubella IgG (CMIA)	8014-3			Rubella IgG(CMIA)	
-rubella-igm	Rubella IgM		german measles	8015-0			Rubella IgM (CMIA)	
-rubeola-igg	Rubeola (Measles) IgG	Measles IgG	measles;Rubeola IgG	7962-4			Rubeola/Measles IgG	
+flu-covid	Influenza A/B and COVID-19 Antigen	Flu A/B + COVID Ag	~flu;~RAT;~COVID	97099-6	Gently clean the nose with a tissue before the swab.		FLU A & B / COVID-19 ANTIGEN	
+afb	Sputum AFB (DSSM)	Sputum AFB	AFB;DSSM;~TB;acid fast	11477-7	Collect in the morning. Rinse the mouth with water, no toothbrushing before. Cough from deep in the chest.		AFB (DSSM) Sputum	
+genexpert	MTB GeneXpert (Sputum)	GeneXpert (Sputum)	xpert;TB PCR;~rifampicin;GeneXpert		Collect in the morning. Rinse the mouth with water, no toothbrushing before. Cough from deep in the chest. List current or past tuberculosis medicines on the request.		MTB PCR w/ RIF Resistance (Sputum and ETA)	
+quantiferon	QuantiFERON-TB	IGRA (QFT)	IGRA;~Latent TB	71773-6			TB Quantiferon	
+mtb-cs	MTB Culture and Sensitivity	MTB C/S	TB culture	539-7	Collect in the morning. Rinse the mouth with water, no toothbrushing before. Cough from deep in the chest.		MTB C/S	
+aso	ASO Titer	ASO	anti streptolysin o;~rheumatic	5370-2			ASO (Anti Streptolysin O) ; ASO (Anti Streptolysin O) with dilution/titer	
+hp-igg	H. pylori IgG		~helicobacter;~H pylori	16126-5			H. Pylori IgG	
+ubt	Urea Breath Test	UBT	~H pylori;UBT	29891-9	No food, drinks or smoking for 2 hours before. Not for pregnancy, breastfeeding or children under 5.	Antibiotics and bismuth from the last 4 weeks, stomach acid blockers such as omeprazole from the last 2 weeks	Urea Breath Test	
+hbsag	HBsAg (Screening)	HBsAg	~Hepa B;hepatitis b surface antigen;HBsAg (RAPID) Screening	5196-1			HBsAg(RAPID)Screening	
+hbsag-titer	HBsAg with Titer	HBsAg w/ titer	~Hepa B;HBsAg (TITER)	5196-1			HbsAg with TITER (CMIA)	
+hbsag-quant	HBsAg Quantification	qHBsAg	~Hepa B;qHBsAg;HBsAg II QUANTIFICATION	63557-3			HBsAg II Quantification	
+anti-hbs	Anti-HBs		~Hepa B;A-HBs;~immunity;Anti-HBs (CMIA)	16935-9			Anti HBs (CMIA)	
+anti-hbc	Anti-HBc Total		~Hepa B;A-HBc;~core	13952-7			Anti HBc Total (CMIA)	
+anti-hbc-igm	Anti-HBc IgM		~Hepa B;Core IgM	24113-3			Anti HBc IgM (CMIA)	
+hbeag	HBeAg		~Hepa B	13954-3			HBeAg (CMIA)	
+anti-hbe	Anti-HBe		~Hepa B	13953-5			Anti HBe (CMIA)	
+hbv-dna	HBV DNA (Viral load)	HBV DNA	Hepa B PCR;HBVDNA;HBVDNA (PCR Method)	42595-9			HBV viral load	
+anti-hav-igm	Anti-HAV IgM		~Hepa A;A-HAV;A-HAV IgM;A-HAV IgM (Hepa-A)	13950-1			Anti HAV IgM (CMIA)	
+anti-hav-igg	Anti-HAV IgG		~Hepa A;A-HAV;A-HAV IgG	40724-7			Anti HAV IgG (CMIA)	
+anti-hcv	Anti-HCV		~Hepa C;A-HCV	13955-0			Anti HCV (CMIA)	
+hcv-rna	HCV RNA (Viral load)	HCV RNA	Hepa C PCR;HCVRNA;HCV-RNA (PCR Method) Quanti	11011-4			HCV Viral Load	
+hiv	HIV 1 & 2 (Screening)	HIV 1&2	HIV;HIV quali;HIV 1&2 (Quali)	31201-7	Counselling and signed consent first. No biotin (vitamin B7) for 8 hours before.		HIV 1 & 2 (Quali)	
+hiv-combo	HIV Antigen/Antibody Combo	HIV Ag/Ab	HIV ECLIA;p24	56888-1	Counselling and signed consent first. No biotin (vitamin B7) for 8 hours before.		HIV 1 & 2 (ECLIA)	hiv-combo hiv
+hiv-vl	HIV-1 Viral Load	HIV VL	HIV PCR;HIV RNA;HIV 1 (PCR Viral load)	20447-9			HIV 1 Viral Load	
+cd4	CD4 Count	CD4	CD4	24467-3			CD4	
+rpr	RPR		VDRL;~syphilis;RPR (Quali);RPR (Quanti);VDRL/RPR	20507-0			RPR (Rapid Plasma Reagin)	
+tppa	TP-PA		~syphilis;~treponema;TP-PA (Quanti);TP-PA (Quali)	24312-1			TP-PA (Qualitative) TP-PA (Quantitative)	
+ctng	Chlamydia/Gonorrhea PCR (Urine)	CT/NG PCR (Urine)	CT/NG;~STD;~STI;~GC	44806-8	No urination for at least 1 hour before, no cleaning of the area. First part of the urine, not midstream.		CT/NG PCR Test (Urine)	
+ctng-swab	Chlamydia/Gonorrhea PCR (Swab)	CT/NG PCR (Swab)	CT/NG;~STD;~STI;~GC;CT/NG PCR Test (Swab)	44807-6	For female patients.		CT/NG PCR Test (Swab)	
+hsv-igg	HSV 1 & 2 IgG	HSV 1&2 IgG	~herpes;HSV 1 &2 IgG;HSV 1/2 IgG	36921-5	No biotin (vitamin B7) for 8 hours before.		HSV 1&2 IgG (ECLIA)	
+cmv-igg	CMV IgG		~cytomegalovirus	22244-8			CMV IgG (CMIA)	
+cmv-igm	CMV IgM		~cytomegalovirus	30325-5			CMV IgM (CMIA)	
+ebv-igg	EBV IgG		~epstein barr	30339-6			Epstein Barr Virus IgG	
+ebv-igm	EBV IgM		~epstein barr;~mono	30340-4			Epstein Barr Virus IgM	
+rubella-igg	Rubella IgG		~german measles;Rubella IgG (CMIA)	8014-3			Rubella IgG(CMIA)	
+rubella-igm	Rubella IgM		~german measles	8015-0			Rubella IgM (CMIA)	
+rubeola-igg	Rubeola (Measles) IgG	Measles IgG	~measles;Rubeola IgG	7962-4			Rubeola/Measles IgG	
 mumps-igg	Mumps IgG			7966-5			Mumps IgG	
-varicella-igg	Varicella IgG	VZV IgG	chickenpox;vzv	8047-3			Varicella IgG	
+varicella-igg	Varicella IgG	VZV IgG	~chickenpox;~VZV	8047-3			Varicella IgG	
 torch	TORCH (IgG/IgM)	TORCH	toxoplasma rubella cmv herpes	24314-7			ToRCH (IgG/IgM)	
-toxo-igg	Toxoplasma IgG	Toxo IgG	toxo	8039-0			Toxoplasma IgG (CMIA)	
-toxo-igm	Toxoplasma IgM	Toxo IgM	toxo	8040-8			Toxoplasma IgM (CMIA)	
+toxo-igg	Toxoplasma IgG	Toxo IgG	~toxo	8039-0			Toxoplasma IgG (CMIA)	
+toxo-igm	Toxoplasma IgM	Toxo IgM	~toxo	8040-8			Toxoplasma IgM (CMIA)	
 toxocara	Toxocara Antibody	Toxocara Ab		26660-1			Toxocara Ab(Screening)	
 # Autoimmune and allergy
-ana	ANA (Immunofluorescence)	ANA (IF)	ana;antinuclear;lupus;sle	5048-4			ANA Immunofluorescence	
-dsdna	Anti-dsDNA		lupus;sle	5130-0			Anti-dsDNA	
-ena	Anti-ENA Panel	ENA panel	extractable nuclear;sjogren;ssa ssb	43119-7			Anti-ENA Panel	
-anti-scl70	Anti-Scl-70		scleroderma	8092-9			Anti-Scl 70	
-anti-sm	Anti-Sm/RNP		lupus	31628-1			Anti-Sm/RNP IgG (CLIA)	
-c3	Complement C3	C3	c3	4485-9			Complement C3	
-c4	Complement C4	C4	c4	4498-2			Complement C4	
-rf	Rheumatoid Factor (RF)	RF	rf;ra	11572-5			RF (Rheumatoid Factor) ; RF w/ Dilution	
-anti-ccp	Anti-CCP		ccp;ra;citrullinated	32218-0	No biotin (vitamin B7) for 8 hours before.		Anti-CCP (ECLIA)	
-hla-b27	HLA-B27		spondylitis;uveitis	26043-0			HLA-B27 (PCR)	
-anca	ANCA Screening	ANCA	p-anca;c-anca;vasculitis	87427-1			ANCA Screening (IF)	
-anti-mpo	Anti-MPO		p-anca;vasculitis	6969-0			Anti-MPO IgG (CLIA)	
-anti-pr3	Anti-PR3		c-anca;vasculitis	6968-2			Anti-PR3 IgG (CLIA)	
-asma	Anti-Smooth Muscle Antibody	ASMA	asma;autoimmune hepatitis;Anti-Smooth Muscle Ab(IF)	5358-7			Anti-Smooth Muscle Ab (IF)	
-ama	Anti-Mitochondrial Antibody	AMA	ama;pbc;Anti-Mitochondrial Ab(IF)	8077-0			Mitochondrial Ab (CLIA)	
-anti-lkm	Anti-LKM 1		autoimmune hepatitis	9838-4			Anti-LKM 1 Ab (IF)	
-la	Lupus Anticoagulant		apas		No fatty meal before.		Lupus Anticoagulant	
-drvvt	Dilute Russell's Viper Venom Time	dRVVT	drvvt;apas		No fatty meal before.		Dilute Russell's Viper Venom Time (dRVVT)	
-acl-igg	Anticardiolipin IgG	aCL IgG	apas;acl;Anti Cardiolipin IgG	8065-5			Anti Cardiolipin IgG	
-acl-igm	Anticardiolipin IgM	aCL IgM	apas;acl;Anti Cardiolipin IgM	8067-1			Anti Cardiolipin IgM	
-b2gp-igg	Beta-2 Glycoprotein IgG	β2GP1 IgG	apas;Beta 2 Glycoprotein IgG	16135-6			Beta 2 Glycoprotein IgG	
-b2gp-igm	Beta-2 Glycoprotein IgM	β2GP1 IgM	apas;Beta 2 Glycoprotein IgM	16136-4			Beta 2 Glycoprotein IgM	
-achr	Acetylcholine Receptor Antibody	AChR Ab	achr;myasthenia;Anti-acetylcholine receptor	8058-0			Anti-Acetylcholine Receptor IgG	
-musk	Anti-MuSK		myasthenia;Anti-MuSK (IF)	38362-0			ANTI-MuSK ( Muscle-Specific Kinase)	
-nmo	Anti-Neuromyelitis Optica (Aquaporin-4)	AQP4 Ab	nmo;aqp4;optic neuritis	43638-6			Anti-Neuromyelitis Optica Test	
-mog	Anti-MOG	MOG Ab	optic neuritis	106548-1			Anti-MOG	
-ige	Total IgE		allergy;atopy	19113-0	No biotin (vitamin B7) for 8 hours before.	Omalizumab	Total IgE (ECLIA)	
-allergy	Allergy Panel (Food/Inhalant)	Allergy panel	rast;specific ige		List known allergies and the diagnosis on the request.		Allergy Panel (Food/Inhalant)	
+ana	ANA (Immunofluorescence)	ANA (IF)	ANA;antinuclear;~lupus;~SLE	5048-4			ANA Immunofluorescence	
+dsdna	Anti-dsDNA		~lupus;~SLE	5130-0			Anti-dsDNA	
+ena	Anti-ENA Panel	ENA panel	extractable nuclear;~sjogren;SSA SSB	43119-7			Anti-ENA Panel	
+anti-scl70	Anti-Scl-70		~scleroderma	8092-9			Anti-Scl 70	
+anti-sm	Anti-Sm/RNP		~lupus	31628-1			Anti-Sm/RNP IgG (CLIA)	
+c3	Complement C3	C3	C3	4485-9			Complement C3	
+c4	Complement C4	C4	C4	4498-2			Complement C4	
+rf	Rheumatoid Factor (RF)	RF	RF;~RA	11572-5			RF (Rheumatoid Factor) ; RF w/ Dilution	
+anti-ccp	Anti-CCP		CCP;~RA;~citrullinated	32218-0	No biotin (vitamin B7) for 8 hours before.		Anti-CCP (ECLIA)	
+hla-b27	HLA-B27		~spondylitis;~uveitis	26043-0			HLA-B27 (PCR)	
+anca	ANCA Screening	ANCA	~p-ANCA;~c-ANCA;~vasculitis	87427-1			ANCA Screening (IF)	
+anti-mpo	Anti-MPO		~p-ANCA;~vasculitis	6969-0			Anti-MPO IgG (CLIA)	
+anti-pr3	Anti-PR3		~c-ANCA;~vasculitis	6968-2			Anti-PR3 IgG (CLIA)	
+asma	Anti-Smooth Muscle Antibody	ASMA	ASMA;~autoimmune hepatitis;Anti-Smooth Muscle Ab(IF)	5358-7			Anti-Smooth Muscle Ab (IF)	
+ama	Anti-Mitochondrial Antibody	AMA	AMA;~PBC;Anti-Mitochondrial Ab(IF)	8077-0			Mitochondrial Ab (CLIA)	
+anti-lkm	Anti-LKM 1		~autoimmune hepatitis	9838-4			Anti-LKM 1 Ab (IF)	
+la	Lupus Anticoagulant		~APAS		No fatty meal before.		Lupus Anticoagulant	
+drvvt	Dilute Russell's Viper Venom Time	dRVVT	dRVVT;~APAS		No fatty meal before.		Dilute Russell's Viper Venom Time (dRVVT)	
+acl-igg	Anticardiolipin IgG	aCL IgG	~APAS;aCL;Anti Cardiolipin IgG	8065-5			Anti Cardiolipin IgG	
+acl-igm	Anticardiolipin IgM	aCL IgM	~APAS;aCL;Anti Cardiolipin IgM	8067-1			Anti Cardiolipin IgM	
+b2gp-igg	Beta-2 Glycoprotein IgG	β2GP1 IgG	~APAS;Beta 2 Glycoprotein IgG	16135-6			Beta 2 Glycoprotein IgG	
+b2gp-igm	Beta-2 Glycoprotein IgM	β2GP1 IgM	~APAS;Beta 2 Glycoprotein IgM	16136-4			Beta 2 Glycoprotein IgM	
+achr	Acetylcholine Receptor Antibody	AChR Ab	AChR;~myasthenia;Anti-acetylcholine receptor	8058-0			Anti-Acetylcholine Receptor IgG	
+musk	Anti-MuSK		~myasthenia;Anti-MuSK (IF)	38362-0			ANTI-MuSK ( Muscle-Specific Kinase)	
+nmo	Anti-Neuromyelitis Optica (Aquaporin-4)	AQP4 Ab	NMO;AQP4;~optic neuritis	43638-6			Anti-Neuromyelitis Optica Test	
+mog	Anti-MOG	MOG Ab	~optic neuritis	106548-1			Anti-MOG	
+ige	Total IgE		~allergy;~atopy	19113-0	No biotin (vitamin B7) for 8 hours before.	Omalizumab	Total IgE (ECLIA)	
+allergy	Allergy Panel (Food/Inhalant)	Allergy panel	RAST;~Specific IgE		List known allergies and the diagnosis on the request.		Allergy Panel (Food/Inhalant)	
 igg	Immunoglobulin G (IgG)	IgG		2465-3			Immunoglobulin G/IgG	
 iga	Immunoglobulin A (IgA)	IgA		2458-8			Immunoglobulin A/IgA	
 igm	Immunoglobulin M (IgM)	IgM		2472-9			Immunoglobulin M/IgM	
-ttg-iga	Tissue Transglutaminase IgA	tTG IgA	ttg;celiac	31017-7			Transglutaminase(tTG) IgA	
-ace	ACE (Serum)	Serum ACE	sarcoidosis;angiotensin converting enzyme	2742-5			ACE (Serum)	
+ttg-iga	Tissue Transglutaminase IgA	tTG IgA	tTG;~celiac	31017-7			Transglutaminase(tTG) IgA	
+ace	ACE (Serum)	Serum ACE	~sarcoidosis;angiotensin converting enzyme	2742-5			ACE (Serum)	
 # Tumor markers
-cea	CEA		carcinoembryonic;colon	2039-6	No biotin (vitamin B7) for 8 hours before.		CEA (ECLIA)	
-afp	AFP		alpha fetoprotein;liver ca;AFP (Liver CA)	1834-1	No biotin (vitamin B7) for 8 hours before.		AFP (ECLIA)	
-ca199	CA 19-9		pancreatic ca;CA 19-9 (Pancreatic CA)	24108-3	No biotin (vitamin B7) for 8 hours before.		CA 19-9 (ECLIA)	
-ca724	CA 72-4		gastric;gi ca;CA 72-4 (GI CA)	17843-4	No biotin (vitamin B7) for 8 hours before.		CA 72-4 (GI CA) ECLIA	
-ca125	CA 125		ovarian ca	10334-1	No biotin (vitamin B7) for 8 hours before.		CA 125 (Ovaria CA) ECLIA	
-ca153	CA 15-3		breast ca	6875-9	No biotin (vitamin B7) for 8 hours before.		CA 15-3 (Breast CA) ECLIA	
-psa	PSA		prostate ca;PSA (Prosatic Ca)	2857-1	No biotin (vitamin B7) for 8 hours before. No ejaculation, bicycle riding or prostate examination for 24 hours before. Draw before a prostate biopsy or surgery.		PSA (ECLIA)	
-free-psa	Free PSA with Total PSA	Free/Total PSA	fpsa;prostate ca;Free PSA w/Total PSA	53764-7	No biotin (vitamin B7) for 8 hours before. No ejaculation, bicycle riding or prostate examination for 24 hours before. Draw before a prostate biopsy or surgery.		Free Prostatic Antigen	free-psa psa
-phi	PSA Health Index	PHI	phi	97150-7			PSA Health Index	
+cea	CEA		carcinoembryonic;~colon	2039-6	No biotin (vitamin B7) for 8 hours before.		CEA (ECLIA)	
+afp	AFP		alpha fetoprotein;~Liver CA;AFP (Liver CA)	1834-1	No biotin (vitamin B7) for 8 hours before.		AFP (ECLIA)	
+ca199	CA 19-9		~Pancreatic CA;CA 19-9 (Pancreatic CA)	24108-3	No biotin (vitamin B7) for 8 hours before.		CA 19-9 (ECLIA)	
+ca724	CA 72-4		~gastric;~GI CA;CA 72-4 (GI CA)	17843-4	No biotin (vitamin B7) for 8 hours before.		CA 72-4 (GI CA) ECLIA	
+ca125	CA 125		~Ovarian CA	10334-1	No biotin (vitamin B7) for 8 hours before.		CA 125 (Ovaria CA) ECLIA	
+ca153	CA 15-3		~Breast CA	6875-9	No biotin (vitamin B7) for 8 hours before.		CA 15-3 (Breast CA) ECLIA	
+psa	PSA		~Prostate CA;PSA (Prosatic Ca)	2857-1	No biotin (vitamin B7) for 8 hours before. No ejaculation, bicycle riding or prostate examination for 24 hours before. Draw before a prostate biopsy or surgery.		PSA (ECLIA)	
+free-psa	Free PSA with Total PSA	Free/Total PSA	fPSA;~Prostate CA;Free PSA w/Total PSA	53764-7	No biotin (vitamin B7) for 8 hours before. No ejaculation, bicycle riding or prostate examination for 24 hours before. Draw before a prostate biopsy or surgery.		Free Prostatic Antigen	free-psa psa
+phi	PSA Health Index	PHI	PHI	97150-7			PSA Health Index	
 acp	Total ACP and Prostatic ACP	ACP + Prostatic ACP	acid phosphatase;Total ACP & Prostatic ACP	1715-2 1714-5	Wait 3 days after a rectal or prostate examination or a urinary catheter.	Within 48 hours: methyldopa, doxycycline, cefoxitin	Total ACP & Prostatic ACP	
-he4	HE4		ovarian ca;HE Protein 4 (Ovarian CA)	55180-4	No biotin (vitamin B7) for 8 hours before.		HE- Protein 4(Ovarian CA)	
-roma	ROMA		ovarian ca;risk of ovarian malignancy	104551-7	No biotin (vitamin B7) for 8 hours before.		ROMA	
-pivka	PIVKA-II		dcp;liver ca	34444-0	No biotin (vitamin B7) for 8 hours before.	Vitamin K, warfarin	PIVKA-II (ECLIA)	
-b2m	Beta-2 Microglobulin	β2M	b2m;myeloma	1952-1			Beta 2 Microglobulin	
-nse	NSE		neuron specific enolase;lung ca	15060-7			NSE (Lung CA)	
-cyfra	CYFRA 21-1		lung ca	25390-6	No biotin (vitamin B7) for 8 hours before.		Cyfra 21 - 1 Antigen	
-scc	SCC Antigen	SCC Ag	squamous	9679-2	No biotin (vitamin B7) for 8 hours before.		Squamous Cell CA (SCC)	
-flc	Kappa/Lambda Free Light Chains	FLC κ/λ	flc;myeloma	57778-3			Kappa/Lambda Free Light Chains	
+he4	HE4		~Ovarian CA;HE Protein 4 (Ovarian CA)	55180-4	No biotin (vitamin B7) for 8 hours before.		HE- Protein 4(Ovarian CA)	
+roma	ROMA		~Ovarian CA;risk of ovarian malignancy	104551-7	No biotin (vitamin B7) for 8 hours before.		ROMA	
+pivka	PIVKA-II		DCP;~Liver CA	34444-0	No biotin (vitamin B7) for 8 hours before.	Vitamin K, warfarin	PIVKA-II (ECLIA)	
+b2m	Beta-2 Microglobulin	β2M	B2M;~myeloma	1952-1			Beta 2 Microglobulin	
+nse	NSE		neuron specific enolase;~Lung CA	15060-7			NSE (Lung CA)	
+cyfra	CYFRA 21-1		~Lung CA	25390-6	No biotin (vitamin B7) for 8 hours before.		Cyfra 21 - 1 Antigen	
+scc	SCC Antigen	SCC Ag	~squamous	9679-2	No biotin (vitamin B7) for 8 hours before.		Squamous Cell CA (SCC)	
+flc	Kappa/Lambda Free Light Chains	FLC κ/λ	FLC;~myeloma	57778-3			Kappa/Lambda Free Light Chains	
 # Cells and tissue
-pap	Pap smear (Conventional)	Pap smear	papsmear;pap;cervical	47528-5	No intercourse, douching or vaginal medicines for 2 days before. Best outside menstruation.		PAPSMEAR (CONVENTIONAL)	
-pap-lbc	Pap smear (Liquid-based)	Pap smear (LBC)	papsmear;lbc;thinprep;cervical;Papsmear (Liquid Based)	47527-7	No intercourse, douching or vaginal medicines for 2 days before. Best outside menstruation.		PAPSMEAR (LIQUID BASED)	
-hpv	HPV Genotyping	HPV genotyping	papilloma;hpv dna	48560-7	For female patients.		HPV Genotyping	
-histopath	Surgical Histopathology	Histopath	biopsy	11529-5			Surgical Histopathology	
+pap	Pap smear (Conventional)	Pap smear	papsmear;pap;~cervical	47528-5	No intercourse, douching or vaginal medicines for 2 days before. Best outside menstruation.		PAPSMEAR (CONVENTIONAL)	
+pap-lbc	Pap smear (Liquid-based)	Pap smear (LBC)	papsmear;LBC;thinprep;~cervical;Papsmear (Liquid Based)	47527-7	No intercourse, douching or vaginal medicines for 2 days before. Best outside menstruation.		PAPSMEAR (LIQUID BASED)	
+hpv	HPV Genotyping	HPV genotyping	~papilloma;~HPV DNA	48560-7	For female patients.		HPV Genotyping	
+histopath	Surgical Histopathology	Histopath	~biopsy	11529-5			Surgical Histopathology	
 cytology	Cytology and Cell Block	Cytology + cell block	cell block	47526-9			Cytology and cellblock	
-fnab	Fine Needle Aspiration Biopsy	FNAB	fnab;fna	33718-8			FNAB (Slide)	
-semen	Semen Analysis	Semen analysis	sperm;seminalysis	13361-1	No ejaculation for 2–7 days before. Collect at the laboratory.		Semen Analysis (WHO)	
-csf	CSF Analysis	CSF analysis	cerebrospinal				Cerebrospinal Fluid Analysis	
+fnab	Fine Needle Aspiration Biopsy	FNAB	FNAB;FNA	33718-8			FNAB (Slide)	
+semen	Semen Analysis	Semen analysis	~sperm;seminalysis	13361-1	No ejaculation for 2–7 days before. Collect at the laboratory.		Semen Analysis (WHO)	
+csf	CSF Analysis	CSF analysis	~cerebrospinal				Cerebrospinal Fluid Analysis	
 pleural	Pleural Fluid Analysis						Pleural Fluid Analysis	
-peritoneal	Peritoneal Fluid Analysis		ascites				Peritoneal Fluid Analysis	
-synovial	Synovial Fluid Analysis		joint	79399-2			Synovial Fluid Analysis	
+peritoneal	Peritoneal Fluid Analysis		~ascites				Peritoneal Fluid Analysis	
+synovial	Synovial Fluid Analysis		~joint	79399-2			Synovial Fluid Analysis	
 # Drug levels
 valproic	Valproic Acid Level	Valproic acid	depakene	4086-5	Draw 30 minutes before the next dose.		Valproic Acid (HEI)	
 phenytoin	Phenytoin Level	Phenytoin	dilantin	3968-5	Draw 30 minutes before the next dose. After fosphenytoin, wait 2 hours from an infusion or 4 hours from an injection.		Phenytoin (KIMS)	
@@ -316,69 +316,69 @@ carbamazepine	Carbamazepine Level	Carbamazepine	tegretol	3432-2	Draw before the 
 phenobarbital	Phenobarbital Level	Phenobarbital		3948-7	Draw 30 minutes before the next dose.		Phenobarbital	
 lithium	Lithium Level	Lithium		14334-7	Draw 12 hours after the last dose.		LITHIUM	
 digoxin	Digoxin Level	Digoxin	lanoxin	10535-3	Draw 30 minutes before the next dose.	Uzara, pentoxifylline	Digoxin/Lanoxin (KIMS)	
-tacrolimus	Tacrolimus Level	Tacrolimus	fk506	11253-2	Draw 30 minutes before the next dose. No biotin (vitamin B7) for 8 hours before.	Itraconazole	Tacrolimus (ECLIA)	
-cyclosporine	Cyclosporine Level	Cyclosporine	csa	3520-4	Draw 30 minutes before the next dose, or 2 hours after the last dose for C2. No biotin (vitamin B7) for 8 hours before.	Itraconazole	Cyclosporine (ECLIA)	
+tacrolimus	Tacrolimus Level	Tacrolimus	FK506	11253-2	Draw 30 minutes before the next dose. No biotin (vitamin B7) for 8 hours before.	Itraconazole	Tacrolimus (ECLIA)	
+cyclosporine	Cyclosporine Level	Cyclosporine	CsA	3520-4	Draw 30 minutes before the next dose, or 2 hours after the last dose for C2. No biotin (vitamin B7) for 8 hours before.	Itraconazole	Cyclosporine (ECLIA)	
 vancomycin	Vancomycin Trough	Vanco trough	vanco	4092-3	Draw 30 minutes before the next dose.		Vancomycin, Trough	
-lead	Lead		pb	77307-7	No seafood for 24 hours before.		Lead (ICP-MS)	
+lead	Lead		Pb	77307-7	No seafood for 24 hours before.		Lead (ICP-MS)	
 # X-ray
-cxr	Chest X-ray PA	CXR PA	cxr;chest xray;cxr pa	24648-8	Rule out pregnancy. Bring earlier films.		Chest X-ray	
-cxr-pal	Chest X-ray PA and Lateral	CXR PAL	cxr pal;cxr apl	42272-5	Rule out pregnancy. Bring earlier films.		Chest X-ray	cxr-pal cxr
-cxr-apico	Chest X-ray Apicolordotic	CXR apicolordotic	cxr apl;apico	24640-5	Rule out pregnancy. Bring earlier films.		Chest X-ray (APICO)	
-axr	Abdominal X-ray (Supine and Upright)	Abdomen XR (supine/upright)	fpa;plain abdomen	24798-1	Rule out pregnancy. Bring earlier films.		Abdomen X-ray	
-kub-xr	KUB X-ray	KUB XR	kub	24799-9	Laxative the evening before. Nothing by mouth after the evening meal. Rule out pregnancy. Bring earlier films.		KUB X-ray	
-pns-xr	Paranasal Sinus X-ray	PNS XR	pns;waters;sinus	24916-9	Rule out pregnancy. Bring earlier films.		Paranasal Sinus X-ray	
+cxr	Chest X-ray PA	CXR PA	CXR;chest xray;CXR PA	24648-8	Rule out pregnancy. Bring earlier films.		Chest X-ray	
+cxr-pal	Chest X-ray PA and Lateral	CXR PAL	CXR PAL;CXR APL;chest xray PA lateral;chest xray PA and lateral;CXR PA lateral	42272-5	Rule out pregnancy. Bring earlier films.		Chest X-ray	cxr-pal cxr
+cxr-apico	Chest X-ray Apicolordotic	CXR apicolordotic	CXR APL;apico	24640-5	Rule out pregnancy. Bring earlier films.		Chest X-ray (APICO)	
+axr	Abdominal X-ray (Supine and Upright)	Abdomen XR (supine/upright)	FPA;~plain abdomen	24798-1	Rule out pregnancy. Bring earlier films.		Abdomen X-ray	
+kub-xr	KUB X-ray	KUB XR	KUB	24799-9	Laxative the evening before. Nothing by mouth after the evening meal. Rule out pregnancy. Bring earlier films.		KUB X-ray	
+pns-xr	Paranasal Sinus X-ray	PNS XR	PNS;waters;~sinus	24916-9	Rule out pregnancy. Bring earlier films.		Paranasal Sinus X-ray	
 skull-xr	Skull X-ray	Skull XR		28564-3	Rule out pregnancy. Bring earlier films.		Skull X-ray	
-cspine-xr	Cervical Spine X-ray	Cervical spine XR	c-spine;neck	24946-6	Rule out pregnancy. Bring earlier films.		Spine X-ray	
-lspine-xr	Lumbosacral Spine X-ray	LS spine XR	ls spine;lumbar;lsv	37340-7	Rule out pregnancy. Bring earlier films.		Spine X-ray	
+cspine-xr	Cervical Spine X-ray	Cervical spine XR	C-spine;~neck	24946-6	Rule out pregnancy. Bring earlier films.		Spine X-ray	
+lspine-xr	Lumbosacral Spine X-ray	LS spine XR	LS spine;~lumbar;LSV	37340-7	Rule out pregnancy. Bring earlier films.		Spine X-ray	
 knee-xr	Knee X-ray	Knee XR		28565-0	Rule out pregnancy. Bring earlier films.		Knee X-ray	
-hip-xr	Hip X-ray (Pelvic)	Hip XR (pelvic)	pelvis	30767-8	Rule out pregnancy. Bring earlier films.		Hips X-ray (PELVIC)	
+hip-xr	Hip X-ray (Pelvic)	Hip XR (pelvic)	~pelvis	30767-8	Rule out pregnancy. Bring earlier films.		Hips X-ray (PELVIC)	
 hand-xr	Hand X-ray	Hand XR		28582-5	Rule out pregnancy. Bring earlier films.		Hand X-ray	
 wrist-xr	Wrist X-ray	Wrist XR		24619-9	Rule out pregnancy. Bring earlier films.		Wrist X-ray	
 foot-xr	Foot X-ray	Foot XR		24709-8	Rule out pregnancy. Bring earlier films.		Foot X-ray	
 ankle-xr	Ankle X-ray	Ankle XR		24541-5	Rule out pregnancy. Bring earlier films.		Ankle X-ray	
 elbow-xr	Elbow X-ray	Elbow XR		24676-9	Rule out pregnancy. Bring earlier films.		Elbow X-ray	
 # Ultrasound
-us-wab	Whole Abdomen Ultrasound	WAB UTZ	wab utz;abdominal utz;whole abdomen utz	103901-5	No food for at least 6 hours, no coloured drinks. Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Whole Abdomen Ultrasound	
-us-upper	Upper Abdomen Ultrasound	Upper abdomen UTZ	utz	24558-9	No food for at least 6 hours, no coloured drinks. Bring earlier ultrasound results.		Upper Abdomen Ultrasound	
-us-lower	Lower Abdomen Ultrasound	Lower abdomen UTZ	utz		Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Lower Abdomen Ultrasound	
-us-hbt	Hepatobiliary Ultrasound	HBT UTZ	hbt utz;gallbladder;liver		No food for at least 6 hours, no coloured drinks. Bring earlier ultrasound results.		Hepatobiliary Ultrasound	
-us-kub	KUB Ultrasound	KUB UTZ	kub utz;kidney	69402-6	Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		KUB Ultrasound	
-us-kubp	KUB with Prostate Ultrasound	KUB-P UTZ	kubp utz		Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Prostate Ultrasound	
-us-pelvic	Pelvic Ultrasound	Pelvic UTZ	pelvic utz;gyne	24869-0	Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Gynecologic Ultrasound (PELVIC)	
-us-tvs	Transvaginal Ultrasound	TVS	tvs;tvus	24677-7	Empty the bladder just before. Bring earlier ultrasound results.		Transvaginal Ultrasound	
-us-trus	Transrectal Ultrasound	TRUS	trus	24884-9	Laxative the night before, light meal allowed. Bring earlier ultrasound results.		Transrectal Ultrasound	
-us-thyroid	Thyroid Ultrasound	Thyroid UTZ	neck utz;thyroid utz;color flow;Thyroid w/ color flow;Thyroid w/color flow;Thyroid w/ Color Flow Ultrasound	25010-0	Bring earlier ultrasound results.		Thyroid Gland Ultrasound	
-us-neck	Neck Ultrasound	Neck UTZ	utz	24842-7	Bring earlier ultrasound results.		Neck Ultrasound	
-us-breast	Breast Ultrasound with Axilla	Breast UTZ w/ axilla	breast utz	24601-7	Best 7–10 days after menstruation starts. Bring earlier ultrasound results.		Breast w/ Axilla	
-us-breast-cf	Breast Ultrasound with Axilla and Color Flow	Breast UTZ w/ axilla + CF	breast utz;Breast w/Axilla w/CF;Breast w/ Axilla w/ CF		Best 7–10 days after menstruation starts. Bring earlier ultrasound results.		Breast w/ Axilla	us-breast-cf us-breast
-us-scrotal	Scrotal-Inguinal Ultrasound with Color Flow	Scrotal-inguinal UTZ w/ CF	testis;utz	48742-1	Loose, comfortable clothes.		Scrotal -inguinal w/ CF	
-us-soft	Soft Tissue Ultrasound with Color Flow	Soft tissue UTZ w/ CF	mass;utz		Loose, comfortable clothes.		Soft Tissue Mass w/CF	
+us-wab	Whole Abdomen Ultrasound	WAB UTZ	WAB UTZ;Abdominal UTZ;Whole abdomen UTZ;UTZ whole abdomen	103901-5	No food for at least 6 hours, no coloured drinks. Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Whole Abdomen Ultrasound	
+us-upper	Upper Abdomen Ultrasound	Upper abdomen UTZ	UTZ	24558-9	No food for at least 6 hours, no coloured drinks. Bring earlier ultrasound results.		Upper Abdomen Ultrasound	
+us-lower	Lower Abdomen Ultrasound	Lower abdomen UTZ	UTZ		Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Lower Abdomen Ultrasound	
+us-hbt	Hepatobiliary Ultrasound	HBT UTZ	HBT UTZ;~gallbladder;~liver		No food for at least 6 hours, no coloured drinks. Bring earlier ultrasound results.		Hepatobiliary Ultrasound	
+us-kub	KUB Ultrasound	KUB UTZ	KUB UTZ;~kidney;KUB	69402-6	Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		KUB Ultrasound	
+us-kubp	KUB with Prostate Ultrasound	KUB-P UTZ	KUBP UTZ		Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Prostate Ultrasound	
+us-pelvic	Pelvic Ultrasound	Pelvic UTZ	Pelvic UTZ;~gyne	24869-0	Full bladder needed, within any fluid limit. Bring earlier ultrasound results.		Gynecologic Ultrasound (PELVIC)	
+us-tvs	Transvaginal Ultrasound	TVS	TVS;TVUS	24677-7	Empty the bladder just before. Bring earlier ultrasound results.		Transvaginal Ultrasound	
+us-trus	Transrectal Ultrasound	TRUS	TRUS	24884-9	Laxative the night before, light meal allowed. Bring earlier ultrasound results.		Transrectal Ultrasound	
+us-thyroid	Thyroid Ultrasound	Thyroid UTZ	Neck UTZ;Thyroid UTZ;~color flow;Thyroid w/ color flow;Thyroid w/color flow;Thyroid w/ Color Flow Ultrasound	25010-0	Bring earlier ultrasound results.		Thyroid Gland Ultrasound	
+us-neck	Neck Ultrasound	Neck UTZ	UTZ	24842-7	Bring earlier ultrasound results.		Neck Ultrasound	
+us-breast	Breast Ultrasound with Axilla	Breast UTZ w/ axilla	Breast UTZ	24601-7	Best 7–10 days after menstruation starts. Bring earlier ultrasound results.		Breast w/ Axilla	
+us-breast-cf	Breast Ultrasound with Axilla and Color Flow	Breast UTZ w/ axilla + CF	Breast UTZ;Breast w/Axilla w/CF;Breast w/ Axilla w/ CF		Best 7–10 days after menstruation starts. Bring earlier ultrasound results.		Breast w/ Axilla	us-breast-cf us-breast
+us-scrotal	Scrotal-Inguinal Ultrasound with Color Flow	Scrotal-inguinal UTZ w/ CF	~testis;UTZ	48742-1	Loose, comfortable clothes.		Scrotal -inguinal w/ CF	
+us-soft	Soft Tissue Ultrasound with Color Flow	Soft tissue UTZ w/ CF	~mass;UTZ		Loose, comfortable clothes.		Soft Tissue Mass w/CF	
 us-carotid	Carotid Duplex Scan	Carotid duplex	carotid doppler	42146-1	Loose top that leaves the neck free. Note blood thinners on the request.		Carotid Duplex Scan	
-us-venous-le	Venous Duplex Scan, Lower Extremities	Venous duplex LE	dvt;venous doppler	106314-8	Loose clothes, no compression stockings. Note recent leg surgery, pain or swelling on the request.		VENOUS DUPLEX LOWER EXTREMITIES	
-us-arterial-le	Arterial Duplex Scan, Lower Extremities	Arterial duplex LE	pad;arterial doppler	38130-1	No exercise for 30–60 minutes before. Loose clothes.		Arterial Duplex Lower Extremities	
-us-renal-duplex	Renal Duplex Scan	Renal duplex	renal artery	39426-2				
+us-venous-le	Venous Duplex Scan, Lower Extremities	Venous duplex LE	~DVT;venous doppler	106314-8	Loose clothes, no compression stockings. Note recent leg surgery, pain or swelling on the request.		VENOUS DUPLEX LOWER EXTREMITIES	
+us-arterial-le	Arterial Duplex Scan, Lower Extremities	Arterial duplex LE	~PAD;arterial doppler	38130-1	No exercise for 30–60 minutes before. Loose clothes.		Arterial Duplex Lower Extremities	
+us-renal-duplex	Renal Duplex Scan	Renal duplex	~renal artery	39426-2				
 # Heart studies
-ecg	12-Lead ECG	12-L ECG	ecg;ekg;12 l ecg;electrocardiogram	11524-6	No lotion, powder or oil on the chest. Remove metal jewellery. Note a pacemaker on the request.		12 Lead ECG	
-echo	2D Echo with Doppler	2D echo w/ Doppler	2decho;2d echo;echocardiogram;2DECHO w/Doppler;2DECHO w/ Doppler	42148-7	Top that is easy to take off. No cream or lotion on the chest.		2D Echo w/ Doppler	
-treadmill	Treadmill Stress Test	Treadmill (TST)	tst;tet;stress test;exercise	18752-6	Light meal 2 hours before. No caffeine, chocolate, alcohol, fatty or spicy food or smoking for 6 hours before. Beta blockers: hold for 48 hours or continue, as ordered. Rubber shoes and a towel. By appointment.		Treadmill	
+ecg	12-Lead ECG	12-L ECG	ECG;EKG;12 L ECG;electrocardiogram	11524-6	No lotion, powder or oil on the chest. Remove metal jewellery. Note a pacemaker on the request.		12 Lead ECG	
+echo	2D Echo with Doppler	2D echo w/ Doppler	2DEcho;2D echo;echocardiogram;2DECHO w/Doppler;2DECHO w/ Doppler	42148-7	Top that is easy to take off. No cream or lotion on the chest.		2D Echo w/ Doppler	
+treadmill	Treadmill Stress Test	Treadmill (TST)	~TST;TET;stress test;~exercise	18752-6	Light meal 2 hours before. No caffeine, chocolate, alcohol, fatty or spicy food or smoking for 6 hours before. Beta blockers: hold for 48 hours or continue, as ordered. Rubber shoes and a towel. By appointment.		Treadmill	
 stress-echo	Stress Echo			59282-4	No caffeine, alcohol, fatty or spicy food the day before. No smoking on the day. No heavy meal for 6 hours before. Beta blockers: hold for 2 days or continue, as ordered. Rubber shoes and a towel.		Stress Echo	
 holter	24-hour Holter Monitoring	24h Holter	holter;24 HR Holter	18754-2	Bathe before coming, the monitor must stay dry. No lotion or oil on the skin. Loose clothes. Bring a list of current medicines.		24 Holter Monitoring, 48 Holter Monitoring	
-abpm	24-hour Ambulatory BP Monitoring	24h ABPM	abpm;24 Ambulatory BP Monitoring		Bathe before coming, the device must stay dry. Thin shirt under the cuff.		Ambulatory Blood Pressure Monitoring	
+abpm	24-hour Ambulatory BP Monitoring	24h ABPM	ABPM;24 Ambulatory BP Monitoring		Bathe before coming, the device must stay dry. Thin shirt under the cuff.		Ambulatory Blood Pressure Monitoring	
 # Other imaging and studies
 mammo	Mammography		mammogram	36625-2	No deodorant, powder or lotion on the breasts and underarms. Best 7–10 days after menstruation starts. Rule out pregnancy, note implants on the request. Bring earlier films.		Mammography	
 mammo-tomo	Mammography with Tomosynthesis	Mammo w/ tomo	mammogram;tomo;Mammography w/ Tomo		No deodorant, powder, perfume or lotion on the breasts and underarms. Best a week after menstruation. Rule out pregnancy, note implants or breastfeeding on the request. Bring earlier films.		Mammography W/ Tomosynthesis	mammo-tomo mammo
-ct-head	CT Scan, Head (Plain)	Cranial CT (plain)	cranial ct;brain	30799-1	Rule out pregnancy. Bring earlier CT films and results.		CT Head	
-ct-head-c	CT Scan, Head with Contrast	Cranial CT w/ contrast	cranial ct;brain	24727-0	Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Head with Contrast	
-ct-orbit	CT Scan, Orbits (Plain)	Orbital CT (plain)	orbital ct;eye	46331-5	Rule out pregnancy. Bring earlier CT films and results.		CT Orbits	
-ct-orbit-c	CT Scan, Orbits with Contrast	Orbital CT w/ contrast	orbital ct;eye	48449-3	Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Orbits with Contrast	
-ct-pns	CT Scan, Paranasal Sinuses	PNS CT	pns;sinus	36529-6	Rule out pregnancy. Bring earlier CT films and results.		CT Paranasal Sinus	
-ct-chest	CT Scan, Chest (Plain)	Chest CT (plain)	hrct;lung	29252-4	Rule out pregnancy. Bring earlier CT films and results.		CT Chest	
-ct-chest-c	CT Scan, Chest with Contrast	Chest CT w/ contrast	lung	24628-0	Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Chest with Contrast	
-ct-abd	CT Scan, Whole Abdomen (Plain)	WAB CT (plain)	wab ct	36952-0	Fast at least 4 hours. Full bladder needed, within any fluid limit. Rule out pregnancy. Bring earlier CT films and results.		CT Whole Abdomen	
-ct-abd-c	CT Scan, Whole Abdomen with Contrast	WAB CT w/ contrast	wab ct	36813-4	Fast 6 hours. Full bladder needed. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Whole Abdomen with Contrast	
-ct-stono	CT Stonogram		kidney stone;kub ct	115638-9	Full bladder needed, within any fluid limit. Rule out pregnancy. Bring earlier CT films and results.		CT Stonogram	
-ct-uro	CT Urogram		ivp;hematuria	87866-0	Full bladder needed. Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Urogram	
-spirometry	Spirometry		pft;pulmonary function	81459-0	No heavy meal before. No smoking or hard exercise on the day. Inhalers: hold or continue, as ordered. Loose clothes.		Spirometry	
-sleep	Sleep Study		psg;polysomnography;apnea	28633-6	Remove rings and nail polish. Keep a charged phone within 5 metres and other devices off.		Sleep Apnea Test	
-nst	Non-stress Test	NST	nst;fetal				NST (Non-Stress Test)	
+ct-head	CT Scan, Head (Plain)	Cranial CT (plain)	Cranial CT;~brain	30799-1	Rule out pregnancy. Bring earlier CT films and results.		CT Head	
+ct-head-c	CT Scan, Head with Contrast	Cranial CT w/ contrast	Cranial CT;~brain	24727-0	Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Head with Contrast	
+ct-orbit	CT Scan, Orbits (Plain)	Orbital CT (plain)	Orbital CT;~eye	46331-5	Rule out pregnancy. Bring earlier CT films and results.		CT Orbits	
+ct-orbit-c	CT Scan, Orbits with Contrast	Orbital CT w/ contrast	Orbital CT;~eye	48449-3	Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Orbits with Contrast	
+ct-pns	CT Scan, Paranasal Sinuses	PNS CT	PNS;~sinus	36529-6	Rule out pregnancy. Bring earlier CT films and results.		CT Paranasal Sinus	
+ct-chest	CT Scan, Chest (Plain)	Chest CT (plain)	~HRCT;~lung	29252-4	Rule out pregnancy. Bring earlier CT films and results.		CT Chest	
+ct-chest-c	CT Scan, Chest with Contrast	Chest CT w/ contrast	~lung	24628-0	Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Chest with Contrast	
+ct-abd	CT Scan, Whole Abdomen (Plain)	WAB CT (plain)	WAB CT	36952-0	Fast at least 4 hours. Full bladder needed, within any fluid limit. Rule out pregnancy. Bring earlier CT films and results.		CT Whole Abdomen	
+ct-abd-c	CT Scan, Whole Abdomen with Contrast	WAB CT w/ contrast	WAB CT	36813-4	Fast 6 hours. Full bladder needed. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Whole Abdomen with Contrast	
+ct-stono	CT Stonogram		~kidney stone;KUB CT	115638-9	Full bladder needed, within any fluid limit. Rule out pregnancy. Bring earlier CT films and results.		CT Stonogram	
+ct-uro	CT Urogram		~IVP;~hematuria	87866-0	Full bladder needed. Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Urogram	
+spirometry	Spirometry		PFT;pulmonary function	81459-0	No heavy meal before. No smoking or hard exercise on the day. Inhalers: hold or continue, as ordered. Loose clothes.		Spirometry	
+sleep	Sleep Study		PSG;polysomnography;~apnea	28633-6	Remove rings and nail polish. Keep a charged phone within 5 metres and other devices off.		Sleep Apnea Test	
+nst	Non-stress Test	NST	NST;~fetal				NST (Non-Stress Test)	
 uroflow	Uroflowmetry			80521-8	Drink plenty of water and come with a full bladder.		Uroflowmetry	

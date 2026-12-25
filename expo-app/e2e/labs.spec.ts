@@ -73,7 +73,7 @@ test('finds a test by its short name, and takes one that is not known', async ({
   await field(page).press('Enter');
   await expect(lines(page)).toHaveCount(1);
   await field(page).fill('Unlisted special test');
-  await expect(page.getByText('No matches. Press Enter to add it as typed.')).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Add “Unlisted special test” as typed' })).toBeVisible();
   await field(page).press('Enter');
   await expect(lines(page).nth(1)).toContainText('Unlisted special test');
   await field(page).fill('alt');
@@ -175,7 +175,13 @@ test('shows which tests another line already covers', async ({ page }) => {
   await expect(lines(page)).toHaveCount(1);
   await turn(page, 'Tests');
   await page.getByRole('searchbox', { name: 'Search tests' }).fill('hdl');
-  await expect(page.getByRole('checkbox', { name: /included in/ }).first()).toBeVisible();
+  const hdl = page.getByRole('checkbox', { name: /^HDL Cholesterol, included in/ });
+  await hdl.click();
+  await expect(page.getByText('HDL is part of Lipid profile.')).toBeVisible();
+  await expect(tab(page, 'Labs')).toHaveAccessibleName('Labs, 1 test');
+  await shot(page, 'included');
+  await page.getByRole('button', { name: 'Add anyway' }).click();
+  await expect(tab(page, 'Labs')).toHaveAccessibleName('Labs, 2 tests');
 });
 
 test('prints the tests on a page of their own, with the preparation only when asked', async ({ page }) => {
@@ -244,4 +250,98 @@ test('shares the patient with the prescription and is saved with it', async ({ p
   await shot(page, 'saved');
   await page.getByRole('button', { name: /^Open Maria Santos/ }).click();
   await expect(lines(page)).toHaveCount(2);
+});
+
+test('asks on the line about what it does not know, and never picks', async ({ page }) => {
+  await open(page);
+  await field(page).fill('CBC, glucose, creatinin, lipd profile, ihi');
+  await page.getByRole('option', { name: 'Add these 5 tests' }).click();
+  await expect(page.getByText('Added 5 tests. 3 to check.')).toBeVisible();
+  await expect(lines(page).nth(1)).toContainText('Which glucose?');
+  await expect(lines(page).nth(2)).toContainText('creatinin');
+  await expect(lines(page).nth(4)).toContainText('Not in the list. Printed as typed.');
+  await shot(page, 'doubts');
+  await lines(page).nth(1).getByRole('button', { name: 'Fasting Blood Sugar' }).click();
+  await expect(lines(page).nth(1)).toContainText('Fast 8–12 hours');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(lines(page).nth(1)).toContainText('Which glucose?');
+  await lines(page).nth(1).getByRole('button', { name: 'Keep glucose as typed' }).click();
+  await expect(lines(page).nth(1)).toContainText('Not in the list. Printed as typed.');
+  // The question outlives a reload.
+  await page.reload();
+  await expect(lines(page).nth(2)).toContainText('Did you mean this?');
+  await lines(page).nth(2).getByRole('button', { name: 'Serum Creatinine' }).click();
+  await expect(lines(page).nth(2)).toContainText('Crea');
+  await expect(lines(page)).toHaveCount(5);
+});
+
+test('a word for several tests adds all of them only when told to', async ({ page }) => {
+  await open(page);
+  await field(page).fill('thyroid');
+  await field(page).press('Enter');
+  await expect(page.getByText('Tap the one you want')).toBeVisible();
+  await expect(tab(page, 'Labs')).toHaveAccessibleName('Labs');
+  await field(page).fill('TFT, CBC');
+  await field(page).press('Enter');
+  await lines(page).first().getByRole('button', { name: 'All 3' }).click();
+  await expect(lines(page)).toHaveCount(4);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(lines(page)).toHaveCount(2);
+  await expect(lines(page).first()).toContainText('TFT');
+});
+
+test('takes a package in a list for its tests', async ({ page }) => {
+  await open(page);
+  await field(page).fill('Basic Health Package, ESR, FT4');
+  await page.getByRole('option', { name: 'Add these 19 tests' }).click();
+  await expect(lines(page)).toHaveCount(19);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(lines(page)).toHaveCount(0);
+});
+
+test('opens any category in two taps on phones', async ({ page }) => {
+  test.skip(!isPhone(page), 'Wide screens list them all');
+  await open(page);
+  await turn(page, 'Tests');
+  await page.getByRole('checkbox', { name: 'ESR', exact: true }).click();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByRole('button', { name: 'All categories' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Categories' });
+  await expect(sheet.getByRole('button', { name: 'Blood count and clotting, 1 on the request' })).toBeVisible();
+  const names = await sheet.getByRole('button').evaluateAll((all) => all.map((el) => ({ name: el.getAttribute('aria-label'), height: el.getBoundingClientRect().height, cut: el.scrollWidth > el.clientWidth + 1 })));
+  const cells = names.filter(({ name }) => name && name !== 'Close');
+  expect(cells.length).toBeGreaterThanOrEqual(21);
+  expect(cells.filter(({ height, cut }) => height < 48 || cut)).toEqual([]);
+  await shot(page, 'categories-320');
+  for (const { name } of cells) {
+    await sheet.getByRole('button', { name: name!, exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('radio', { name: name!, exact: true })).toBeChecked();
+    await expect(page.getByRole('radio', { name: name!, exact: true })).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name!).toBeLessThanOrEqual(0);
+    await page.getByRole('button', { name: 'All categories' }).click();
+  }
+  await sheet.getByRole('button', { name: 'X-ray', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Chest X-ray PA', exact: true })).toBeVisible();
+});
+
+test('says when changed instructions are not printed, and prints them from the page', async ({ page }) => {
+  await open(page);
+  await field(page).fill('FBS');
+  await field(page).press('Enter');
+  await expect(page.getByText('Not printed')).toHaveCount(0);
+  await page.getByRole('button', { name: 'FBS, details' }).click();
+  await page.getByLabel('Instructions for FBS').fill('NPO from 10 PM.');
+  await expect(page.getByText('Not printed')).toBeVisible();
+  await shot(page, 'not-printed');
+  await page.getByRole('button', { name: 'View page' }).click();
+  const sheet = page.getByRole('group', { name: 'Lab request page' }).first();
+  await expect(sheet).toBeVisible();
+  const print = page.getByRole('main').getByRole('checkbox', { name: /Print the instructions/ }).filter({ visible: true });
+  await expect(print).not.toBeChecked();
+  await print.click();
+  await expect(print).toBeChecked();
+  await shot(page, 'page-chip');
+  await page.getByRole('button', { name: 'Back to the form' }).click();
+  await expect(page.getByText('Not printed')).toHaveCount(0);
 });
