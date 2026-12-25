@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { askFor, askLoinc, plainName, readPack } from '../src/labs/catalogue';
 import { matchPackage, onRequest } from '../src/labs/packages';
 import { ask, countUse, mostRequested, rememberNote, renamed, setFullNames } from '../src/labs/prefs';
-import { namedTest, readList, searchLabs, splitLines } from '../src/labs/search';
+import { doubtAbout, namedTest, readLines, readList, searchLabs, splitLines } from '../src/labs/search';
 
 const labs = readPack(JSON.parse(readFileSync(join(__dirname, '../assets/data/labs.pack'), 'utf8')));
 
@@ -115,7 +115,7 @@ describe('the way one doctor writes', () => {
     ]);
   });
 
-  it.each('CBC,FBS,RBS,HbA1c,BUN,Crea,Creatinine,BUA,Uric acid,SGPT,SGOT,ALP,GGT,TPAG,B1B2,Na,K,Cl,Ca,iCa,Mg,Phos,Lipid profile,TSH,FT3,FT4,UA,Urinalysis,Fecalysis,FOBT,ESR,CRP,hsCRP,PT,PTT,aPTT,D-dimer,HBsAg,Anti-HBs,Anti-HCV,HIV,RPR,VDRL,Ferritin,Vitamin D,B12,Folate,PSA,CEA,AFP,CA-125,CXR,ECG,2D echo,Urine CS,Blood CS,Trop I,NT-proBNP,ABG,Beta hCG,Pap smear,ANA,RF,ASO,Procalcitonin,UACR'.split(','))('knows %s as doctors type it', (typed) => {
+  it.each('CBC,FBS,RBS,HbA1c,BUN,Crea,Creatinine,BUA,Uric acid,SGPT,SGOT,ALP,GGT,TPAG,B1B2,Na,K,Cl,Ca,iCa,Mg,Phos,Lipid profile,TSH,FT3,FT4,UA,Urinalysis,Fecalysis,FOBT,ESR,CRP,hsCRP,PT INR,PTT,aPTT,D-dimer,HBsAg,Anti-HBs,Anti-HCV,HIV,RPR,VDRL,Ferritin,Vitamin D,B12,Folate,PSA,CEA,AFP,CA-125,CXR,ECG,2D echo,Urine CS,Blood CS,Trop I,NT-proBNP,ABG,Beta hCG,Pap smear,ANA,RF,ASO,Procalcitonin,UACR'.split(','))('knows %s as doctors type it', (typed) => {
     expect(readList(labs, typed)[0]?.test).not.toBe('');
   });
 
@@ -189,5 +189,66 @@ describe('packages', () => {
     expect(onRequest(pack, [], labs.byId).missing).toHaveLength(everything.length);
     expect(onRequest(pack, [other, ...everything.slice(1)], labs.byId)).toMatchObject({ lines: everything.slice(1), missing: [{ id: everything[0]!.test }] });
     expect(onRequest(pack, [other, ...everything], labs.byId).missing).toEqual([]);
+  });
+});
+
+describe('a list as it is written by hand', () => {
+  beforeEach(() => localStorage.clear());
+  /** What each line became: the id, or `?` for a question and `=` for a line without one, with its words. */
+  const read = (text: string) => readList(labs, text).map(({ test, name, unsure }) => test || `${unsure ? '?' : '='}${name}`);
+
+  it.each([
+    ['CBC FBS HbA1c', ['cbc', 'fbs', 'hba1c']],
+    ['FBS LIPID PROFILE HBA1C', ['fbs', 'lipid', 'hba1c']],
+    ['CBC/UA/FA', ['cbc', 'ua', 'fecalysis']],
+    ['Na/K, CBC w/ plt', ['na-k', 'cbc']],
+    ['Serum Electrolytes (Na, K, Cl)', ['na-k-cl']],
+    ['1.CBC 2.UA 3) FBS', ['cbc', 'ua', 'fbs']],
+    ['Request for: CBC, UA', ['cbc', 'ua']],
+    ['CBC . FBS . UA', ['cbc', 'fbs', 'ua']],
+    ['CBC, glucose, creatinin, lipd profile', ['cbc', '?glucose', '?creatinin', '?lipd profile']],
+    ['PT, PTT', ['?PT', 'ptt']],
+    ['KUB, BNP, hemoglobin', ['?KUB', '?BNP', '?hemoglobin']],
+    ['gout, wilson, discharge', ['?gout', '?wilson', '?discharge']],
+    ['FBS x 2, CBC q6h', ['=FBS x 2', '=CBC q6h']],
+    ['FBS x 2. UA', ['=FBS x 2. UA']],
+    ['ihi, dugo', ['=ihi', '=dugo']],
+    ['AST/ALT ratio', ['=AST/ALT ratio']],
+  ])('reads %s', (typed, expected) => expect(read(typed)).toEqual(expected));
+
+  it('does not take the end of a name for a test of its own', () => {
+    expect(read('Dengue IgG, IgM')).toEqual(['dengue-igg-igm']);
+    expect(read('IgG, IgA, IgM')).toEqual(['igg', 'iga', 'igm']);
+    for (const typed of ['CMV IgG/IgM', 'CMV IgG, IgM']) {
+      expect(read(typed)).toEqual(['?CMV IgG/IgM']);
+      expect(doubtAbout(labs, 'CMV IgG/IgM')).toMatchObject({ panel: true, tests: [{ id: 'cmv-igg' }, { id: 'cmv-igm' }] });
+    }
+    expect(read('Dengue NS1, IgG, IgM')).toEqual(['?Dengue NS1/IgG/IgM']);
+    expect(read('Free T3/T4')).toEqual(['=Free T3/T4']);
+    expect(read('Random urine Na/K')).toEqual(['?Random urine Na/K']);
+  });
+
+  it('writes the capitals of the list and keeps the word that was chosen', () => {
+    expect(readList(labs, 'hba1c, crea, fbs, sgpt').map(({ name }) => name)).toEqual(['HbA1c', 'Crea', 'FBS', 'SGPT']);
+  });
+
+  it('takes a package for its tests', () => {
+    const [pack, ...rest] = readLines(labs, 'Basic Health Package, ESR, FT4');
+    expect(pack).toMatchObject({ pack: { id: 'basic-health' } });
+    expect(pack!.asked).toHaveLength(17);
+    expect(rest.flatMap(({ asked }) => asked.map(({ test }) => test))).toEqual(['esr', 'ft4']);
+  });
+
+  it('asks with all the tests that a word stands for', () => {
+    expect(doubtAbout(labs, 'glucose')).toMatchObject({ ask: 'Which glucose?', panel: false, tests: [{ id: 'fbs' }, { id: 'rbs' }] });
+    expect(doubtAbout(labs, 'TFT')).toMatchObject({ panel: true, tests: [{ id: 'tsh' }, { id: 'ft4' }, { id: 'ft3' }] });
+    expect(doubtAbout(labs, 'zzz')).toBeUndefined();
+  });
+
+  it('finds by category, what is asked for often before scans', () => {
+    const first = (query: string, count: number) => searchLabs(labs, query).tests.slice(0, count).map(({ id }) => id);
+    expect(first('thyroid', 4).sort()).toEqual(['anti-tpo', 'ft3', 'ft4', 'tsh']);
+    expect(first('kidney', 2).sort()).toEqual(['bun', 'creatinine']);
+    expect(first('liver function', 1)).toEqual(['alt']);
   });
 });

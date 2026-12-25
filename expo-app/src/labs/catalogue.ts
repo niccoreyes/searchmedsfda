@@ -12,6 +12,8 @@ export interface LabTest {
   common: boolean;
   /** Abbreviations and other names, for searching. */
   aliases: string[];
+  /** Those of `aliases` that only lead to it, such as "gout" for uric acid. They do not name it. */
+  hints: string[];
   codes: LoincCode[];
   /** What the patient does before it. */
   preparation: string;
@@ -55,7 +57,8 @@ export function readPack(pack: LabPack): Catalogue {
     short: short || name,
     group: pack.groups[group]!,
     common: group < pack.groups.length - 1,
-    aliases: aliases.split(';').filter(Boolean),
+    aliases: aliases.split(';').filter(Boolean).map((alias) => alias.replace(/^~/, '')),
+    hints: aliases.split(';').filter((alias) => alias.startsWith('~')).map((alias) => alias.slice(1)),
     codes: words(codes).map((code) => ({ code, name: pack.names[code]! })),
     preparation,
     interference,

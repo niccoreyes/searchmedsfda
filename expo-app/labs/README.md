@@ -14,6 +14,7 @@ Tables behind the lab request. `npm run data` packs them into `assets/data/labs.
 - The preparation column holds short facts in our own words. The text of the guideline is not copied here, and the app does not link to it: it needs no outside page.
 - The doctor reads the preparation, may change it, and may print it for the patient. Write what to do ("Fast 8–12 hours, water allowed."), never whom to ask. Medicines and food that change the result go in their own column, which is not printed.
 - Empty preparation with a guideline name means that the guideline asks for nothing.
+- Another name that starts with `~` only says what the test is for ("gout") or names more or less than it ("BNP"). It finds the test, but a typed line with it asks the doctor.
 - Shorthand is what goes on the request, so it must mean one test only and have no comma. Leave it empty when the name is short.
 - "Most requested" is worked out by `scripts/build-lab-data.mts` from the packages and from the order of `loinc.tsv`. On the device, what the doctor asks for often comes first.
 - A test without a LOINC code has none that fits exactly. It is saved with its name only. Never guess a code.
