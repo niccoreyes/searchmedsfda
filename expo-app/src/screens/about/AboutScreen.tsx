@@ -5,6 +5,7 @@ import app from '../../../app.json';
 import { useDrugList } from '../../drugs/list';
 import type { DrugListInfo } from '../../drugs/client.types';
 import { checkForUpdate } from '../../lifecycle';
+import { BackHeader } from '../../ui/BackHeader';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { Heading, Text } from '../../ui/Text';
@@ -13,11 +14,11 @@ import { InstallSection } from './InstallSection';
 import { listDate } from './listDate';
 import { TextLink } from './TextLink';
 
-export function AboutScreen() {
+export function AboutScreen({ onBack }: { onBack?: () => void }) {
   const { info } = useDrugList();
   return (
     <ScrollView contentContainerStyle={screenContent}>
-      <Heading>About Rx Builder</Heading>
+      {onBack ? <BackHeader title="About Rx Builder" back="Search and Rx" onBack={onBack} /> : <Heading>About Rx Builder</Heading>}
       <Text tone="inkMuted">
         Search the drugs registered with the Philippine FDA and write a prescription you can print or save as a picture or PDF.
       </Text>

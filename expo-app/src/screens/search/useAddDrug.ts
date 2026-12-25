@@ -6,6 +6,6 @@ import { showSnackbar } from '../../ui/Snackbar';
 
 export const useAddDrug = () =>
   useCallback((drug: Drug) => {
-    form.addDrug(drug);
-    showSnackbar({ text: `Added ${drug.generic || drug.brand}.`, tone: 'success' });
+    const undo = form.addDrug(drug);
+    showSnackbar({ text: `Added ${drug.generic || drug.brand}.`, tone: 'success', action: { title: 'Undo', onPress: undo } });
   }, []);

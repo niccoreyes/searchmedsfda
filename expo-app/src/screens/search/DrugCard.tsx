@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { Drug } from '../../drugs/pack';
 import { Button } from '../../ui/Button';
@@ -15,30 +15,34 @@ interface DrugCardProps {
   onAdd: (drug: Drug) => void;
 }
 
+/** A tap anywhere on the card adds the drug. Keyboards and screen readers use the button. */
 export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardProps) {
   const styles = useStyles();
   return (
     <View role="listitem">
-      <Card style={styles.card}>
-        <View style={styles.head}>
-          <View style={styles.facts}>
-            <MainFacts drug={drug} query={query} />
+      <Pressable accessible={false} focusable={false} tabIndex={-1} onPress={() => onAdd(drug)} style={({ pressed }) => pressed && styles.pressed}>
+        <Card style={styles.card}>
+          <View style={styles.head}>
+            <View style={styles.facts}>
+              <MainFacts drug={drug} query={query} />
+            </View>
+            <DrugBadges drug={drug} />
           </View>
-          <DrugBadges drug={drug} />
-        </View>
-        <View style={styles.foot}>
-          <View style={styles.facts}>
-            <SmallFacts drug={drug} />
+          <View style={styles.foot}>
+            <View style={styles.facts}>
+              <SmallFacts drug={drug} />
+            </View>
+            <Button title="Add to Rx" label={addLabel(drug)} kind="primary" size="small" onPress={() => onAdd(drug)} />
           </View>
-          <Button title="Add to Rx" label={addLabel(drug)} kind="primary" size="small" onPress={() => onAdd(drug)} />
-        </View>
-      </Card>
+        </Card>
+      </Pressable>
     </View>
   );
 });
 
 const useStyles = themed((c) => ({
   card: { gap: space.s },
+  pressed: { opacity: 0.8 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.m },
   facts: { flex: 1, minWidth: 0, gap: 2 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingTop: space.s, borderTopWidth: 1, borderColor: c.line },

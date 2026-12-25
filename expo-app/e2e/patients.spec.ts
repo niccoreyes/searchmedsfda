@@ -669,7 +669,7 @@ test('full storage: nothing is half saved and what was there stays', async ({ pa
   });
   expect(error).toMatch(/storage is full/);
   await button(page, 'Saved patients').click();
-  await page.getByRole('searchbox').last().fill('maria');
+  await page.getByRole('searchbox', { name: 'Search saved patients' }).fill('maria');
   await expect(page.getByRole('listitem').getByText('Zinc oxide')).toBeVisible();
 });
 

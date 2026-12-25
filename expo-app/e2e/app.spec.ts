@@ -97,6 +97,8 @@ function laterBuild(): string {
 const isPhone = (page: Page) => page.viewportSize()!.width < 840;
 const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-app-${name}.png` });
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${name}`) });
+/** Wide screens have no tabs; About is in the header there. */
+const about = (page: Page) => (isPhone(page) ? tab(page, 'About') : page.getByRole('banner').getByRole('link', { name: 'About' }));
 const ready = (page: Page) => expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();
 const banner = (page: Page) => page.getByText('A new version of Rx Builder is ready.');
 const controlled = (page: Page) => page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -110,7 +112,7 @@ async function toForm(page: Page) {
 test('About says what the app does, where the list comes from and which version this is', async ({ page }) => {
   await page.goto('/');
   await ready(page);
-  await tab(page, 'About').click();
+  await about(page).click();
   await expect(page.getByText(/^6\d,\d{3} drugs from the FDA Philippines drug products database, list 2026\.12\.10\.0810 of 10 December 2026\.$/)).toBeVisible();
   await expect(page.getByText(`Version ${version}. Developed by Thomas Reyes.`)).toBeVisible();
   await expect(page.getByText(/Saved patients are encrypted/)).toBeVisible();

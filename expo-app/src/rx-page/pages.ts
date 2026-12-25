@@ -38,6 +38,13 @@ async function inkOf(signature: Signature): Promise<Ink> {
   return ink;
 }
 
+/** The same without waiting. Nothing when the signature has not been read yet. Fonts must be ready. */
+export function finishPagesNow(rx: Prescription): FinishedPages | undefined {
+  if (rx.signature && lastInk?.signature !== rx.signature) return undefined;
+  const ink = rx.signature ? lastInk!.ink : null;
+  return { pages: layOut(rx, ink, measure), ink };
+}
+
 export interface FinishedPages {
   pages: Page[];
   ink: Ink | null;

@@ -127,10 +127,10 @@ export const form = {
   },
   /** Starts the next patient and keeps the prescriber's own details. */
   startNew: () => set(blank(current.get())),
-  addDrug(drug: Drug) {
+  /** Returns a function that takes it out again. */
+  addDrug(drug: Drug): () => void {
     const none = drug.brand.toLowerCase() === 'none';
-    const item: PrescriptionItem = {
-      key: newId(),
+    const item = {
       reg: drug.reg,
       // "Esomeprazole (as magnesium trihydrate)" is prescribed as "Esomeprazole".
       generic: drug.generic.replace(/\s*\([^)]*\)/g, '').trim() || drug.generic,
@@ -140,7 +140,7 @@ export const form = {
       quantity: '',
       sig: '',
     };
-    setItems([...current.get().items, item]);
+    return form.addItems([item]);
   },
   /** Adds a medicine that is not in the list, and returns its key. */
   addCustom(generic = ''): string {

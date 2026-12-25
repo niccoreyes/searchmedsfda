@@ -157,6 +157,13 @@ test('a whole prescription by keyboard: Next runs in reading order and no letter
     await expect(field(page, label)).toHaveValue(text);
     await page.keyboard.press('Enter');
   };
+  /** On wide screens the results of the search stand before the form. */
+  const skipResults = async () => {
+    if (page.viewportSize()!.width < 840) return;
+    await tabTo(button(page, 'Go to the prescription'));
+    await page.keyboard.press('Enter');
+  };
+  await skipResults();
   await tabTo(field(page, 'Prescriber name'));
   const prescriber = ['Juan Dela Cruz, MD', 'Family Medicine', 'Sample Clinic', '1 Sample Road', 'doctor@example.com', '000 0000', '0012345', '0067890', 'S2-01'];
   for (const [i, label] of PRESCRIBER.entries()) await typeAndNext(label, prescriber[i]!);

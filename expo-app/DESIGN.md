@@ -66,7 +66,7 @@ go in the field's `error`. Write in sentence case.
 
 ## Layout
 
-- Under 600: bottom tabs, icon above name. 600 to 839: the same tabs, side by side. From 840: tabs at the left, and Search shows the prescription beside it.
+- Under 600: bottom tabs, icon above name. 600 to 839: the same tabs, side by side. From 840: no tabs, because Search and the prescription stand side by side; About is in the header.
 - The content of a screen uses `screenContent`. Form rows use `row`, `wide` and `narrow` from `screens/rx/layout.ts` and wrap when text is large.
 - Each part of a screen is its own file in `src/screens/<screen>`.
 - The prescription page and the signature are always black on white.

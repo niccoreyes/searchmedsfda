@@ -48,6 +48,8 @@ async function open(page: Page) {
 
 /** Tabs are links; the Rx one also speaks how many medicines there are. */
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${name}`) });
+/** Wide screens have no tabs; About is in the header there. */
+const about = (page: Page) => (isPhone(page) ? tab(page, 'About') : page.getByRole('banner').getByRole('link', { name: 'About' }));
 
 async function toForm(page: Page) {
   if (isPhone(page)) await tab(page, 'Rx').click();
@@ -136,7 +138,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await page.reload();
   // Opening the app again starts from today, and the prescriber is one line.
   const today = await localToday(page);
-  await tab(page, 'Rx').click();
+  await page.getByRole('button', { name: 'Back to the form' }).click();
   await toSaved(page);
   await unlock(page);
   await expect(page.getByText('Maria Santos Patiño')).toBeVisible();
@@ -230,13 +232,18 @@ test('typing keeps every letter and the focus', async ({ page }) => {
 
 test('Back in the browser and the tabs lead where they say', async ({ page }) => {
   await open(page);
-  await tab(page, 'About').click();
+  await about(page).click();
   await expect(page.getByRole('heading', { name: 'About Rx Builder' })).toBeVisible();
-  await expect(tab(page, 'About')).toHaveAttribute('aria-current', 'page');
-  await tab(page, 'Rx').click();
+  await expect(about(page)).toHaveAttribute('aria-current', 'page');
+  if (isPhone(page)) await tab(page, 'Rx').click();
+  else {
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back to Search and Rx' }).click();
+    await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
+  }
   await page.getByRole('button', { name: 'Saved patients' }).click();
   await expect(page.getByRole('heading', { name: 'Saved patients' })).toBeVisible();
-  await expect(tab(page, 'Rx')).toHaveAttribute('aria-current', 'page');
+  if (isPhone(page)) await expect(tab(page, 'Rx')).toHaveAttribute('aria-current', 'page');
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Prescription', exact: true })).toBeVisible();
   await page.goBack();
@@ -254,7 +261,7 @@ test('removing can be undone, starting over asks first', async ({ page }) => {
   await page.getByLabel('Sig 1', { exact: true }).fill('1 tablet daily');
   await page.getByRole('button', { name: 'Remove medicine 1' }).click();
   await expect(page.getByText('No medicines yet')).toBeVisible();
-  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('button', { name: /^Undo removing/ }).click();
   await expect(page.getByLabel('Sig 1', { exact: true })).toHaveValue('1 tablet daily');
 
   const ask = page.getByRole('button', { name: 'New prescription' });
@@ -335,4 +342,42 @@ test('takes a newer drug list and keeps the old one when that fails', async ({ p
   await page.reload();
   await expect(page.getByText('1 drug, list 2027.1.1.0000')).toBeVisible();
   site.close();
+});
+
+test('wide screens show search and prescription together at either address, without tabs', async ({ page }) => {
+  test.skip(isPhone(page), 'Phones have tabs instead.');
+  for (const address of ['/#search', '/#rx']) {
+    await page.goto(address);
+    await expect(page.getByRole('searchbox', { name: 'Search drugs' })).toBeVisible();
+    await expect(page.getByLabel('Patient name')).toBeVisible();
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+  }
+});
+
+test('a tap anywhere on a card adds the drug once, and can be undone', async ({ page }) => {
+  await open(page);
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
+  const card = page.getByRole('listitem').first();
+  await expect(card).toContainText('Neozep');
+  await card.click({ position: { x: 80, y: 20 } });
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await card.getByRole('button', { name: /^Add to Rx/ }).click();
+  await toForm(page);
+  await expect(page.getByRole('group', { name: /^Medicine \d/ })).toHaveCount(1);
+});
+
+test('the browser’s Print command prints the form as it is at that moment', async ({ page, browserName }) => {
+  await open(page);
+  await toForm(page);
+  await page.waitForLoadState('networkidle');
+  await page.getByLabel('Patient name').fill('Sample Person');
+  // Browsers announce printing with this event, here without opening the window.
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#root')).toBeHidden();
+  await expect(page.locator('#rx-print')).toContainText('Sample Person');
+  if (browserName === 'chromium') {
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  }
 });

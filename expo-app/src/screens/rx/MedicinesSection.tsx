@@ -6,7 +6,7 @@ import type { PrescriptionItem } from '../../prescription';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { confirm } from '../../ui/ConfirmSheet';
-import { showSnackbar } from '../../ui/Snackbar';
+import { hideSnackbar, showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { radius, space, themed } from '../../ui/tokens';
 import { QuickAdd } from './QuickAdd';
@@ -75,6 +75,8 @@ export function MedicinesSection() {
       const { id, items: before } = form.get();
       const at = before.findIndex((item) => item.key === key);
       const name = nameOf(before[at]!);
+      // Its Undo would stand beside the one shown here.
+      hideSnackbar();
       const undo = form.removeItem(key);
       setRemoved({
         prescription: id,

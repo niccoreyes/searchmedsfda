@@ -1,5 +1,5 @@
 import { useState, type ComponentRef, type Ref } from 'react';
-import { TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 
 import { IconButton } from './Button';
 import { FieldShell, useFieldStyles, useLabelRoom, type FieldShellProps } from './FieldShell';
@@ -15,6 +15,9 @@ export interface TextFieldProps extends Omit<TextInputProps, 'id' | 'style'>, Fi
   onClear?: () => void;
   ref?: Ref<TextFieldRef>;
 }
+
+/** With a real keyboard the field keeps the focus after Enter: Safari would go on from the top of the page. */
+const KEEPS_FOCUS = Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 
 /** Give `multiline` with `hideLabel` for notes, whose text would scroll under the label. Pass `inputMode`, `autoComplete` and `enterKeyHint` whenever they fit. */
 export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, icon, onClear, ref, onFocus, onBlur, ...input }: TextFieldProps) {
@@ -47,6 +50,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
           {...(error || hint ? { 'aria-describedby': `${id}-note` } : {})}
           {...(error && { 'aria-invalid': true })}
           {...input}
+          {...(KEEPS_FOCUS && input.submitBehavior === 'blurAndSubmit' && { submitBehavior: 'submit' as const, blurOnSubmit: false })}
         />
         {onClear && input.value ? <IconButton plain size="normal" icon="close" label={`Clear ${label.toLowerCase()}`} onPress={onClear} /> : null}
     </FieldShell>
