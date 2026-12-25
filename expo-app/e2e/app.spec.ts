@@ -246,7 +246,7 @@ test('shows a way to reload when the app cannot start', async ({ page }) => {
 test('the status settles: up to date, offline, updating and no answer', async ({ page, context }) => {
   const server = await site(dist);
   const status = (name: string) => page.getByRole('banner').getByRole('img', { name: new RegExp(`^${name}\\.`) });
-  await page.goto(server.url);
+  await page.goto(`${server.url}#about`);
   await expect(status('FHIR')).toBeVisible({ timeout: 8_000 });
   await context.setOffline(true);
   await expect(status('Offline')).toBeVisible({ timeout: 1_000 });
