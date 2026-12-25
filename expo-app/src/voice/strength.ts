@@ -9,7 +9,7 @@ export interface Amount {
 
 const UNITS: Record<string, string> = {};
 for (const [unit, names] of Object.entries({
-  mg: 'mg mgs milligram milligrams milligramme miligram miligrams',
+  mg: 'mg mgs milligram milligrams milligramme miligram miligrams miligramo miligramos',
   mcg: 'mcg ug µg microgram micrograms',
   g: 'g gm gram grams',
   ml: 'ml mls cc milliliter milliliters millilitre millilitres mililiter',
@@ -20,6 +20,7 @@ for (const [unit, names] of Object.entries({
   for (const name of names.split(' ')) UNITS[name] = unit;
 }
 export const isUnit = (word: string | undefined) => word !== undefined && word in UNITS;
+export const isWeight = (word: string | undefined) => isUnit(word) && !['ml', 'iu'].includes(UNITS[word!]!);
 
 /** Weights are compared in milligrams, so that 1 g is 1000 mg. */
 function amount(value: number, unit: string | undefined): Amount {
@@ -54,7 +55,15 @@ export function saidStrength(words: Word[], from: number): { amounts: Amount[]; 
   return { amounts, text, used: i - from };
 }
 
+const read = new Map<string, Amount[]>();
+/** The list has the same few thousand over and over, so each is read once. */
 export function listedStrength(text: string): Amount[] {
+  let amounts = read.get(text);
+  if (!amounts) read.set(text, (amounts = readStrength(text)));
+  return amounts;
+}
+
+function readStrength(text: string): Amount[] {
   const amounts: Amount[] = [];
   const plain = text.toLowerCase().replace(/\([^)]*\)?/g, ' ').replace(/,(?=\d{3})/g, '');
   for (const [, number, unit] of plain.matchAll(/(?:(\d+(?:\.\d+)?)\s*|(?:per|\/)\s*)(mg|mcg|µg|g|ml|%|iu|units?|meq)?(?![a-z])/g)) {
@@ -64,7 +73,9 @@ export function listedStrength(text: string): Amount[] {
   return amounts;
 }
 
-const same = (a: Amount, b: Amount) => Math.abs(a.value - b.value) < 1e-9 * Math.max(1, a.value) && (!a.unit || !b.unit || a.unit === b.unit);
+const equal = (a: number, b: number) => Math.abs(a - b) < 1e-9 * Math.max(1, a);
+/** A bare "50" can also be the 50 mcg of levothyroxine. */
+const same = (a: Amount, b: Amount) => (equal(a.value, b.value) && (!a.unit || !b.unit || a.unit === b.unit)) || (!a.unit && b.unit === 'mg' && b.value < 1 && equal(a.value / 1000, b.value));
 export const matchesStart = (said: Amount[], listed: Amount[]) => said.length > 0 && said.length <= listed.length && said.every((part, i) => same(part, listed[i]!));
 export const strengthKey = (amounts: Amount[]) => amounts.map(({ value, unit }) => `${Number(value.toPrecision(9))}${unit ?? ''}`).join('/');
 

@@ -178,6 +178,29 @@ test('names that sound alike and missing strengths are asked, never guessed', as
   await expect(page.getByRole('group', { name: 'Medicine 2' })).toContainText('50 mg');
 });
 
+test('many medicines in one breath, misheard and corrected, are all kept', async ({ page }) => {
+  await start(page);
+  await button(page, 'Use the microphone').click();
+  await say(page, 'low sartan 50 mg once a day am load a pin 5 mg no make that 10 mg once a day 500 mg metformin twice a day nor vask 5 mg losartan 50 mg i mean telmisartan 40 mg');
+  await expect(heard(page)).toHaveCount(5);
+  await expect(heard(page).nth(0)).toContainText('Losartan');
+  await expect(heard(page).nth(1)).toContainText('10 mg');
+  await expect(heard(page).nth(2)).toContainText('Metformin');
+  // Only sounds like the brand, so it is asked, with what is in it.
+  await expect(button(page, 'Norvasc (amlodipine)')).toBeVisible();
+  await expect(page.getByText('Not used: “losartan 50 mg”.')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Medicine 1', includeHidden: true })).toHaveCount(0);
+  await button(page, 'Norvasc (amlodipine)').click();
+  await button(page, 'Add 5 medicines').click();
+  await expect(page.getByRole('group', { name: /^Medicine \d/ })).toHaveCount(5);
+
+  // Nothing is left of it for the next patient.
+  await button(page, 'Add medicines by voice').click();
+  await expect(button(page, 'Stop listening')).toBeVisible();
+  await expect(heard(page)).toHaveCount(0);
+  await expect(page.getByText(/^Not used/)).toHaveCount(0);
+});
+
 test('another name for the same medicine is found through SNOMED CT', async ({ page }) => {
   await start(page);
   await button(page, 'Use the microphone').click();
