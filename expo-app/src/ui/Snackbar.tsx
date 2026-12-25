@@ -13,6 +13,8 @@ export interface SnackbarMessage {
   tone?: 'success' | 'danger' | 'info';
   /** For example Undo. The message then stays until it is used, closed or replaced. */
   action?: { title: string; onPress: () => void };
+  /** When the reader closes it without using the action. */
+  onClose?: () => void;
 }
 
 const SHOWN_FOR = 5000;
@@ -64,7 +66,10 @@ export function SnackbarHost() {
               }}
             />
           )}
-          <IconButton plain kind="ghost" size="small" icon="close" label="Close message" onPress={hideSnackbar} />
+          <IconButton plain kind="ghost" size="small" icon="close" label="Close message" onPress={() => {
+            hideSnackbar();
+            message.onClose?.();
+          }} />
         </View>
       )}
     </View>

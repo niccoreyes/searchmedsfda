@@ -129,6 +129,18 @@ test('more drugs come while scrolling, and a new search starts at the top', asyn
   }
 });
 
+test('the list goes on after a click on Add and a press of Page Down', async ({ page }) => {
+  test.skip(isPhone(page));
+  await open(page);
+  await page.getByRole('button', { name: /^Add to Rx/ }).first().click();
+  const more = page.getByRole('button', { name: /^Show more/, includeHidden: true });
+  await expect(async () => {
+    await page.keyboard.press('PageDown');
+    await page.mouse.wheel(0, 3000);
+    expect(await more.first().getAttribute('aria-label', { timeout: 200 })).not.toMatch(/, 50 of/);
+  }).toPass({ timeout: 10_000 });
+});
+
 test('the list does not grow by itself, nor while another screen is open', async ({ page }) => {
   await open(page);
   const more = page.getByRole('button', { name: /^Show more/, includeHidden: true });

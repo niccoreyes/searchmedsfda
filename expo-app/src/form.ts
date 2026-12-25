@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 
 import type { Drug } from './drugs/pack';
 import { newId } from './ids';
+import { sameTest } from './labs/catalogue';
 import { observable } from './observable';
 import { blankPrescription, editItem, editTest, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
 import { resumeDate, startDate } from './rxDate';
@@ -210,12 +211,21 @@ export const form = {
   },
   updateTest: (key: string, patch: Parameters<typeof editTest>[1]) =>
     setTests(current.get().tests.map((test) => (test.key === key ? editTest(test, patch) : test))),
-  /** Returns a function that puts the tests back as they were. */
+  /** Returns a function that puts back the lines this took off, and leaves what was asked for since. */
   setTests(tests: RequestedTest[]): () => void {
     const { id, tests: before } = current.get();
     setTests(tests);
     return () => {
-      if (current.get().id === id) setTests(before);
+      if (current.get().id !== id) return;
+      const stayed = new Set(tests.map(({ key }) => key));
+      const now = [...current.get().tests];
+      before.forEach((line, at) => {
+        if (stayed.has(line.key) || now.some((other) => other.key === line.key || sameTest(other, line))) return;
+        // After the nearest line that stood above it, else at the top.
+        const above = before.slice(0, at).map(({ key }) => key);
+        now.splice(now.findLastIndex(({ key }) => above.includes(key)) + 1, 0, line);
+      });
+      setTests(now);
     };
   },
   moveTest(key: string, by: -1 | 1) {

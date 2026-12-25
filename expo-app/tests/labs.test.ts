@@ -174,6 +174,14 @@ describe('packages', () => {
     expect(matchPackage(labs, [])).toBeUndefined();
   });
 
+  it('does not take a simpler test for the larger one', () => {
+    for (const [larger, simpler] of [['hiv-combo', 'hiv'], ['cxr-pal', 'cxr'], ['us-breast-cf', 'us-breast'], ['mammo-tomo', 'mammo']]) {
+      const [more, less] = [labs.byId.get(larger!)!.covers, labs.byId.get(simpler!)!.covers];
+      expect(less.every((id) => more.includes(id))).toBe(true);
+      expect(more.every((id) => less.includes(id))).toBe(false);
+    }
+  });
+
   it('counts what of a package is asked for, also inside other lines', () => {
     const pack = labs.packages.find(({ tests }) => tests.some(({ id }) => id === 'lipid') && tests.some(({ id }) => id === 'fbs')) ?? labs.packages[0]!;
     const everything = [...pack.tests, ...pack.imaging].map((test) => askFor(test));

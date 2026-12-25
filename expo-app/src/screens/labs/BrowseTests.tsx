@@ -128,7 +128,7 @@ export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
                   'test' in item ? (
                     <TestTile key={keyOf(item)} test={item.test} query={query} />
                   ) : 'pack' in item ? (
-                    <PackageTile key={keyOf(item)} pack={item.pack} byId={catalogue!.byId} />
+                    <PackageTile key={keyOf(item)} pack={item.pack} catalogue={catalogue!} />
                   ) : (
                     <CodeTile key={keyOf(item)} code={item.code} query={query} />
                   ),
@@ -249,7 +249,7 @@ const CodeTile = memo(function CodeTile({ code, query }: { code: LoincCode; quer
   const chosen = useForm((rx) => rx.tests.some((line) => !line.test && line.codes[0]?.code === code.code));
   const press = () => (chosen ? form.setTests(form.get().tests.filter((line) => line.test || line.codes[0]?.code !== code.code)) : addLabs([askLoinc(code)], { quiet: true }));
   return (
-    <Tile chosen={chosen} label={code.name} onPress={press} detail={`LOINC ${code.code}`} lines={4}>
+    <Tile chosen={chosen} label={code.name} onPress={press} detail={`LOINC ${code.code}`}>
       <Highlighted text={code.name} query={query} />
     </Tile>
   );
@@ -262,18 +262,18 @@ interface TileProps {
   detail: ReactNode;
   /** Shows the detail as part of what is chosen. */
   accent?: boolean;
-  lines?: number;
   children: ReactNode;
 }
 
-function Tile({ chosen, label, onPress, detail, accent = false, lines = 2, children }: TileProps) {
+function Tile({ chosen, label, onPress, detail, accent = false, children }: TileProps) {
   const styles = useStyles();
   const c = useColors();
   return (
     <Choice type="checkbox" label={label} checked={chosen} onPress={onPress} style={[styles.tile, chosen && styles.tileChosen]}>
       <View style={[styles.box, chosen && styles.boxChosen]}>{chosen && <Icon name="check" size={14} color={c.onPrimary} />}</View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text variant="label" tone={chosen ? 'accent' : 'ink'} numberOfLines={lines}>
+        {/* Never cut: the end can be all that tells two tests apart, such as the specimen. */}
+        <Text variant="label" tone={chosen ? 'accent' : 'ink'}>
           {children}
         </Text>
         {detail ? (
@@ -286,11 +286,11 @@ function Tile({ chosen, label, onPress, detail, accent = false, lines = 2, child
   );
 }
 
-const PackageTile = memo(function PackageTile({ pack, byId }: { pack: LabPackage; byId: Catalogue['byId'] }) {
+const PackageTile = memo(function PackageTile({ pack, catalogue }: { pack: LabPackage; catalogue: Catalogue }) {
   const styles = useStyles();
   const tests = useForm((rx) => rx.tests);
   const fullNames = usePrefs((prefs) => prefs.fullNames);
-  const { all, missing } = onRequest(pack, tests, byId);
+  const { all, missing } = onRequest(pack, tests, catalogue.byId);
   const have = all.length - missing.length;
   const complete = missing.length === 0;
   return (
@@ -309,7 +309,7 @@ const PackageTile = memo(function PackageTile({ pack, byId }: { pack: LabPackage
         )}
       </View>
       {complete ? (
-        <Button title="Remove" label={`Remove the ${pack.name}`} kind="ghost" size="small" onPress={() => removePackage(pack, byId)} />
+        <Button title="Remove" label={`Remove the ${pack.name}`} kind="ghost" size="small" onPress={() => removePackage(pack, catalogue)} />
       ) : (
         <Button
           title={have ? `Add ${missing.length} more` : `Add ${all.length}`}

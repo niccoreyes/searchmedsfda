@@ -4,12 +4,26 @@ import { LEGACY_KEYS, readWebDraft } from './readWebDraft';
 
 const DONE = 'rx-expo-imported';
 
-/** What the earlier web app kept in this browser, the first time only. Its own copy stays as it is. */
-export function importWebDraft(): Prescription | undefined {
-  if (localStorage.getItem(DONE)) return undefined;
-  const found = readWebDraft(localStorage.getItem(LEGACY_KEYS.draft), localStorage.getItem(LEGACY_KEYS.signature), newId);
-  if (found) localStorage.setItem(DONE, '1');
-  return found;
+/** Tells one saved draft from another without keeping a second copy of it. */
+function fingerprint(text: string): string {
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = (Math.imul(hash, 33) ^ text.charCodeAt(i)) >>> 0;
+  return `${text.length}-${hash.toString(36)}`;
+}
+
+/**
+ * What the earlier web app keeps in this browser, unless it was seen before. It can still save there
+ * later, from a tab that was left open. Its own copy stays as it is. Call `seen` once it is dealt with.
+ */
+export function newWebDraft(): { rx: Prescription; seen: () => void; unsure: boolean } | undefined {
+  const draft = localStorage.getItem(LEGACY_KEYS.draft);
+  const signature = localStorage.getItem(LEGACY_KEYS.signature);
+  const mark = fingerprint(`${draft}\n${signature}`);
+  const done = localStorage.getItem(DONE);
+  if (done === mark) return undefined;
+  const rx = readWebDraft(draft, signature, newId);
+  // The first version only noted that a draft had come over, not which one.
+  return rx && { rx, seen: () => localStorage.setItem(DONE, mark), unsure: done === '1' };
 }
 
 export function describeImport(rx: Prescription): string {
