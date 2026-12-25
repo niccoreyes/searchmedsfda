@@ -333,7 +333,7 @@ export function brandOf(brand: string, names: string[] = []): string {
   let text = clean(brand)
     .replace(/\([^)]*\)?/g, ' ')
     .replace(/\brm\b/g, 'ritemed')
-    .replace(/(\d+(\.\d+)?\s*)?(mg|mcg|ml|gm?|iu|%)(?![a-z])|\/|\+/g, ' ')
+    .replace(/(\d+(\.\d+)?\s*|(?<![a-z]))(mg|mcg|ml|gm?|iu|%)(?![a-z])|\/|\+/g, ' ')
     .replace(/\b(film|coated|fc|tablets?|tabs?|capsules?|caps?|syrup|suspension|injection|vial|drops|cream|ointment|chewable|oral|solution|sr|xr|er|mr|cr|xl|od|la)\b/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .replace(/(^| )\d+(?= |$)/g, ' ')

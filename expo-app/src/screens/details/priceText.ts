@@ -1,4 +1,4 @@
-import type { Offer } from '../../market/prices';
+import type { Offer, OwnPrice } from '../../market/prices';
 
 export const pesos = (amount: number) => `₱${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 
@@ -27,4 +27,10 @@ export function packText({ price, pack, size }: Offer, unit: string): string {
 }
 
 /** A brand is kept in small letters to compare it. */
-export const brandName = (brand: string) => brand.replace(/\btgp\b/, 'TGP').replace(/\britemed\b/, 'RiteMED').replace(/(^| )[a-z]/g, (letter) => letter.toUpperCase());
+export const brandName = (brand: string) => brand.replace(/\btgp\b/, 'TGP').replace(/\britemed\b/, 'RiteMED').replace(/\bsouthstar drug\b/, 'South Star').replace(/(^| )[a-z]/g, (letter) => letter.toUpperCase());
+
+/** "₱18.90", or "₱17.50–₱21.50" when shops differ, and what that is for. */
+export function ownText({ unit, low, high, anyMaker, house }: OwnPrice): { amount: string; per: string } {
+  const amount = pesos(low) === pesos(high) ? pesos(low) : `${pesos(low)}–${pesos(high)}`;
+  return { amount, per: `${unit ? `per ${unit}` : 'a pack'}${house ? `, ${brandName(house)}` : anyMaker ? ', any maker' : ''}` };
+}

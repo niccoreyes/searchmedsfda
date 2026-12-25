@@ -32,8 +32,11 @@ interface FieldProps {
 export function PassphraseField({ id, label, value, onChange, use, hint, error, first = false, shown }: FieldProps) {
   const input = useRef<TextFieldRef>(null);
   useEffect(() => {
-    // After the sheet has opened, which puts the focus on its first button.
-    const timer = first ? setTimeout(() => input.current?.focus(), 0) : undefined;
+    if (!first) return;
+    // After the sheet has opened, which takes the focus itself. Someone already typing keeps the cursor.
+    const timer = setTimeout(() => {
+      if (!(document.activeElement instanceof HTMLInputElement)) input.current?.focus();
+    }, 0);
     return () => clearTimeout(timer);
   }, [first]);
   // Back to what has to be typed again.

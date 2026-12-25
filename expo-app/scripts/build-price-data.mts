@@ -3,6 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
+import { parseCsv } from '../src/drugs/csv.ts';
+import { brandOf, entryIdentity, keyOf } from '../src/market/identify.ts';
 import type { PricePack, PriceRow } from '../src/market/pricePack.ts';
 
 const root = join(import.meta.dirname, '..');
@@ -25,10 +27,42 @@ for (const line of lines) {
   (medicines[key] ??= []).push(row);
 }
 
-const text = JSON.stringify({ sources, medicines } satisfies PricePack);
+/** Chains that sell under their own name what is registered without a brand. The register names them as the seller. */
+const HOUSES: [RegExp, string][] = [[/\btgp pharma\b|^the generics pharmacy\b/i, 'tgp'], [/^ritemed\b/i, 'ritemed'], [/^south ?star drug\b/i, 'southstar drug']];
+const houses: PricePack['houses'] = {};
+const makers = new Map<string, Set<string>>();
+const register = parseCsv(readFileSync(join(root, '../Combined_All_CPR.csv'), 'utf8'));
+const head = register.findIndex((row) => row.includes('Registration Number'));
+const at = (title: string) => {
+  const index = register[head]!.indexOf(title);
+  if (index < 0) throw new Error(`Missing column: ${title}`);
+  return index;
+};
+const [reg, generic, brand, strength, form, manufacturer] = ['Registration Number', 'Generic Name', 'Brand Name', 'Dosage Strength', 'Dosage Form', 'Manufacturer'].map(at) as [number, number, number, number, number, number];
+const sellers = ['Distributor', 'Importer', 'Trader'].map(at);
+for (const row of register.slice(head + 1)) {
+  const identity = entryIdentity({ generic: row[generic] ?? '', brand: row[brand] ?? '', strength: row[strength] ?? '', form: row[form] ?? '' });
+  const key = identity && keyOf(identity);
+  const rows = key && medicines[key];
+  if (!rows) continue;
+  let name = brandOf(row[brand] ?? '', identity.parts.map((part) => part.name));
+  if (!name) {
+    name = HOUSES.find(([house]) => sellers.some((seller) => house.test((row[seller] ?? '').trim())))?.[1] ?? '';
+    if (name && rows.some((price) => price[1] === name)) houses[row[reg]!.trim()] = name;
+  }
+  // One company writes its name and names its plants in many ways, but begins alike.
+  const maker = /[a-z0-9]{3,}/.exec((row[manufacturer] ?? '').toLowerCase().replace(/^pt\b\.?/, ''))?.[0];
+  if (name && maker && rows.some((price) => price[1] === name)) {
+    const id = `${key}|${name}`;
+    makers.set(id, (makers.get(id) ?? new Set()).add(maker));
+  }
+}
+const manyMakers = [...makers].filter(([, of]) => of.size > 1).map(([id]) => id);
+
+const text = JSON.stringify({ sources, medicines, houses, manyMakers } satisfies PricePack);
 const compressed = gzipSync(text, { level: 9 });
 const output = join(root, 'assets/data');
 mkdirSync(output, { recursive: true });
 writeFileSync(join(output, 'prices.pack'), text);
 writeFileSync(join(output, 'prices.packgz'), compressed);
-console.log(`${lines.length} prices of ${Object.keys(medicines).length} medicines: ${compressed.length} bytes gzipped`);
+console.log(`${lines.length} prices of ${Object.keys(medicines).length} medicines, ${Object.keys(houses).length} entries of house brands, ${manyMakers.length} of ${makers.size} brands with several makers: ${compressed.length} bytes gzipped`);
