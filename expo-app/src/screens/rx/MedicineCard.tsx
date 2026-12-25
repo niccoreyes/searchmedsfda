@@ -9,6 +9,7 @@ import { Text } from '../../ui/Text';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed } from '../../ui/tokens';
 import { line } from './layout';
+import { target, useNeeded } from './lead';
 import { useSigSuggestions } from './sigSuggestions';
 
 export type CardFocus = 'card' | 'up' | 'down' | 'generic';
@@ -33,6 +34,11 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
   const number = index + 1;
   // Open for a medicine typed by hand; after that only the doctor opens and closes it.
   const [editing, setEditing] = useState(() => !item.generic && !item.brand);
+  const wanted = target.use((field) => field === `generic-${item.key}`);
+  useLayoutEffect(() => {
+    if (wanted) setEditing(true);
+  }, [wanted]);
+  const needed = useNeeded(`generic-${item.key}`, (item.generic || item.brand).trim() !== '');
   const card = useRef<ComponentRef<typeof View>>(null);
   const up = useRef<ComponentRef<typeof View>>(null);
   const down = useRef<ComponentRef<typeof View>>(null);
@@ -74,6 +80,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
       autoCapitalize={name === 'strength' ? 'none' : 'sentences'}
       autoCorrect={false}
       {...field(name, next)}
+      {...(needed && name === 'generic' && { error: needed })}
     />
   );
 

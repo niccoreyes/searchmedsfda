@@ -25,7 +25,7 @@ const PARACETAMOL = medicine({ generic: 'Paracetamol', strength: '500 mg', form:
 
 /** Opens the app on an unfinished prescription. With licence numbers the signature sits where `inspect` looks. */
 async function open(page: Page, fields: object = {}, screen: 'rx' | 'page' = 'rx') {
-  const rx = { id: 'a', patientId: 'b', doctorLicence: '0000001', doctorPtr: '0000002', items: [PARACETAMOL], ...fields };
+  const rx = { id: 'a', patientId: 'b', patientName: 'Maria Santos', doctorName: 'Sample Doctor, MD', doctorLicence: '0000001', doctorPtr: '0000002', items: [PARACETAMOL], ...fields };
   await page.addInitScript((text) => {
     if (!localStorage.getItem('rx-expo-draft')) localStorage.setItem('rx-expo-draft', text);
   }, JSON.stringify({ rx, changed: Date.now() }));
@@ -84,7 +84,7 @@ async function savePictures(page: Page) {
   const collect = (download: Download) => downloads.push(download);
   page.on('download', collect);
   await button(page, 'Save picture').click();
-  const message = page.getByRole('status').getByText(/pictures? saved\.$/i);
+  const message = page.getByRole('status').getByText(/pictures? saved in Downloads\.$/i);
   await expect(message).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => downloads.length).toBe(await sheets(page).count());
   page.off('download', collect);
@@ -154,30 +154,171 @@ test('an unsigned prescription only leaves the app on purpose', async ({ page })
   await open(page, {}, 'page');
   let downloads = 0;
   page.on('download', () => downloads++);
-  const question = page.getByRole('dialog', { name: 'No signature' });
+  const question = page.getByRole('dialog', { name: 'Before you save' });
 
   await button(page, 'Save picture').click();
   await expect(question).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(question).toBeHidden();
   await button(page, 'Print').click();
-  await button(page, 'Add signature').click();
+  await page.getByRole('dialog', { name: 'Before you print' }).getByRole('button', { name: 'Sign', exact: true }).click();
   await expect(panel(page)).toBeVisible();
   expect(downloads).toBe(0);
   await button(page, 'Cancel').click();
 
   await button(page, 'Save picture').click();
   const download = page.waitForEvent('download');
-  await button(page, 'Export unsigned').click();
+  await button(page, 'Save picture anyway').click();
   expect((await inspect(page, readFileSync(await (await download).path()))).dark).toBe(0);
 
+  // After signing, what was asked for is one press away.
   await button(page, 'Save picture').click();
-  await button(page, 'Add signature').click();
+  await button(page, 'Signature').click();
   await scribble(page);
   await button(page, 'Use signature').click();
   await expect(sheets(page).getByRole('img', { name: 'Signature' })).toBeVisible();
-  const [file] = await savePictures(page);
-  expect((await inspect(page, file!.data)).dark).toBeGreaterThan(300);
+  const signed = page.waitForEvent('download');
+  await page.getByRole('status').filter({ hasText: 'Signed.' }).getByRole('button', { name: 'Save picture' }).click();
+  expect((await inspect(page, readFileSync(await (await signed).path()))).dark).toBeGreaterThan(300);
+});
+
+/** Counts prints, and stands in for the phone's share sheet. */
+async function watchExits(page: Page, shares = true) {
+  await page.addInitScript((shares) => {
+    const out = { prints: 0, sent: [] as File[][], closed: false };
+    Object.assign(window, { out, print: () => void out.prints++ });
+    Object.defineProperty(navigator, 'canShare', { value: shares ? () => true : undefined, configurable: true });
+    Object.defineProperty(navigator, 'share', {
+      value: async ({ files }: { files: File[] }) => {
+        if (!navigator.userActivation?.isActive) throw new DOMException('', 'NotAllowedError');
+        out.sent.push(files);
+        if (out.closed) throw new DOMException('', 'AbortError');
+      },
+      configurable: true,
+    });
+  }, shares);
+}
+type Out = { out: { prints: number; sent: File[][]; closed: boolean } };
+const prints = (page: Page) => page.evaluate(() => (window as unknown as Out).out.prints);
+const PICTURE = { kind: 'strokes', width: 300, height: 200, strokes: [[[20, 150, 0], [120, 20, 80], [280, 160, 200]]] };
+const TWO = [medicine({ generic: 'Paracetamol', strength: '500 mg', sig: 'Take 1 tab' }), medicine({ brand: 'Samplemox', quantity: '21' }, 1)];
+
+test('one sheet lists what is missing and leads to it', async ({ page }) => {
+  await watchExits(page);
+  await open(page, { patientName: '', doctorLicence: '', items: TWO, signature: PICTURE }, 'page');
+  const before = page.getByRole('dialog', { name: 'Before you print' });
+  const rows = before.getByRole('button', { name: /^(?!Close|Print anyway|Fill in)/ });
+  await button(page, 'Print').click();
+  await expect(rows).toHaveCount(4);
+  expect(await rows.evaluateAll((all) => all.map((row) => row.getAttribute('aria-label')))).toEqual([
+    'Patient name', 'Your PRC number', '1. Paracetamol 500 mg. No quantity', '2. Samplemox. No directions',
+  ]);
+  for (const box of await rows.evaluateAll((all) => all.map((row) => row.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(48);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-gaps.png` });
+  expect(await prints(page)).toBe(0);
+
+  await before.getByRole('button', { name: 'Fill in' }).click();
+  await expect(page.getByLabel('Patient name')).toBeFocused();
+  await expect(page.getByLabel('Patient name')).toBeInViewport({ ratio: 1 });
+  await page.keyboard.type('Maria Santos');
+
+  const lead = async (row: string, field: string) => {
+    await toPage(page);
+    await button(page, 'Print').click();
+    await before.getByRole('button', { name: row }).click();
+    const input = page.getByLabel(field, { exact: true });
+    await expect(input).toBeFocused();
+    await expect(input).toBeInViewport({ ratio: 0.99 });
+    // The name of the medicine is in sight too.
+    if (/\d$/.test(field)) await expect(page.getByRole('group', { name: `Medicine ${field.slice(-1)}` }).getByText(/Paracetamol|Samplemox/)).toBeInViewport({ ratio: 1 });
+    await page.keyboard.type('1');
+  };
+  await lead('Your PRC number', 'PRC number');
+  await lead('1. Paracetamol 500 mg. No quantity', 'Quantity 1');
+  await lead('2. Samplemox. No directions', 'Sig 2');
+
+  await toPage(page);
+  await button(page, 'Print').click();
+  await expect.poll(() => prints(page)).toBe(1);
+  await expect(before).toHaveCount(0);
+});
+
+test('a page with gaps still prints when the doctor says so', async ({ page }) => {
+  await watchExits(page);
+  await open(page, { patientName: '', items: [], signature: PICTURE }, 'page');
+  await button(page, 'Print').click();
+  await expect(button(page, 'No medicines yet')).toBeVisible();
+  await button(page, 'Print anyway').click();
+  await expect.poll(() => prints(page)).toBe(1);
+  await button(page, 'Print').click();
+  await button(page, 'No medicines yet').click();
+  await expect(page.getByLabel('Find by name')).toBeFocused();
+});
+
+test('Save goes to the field it cannot do without', async ({ page }) => {
+  await open(page, { patientName: '', items: [medicine({ quantity: '1' })] });
+  await button(page, 'Save').click();
+  const name = page.getByLabel('Patient name');
+  await expect(name).toBeFocused();
+  await expect(page.getByRole('alert')).toHaveText('Needed to save');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-needed.png` });
+  await page.keyboard.type('Maria');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+
+  await button(page, 'Save').click();
+  await expect(page.getByLabel('Generic name 1')).toBeFocused();
+  await page.keyboard.type('Paracetamol');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Remove medicine 1' }).click();
+  await button(page, 'Save').click();
+  await expect(page.getByLabel('Find by name')).toBeFocused();
+  await expect(page.getByRole('alert')).toHaveText('Add a medicine or a lab test to save');
+});
+
+test('Send hands every page to the share sheet with one press', async ({ page }) => {
+  await watchExits(page);
+  const items = Array.from({ length: 10 }, (_, i) => medicine({ generic: `Medicine ${i}`, quantity: '1', sig: 'Take 1 tab' }, i));
+  await open(page, { items, signature: PICTURE }, 'page');
+  await expect(page.getByRole('main').getByRole('button', { name: /share/i })).toHaveCount(0);
+  const bar = ['Save picture', 'Send', 'Print'].map((name) => button(page, name));
+  const across = () => Promise.all(bar.map(async (one) => (await one.boundingBox())!.y));
+  expect(new Set(await across()).size).toBe(1);
+
+  await button(page, 'Send').click();
+  const sent = () => page.evaluate(async () => Promise.all((window as unknown as Out).out.sent.map((files) => Promise.all(files.map(async (file) => {
+    const { width, height } = await createImageBitmap(file);
+    return { name: file.name, type: file.type, width, height };
+  })))));
+  await expect.poll(async () => (await sent()).length, { timeout: 30_000 }).toBe(1);
+  const count = await sheets(page).count();
+  const [files] = await sent();
+  expect(files).toHaveLength(count);
+  for (const file of files!) {
+    expect(file).toMatchObject({ type: 'image/png', width: 3090, height: 3998 });
+    expect(file.name).toMatch(/^rx-prescription-.*\.png$/);
+  }
+
+  // Closing the share sheet says nothing.
+  await page.evaluate(() => void ((window as unknown as Out).out.closed = true));
+  await button(page, 'Send').click();
+  await expect.poll(async () => (await sent()).length).toBe(2);
+  await expect(button(page, 'Send')).toBeEnabled();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByText(/could not be sent|Press Send again/)).toHaveCount(0);
+
+  for (const width of [360, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    await expect.poll(async () => new Set(await across()).size, `one row at ${width}`).toBe(1);
+  }
+});
+
+test('without file sharing there is no Send', async ({ page }) => {
+  await watchExits(page, false);
+  await open(page, {}, 'page');
+  await expect(button(page, 'Print')).toBeVisible();
+  await expect(button(page, 'Send')).toHaveCount(0);
 });
 
 test('a signature that cannot be drawn stops the export', async ({ page }) => {
@@ -431,7 +572,7 @@ test('phone and desktop widths lay the page out identically', async ({ page }) =
 });
 
 test('prints one sheet per page, with the signature', async ({ page, browserName }) => {
-  const items = Array.from({ length: 10 }, (_, i) => medicine({ generic: `Medicine ${i}`, sig: 'Take 1 tab' }, i));
+  const items = Array.from({ length: 10 }, (_, i) => medicine({ generic: `Medicine ${i}`, quantity: '1', sig: 'Take 1 tab' }, i));
   await open(page, { items });
   await sign(page);
   await toPage(page);

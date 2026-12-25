@@ -38,7 +38,7 @@ export function PageScreen({ kind, onBack, onKind }: { kind: PageKind; onBack: (
           <Preview rx={rx} onProblem={onProblem} />
         </View>
       </ScrollView>
-      <PageActions kind={kind} />
+      <PageActions kind={kind} onForm={onBack} />
     </View>
   );
 }

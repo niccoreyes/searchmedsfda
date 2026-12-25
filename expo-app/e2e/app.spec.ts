@@ -142,6 +142,14 @@ async function readQr(page: Page) {
   return jsQR(new Uint8ClampedArray(data), width, height)?.data;
 }
 
+/** In the header on wide screens, in About on phones. */
+async function shareApp(page: Page) {
+  if (!isPhone(page)) return page.getByRole('banner').getByRole('button', { name: 'Share app' }).click();
+  await expect(page.getByRole('banner').getByRole('button')).toHaveCount(0);
+  await about(page).click();
+  await page.getByRole('button', { name: 'Share Rx Builder' }).click();
+}
+
 test('shares only the address, with a QR code made here', async ({ page, baseURL }) => {
   const outside: string[] = [];
   page.on('request', (request) => {
@@ -158,7 +166,7 @@ test('shares only the address, with a QR code made here', async ({ page, baseURL
   await ready(page);
   await toForm(page);
   await page.getByLabel('Patient name').fill('Juan Dela Cruz');
-  await page.getByRole('button', { name: 'Share this app' }).click();
+  await shareApp(page);
   const sheet = page.getByRole('dialog', { name: 'Share Rx Builder' });
   const address = `${baseURL}/`;
   await expect(sheet.getByText(address, { exact: true })).toBeVisible();
@@ -177,7 +185,7 @@ test('shares only the address, with a QR code made here', async ({ page, baseURL
 test('without a share sheet the link is copied', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Share this app' }).click();
+  await shareApp(page);
   await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Share link' })).toHaveCount(0);
 });
@@ -246,7 +254,8 @@ test('shows a way to reload when the app cannot start', async ({ page }) => {
 test('the status settles: up to date, offline, updating and no answer', async ({ page, context }) => {
   const server = await site(dist);
   const status = (name: string) => page.getByRole('banner').getByRole('img', { name: new RegExp(`^${name}\\.`) });
-  await page.goto(server.url);
+  // On phones the two sides of a document take its place, so About shows it.
+  await page.goto(`${server.url}${isPhone(page) ? '#about' : ''}`);
   await expect(status('FHIR')).toBeVisible({ timeout: 8_000 });
   await context.setOffline(true);
   await expect(status('Offline')).toBeVisible({ timeout: 1_000 });

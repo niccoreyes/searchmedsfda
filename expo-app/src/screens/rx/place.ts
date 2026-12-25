@@ -5,6 +5,7 @@ import { useTappedAgain } from '../../again';
 import { form } from '../../form';
 import type { Doc } from '../../route.types';
 import { space } from '../../ui/tokens';
+import { target, useArrival } from './lead';
 
 interface Place {
   /** The form it was in. Another patient starts at the top. */
@@ -30,7 +31,8 @@ export const forgetPlaces = () => {
  */
 export function usePlace(doc: Doc, alone: boolean) {
   const scroll = useRef<ScrollViewInstance>(null);
-  const start = useRef(alone && places[doc]?.id === form.get().id ? places[doc] : undefined);
+  const start = useRef(alone && !target.get() && places[doc]?.id === form.get().id ? places[doc] : undefined);
+  useArrival();
   const offset = useRef(0);
   const height = useRef(0);
   useEffect(

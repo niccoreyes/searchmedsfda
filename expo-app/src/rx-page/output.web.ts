@@ -1,11 +1,12 @@
 import type { Sheet } from '../prescription';
 import { pagePicture } from './draw';
 import { loadPages } from './loadPages';
-import { fileNames } from './names';
+import { fileNames, sentNames } from './names';
 import { preparePrint } from './printSheets';
 
-/** Browsers make a PDF from their print window. */
-export const canSharePdf = false;
+const TYPE = { type: 'image/png' };
+/** Not every browser hands files to other apps. */
+export const canSend = typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'page.png', TYPE)] });
 
 export async function printPrescription(rx: Sheet): Promise<void> {
   preparePrint(await loadPages(rx));
@@ -42,9 +43,36 @@ export async function savePictures(rx: Sheet): Promise<string> {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
   }
-  return pictures.length > 1 ? `${pictures.length} pictures saved.` : 'Picture saved.';
+  return pictures.length > 1 ? `${pictures.length} pictures saved in Downloads.` : 'Picture saved in Downloads.';
 }
 
-export async function sharePdf(): Promise<string> {
-  throw new Error('Use Print and choose Save as PDF.');
+let prepared: { rx: Sheet; files?: File[]; making: Promise<File[]> } | undefined;
+
+/** Makes the files ahead: browsers open the share sheet only straight from a press. Returns what lets go of them. */
+export function prepareSend(rx: Sheet): () => void {
+  const making = makePictures(rx).then((pictures) => {
+    const names = sentNames(rx, pictures.length, 'png');
+    return pictures.map((picture, i) => new File([picture], names[i]!, TYPE));
+  });
+  const own: typeof prepared = { rx, making };
+  const drop = () => {
+    if (prepared === own) prepared = undefined;
+  };
+  prepared = own;
+  making.then((files) => (own.files = files), drop);
+  return drop;
+}
+
+/** Opens the phone's share sheet with every page as a picture. */
+export async function sendPage(rx: Sheet): Promise<void> {
+  if (prepared?.rx !== rx) prepareSend(rx);
+  const files = prepared!.files ?? (await prepared!.making);
+  try {
+    await navigator.share({ files });
+  } catch (error) {
+    const { name } = error as Error;
+    // Closing the sheet without choosing is not a failure.
+    if (name === 'AbortError') return;
+    throw new Error(name === 'NotAllowedError' ? 'The page is ready now. Press Send again.' : 'It could not be sent from here. Save the picture and attach it instead.');
+  }
 }

@@ -1,8 +1,10 @@
-import { memo, useCallback } from 'react';
+import { memo } from 'react';
 
 import { form, useForm } from '../../form';
 import type { PrescriptionFields } from '../../prescription';
-import { TextField, type TextFieldProps, type TextFieldRef } from '../../ui/TextField';
+import { focusField } from '../../ui/fields';
+import { TextField, type TextFieldProps } from '../../ui/TextField';
+import { useNeeded } from './lead';
 
 type TextName = Exclude<keyof PrescriptionFields, 'patientSex' | 'date'>;
 type FormFieldProps = Omit<TextFieldProps, 'id' | 'ref' | 'value' | 'onChangeText'> & {
@@ -11,30 +13,21 @@ type FormFieldProps = Omit<TextFieldProps, 'id' | 'ref' | 'value' | 'onChangeTex
   next?: TextName;
 };
 
-const mounted = new Map<TextName, TextFieldRef>();
-export const focusField = (name: TextName) => mounted.get(name)?.focus();
-
 /** A text field tied to one value of the prescription. */
 export const FormField = memo(function FormField({ name, next, ...props }: FormFieldProps) {
   const value = useForm((rx) => rx[name]);
-  const keep = useCallback(
-    (input: TextFieldRef | null) => {
-      if (input) mounted.set(name, input);
-      else mounted.delete(name);
-    },
-    [name],
-  );
+  const error = useNeeded(name, value.trim() !== '');
   return (
     <TextField
-      ref={keep}
       id={name}
       value={value}
       onChangeText={(text) => form.update({ [name]: text })}
       {...(!props.multiline && {
         enterKeyHint: next ? 'next' : 'done',
         submitBehavior: next ? 'submit' : 'blurAndSubmit',
-        onSubmitEditing: () => next && mounted.get(next)?.focus(),
+        onSubmitEditing: () => next && focusField(next),
       })}
+      {...(error && { error })}
       {...props}
     />
   );

@@ -42,7 +42,7 @@ export function LabsScreen({ alone, onPreview, onSaved }: LabsScreenProps) {
         <NotesSection name="testNotes" placeholder="Impression, when to come back with the results" />
         <KeepingNote />
       </ScrollView>
-      <RxActions onPreview={onPreview} />
+      <RxActions kind="labs" onPreview={onPreview} />
     </View>
   );
 }
