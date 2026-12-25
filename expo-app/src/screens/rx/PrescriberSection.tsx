@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { useForm } from '../../form';
@@ -26,11 +26,16 @@ export function PrescriberSection() {
   }, [wanted]);
 
   const known = name !== '' && licence !== '';
+  const toName = useRef(false);
   const open = () => {
+    toName.current = !known;
     setEditing(true);
-    // The fields are there after the next drawing.
-    if (!known) setTimeout(() => focusField('doctorName'));
   };
+  // As the fields are drawn, not on a timer: a late one takes the cursor out of the field being typed in.
+  useLayoutEffect(() => {
+    if (editing && toName.current) focusField('doctorName');
+    toName.current = false;
+  }, [editing]);
 
   if (!editing) {
     return (
