@@ -20,7 +20,7 @@ export function loadPrices(): Promise<void> {
   return loading;
 }
 
-/** The dated prices, read when a medicine is first looked at. */
+/** The dated prices, read when the first medicine is on screen. */
 export function usePrices() {
   useEffect(() => {
     if (!state.get().pack) void loadPrices();

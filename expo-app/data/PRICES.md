@@ -1,8 +1,9 @@
 # Medicine prices
 
-`prices.tsv` holds the prices the details sheet shows. `mrp.tsv` holds the government's ceilings, typed by hand.
-`npm run data` packs the first into `assets/data` (about 77 kB compressed). The app reads that file when a
-medicine is first looked at. It never asks a shop anything, and offline it uses the copy kept with the app.
+`prices.tsv` holds the prices in the app. A card shows the price of that very product; the details
+sheet lists every price of the medicine and strength. `mrp.tsv` holds the government's ceilings, typed by hand.
+`npm run data` packs the first into `assets/data` (about 77 kB compressed). The app reads that file when the
+first medicine is on screen. It never asks a shop anything, and offline it uses the copy kept with the app.
 
 Nothing here is estimated. What could not be read without doubt was left out.
 
@@ -49,6 +50,15 @@ form and release must all be equal, and for ampoules and nebules also the conten
   disagree, or a single piece costs more than ₱300 on the word of the description alone and no other shop agrees, the
   price is shown without it.
 - Offers such as "9 + 1", bundles and kits are left out.
+
+## Whose price a card shows
+
+Only that of the same brand, strength and kind of form. The other prices of the medicine stand in the details.
+
+- Entries without a brand that the FDA list says TGP Pharma, RiteMED or South Star Drug distributes, imports or
+  trades carry the price that chain asks under its own name, and the card names the chain: 328 entries.
+- Shops do not name the maker. Of 2,612 brands with a price, 2,373 have one maker in the FDA list, so the price is that
+  maker's product. For the other 239 the card adds "any maker".
 
 ## Columns of `prices.tsv`
 
