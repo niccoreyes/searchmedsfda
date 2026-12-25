@@ -12,7 +12,7 @@ import { Text } from '../../ui/Text';
 import { useReveal } from '../../ui/reveal';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed, TOUCH } from '../../ui/tokens';
-import { names } from '../search/drugText';
+import { drugClass, names } from '../search/drugText';
 import { useSearchOptions } from '../search/options';
 import { useAddDrug } from '../search/useAddDrug';
 import { VoiceButton } from './VoiceButton';
@@ -163,7 +163,7 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
                     {drug.strength}
                     {drug.strength && '  '}
                   </Text>
-                  {[drug.form, expiresSoon(drug) && 'Expiring soon'].filter(Boolean).join(' · ')}
+                  {[drug.form, drugClass(drug), expiresSoon(drug) && 'Expiring soon'].filter(Boolean).join(' · ')}
                 </Text>
               </Pressable>
             );

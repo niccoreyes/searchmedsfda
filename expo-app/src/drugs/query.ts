@@ -10,14 +10,14 @@ export const COLUMN_TITLES: Record<Column, string> = {
   strength: 'Strength',
   form: 'Form',
   classification: 'Classification',
-  category: 'Category',
+  category: 'Drug class',
   manufacturer: 'Manufacturer',
   reg: 'Reg. no.',
   expiry: 'Expiry',
 };
 
 /** In table order. */
-export const SORTABLE = ['generic', 'brand', 'strength', 'form', 'classification', 'manufacturer', 'reg', 'expiry'] as const;
+export const SORTABLE = ['generic', 'brand', 'strength', 'form', 'category', 'classification', 'manufacturer', 'reg', 'expiry'] as const;
 
 export interface Filters {
   onlyRx: boolean;

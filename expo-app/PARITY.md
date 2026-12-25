@@ -6,7 +6,7 @@ reading every control of that app and by writing the same prescription in both.
 ## The same
 
 - **Finding:** words in any order over the same seven columns, the column menu, Rx, OTC and generic locks, veterinary, supplement
-  and device switches, pages of 25 to 200, cards and table, sorting, highlighted words. 33 searches give the same drugs in
+  and device switches, cards and table, sorting, highlighted words. 33 searches give the same drugs in
   the same order over the whole list, apart from expired registrations and veterinary products (`tests/search.test.ts`).
 - **Adding:** the button, a tap on the card, quick add with Enter, a name that is not in the list, a blank medicine.
 - **Writing:** every field, order, duplicate, remove, clear all, live preview, copy as text (identical text).
@@ -25,6 +25,8 @@ reading every control of that app and by writing the same prescription in both.
 | Quick add also finds veterinary products and devices | Follows the search filters, and says how many it hides |
 | Save and Load keep one draft | The unfinished form is kept by itself. Save keeps the prescription under the patient, encrypted, and needs a name and a medicine |
 | Print and Picture stand on the form | They are one tap further, on View page |
+| Results come in pages of 25 to 200 | More come while scrolling. For the keyboard, a button at the end adds them |
+| The drug class can be searched but is not shown | Shown on cards, in the table and in quick add |
 | Tabs on every width | From 840 wide, a side bar has one entry for each kind of document: Rx, with search and prescription side by side, Labs and About |
 | The page can be opened from a file, without a build | Needs `npm run build:web` |
 

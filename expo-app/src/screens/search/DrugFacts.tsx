@@ -1,11 +1,12 @@
 import type { Drug } from '../../drugs/pack';
 import { Highlighted } from '../../ui/Highlighted';
 import { Text } from '../../ui/Text';
-import { names } from './drugText';
+import { drugClass, names } from './drugText';
 
 /** What a doctor chooses by. The brand has the one colour here, so it is never taken for the generic name. */
 export function MainFacts({ drug, query }: { drug: Drug; query: string }) {
   const { name, brand } = names(drug);
+  const kind = drugClass(drug);
   return (
     <>
       <Text variant="strong" selectable>
@@ -25,6 +26,11 @@ export function MainFacts({ drug, query }: { drug: Drug; query: string }) {
             </Text>
           ) : null}
           {drug.form}
+        </Text>
+      ) : null}
+      {kind ? (
+        <Text variant="meta" tone="inkMuted" selectable>
+          <Highlighted text={kind} query={query} />
         </Text>
       ) : null}
     </>

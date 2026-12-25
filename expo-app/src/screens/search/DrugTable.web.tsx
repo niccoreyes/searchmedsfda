@@ -7,13 +7,13 @@ import { highlightParts } from '../../ui/highlight';
 import { Icon } from '../../ui/Icon';
 import { radius, space, TOUCH, useColors, type Colors } from '../../ui/tokens';
 import { ClassBadge, ExpiryBadge } from './DrugBadges';
-import { addLabel } from './drugText';
+import { addLabel, drugClass } from './drugText';
 import type { DrugTableProps } from './DrugTable.types';
 
 /** What a doctor chooses by stands out; maker, registration and expiry step back. */
 const MAIN = new Set<string>(['generic', 'brand', 'strength']);
 const SMALL = new Set<string>(['manufacturer', 'reg', 'expiry']);
-const HIGHLIGHTED = new Set<string>(['generic', 'brand', 'strength', 'manufacturer']);
+const HIGHLIGHTED = new Set<string>(['generic', 'brand', 'strength', 'category', 'manufacturer']);
 
 const cellStyle = (c: Colors): CSSProperties => ({ padding: space.s, textAlign: 'left', verticalAlign: 'top', borderBottom: `1px solid ${c.line}` });
 
@@ -28,7 +28,7 @@ export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: Drug
       tabIndex={0}
       style={{ overflowX: 'auto', border: `1px solid ${c.line}`, borderRadius: radius.card, background: c.surface }}
     >
-      <table style={{ width: '100%', minWidth: 1080, borderCollapse: 'collapse', color: c.ink, font: '0.875rem/1.25rem system-ui, sans-serif' }}>
+      <table style={{ width: '100%', minWidth: 1200, borderCollapse: 'collapse', color: c.ink, font: '0.875rem/1.25rem system-ui, sans-serif' }}>
         <thead>
           <tr>
             {SORTABLE.map((column) => (
@@ -79,7 +79,7 @@ const Row = memo(function Row({ drug, query, onAdd }: Pick<DrugTableProps, 'quer
           {column === 'classification' ? (
             <ClassBadge classification={drug.classification} />
           ) : HIGHLIGHTED.has(column) ? (
-            highlightParts(drug[column], query).map((part, i) =>
+            highlightParts(column === 'category' ? drugClass(drug) : drug[column], query).map((part, i) =>
               part.match ? (
                 <mark key={i} style={mark}>
                   {part.text}

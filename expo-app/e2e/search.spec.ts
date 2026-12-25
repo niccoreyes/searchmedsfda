@@ -306,3 +306,19 @@ test('the Tab key gets past the results, and can ask for more', async ({ page, b
   await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   await expect(page.getByRole('button', { name: /^Add to Rx/ }).and(page.locator(':focus'))).toBeVisible();
 });
+
+test('shows the drug class, and finds by it', async ({ page }) => {
+  await open(page);
+  await find(page, 'omeprazole');
+  await expect(cards(page).first()).toContainText('Proton Pump Inhibitor');
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-search-class.png` });
+  await page.getByLabel('Search in').selectOption({ label: 'Search drug class' });
+  await find(page, 'macrolide');
+  await expect(cards(page).first()).toContainText(/macrolide/i);
+  if (!isPhone(page)) {
+    await view(page, 'Table');
+    await page.getByRole('button', { name: 'Drug class' }).click();
+    await expect(page.getByRole('columnheader', { name: 'Drug class' })).toHaveAttribute('aria-sort', 'ascending');
+    await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-search-class-table.png` });
+  }
+});
