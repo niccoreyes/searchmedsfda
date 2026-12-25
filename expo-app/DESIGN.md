@@ -38,6 +38,7 @@ A new colour pair needs a line in `tests/tokens.test.ts`: text 4.5:1, icons and 
 | One of many | `Select` |
 | A filter that is on or off | `Chip`, with a different icon for each state |
 | A titled part of a form | `Section`: the title stands on the page, the card below takes the full width. `bare` when the content is a card already. `Card` for one item in a list |
+| A suggestion for what is being typed | Chips in a `GroupLine` under the field, see `sigSuggestions.tsx`. Never change typed text without a tap or Enter, and offer the way back |
 | A short fact: Rx, OTC, Expiring soon | `Badge`. Always words, never only a colour |
 | Something that stays true: not encrypted, offline | `Banner` |
 | Something that just happened | `showSnackbar`; add `action` Undo when it can be undone |

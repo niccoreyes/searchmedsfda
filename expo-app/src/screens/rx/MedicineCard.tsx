@@ -9,6 +9,7 @@ import { Text } from '../../ui/Text';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed } from '../../ui/tokens';
 import { line } from './layout';
+import { useSigSuggestions } from './sigSuggestions';
 
 export type CardFocus = 'card' | 'up' | 'down' | 'generic';
 
@@ -36,6 +37,14 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
   const up = useRef<ComponentRef<typeof View>>(null);
   const down = useRef<ComponentRef<typeof View>>(null);
   const fields = useRef<Partial<Record<FieldName, TextFieldRef | null>>>({});
+
+  const suggestions = useSigSuggestions({
+    number,
+    sig: item.sig,
+    generic: item.generic,
+    form: item.form,
+    onChange: (sig) => form.updateItem(item.key, { sig }),
+  });
 
   useLayoutEffect(() => {
     if (!focusOn) return;
@@ -118,8 +127,10 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
             box={{ flexGrow: 4, flexShrink: 1, flexBasis: 170 * fontScale }}
             placeholder="1 tablet twice a day"
             {...field('sig')}
+            {...suggestions.fieldProps}
           />
         </View>
+        {suggestions.line}
         <GroupLine style={styles.actions}>
           <IconButton plain size="small" ref={up} icon="arrow-up" label={`Move medicine ${number} up`} disabled={index === 0} onPress={() => onMove(item.key, -1)} />
           <IconButton plain size="small" ref={down} icon="arrow-down" label={`Move medicine ${number} down`} disabled={index === count - 1} onPress={() => onMove(item.key, 1)} />

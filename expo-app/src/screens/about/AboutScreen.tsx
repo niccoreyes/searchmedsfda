@@ -44,7 +44,11 @@ export function AboutScreen() {
         </Text>
       </Section>
       <Section title="Privacy">
-        <Text>Patients and prescriptions stay on this device and are never sent to a server.</Text>
+        <Text>Patients and prescriptions stay on this device.</Text>
+        <Text>
+          To spell out shorthand such as “bid”, the words you type in Sig and the medicine’s generic name are looked up on the
+          terminology server. No patient details go with them, so do not type any in Sig.
+        </Text>
         <Text>Saved patients are encrypted. The form you have not finished yet is not, until you lock the app. Clearing the browser’s data deletes everything.</Text>
       </Section>
       <InstallSection />

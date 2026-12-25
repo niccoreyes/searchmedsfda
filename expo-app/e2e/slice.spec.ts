@@ -141,7 +141,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await unlock(page);
   await expect(page.getByText('Maria Santos Patiño')).toBeVisible();
   await page.getByRole('button', { name: /^Repeat Maria Santos Patiño/ }).click();
-  await expect(page.getByLabel('Sig 1')).toHaveValue('1 tablet once a day');
+  await expect(page.getByLabel('Sig 1', { exact: true })).toHaveValue('1 tablet once a day');
   await expect(page.getByLabel('Date')).toHaveValue(today);
   await expect(page.getByText('Example Clinic · PRC 0012345')).toBeVisible();
   await page.getByRole('button', { name: 'Edit prescriber' }).click();
@@ -251,11 +251,11 @@ test('removing can be undone, starting over asks first', async ({ page }) => {
   await page.getByRole('button', { name: /^Add / }).first().click();
   await expect(page.getByRole('status').getByText(/^Added /)).toBeVisible();
   await toForm(page);
-  await page.getByLabel('Sig 1').fill('1 tablet daily');
+  await page.getByLabel('Sig 1', { exact: true }).fill('1 tablet daily');
   await page.getByRole('button', { name: 'Remove medicine 1' }).click();
   await expect(page.getByText('No medicines yet')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByLabel('Sig 1')).toHaveValue('1 tablet daily');
+  await expect(page.getByLabel('Sig 1', { exact: true })).toHaveValue('1 tablet daily');
 
   const ask = page.getByRole('button', { name: 'New prescription' });
   const question = page.getByRole('alertdialog', { name: 'Start a new prescription?' });
@@ -263,7 +263,7 @@ test('removing can be undone, starting over asks first', async ({ page }) => {
   await expect(question.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(question).toBeHidden();
-  await expect(page.getByLabel('Sig 1')).toBeVisible();
+  await expect(page.getByLabel('Sig 1', { exact: true })).toBeVisible();
   await ask.click();
   await question.getByRole('button', { name: 'Clear and start new' }).click();
   await expect(page.getByText('No medicines yet')).toBeVisible();
