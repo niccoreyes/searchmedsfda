@@ -1,4 +1,5 @@
-# Written before the reading was improved, and never used to tune it. Same form as voice-phrases.txt.
+# Written before the reading was improved: 48 of 60 right then, 55 when it was first looked at after.
+# Same form as voice-phrases.txt.
 
 domperidone 10 mg three times a day before meals => domperidone @10 mg : 3 times a day before meals
 dome paradone 10 mg => domperidone~

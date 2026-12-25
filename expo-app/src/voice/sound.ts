@@ -3,10 +3,14 @@
  * formin"), and the terminology server only finds exact spellings, so this is worked out here.
  */
 
-/** Spelling reduced to sounds, in the way Filipino and English speakers say medicine names. */
-export function sounds(text: string): string {
-  return text
-    .toLowerCase()
+/**
+ * Spelling reduced to sounds, in the way Filipino and English speakers say medicine names. Each word is
+ * read on its own, so that the silent e of "rose a mide" is dropped.
+ */
+export const sounds = (text: string): string => text.toLowerCase().split(/[\s-]+/).map(wordSounds).join('').replace(/(.)\1+/g, '$1');
+
+const wordSounds = (word: string) =>
+  word
     .replace(/[^a-z]/g, '')
     .replace(/^x/, 's')
     .replace(/ph/g, 'f')
@@ -24,7 +28,6 @@ export function sounds(text: string): string {
     .replace(/(.)h/g, '$1')
     .replace(/(.)\1+/g, '$1')
     .replace(/(..)e$/, '$1');
-}
 
 const VOWELS = 'aeiou';
 const NEAR: Record<string, number> = {};
@@ -35,48 +38,54 @@ for (const [pair, cost] of Object.entries({ ei: 0.2, ou: 0.2, bv: 0.3, pf: 0.3, 
 const swap = (a: string, b: string) => (a === b ? 0 : (NEAR[a + b] ?? (VOWELS.includes(a) ? (VOWELS.includes(b) ? 0.4 : 1.2) : 1)));
 const drop = (letter: string) => (letter === 'h' ? 0.2 : VOWELS.includes(letter) ? 0.4 : 0.8);
 
+// The same in tables, since thousands of names are compared for every word.
+const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];
+const SWAP = Float64Array.from(LETTERS.flatMap((a) => LETTERS.map((b) => swap(a, b))));
+const DROP = Float64Array.from(LETTERS, drop);
+export const codesOf = (sound: string) => Uint8Array.from(sound, (letter) => letter.charCodeAt(0) - 97);
+const H = LETTERS.indexOf('h');
+let above = new Float64Array(128);
+let below = new Float64Array(128);
+
 /** 0 for the same sounds, about 0.1 for a slip and above 0.35 for something else. Stops early past `limit`. */
-export function difference(a: string, b: string, limit = 1): number {
-  if (a === b) return 0;
+export const difference = (a: string, b: string, limit = 1) => (a === b ? 0 : apart(codesOf(a), codesOf(b), limit));
+
+export function apart(a: Uint8Array, b: Uint8Array, limit: number): number {
   const size = Math.max(a.length, b.length);
-  const most = limit * size;
+  // People and microphones rarely get the first sound wrong, except an h.
+  const start = a.length && b.length && a[0] !== H && b[0] !== H && SWAP[a[0]! * 26 + b[0]!]! >= 1 ? 0.6 : 0;
+  const most = limit * size - start;
   if ((Math.abs(a.length - b.length) - 1) * 0.4 > most) return 1;
-  let row = [0];
-  for (let j = 1; j <= b.length; j++) row.push(row[j - 1]! + drop(b[j - 1]!));
+  if (b.length >= above.length) {
+    above = new Float64Array(b.length * 2);
+    below = new Float64Array(b.length * 2);
+  }
+  above[0] = 0;
+  for (let j = 1; j <= b.length; j++) above[j] = above[j - 1]! + DROP[b[j - 1]!]!;
   for (let i = 1; i <= a.length; i++) {
-    const next = [row[0]! + drop(a[i - 1]!)];
-    let least = next[0]!;
+    const letter = a[i - 1]!;
+    const gone = DROP[letter]!;
+    let last = above[0]! + gone;
+    let least = last;
+    below[0] = last;
     for (let j = 1; j <= b.length; j++) {
-      const cost = Math.min(row[j - 1]! + swap(a[i - 1]!, b[j - 1]!), row[j]! + drop(a[i - 1]!), next[j - 1]! + drop(b[j - 1]!));
-      next.push(cost);
-      if (cost < least) least = cost;
+      const other = b[j - 1]!;
+      const swapped = above[j - 1]! + SWAP[letter * 26 + other]!;
+      const added = above[j]! + gone;
+      last += DROP[other]!;
+      if (added < last) last = added;
+      if (swapped < last) last = swapped;
+      below[j] = last;
+      if (last < least) least = last;
     }
     if (least > most) return 1;
-    row = next;
+    [above, below] = [below, above];
   }
-  // People and microphones rarely get the first sound wrong.
-  return (row[b.length]! + (swap(a[0] ?? 'a', b[0] ?? 'a') >= 1 ? 0.6 : 0)) / size;
+  return (above[b.length]! + start) / size;
 }
 
-/** Groups of consonants that can stand for one another, counted. */
-const GROUPS = ['bpfv', 'td', 'kgjs', 'mn', 'lr'];
-export const tallyOf = (sound: string): number[] => {
-  const tally = GROUPS.map(() => 0);
-  for (const letter of sound) {
-    const group = GROUPS.findIndex((letters) => letters.includes(letter));
-    if (group >= 0) tally[group]!++;
-  }
-  return tally;
-};
-
-/** A quick look that rules most names out: every consonant too many or too few costs at least 0.8. */
-export function farApart(a: number[], b: number[], most: number): boolean {
-  let more = 0;
-  let less = 0;
-  for (let i = 0; i < a.length; i++) {
-    const by = a[i]! - b[i]!;
-    if (by > 0) more += by;
-    else less -= by;
-  }
-  return Math.max(more, less) * 0.8 > most;
-}
+/** Consonants that can stand for one another, then the vowels, counted. */
+const ALIKE = ['bpfv', 'td', 'kgjs', 'mn', 'lr', VOWELS];
+export const GROUPS = ALIKE.length;
+export const CONSONANTS = GROUPS - 1;
+export const tallyOf = (sound: string): number[] => ALIKE.map((letters) => [...sound].filter((letter) => letters.includes(letter)).length);

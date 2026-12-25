@@ -30,6 +30,11 @@ export function useHeard(said: string) {
 
   const pick = (id: number, choice: Pick) => setPicks((picks) => ({ ...picks, [id]: { ...picks[id], ...choice } }));
 
+  // Getting the names ready takes a moment, which is better spent before the first one is said.
+  useEffect(() => {
+    drugClient.hear('').catch(() => {});
+  }, []);
+
   useEffect(() => {
     let stale = false;
     if (!said) return;
