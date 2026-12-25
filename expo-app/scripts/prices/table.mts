@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { drugsFromCsv } from '../../src/drugs/csv.ts';
 import { entryIdentity, identity, keyOf, type Identity } from '../../src/market/identify.ts';
 import { cache, type Listing } from './common.mts';
-import { known, readListing } from './listing.mts';
+import { known, readListing } from './listing.ts';
 
 export const SOURCES = ['medexpress', 'ritemed', 'southstar', 'tgp'];
 

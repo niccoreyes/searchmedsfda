@@ -3,6 +3,7 @@
  * ingredients, strength or form is left out, and its pack stays empty unless the page says it.
  */
 import { brandOf, entryIdentity, formOf, identity, isSaltOf, keyOf, releaseOf, renamed, type Entry, type Identity } from '../../src/market/identify.ts';
+import { BY_SIZE } from '../../src/market/prices.ts';
 import type { Listing } from './common.mts';
 
 export interface Known {
@@ -40,8 +41,6 @@ const COUNT = /(?<![\d./])(\d+)\s*(?:'?s|pcs?\.?|pieces?|tablets?|tabs?|capsules
 const AMOUNT = /(?<![a-z\d.])(\d+(?:[.,]\d+)*\s*\/\s*)*\d+(?:[.,]\d+)*\s*(?:mg|mcg|µg|μg|ug|gm|g|iu|units?|meq|%|ml)(?![a-z])(?:\s*(?:\/|\+|per|-|,|and)?\s*(?:\d+(?:[.,]\d+)*\s*)?(?:mg|mcg|µg|μg|ug|gm|g|iu|units?|meq|%|ml|dose|actuation|puff)(?![a-z]))*/i;
 const FORM_WORD = /\b(film|fc|tab|tabs|tablets?|caps?|capsules?|softgel|syr|syrup|susp|suspension|solution|soln?|cream|crm|ointment|oint|gel|lotion|drops?|drps|inj|injection|vial|amp|ampou?le|neb|nebule|inhaler|powder|pow|granules|sachet|supp|suppository|patch|lozenges?|chewable|chew|oral|ophth|opth|nasal|sr|xr|er|mr|cr|od|for|forte?\s+syrup)\b/i;
 
-/** Forms sold by what the container holds. */
-export const BY_SIZE = /liquid|drops|cream|ointment|gel|lotion|shampoo|solution|nasal/;
 const PIECE = /tablet|capsule|softgel|suppository|patch|lozenge|sachet/;
 
 /** The ingredient names said in the text, and where the first one starts. */
@@ -111,7 +110,7 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   // A size that is not "per" something is what the container holds.
   const sizes = new Set<number>();
   const unsized = (text: string) =>
-    BY_SIZE.test(form) || form === 'oral liquid'
+    BY_SIZE.test(form)
       ? text.replace(/(?<!(\/|\bper)\s*)(?<![\d./])(\d+(?:\.\d+)?)\s*(ml|g|l)(?![a-z])(?!\s*\/)/g, (_, _slash, value, unit) => (sizes.add(Number(value) * (unit === 'l' ? 1000 : 1)), ' '))
       : text;
   const strength = AMOUNT.exec(unsized(stripped))?.[0] ?? AMOUNT.exec(unsized(strippedHead))?.[0];
@@ -155,7 +154,7 @@ export function readListing(source: string, listing: Listing, list: Known): Read
   const size = sizes.size === 1 ? [...sizes][0] : undefined;
   let pack: number | undefined;
   if (PIECE.test(form)) pack = each && /^(tablet|capsule|piece|sachet|patch)$/.test(each) ? 1 : count;
-  else if (BY_SIZE.test(form) || form === 'oral liquid') pack = count ?? (each === 'bottle' || each === 'piece' || size ? 1 : undefined);
+  else if (BY_SIZE.test(form)) pack = count ?? (each === 'bottle' || each === 'piece' || size ? 1 : undefined);
   else pack = each && /^(ampule|ampoule|vial|piece)$/.test(each) ? 1 : count;
   if (PACKED.test(keyOf(medicine)) && PIECE.test(form) && !(count && count > 1)) pack = undefined;
   return { medicine, brand, pack, size };

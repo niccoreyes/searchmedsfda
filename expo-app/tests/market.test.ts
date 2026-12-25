@@ -1,0 +1,115 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { brandOf, entryIdentity, keyOf, type Entry } from '../src/market/identify';
+import type { PricePack, PriceRow } from '../src/market/pack';
+import { pricesFor } from '../src/market/prices';
+import { known, readListing } from '../scripts/prices/listing';
+
+const entry = (generic: string, strength: string, form = 'Tablet', brand = ''): Entry => ({ generic, strength, form, brand });
+const key = (one: Entry) => {
+  const read = entryIdentity(one);
+  return read && keyOf(read);
+};
+
+test('one medicine written two ways is one', () => {
+  expect(key(entry('Losartan Potassium', '50 mg', 'Film-Coated Tablet'))).toBe(key(entry('Losartan', '50mg')));
+  expect(key(entry('Amlodipine (as besilate) + Losartan Potassium', '5 mg/ 50 mg'))).toBe(key(entry('Losartan + Amlodipine', '50mg/5mg')));
+  expect(key(entry('Paracetamol', '250 mg / 5 mL', 'Syrup'))).toBe(key(entry('Paracetamol', '50 mg/mL', 'Oral Suspension')));
+  expect(key(entry('Valsartan + Amlodipine', '160/5 mg'))).toBe(key(entry('Amlodipine + Valsartan', '5 mg/160 mg')));
+  expect(key(entry('Metformin Hydrochloride', '1 g'))).toBe(key(entry('Metformin', '1000 mg')));
+});
+
+test.each([
+  ['another salt with another dose basis', entry('Metoprolol Tartrate', '50 mg'), entry('Metoprolol Succinate', '50 mg')],
+  ['perindopril salts', entry('Perindopril (as arginine)', '5 mg'), entry('Perindopril erbumine', '5 mg')],
+  ['modified release against plain', entry('Gliclazide', '30 mg', 'Modified-Release Tablet'), entry('Gliclazide', '30 mg')],
+  ['a release said by the brand', entry('Trimetazidine', '35 mg', 'Film-Coated Tablet', 'Acme MR'), entry('Trimetazidine', '35 mg')],
+  ['a combination against one ingredient', entry('Losartan + Hydrochlorothiazide', '50 mg/12.5 mg'), entry('Losartan', '50 mg')],
+  ['per 5 ml against per ml', entry('Cetirizine', '5 mg/5 mL', 'Syrup'), entry('Cetirizine', '5 mg/mL', 'Syrup')],
+  ['drops against syrup', entry('Paracetamol', '100 mg/mL', 'Syrup (Oral Drops)'), entry('Paracetamol', '100 mg/mL', 'Syrup')],
+  ['chewable against swallowed', entry('Montelukast', '5 mg', 'Chewable Tablet'), entry('Montelukast', '5 mg')],
+  ['ampoules of two sizes', entry('Furosemide', '20 mg/2 mL', 'Solution for Injection'), entry('Furosemide', '10 mg/mL', 'Solution for Injection')],
+  ['coated to pass the stomach', entry('Aspirin', '80 mg', 'Enteric-Coated Tablet'), entry('Aspirin', '80 mg')],
+])('%s is not the same', (_, first, second) => {
+  expect(key(first)).toBeDefined();
+  expect(key(second)).toBeDefined();
+  expect(key(first)).not.toBe(key(second));
+});
+
+test('what cannot be told is left out', () => {
+  expect(key(entry('Metoprolol', '50 mg'))).toBeUndefined();
+  expect(key(entry('Amoxicillin + Clavulanate', '625 mg'))).toBeUndefined();
+  expect(key(entry('Paracetamol', '250 mg', 'Syrup'))).toBeUndefined();
+  expect(key(entry('Enalapril maleate (Vet.)', '5 mg'))).toBeUndefined();
+  expect(brandOf('Amlo-X 5 Tab')).toBe('amlo x');
+  expect(brandOf('Losartan', ['losartan'])).toBe('');
+});
+
+const list = known([
+  entry('Amlodipine', '5 mg', 'Tablet', 'Norvasc'),
+  entry('Amlodipine + Losartan', '5 mg/50 mg', 'Film-Coated Tablet', 'Cardea'),
+  entry('Metoprolol Tartrate', '50 mg', 'Tablet', 'Acme'),
+  entry('Metoprolol Succinate', '50 mg', 'Extended-Release Tablet', 'Longacme'),
+  entry('Paracetamol', '500 mg', 'Tablet', 'Biogesic'),
+  entry('Paracetamol', '250 mg/5 mL', 'Syrup', 'Biogesic'),
+  entry('Paracetamol + Ibuprofen', '325 mg/200 mg', 'Capsule', 'Alaxan'),
+  entry('Ethinylestradiol + Levonorgestrel', '30 mcg/150 mcg', 'Tablet', 'Pillx'),
+]);
+const listing = (title: string, more = {}) => ({ title, price: 10, url: 'https://shop.example/a', read: '2026-12-01', ...more });
+const read = (title: string, more = {}) => {
+  const got = readListing('shop', listing(title, more), list);
+  return got && { key: keyOf(got.medicine), brand: got.brand, pack: got.pack, size: got.size };
+};
+
+test('a listing is read with its pack only when the page says it', () => {
+  expect(read('Rx: NORVASC Amlodipine Tablet – 5mg-1 Tablet Only')).toEqual({ key: 'amlodipine|5mg|tablet||', brand: 'norvasc', pack: 1 });
+  expect(read('NORVASC TAB 5MG', { each: 'Tablet' })).toMatchObject({ pack: 1 });
+  expect(read('NORVASC TAB 5MG')).toMatchObject({ pack: undefined });
+  expect(read('Norvasc 5mg Tablet - 30s')).toMatchObject({ pack: 30 });
+  expect(read('CARDEA FILM COATED TAB 5MG/50MG')).toMatchObject({ key: 'amlodipine+losartan|5mg+50mg|tablet||', brand: 'cardea' });
+  expect(read('Biogesic 250mg/5ml 60ml Syrup')).toMatchObject({ key: 'paracetamol|50mg/ml|oral liquid||', pack: 1, size: 60 });
+  expect(read('Biogesic Paracetamol Syrup 250mg – 5ml/120ml')).toMatchObject({ size: 120 });
+  // A box of pills that the shop calls one piece.
+  expect(read('Pillx Tablet 150mcg/30mcg 1pc')).toMatchObject({ pack: undefined });
+});
+
+test.each([
+  'NORVASC TAB 10MG',
+  'NORVASC PLUS TAB 5MG/50MG',
+  'Metoprolol 50mg Tablet',
+  'LONGACME TAB 50MG',
+  'Paracetamol + Unheardof 500mg Tablet',
+  'Paracetamol + Ibuprofen 500mg Capsule',
+  'Biogesic 500mg Tablet Buy 9+1',
+  'Amlodipine 5mg',
+  'Paracetamol Syrup 250mg 60ml',
+])('%s is not read', (title) => {
+  expect(read(title)).toBeUndefined();
+});
+
+test('prices: ceilings apart, the same brand apart, per unit only with a sure pack', () => {
+  const row = (source: string, brand: string, pack: number, price: number): PriceRow => [source, brand, `${brand} ${price}`, pack, 0, price, 0, '2026-12-01', 'https://shop.example/a'];
+  const pack: PricePack = {
+    sources: { eo: ['Ceiling', 'government'], shop: ['Shop', 'shop'] },
+    medicines: { 'amlodipine|5mg|tablet||': [row('shop', 'norvasc', 30, 600), row('shop', '', 1, 3), row('shop', 'other', 0, 1), row('eo', '', 1, 40)] },
+  };
+  const found = pricesFor(pack, entry('Amlodipine (as besilate)', '5 mg', 'Tablet', 'Norvasc 5'))!;
+  expect(found.unit).toBe('tablet');
+  expect(found.government.map((one) => one.price)).toEqual([40]);
+  expect(found.sameBrand.map((one) => one.perUnit)).toEqual([20]);
+  expect(found.otherBrands.map((one) => one.perUnit)).toEqual([3, undefined]);
+  expect(pricesFor(pack, entry('Amlodipine', '10 mg'))).toBeUndefined();
+});
+
+test('every shipped row has a price, the day it was read and its page', () => {
+  const [, ...rows] = readFileSync(join(__dirname, '../data/prices.tsv'), 'utf8').trim().split('\n');
+  expect(rows.length).toBeGreaterThan(3000);
+  for (const row of rows) {
+    const cells = row.split('\t');
+    expect(cells).toHaveLength(14);
+    expect(Number(cells[10])).toBeGreaterThan(0);
+    expect(cells[12]).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect(cells[13]).toMatch(/^https:\/\//);
+  }
+});
