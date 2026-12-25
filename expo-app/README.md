@@ -90,7 +90,7 @@ record systems are known one day, list them in place of `https:`.
   picture on every platform. After changing this folder, run `npm run data` so the phone apps get the change.
 - Files ending in `.web.ts` are used in browsers; the file without it is used on phones.
 
-The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`. The PhilHealth YAKAP GAMOT list is `data/yakap.tsv`, and the FDA entries matched with it by meaning are `data/yakap-meaning.tsv`, both explained in `data/README.md`.
+The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`. The PhilHealth YAKAP GAMOT list is `data/yakap.tsv`, and the FDA entries matched with it by meaning are `data/yakap-meaning.tsv`, both explained in `data/README.md`. The medicine prices are `data/prices.tsv` and `data/mrp.tsv`, explained in `data/PRICES.md`; `src/market` matches them to the drug list.
 
 When `Combined_All_CPR.csv` changes, the build stops until `src/drugs/shipped.json` has the new
 version and file hash.

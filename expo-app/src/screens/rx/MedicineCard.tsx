@@ -8,6 +8,7 @@ import { FieldGroup, fieldRow, GroupLine } from '../../ui/FieldShell';
 import { Text } from '../../ui/Text';
 import { REAL_KEYBOARD, TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed } from '../../ui/tokens';
+import { showItem } from '../details/details';
 import { line } from './layout';
 import { target, useNeeded } from './lead';
 import { bringUp } from './place';
@@ -150,6 +151,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
           <IconButton plain size="small" ref={up} icon="arrow-up" label={`Move medicine ${number} up`} disabled={index === 0} onPress={() => onMove(item.key, -1)} />
           <IconButton plain size="small" ref={down} icon="arrow-down" label={`Move medicine ${number} down`} disabled={index === count - 1} onPress={() => onMove(item.key, 1)} />
           <IconButton plain size="small" icon="copy" label={`Duplicate medicine ${number}`} onPress={() => onDuplicate(item.key)} />
+          {(item.generic || item.brand) !== '' && <IconButton plain size="small" icon="info" label={`Details and prices of medicine ${number}`} onPress={() => void showItem(item)} />}
           <View style={{ flexGrow: 1 }} />
           <Button title={editing ? 'Close' : 'Edit'} label={`${editing ? 'Close' : 'Edit'} name and strength of medicine ${number}`} kind="ghost" size="small" expanded={editing} onPress={() => setEditing(!editing)} />
           <Button title="Remove" label={`Remove medicine ${number}`} kind="danger" size="small" onPress={() => onRemove(item.key)} />

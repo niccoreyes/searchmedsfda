@@ -19,3 +19,5 @@ export const drugTitle = (drug: Drug) => {
 };
 
 export const addLabel = (drug: Drug, added = false) => `${added ? 'Added, take off Rx' : 'Add to Rx'}: ${drugTitle(drug)}`;
+
+export const detailsLabel = (drug: Drug) => `Details and prices: ${drugTitle(drug)}`;

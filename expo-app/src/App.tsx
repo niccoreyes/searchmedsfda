@@ -8,6 +8,8 @@ import { useRoute } from './route';
 import { crossing } from './crossing';
 import { docOf, parentOf, tabOf, type Doc, type Route, type Tab } from './route.types';
 import { RecordHost } from './screens/record/record';
+import { hideDetails } from './screens/details/details';
+import { DetailsHost } from './screens/details/DetailsSheet';
 import { SearchScreen } from './screens/search/SearchScreen';
 import { UnlockHost } from './screens/unlock/unlock';
 import { Failure } from './shell/Failure';
@@ -57,8 +59,11 @@ function Shell() {
   const expanded = width >= breakpoint.expanded;
 
   useLayoutEffect(onShellPainted, []);
-  // A message belongs to the screen it came up on.
-  useEffect(leaveMessage, [route]);
+  // A message, and a medicine looked at, belong to the screen they came up on.
+  useEffect(() => {
+    leaveMessage();
+    hideDetails();
+  }, [route]);
   useEffect(() => {
     openForm().catch((error) => console.warn('The draft could not be read.', error));
     // Fetches the other screens once the first is up, so opening them does not wait.
@@ -151,6 +156,7 @@ function Shell() {
         </View>
       </View>
       {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} {...{ active, route, targets, go }} hideCount={doc !== undefined} />}
+      <DetailsHost />
       <UnlockHost />
       <RecordHost />
       <ConfirmHost />

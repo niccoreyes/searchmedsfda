@@ -359,18 +359,21 @@ test('wide screens show search and prescription together at either address, as o
   }
 });
 
-test('a tap anywhere on a card adds the drug once, and can be undone', async ({ page }) => {
+test('a tap on a card tells more and never adds; the button adds and takes off', async ({ page }) => {
   await open(page);
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('neozep');
   const card = page.getByRole('listitem').first();
   await expect(card).toContainText('Neozep');
   await card.click({ position: { x: 80, y: 20 } });
+  const sheet = page.getByRole('dialog', { name: 'Medicine details' });
+  await expect(sheet).toContainText('Neozep');
+  await page.waitForTimeout(500);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(card.getByRole('button', { name: /^Add to Rx/ })).toBeVisible();
+  await card.getByRole('button', { name: /^Add to Rx/ }).click();
   const added = card.getByRole('button', { name: /^Added, take off Rx/ });
   await expect(added).toBeVisible();
-  // A tap on the card never takes it off again, only the button does.
   await page.waitForTimeout(500);
-  await card.click({ position: { x: 80, y: 20 } });
-  await expect(added).toBeVisible();
   await added.click();
   await expect(added).toHaveCount(0);
   await page.waitForTimeout(500);

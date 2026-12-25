@@ -472,11 +472,15 @@ test('the Tab key gets past the results, and can ask for more', async ({ page, b
     await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
     await expect(more).toBeFocused({ timeout: 5 });
   }).toPass({ intervals: [5], timeout: 20_000 });
+  const last = await page.getByRole('button', { name: /^Details and prices/ }).last().getAttribute('aria-label');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: /^Show more, 100 of/ })).toBeVisible();
   // Goes on with the first new drug, not after the list.
   await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
-  await expect(page.getByRole('button', { name: /^Add to Rx/ }).and(page.locator(':focus'))).toBeVisible();
+  const details = page.getByRole('button', { name: /^Details and prices/ });
+  await expect(details.and(page.locator(':focus'))).toBeVisible();
+  const before = await details.evaluateAll((all) => all[all.indexOf(document.activeElement as HTMLElement) - 1]?.getAttribute('aria-label'));
+  expect(before).toBe(last);
 });
 
 test('shows the drug class, and finds by it', async ({ page }) => {
