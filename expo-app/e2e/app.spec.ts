@@ -104,7 +104,10 @@ const controlled = (page: Page) => page.waitForFunction(() => !!navigator.servic
 const cacheNames = (page: Page) => page.evaluate(async () => (await caches.keys()).join(' '));
 
 async function toForm(page: Page) {
-  if (isPhone(page)) await tab(page, 'Rx').click();
+  if (!isPhone(page)) return;
+  const side = page.getByRole('tab', { name: /^Prescription/ });
+  if (!(await side.isVisible())) await tab(page, 'Rx').click();
+  await side.click();
   await expect(page.getByLabel('Patient name')).toBeVisible();
 }
 
@@ -243,7 +246,7 @@ test('shows a way to reload when the app cannot start', async ({ page }) => {
 test('the status settles: up to date, offline, updating and no answer', async ({ page, context }) => {
   const server = await site(dist);
   const status = (name: string) => page.getByRole('banner').getByRole('img', { name: new RegExp(`^${name}\\.`) });
-  await page.goto(server.url);
+  await page.goto(`${server.url}#about`);
   await expect(status('FHIR')).toBeVisible({ timeout: 8_000 });
   await context.setOffline(true);
   await expect(status('Offline')).toBeVisible({ timeout: 1_000 });

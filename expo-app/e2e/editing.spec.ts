@@ -164,7 +164,8 @@ test('a whole prescription by keyboard: Next runs in reading order and no letter
     await page.keyboard.press('Enter');
   };
   await skipResults();
-  await tabTo(field(page, 'Prescriber name'));
+  await tabTo(button(page, 'Add your details'));
+  await page.keyboard.press('Enter');
   const prescriber = ['Juan Dela Cruz, MD', 'Family Medicine', 'Sample Clinic', '1 Sample Road', 'doctor@example.com', '000 0000', '0012345', '0067890', 'S2-01'];
   for (const [i, label] of PRESCRIBER.entries()) await typeAndNext(label, prescriber[i]!);
   await typeAndNext('Patient name', 'Maria Santos');

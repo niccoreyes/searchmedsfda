@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { form } from '../../form';
+import { form, useForm } from '../../form';
 import type { PageKind } from '../../prescription';
 import { contentsOf } from '../../save';
 import { Button } from '../../ui/Button';
@@ -10,7 +10,8 @@ import { space } from '../../ui/tokens';
 import { LockButton } from '../unlock/unlock';
 
 /** Both forms start over together: they are for the same patient. */
-export function RxHeader({ kind, onSaved }: { kind: PageKind; onSaved: () => void }) {
+export function RxHeader({ kind, alone, onSaved }: { kind: PageKind; alone: boolean; onSaved: () => void }) {
+  const patient = useForm((rx) => rx.patientName.trim());
   const startNew = async () => {
     const rx = form.get();
     const contents = contentsOf(rx);
@@ -24,7 +25,10 @@ export function RxHeader({ kind, onSaved }: { kind: PageKind; onSaved: () => voi
   };
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
-      <Heading style={{ flexGrow: 1 }}>{kind === 'rx' ? 'Prescription' : 'Lab request'}</Heading>
+      {/* Alone, the switch above already says which form this is, so the heading says for whom. */}
+      <Heading numberOfLines={1} style={{ flexGrow: 1, flexShrink: 1 }}>
+        {alone ? patient || 'No patient yet' : kind === 'rx' ? 'Prescription' : 'Lab request'}
+      </Heading>
       <View style={{ flexDirection: 'row', gap: space.s }}>
         <LockButton />
         <Button title="Saved" label="Saved patients" kind="ghost" size="small" icon="person" onPress={onSaved} />

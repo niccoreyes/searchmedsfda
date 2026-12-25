@@ -8,19 +8,21 @@ import { space, themed } from '../../ui/tokens';
 import { DrugBadges } from './DrugBadges';
 import { MainFacts, SmallFacts } from './DrugFacts';
 import { addLabel } from './drugText';
+import { takeOff, useAdded } from './useAddDrug';
 
-interface DrugCardProps {
+export interface DrugCardProps {
   drug: Drug;
   query: string;
   onAdd: (drug: Drug) => void;
 }
 
-/** A tap anywhere on the card adds the drug. Keyboards and screen readers use the button. */
+/** A tap anywhere on the card adds the drug. Only the button takes it off again. Keyboards and screen readers use the button. */
 export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardProps) {
   const styles = useStyles();
+  const added = useAdded(drug);
   return (
     <View role="listitem">
-      <Pressable accessible={false} focusable={false} tabIndex={-1} onPress={() => onAdd(drug)} style={({ pressed }) => pressed && styles.pressed}>
+      <Pressable accessible={false} focusable={false} tabIndex={-1} onPress={() => !added && onAdd(drug)} style={({ pressed }) => pressed && styles.pressed}>
         <Card style={styles.card}>
           <View style={styles.head}>
             <View style={styles.facts}>
@@ -32,7 +34,7 @@ export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardP
             <View style={styles.facts}>
               <SmallFacts drug={drug} />
             </View>
-            <Button title="Add to Rx" label={addLabel(drug)} kind="primary" size="small" onPress={() => onAdd(drug)} />
+            <Button title={added ? 'Added' : 'Add to Rx'} label={addLabel(drug, added)} kind={added ? 'added' : 'primary'} size="small" {...(added && { icon: 'check' as const })} onPress={() => (added ? void takeOff(drug) : onAdd(drug))} />
           </View>
         </Card>
       </Pressable>

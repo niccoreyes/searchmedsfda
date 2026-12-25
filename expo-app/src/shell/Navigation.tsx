@@ -1,8 +1,9 @@
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { tappedAgain } from '../again';
 import { useForm } from '../form';
-import type { Tab } from '../route.types';
+import type { Route, Tab } from '../route.types';
 import { CountBadge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 import type { IconName } from '../ui/icons';
@@ -10,7 +11,6 @@ import { Text } from '../ui/Text';
 import { radius, space, themed, TOUCH, useColors } from '../ui/tokens';
 
 const TABS: [Tab, string, IconName][] = [
-  ['search', 'Search', 'search'],
   ['rx', 'Rx', 'logo'],
   ['labs', 'Labs', 'labs'],
   ['about', 'About', 'about'],
@@ -18,13 +18,18 @@ const TABS: [Tab, string, IconName][] = [
 
 interface NavigationProps {
   active: Tab;
-  go: (tab: Tab) => void;
+  route: Route;
+  /** The screen each tab leads to: the side of the document that was last in use. */
+  targets: Record<Tab, Route>;
+  /** The number is already shown at the top. */
+  hideCount?: boolean;
+  go: (route: Route) => void;
   /** `bar` stacks icon and label, `wide-bar` puts them side by side, `rail` stands at the left edge. */
   shape: 'bar' | 'wide-bar' | 'rail';
 }
 
-/** One entry for each kind of document. Only phones and small tablets need Search apart: wider screens show it beside the prescription. */
-export function Navigation({ active, go, shape }: NavigationProps) {
+/** One entry for each kind of document, the same on every screen. */
+export function Navigation({ active, route, targets, hideCount, go, shape }: NavigationProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const medicines = useForm((rx) => rx.items.length);
@@ -36,11 +41,14 @@ export function Navigation({ active, go, shape }: NavigationProps) {
       aria-label="Main"
       style={rail ? styles.rail : [styles.bar, { paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}
     >
-      {TABS.filter(([tab]) => !rail || tab !== 'search').map(([tab, title, icon]) => (
+      {TABS.map(([tab, title, icon]) => (
         <TabButton
           key={tab}
           {...{ tab, title, icon, shape, go }}
-          chosen={tab === active || (rail && tab === 'rx' && active === 'search')}
+          to={targets[tab]}
+          chosen={tab === active}
+          here={targets[tab] === route}
+          marked={!(hideCount && tab === active)}
           count={tab === 'rx' ? medicines : tab === 'labs' ? tests : 0}
         />
       ))}
@@ -50,13 +58,17 @@ export function Navigation({ active, go, shape }: NavigationProps) {
 
 interface TabButtonProps extends Pick<NavigationProps, 'go' | 'shape'> {
   tab: Tab;
+  to: Route;
+  marked: boolean;
   title: string;
   icon: IconName;
   chosen: boolean;
+  /** Its screen is the one on show. */
+  here: boolean;
   count: number;
 }
 
-function TabButton({ tab, title, icon, chosen, count, shape, go }: TabButtonProps) {
+function TabButton({ tab, to, marked, title, icon, chosen, here, count, shape, go }: TabButtonProps) {
   const styles = useStyles();
   const c = useColors();
   const beside = shape === 'wide-bar';
@@ -65,15 +77,15 @@ function TabButton({ tab, title, icon, chosen, count, shape, go }: TabButtonProp
   // A real link in browsers, so the address, new tabs and history work as people expect.
   const platform =
     Platform.OS === 'web'
-      ? ({ role: 'link', href: `#${tab}`, 'aria-current': chosen ? 'page' : undefined } as object)
-      : ({ role: 'tab', 'aria-selected': chosen, onPress: () => go(tab) } as const);
+      ? ({ role: 'link', href: `#${to}`, 'aria-current': chosen ? 'page' : undefined, ...(here && { onPress: tappedAgain }) } as object)
+      : ({ role: 'tab', 'aria-selected': chosen, onPress: () => (here ? tappedAgain() : go(to)) } as const);
   return (
     <Pressable {...platform} aria-label={label} style={[styles.tab, shape === 'rail' && styles.railTab, beside && styles.beside]}>
       {/* Without a view of its own, Android draws the marker without round corners once it is chosen. */}
       <View collapsable={false} style={[styles.indicator, beside && styles.besideIndicator, chosen && styles.chosen]}>
         <View>
           <Icon name={icon} size={24} color={chosen ? c.accent : c.inkFaint} />
-          {count > 0 && <CountBadge count={count} />}
+          {marked && count > 0 && <CountBadge count={count} />}
         </View>
         {beside && <TabTitle {...{ title, chosen }} />}
       </View>

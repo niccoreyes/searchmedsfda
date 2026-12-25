@@ -13,8 +13,9 @@ const test = base.extend<{ watched: void }>({
       context.on('page', watch);
       function watch(page: Page) {
         page.on('pageerror', (error) => problems.push(String(error)));
+        // Tests here reload at once, which breaks off files still loading. page.spec.ts covers the Print command.
         page.on('console', (message) => {
-          if (['error', 'warning'].includes(message.type()) && !/ERR_|Failed to load resource|access.control|Load failed|preloaded/i.test(message.text())) problems.push(message.text());
+          if (['error', 'warning'].includes(message.type()) && !/ERR_|Failed to load resource|access.control|Load failed|preloaded|AsyncRequireError/i.test(message.text())) problems.push(message.text());
           if (/Maria|Santos|Zinc|sample words/.test(message.text())) problems.push(`Logged: ${message.text()}`);
         });
         page.on('request', (request) => {
@@ -51,6 +52,7 @@ async function write(page: Page, name: string, medicine = 'Zinc oxide') {
 
 async function saveFirst(page: Page, name = 'Maria Santos') {
   await toForm(page);
+  await button(page, 'Add your details').click();
   await field(page, 'Prescriber name').fill('Juan Dela Cruz, MD');
   await field(page, 'PRC number').fill('0012345');
   await write(page, name);
@@ -293,6 +295,7 @@ test('locks after 15 minutes without use, in the open and in a closed app', asyn
 test('without a passphrase, an old form loses its patient only when nobody is using the app', async ({ page }) => {
   await page.clock.install();
   await toForm(page);
+  await button(page, 'Add your details').click();
   await field(page, 'Prescriber name').fill('Juan Dela Cruz, MD');
   await write(page, 'Maria Santos');
   await page.clock.runFor(11 * 60 * MINUTE);
