@@ -3,6 +3,7 @@ import { sameTest, type Catalogue, type LabPackage, type LabTest } from '../../l
 import { onRequest } from '../../labs/packages';
 import { ask, countUse } from '../../labs/prefs';
 import type { RequestedTest } from '../../prescription';
+import { noteAdded } from '../rx/place';
 import { showSnackbar } from '../../ui/Snackbar';
 
 type Asked = Omit<RequestedTest, 'key'>;
@@ -17,6 +18,7 @@ export function addLabs(asked: Asked[], { from = '', quiet = false } = {}) {
   const fresh = asked.filter((test, at) => ![...tests, ...asked.slice(0, at)].some((other) => sameTest(other, test)));
   if (!fresh.length) return showSnackbar({ text: asked.length === 1 ? `${asked[0]!.name} is already on the request.` : 'All of these are already on the request.' });
   const undo = form.addTests(fresh);
+  noteAdded('labs');
   countUse(fresh.flatMap(({ test }) => test || []));
   if (quiet) return;
   const text = fresh.length === 1 ? `Added ${fresh[0]!.name}.` : `Added ${count(fresh.length)}${from && ` of the ${from}`}.`;

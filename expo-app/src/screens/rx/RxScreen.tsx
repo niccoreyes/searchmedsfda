@@ -13,24 +13,28 @@ import { NotesSection } from './NotesSection';
 import { PatientSection } from './PatientSection';
 import { PrescriberSection } from './PrescriberSection';
 import { RxActions } from './RxActions';
+import { usePlace } from './place';
 import { RxHeader } from './RxHeader';
 import { SignatureSection } from './SignatureSection';
 
 /** The order of the form. Each part has its own file. */
-export function RxScreen({ onPreview, onSaved }: { onPreview: () => void; onSaved: () => void }) {
+export function RxScreen({ alone, onPreview, onSaved }: { alone: boolean; onPreview: () => void; onSaved: () => void }) {
   const id = useForm((rx) => rx.id);
+  const { scroll, items } = usePlace('rx', alone);
   usePrintCommand('rx');
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <RxHeader kind="rx" onSaved={onSaved} />
+      <ScrollView {...scroll} style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <RxHeader kind="rx" alone={alone} onSaved={onSaved} />
         <DraftNotice />
         <RecordBar />
         <FormsAway />
         <PrescriberSection />
         <PatientSection />
         {/* The next patient starts without a trace of the last one's removed medicines. */}
-        <MedicinesSection key={id} />
+        <View {...items}>
+          <MedicinesSection key={id} />
+        </View>
         <LivePreviewSection />
         <SignatureSection />
         <NotesSection name="notes" placeholder="Advice, follow-up date" />

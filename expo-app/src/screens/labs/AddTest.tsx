@@ -5,7 +5,6 @@ import { askLoinc, askTyped, type Catalogue } from '../../labs/catalogue';
 import { ask } from '../../labs/prefs';
 import { readList, searchLabs, splitLines } from '../../labs/search';
 import type { RequestedTest } from '../../prescription';
-import { Button } from '../../ui/Button';
 import { Highlighted } from '../../ui/Highlighted';
 import { Text } from '../../ui/Text';
 import { useReveal } from '../../ui/reveal';
@@ -23,7 +22,7 @@ interface Match {
 const SHOWN = 8;
 
 /** Finds a test by the words doctors use, and also takes a whole list, typed with commas or pasted. */
-export function AddTest({ catalogue, onBrowse }: { catalogue: Catalogue | undefined; onBrowse?: (() => void) | undefined }) {
+export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
   const styles = useStyles();
   const input = useRef<TextFieldRef>(null);
   const [text, setText] = useState('');
@@ -98,9 +97,9 @@ export function AddTest({ catalogue, onBrowse }: { catalogue: Catalogue | undefi
           id="add-test"
           label="Add a test"
           hideLabel
-          placeholder="CBC, FBS, lipid profile"
+          placeholder="Add: CBC, FBS, lipid profile"
           box={styles.box}
-          icon="search"
+          icon="plus"
           value={text}
           onChangeText={change}
           onClear={finish}
@@ -120,7 +119,6 @@ export function AddTest({ catalogue, onBrowse }: { catalogue: Catalogue | undefi
             ...(active >= 0 && { 'aria-activedescendant': `add-test-option-${active}` }),
           }}
         />
-        {onBrowse && <Button title="Browse" label="Browse tests and packages" kind="ghost" size="large" icon="table" onPress={onBrowse} />}
       </View>
       {open && (
         <View id="add-test-matches" style={styles.matches} role={'listbox' as 'list'} aria-label="Matches">
