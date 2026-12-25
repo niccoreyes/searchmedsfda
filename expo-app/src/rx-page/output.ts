@@ -3,13 +3,15 @@ import * as Print from 'expo-print';
 import { shareAsync } from 'expo-sharing';
 
 import type { Sheet } from '../prescription';
-import { fileNames } from './names';
+import { fileNames, sentNames } from './names';
 import type { Ask } from './PhonePage';
 
 /** Letter paper in points. */
 const LETTER = { width: 612, height: 792, margins: { top: 0, right: 0, bottom: 0, left: 0 } };
 
-export const canSharePdf = true;
+export const canSend = true;
+/** The PDF is quick to make, so it waits for the press. */
+export const prepareSend = (_rx: Sheet) => () => {};
 
 /** The page on screen also makes the files, so it registers itself here. */
 let page: Ask | undefined;
@@ -53,10 +55,10 @@ export async function savePictures(rx: Sheet): Promise<string> {
   return count > 1 ? `${count} pictures ready.` : 'Picture ready.';
 }
 
-export async function sharePdf(rx: Sheet): Promise<string> {
+/** Opens the phone's share sheet with the pages as a PDF. */
+export async function sendPage(rx: Sheet): Promise<void> {
   const { uri } = await Print.printToFileAsync({ html: await printDocument(rx), ...LETTER });
-  const file = new File(emptyFolder(), fileNames(rx, 1, 'pdf')[0]!);
+  const file = new File(emptyFolder(), sentNames(rx, 1, 'pdf')[0]!);
   new File(uri).move(file);
   await shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
-  return 'PDF ready.';
 }

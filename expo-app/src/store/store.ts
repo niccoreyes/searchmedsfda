@@ -84,6 +84,13 @@ export const store: FhirStore = {
     );
     return rows.map((row) => JSON.parse(row.resource) as Request);
   },
+  async lastSaved(id) {
+    const row = await (await database()).getFirstAsync<{ resource: string }>(
+      'SELECT resource FROM medication_request WHERE grouping = ?',
+      id,
+    );
+    return row ? ((JSON.parse(row.resource) as Request).meta?.lastUpdated ?? '') : undefined;
+  },
   async countPatients() {
     const row = await (await database()).getFirstAsync<{ n: number }>(
       'SELECT count(*) AS n FROM patient',

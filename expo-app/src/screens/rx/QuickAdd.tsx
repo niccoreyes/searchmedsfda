@@ -6,6 +6,7 @@ import type { SearchResult } from '../../drugs/engine';
 import { useDrugList } from '../../drugs/list';
 import type { Drug } from '../../drugs/pack';
 import { expiresSoon, type SearchOptions } from '../../drugs/query';
+import { useForm } from '../../form';
 import { Button } from '../../ui/Button';
 import { Highlighted } from '../../ui/Highlighted';
 import { Text } from '../../ui/Text';
@@ -15,6 +16,7 @@ import { radius, space, themed, TOUCH } from '../../ui/tokens';
 import { drugClass, names } from '../search/drugText';
 import { useSearchOptions } from '../search/options';
 import { useAddDrug } from '../search/useAddDrug';
+import { useNeeded } from './lead';
 import { VoiceButton } from './VoiceButton';
 
 /** The filters of the search, but every column and the order of the list, as today's quick add. */
@@ -33,6 +35,8 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
   const [text, setText] = useState('');
   const [found, setFound] = useState<{ text: string; filters: string; result: SearchResult }>();
   const [active, setActive] = useState(-1);
+  const some = useForm((rx) => rx.items.length > 0);
+  const needed = useNeeded('quick-add', some || text !== '');
   const latest = useRef({ text, found, active });
   latest.current = { text, found, active };
 
@@ -121,6 +125,7 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
           autoCorrect={false}
           autoComplete="off"
           spellCheck={false}
+          {...(needed && { error: needed })}
           {...{
             role: 'combobox' as const,
             'aria-expanded': open,

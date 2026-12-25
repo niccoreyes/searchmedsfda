@@ -29,6 +29,8 @@ export interface FhirStore {
   patients(): Promise<{ patients: Patient[]; damaged: number }>;
   /** Medicines and lab tests. */
   requestsFor(patientId: string): Promise<Request[]>;
+  /** When the prescription with this id was saved last. Empty if it is there but cannot be read. */
+  lastSaved(id: string): Promise<string | undefined>;
   countPatients(): Promise<number>;
   deletePrescription(id: string): Promise<void>;
   /** With all prescriptions of that patient. */

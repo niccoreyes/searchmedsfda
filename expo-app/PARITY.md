@@ -13,7 +13,7 @@ reading every control of that app and by writing the same prescription in both.
 - **Signing:** draw, upload a photo, remove; kept for next time.
 - **Getting it out:** picture with the same size, layout and file name, print, and the browser's Print command.
 - **Drug list:** newer list from the server, reload by hand, your own CSV by button or by dropping it.
-- **Around it:** share link, QR code, install, About, link previews.
+- **Around it:** link to the app, QR code, install, About, link previews.
 - **What was stored:** the earlier draft and signature are brought in once and never changed, at the same address only.
 
 ## Changed on purpose
@@ -23,8 +23,10 @@ reading every control of that app and by writing the same prescription in both.
 | Expired registrations are listed | Left out, and the count says so |
 | 145 veterinary products with VR and VRP numbers are listed among human medicines, and brands such as Levetiracetam with “vet” in the name are hidden with them | A registration number that starts with V, or a veterinary class, makes a product veterinary. Hidden until its chip is on |
 | Quick add also finds veterinary products and devices | Follows the search filters, and says how many it hides |
-| Save and Load keep one draft | The unfinished form is kept by itself. Save keeps the prescription under the patient, encrypted, and needs a name and a medicine |
+| Save and Load keep one draft | The unfinished form is kept by itself. Save keeps the prescription under the patient, encrypted, and needs a name and a medicine or lab test. Without them it goes to the field |
 | Print and Picture stand on the form | They are one tap further, on View page |
+| Print and Picture ask nothing | When the patient, the prescriber's name or PRC number, a quantity, directions or the signature is missing, a sheet lists it first and leads to the field. Print anyway goes on without it |
+| Share gives the app's address, from the top of every screen | On phones it is in About. The page has Send, which opens the phone's share sheet with the pages as pictures, or as a PDF in the phone apps. Those file names leave out the patient |
 | Results come in pages of 25 to 200 | More come while scrolling. For the keyboard, a button at the end adds them |
 | The drug class can be searched but is not shown | Shown on cards, in the table and in quick add |
 | Tabs on every width | From 840 wide, a side bar has one entry for each kind of document: Rx, with search and prescription side by side, Labs and About |
@@ -39,4 +41,4 @@ reading every control of that app and by writing the same prescription in both.
 
 ## Not tried yet
 
-Real phones, screen readers, paper, and the Android and iPhone apps beyond a simulator.
+Real phones, also with their own share sheet, screen readers, paper, and the Android and iPhone apps beyond a simulator.

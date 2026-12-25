@@ -12,23 +12,27 @@ import { Heading, Text } from '../../ui/Text';
 import { screenContent } from '../../ui/tokens';
 import { InstallSection } from './InstallSection';
 import { listDate } from './listDate';
+import { useShareApp } from './shareApp';
 import { TextLink } from './TextLink';
 
 export function AboutScreen() {
   const { info } = useDrugList();
   const gamot = useGamotList();
+  const { share, sheet } = useShareApp();
   return (
     <ScrollView contentContainerStyle={screenContent}>
       <Heading>About Rx Builder</Heading>
       <Text tone="inkMuted">
-        Search the drugs registered with the Philippine FDA and write prescriptions and lab requests you can print or save as a picture or PDF.
+        Search the drugs registered with the Philippine FDA and write prescriptions and lab requests you can print, send or save as a picture or PDF.
       </Text>
+      <Button title="Share Rx Builder" icon="share" size="large" onPress={share} />
+      {sheet}
       <Section title="How to use">
         <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge.</Text>
         <Text>2. In Rx, fill in the patient, the quantity and the directions, and sign.</Text>
         <Text>3. Or tap the microphone in Rx and say the medicines one after another.</Text>
         <Text>4. In Labs, type the tests as you write them, one by one or as a list with commas. The patient, your details and the signature are shared with Rx. Open a line to change its name or instructions.</Text>
-        <Text>5. View the page, then print or save it.</Text>
+        <Text>5. View the page, then print, send or save it. What is still missing is listed first.</Text>
       </Section>
       <Section title="Drug list">
         <Text>{listText(info)}</Text>
@@ -79,7 +83,7 @@ export function AboutScreen() {
         </Text>
       </Section>
       <Section title="Privacy">
-        <Text>Patients, prescriptions and lab requests stay on this device.</Text>
+        <Text>Patients, prescriptions and lab requests stay on this device until you print, send or save a page.</Text>
         <Text>
           To spell out shorthand such as “bid”, the words you type in Sig and the medicine’s generic name are looked up on the
           terminology server. No patient details go with them, so do not type any in Sig.

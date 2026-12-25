@@ -4,24 +4,29 @@ import { View } from 'react-native';
 import { flushDraft, form } from '../form';
 import { Button } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
-import { showSnackbar } from '../ui/Snackbar';
+import { showSnackbar, type SnackbarMessage } from '../ui/Snackbar';
 import { Text } from '../ui/Text';
 import { space } from '../ui/tokens';
 import { fitSketch, isTooSmall, type Drawing, type Sketch } from './ink';
 import { SignaturePad } from './SignaturePad';
 
 /** Keeps a new signature at once, so that closing the app cannot lose it. */
-export function keepSignature(signature: Parameters<typeof form.update>[0]['signature'] & {}, message: string) {
+export function keepSignature(signature: Parameters<typeof form.update>[0]['signature'] & {}, text: string, action?: SnackbarMessage['action']) {
   form.update({ signature });
   flushDraft();
-  showSnackbar({ text: message, tone: 'success' });
+  showSnackbar({ text, tone: 'success', ...(action && { action }) });
 }
 
 /** The only place where a signature can be drawn. Nothing changes until Use signature is pressed. */
-export const SignatureSheet = ({ visible, onClose }: { visible: boolean; onClose: () => void }) =>
-  visible ? <Signing onClose={onClose} /> : null;
+export const SignatureSheet = ({ visible, ...props }: SigningProps & { visible: boolean }) => (visible ? <Signing {...props} /> : null);
 
-function Signing({ onClose }: { onClose: () => void }) {
+interface SigningProps {
+  onClose: () => void;
+  /** What the signature was asked for. Offered as the next step once signed. */
+  next?: SnackbarMessage['action'];
+}
+
+function Signing({ onClose, next }: SigningProps) {
   const [drawing, setDrawing] = useState<Sketch>();
   const [tooSmall, setTooSmall] = useState(false);
   const strokes = drawing?.strokes ?? [];
@@ -32,7 +37,7 @@ function Signing({ onClose }: { onClose: () => void }) {
   const use = () => {
     if (!drawing || isTooSmall(strokes)) return setTooSmall(true);
     const { width, height } = drawing;
-    keepSignature({ kind: 'strokes', width, height, strokes }, 'Signature saved.');
+    keepSignature({ kind: 'strokes', width, height, strokes }, next ? 'Signed.' : 'Signature saved.', next);
     onClose();
   };
   return (
