@@ -10,9 +10,9 @@ import { space, themed } from '../../ui/tokens';
 /** How long typing has to rest, so that a half-written sig does not make chips come and go. */
 const REST = 350;
 
-/** What a chip put into the field, and for which sig. */
+/** What a chip put into the field, and for which sig, strength and form. */
 interface Used {
-  sig: string;
+  about: string;
   from: string;
   to: string;
   earlier?: Used;
@@ -26,7 +26,7 @@ export interface QuantityField {
 
 /**
  * Suggestions for the quantity, worked out from the sig in full words. They show while the field is
- * empty, and when the sig changes after a chip filled it. What the doctor typed is left alone.
+ * empty, and when the sig or the medicine changes after a chip filled it. What the doctor typed is left alone.
  */
 export function useQuantitySuggestions({ value, strength, onChange }: QuantityField, sig: string, form: string, reading: Reading | undefined) {
   const [used, setUsed] = useState<Used>();
@@ -45,13 +45,18 @@ export function useQuantitySuggestions({ value, strength, onChange }: QuantityFi
     return typed.length || full === undefined ? typed : quantityFor({ words: full, strength, form });
   }, [rested, full, unsettled, strength, form]);
 
+  const about = [sig, strength, form].join('\n');
   const ours = used !== undefined && used.to === value;
-  const outdated = ours && rested === sig && used.sig !== sig && !ideas.some(({ quantity }) => quantity === value);
+  // Once the doctor types a quantity, it is theirs, even if it is the same number later.
+  useEffect(() => {
+    if (used && used.to !== value) setUsed(undefined);
+  }, [used, value]);
+  const outdated = ours && rested === sig && used.about !== about && !ideas.some(({ quantity }) => quantity === value);
   const offered = rested === sig && (!value.trim() || outdated) ? ideas : [];
   if (!offered.length && !ours) return null;
 
   const use = (quantity: string) => {
-    setUsed({ sig, from: value, to: quantity, earlier: ours ? used : undefined });
+    setUsed({ about, from: value, to: quantity, earlier: ours ? used : undefined });
     onChange(quantity);
   };
   const chip = ({ kind, quantity, title, why }: QuantityIdea) => {
@@ -61,7 +66,7 @@ export function useQuantitySuggestions({ value, strength, onChange }: QuantityFi
   };
   return (
     <View role="group" aria-label="Suggested quantity" style={styles.line}>
-      {outdated && <Text variant="small" tone="inkMuted">{`Quantity ${value} is for the earlier sig.`}</Text>}
+      {outdated && <Text variant="small" tone="inkMuted">{`Quantity ${value} was for the ${used.about.startsWith(`${sig}\n`) ? 'medicine as it was' : 'earlier sig'}.`}</Text>}
       {offered[0]?.kind === 'days' && <Text variant="small" tone="inkMuted">{`Quantity at ${offered[0].why}`}</Text>}
       {offered.map(chip)}
       {ours && (

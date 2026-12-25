@@ -177,8 +177,16 @@ const TIMES: [string, string][] = [
   ['bedtime', 'bedtime|going to bed|going to sleep|bed|sleeping|sleep'],
   ['meals', 'meals?|food|eating'],
 ];
-/** Words of the sig that must not disappear into a reason such as "for pain". */
-const OWN = /^(?:\d.*|a|an|the|for|x|times?|day|days|daily|night|nightly|week|weeks|weekly|month|months|monthly|year|years|hours?|hourly|minutes?|every|each|per|other|only|or|if|when|then|at|in|on|to|by|with|before|after|up|as|max|maximum|more|less|doses?|both|left|right|eyes?|ears?|nostrils?|while|during|off|some|several|few|next|now|morning|noon|afternoon|evening|bedtime|meals?|breakfast|lunch|dinner|supper|continuous(?:ly)?|life|lifetime|weekends?|weekdays?)$/;
+/** What a medicine is for. Any other word after "for" may change the count, as in "for husband and wife". */
+const REASON = new RegExp(`^(?:${[
+  'pains?|fevers?|coughs?|colds?|flu|itch|itching|itchiness|rash|rashes|hives|allergy|allergies|allergic|infections?|inflammation|swelling|redness|burning|irritation',
+  'nausea|vomiting|dizziness|vertigo|motion|sickness|asthma|wheezing|breathing|shortness|breath|heartburn|reflux|acidity|hyperacidity|ulcers?|bloating|gas|constipation|diarrh?o?ea|lbm|cramps?|spasms?',
+  'gout|acne|diabetes|cholesterol|triglycerides|uric|acid|blood|pressure|sugar|high|low|heart|chest|back|neck|knees?|eyes?|ears?|throat|nose|nasal|sore|runny|stuffy|congestion|phlegm|plema|tooth|gum|mouth|oral',
+  'abdominal|stomach|muscle|joint|nerve|bone|skin|scalp|fungal|bacterial|viral|urinary|tract|vaginal|bladder|prostate|kidney|liver|lung|thyroid|wounds?|burns?|worms|deworming|bleeding|menstrual|menopausal',
+  'anxiety|depression|seizures?|epilepsy|insomnia|sleep|stroke|palpitations|angina|failure|attack|disease|disorder|deficiency|syndrome|vitamin|iron|calcium|bones|pneumonia|dementia|tuberculosis|malaria|dengue',
+  'relief|control|treatment|maintenance|prevention|prophylaxis|supplement|supplementation|symptoms?|severe|mild|moderate|chronic|acute|dry|productive|breakthrough',
+  '[a-z]+(?:itis|osis|emia|uria|ache|algia|pathy|tension|iasis|spasm|rrhea|rrhoea)',
+].join('|')})$`);
 
 const range = (low: string, high?: string): Range => [Number(low), Number(high ?? low)];
 const same = (a: Range | undefined, b: Range) => a === undefined || (a[0] === b[0] && a[1] === b[1]);
@@ -313,17 +321,17 @@ function readStep(step: string, medicine: { form: string; own: Unit | undefined;
   return parts;
 }
 
-/** "For pain and fever": plain words that say nothing about how much. Returns their length. */
+/** "For pain and fever" says nothing about how much. Returns its length. */
 function readReason(rest: string): number {
   if (!rest.startsWith('for ')) return 0;
   const words = rest.split(' ').slice(1);
   let count = 0;
   while (count < words.length) {
-    const next = words[count] === 'and' || words[count] === 'of' ? words[count + 1] : words[count];
-    if (!next || !/^[a-z']{3,}$/.test(next) || OWN.test(next) || unitOf(next)) break;
-    count += next === words[count] ? 1 : 2;
+    const joined = words[count] === 'and' || words[count] === 'of' ? 1 : 0;
+    if (!REASON.test(words[count + joined] ?? '')) break;
+    count += joined + 1;
   }
-  return count && count <= 6 ? ['for', ...words.slice(0, count)].join(' ').length : 0;
+  return count && ['for', ...words.slice(0, count)].join(' ').length;
 }
 
 const MASS = '(mg|milligrams?|mcg|µg|ug|micrograms?|g|gm|grams?|iu|units?)';
@@ -488,6 +496,8 @@ export function quantityFor({ words, strength, form }: Medicine): QuantityIdea[]
     steps.push(step);
   }
   const parts = steps.flat();
+  // "2 now, then 1 daily for a total of 5 days" may count the first day or not.
+  if (/ total /.test(sig) && (steps.length > 1 || parts.some(({ once }) => once) || parts.filter(({ duration }) => duration).length > 1)) return [];
   if (parts.some(({ dose }) => !dose || dose.amount[1] <= 0 || dose.amount[1] > 100_000)) return [];
   const notes = new Set<string>();
   for (const part of parts) {
@@ -566,9 +576,9 @@ export function quantityFor({ words, strength, form }: Medicine): QuantityIdea[]
     if (count <= 6) return offer(many(count, 'bottle'), `${show(size)} mL each, ${text}: ${why}`);
   }
   if (unit === 'drop' && size) {
-    // Droppers give 12 to 20 drops from a mL. The count is offered only when that makes no difference.
-    const [few, more] = [result.total / 20 / size, result.total / 12 / size].map((need) => Math.ceil(need - 1e-6));
-    if (few === more) return offer(many(more!, 'bottle'), `${show(size)} mL each, ${text} at 12 to 20 a mL: ${why}`);
+    // Droppers give 12 to 40 drops from a mL. The count is offered only when that makes no difference.
+    const [few, more] = [result.total / 40 / size, result.total / 12 / size].map((need) => Math.ceil(need - 1e-6));
+    if (few === more) return offer(many(more!, 'bottle'), `${show(size)} mL each, ${text} at 12 to 40 a mL: ${why}`);
   }
   if (unit === 'puff' || unit === 'spray') {
     const doses = /\b(\d+) ?(?:metered )?(?:doses|actuations|puffs|sprays)\b/.exec(`${strengthText} ; ${formText}`)?.[1];

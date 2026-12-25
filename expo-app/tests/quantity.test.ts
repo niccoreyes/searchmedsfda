@@ -106,7 +106,7 @@ test.each<[sig: string, drug: Drug, quantity: string, why: string]>([
   ['1 suppository daily for 7 days', NONE, '7 suppositories', '1 a day for 7 days'],
   // Containers whose content is stated
   ['2 puffs four times a day for 30 days', PUFFS, '2 inhalers', '200 doses each, 240 puffs: 8 a day for 30 days'],
-  ['1 drop to both eyes four times a day for 7 days', ['0.3%, 5 mL', 'Eye drops'], '1 bottle', '5 mL each, 56 drops at 12 to 20 a mL: 8 a day for 7 days'],
+  ['1 drop to both eyes four times a day for 7 days', ['0.3%, 5 mL', 'Eye drops'], '1 bottle', '5 mL each, 56 drops at 12 to 40 a mL: 8 a day for 7 days'],
   ['1 g to the affected area twice a day for 7 days', ['20 mg/g', 'Ointment'], '14 g', '2 g a day for 7 days'],
 ])('%s', (sig, drug, quantity, why) => {
   expect(ideas(sig, drug)).toEqual([{ kind: 'sig', quantity, title: `Quantity ${quantity}`, why }]);
@@ -116,8 +116,9 @@ test.each<[sig: string, drug: Drug, title: string, why: string]>([
   ['1 drop to both eyes four times a day for 7 days', EYE, '56 drops needed', '8 a day for 7 days'],
   ['5 drops to the right ear twice a day for 7 days', ['3 mg/mL', 'Otic Solution'], '70 drops needed', '10 a day for 7 days'],
   ['1 drop to the left eye every hour for 2 days', NONE, '48 drops needed', '24 a day for 2 days'],
-  // 210 drops are 10.5 to 17.5 mL: two or four bottles.
+  // 210 drops are 5.3 to 17.5 mL: two or four bottles.
   ['1 drop to the left eye 7 times a day for 30 days', ['0.5%, 5 mL', 'Eye drops'], '210 drops needed', '7 a day for 30 days'],
+  ['1 drop to both eyes at bedtime for 30 days', ['0.005% (2.5 mL)', 'Ophthalmic Solution'], '60 drops needed', '2 a day for 30 days'],
   ['2 sprays in each nostril once a day for 30 days', ['50 mcg/actuation', 'Nasal Spray Suspension'], '120 sprays needed', '4 a day for 30 days'],
   ['10 units subcutaneously at bedtime for 30 days', ['100 IU/mL', 'Solution for Injection (SC)'], '300 units needed', '10 a day for 30 days, without priming'],
 ])('%s is only a note, because no container size is stated', (sig, drug, title, why) => {
@@ -182,6 +183,14 @@ test.each<[sig: string, drug?: Drug]>([
   ['2 half tablets once a day for 7 days'],
   ['1 tablet twice a day for pain, thereafter 1 tablet once a day for 5 days'],
   ['1 tablet twice a day for pain, alternate with another, for 5 days'],
+  ['2 tablets now then 1 tablet daily for a total of 5 days'],
+  // Words after "for" that are not a reason
+  ['1 tablet twice a day for 7 days for patient and partner'],
+  ['4 tablets single dose for husband and wife'],
+  ['1 tablet three times a day for today'],
+  ['1 tablet twice a day for tendays'],
+  ['1 tablet twice a day for pitong araw'],
+  ['1 tablet twice a day for pain and extra for fever for 5 days'],
   // It contradicts itself
   ['1 tablet daily once a week for 4 weeks'],
   ['1 tablet every 6 weeks for 28 days'],
