@@ -103,9 +103,9 @@ export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: ()
       }
       ListEmptyComponent={
         error ? (
-          <Banner tone="danger" text={`The saved patients could not be read. ${error}`} action={<Button title="Try again" onPress={load} />} />
+          <Banner tone="danger" text={`The saved patients could not be read. ${error}`} action={<Button size="small" title="Try again" onPress={load} />} />
         ) : state === 'locked' ? (
-          <EmptyState icon="lock-closed" title="Saved patients are locked" text="Unlock them with your passphrase." action={<Button title="Unlock" kind="primary" onPress={load} />} />
+          <EmptyState icon="lock-closed" title="Saved patients are locked" text="Unlock to see them on this device." action={<Button size="small" title="Unlock" kind="primary" onPress={load} />} />
         ) : total ? (
           <EmptyState icon="search" title="No saved patient with that name" text="Try fewer letters, or only the family name." />
         ) : state === 'unlocked' && !list ? (

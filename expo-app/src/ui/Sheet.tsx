@@ -8,7 +8,7 @@ import { radius, space, themed } from './tokens';
 import { useReducedMotion } from './useReducedMotion';
 
 /** iPhone: the system's page sheet, closed by swiping down. Android: a bottom sheet, closed by Back. */
-export function Sheet({ visible, title, onClose, done, full = false, children }: SheetProps) {
+export function Sheet({ visible, title, icon, onClose, done, full = false, footer, children }: SheetProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -17,7 +17,7 @@ export function Sheet({ visible, title, onClose, done, full = false, children }:
   const bottom = Platform.OS === 'android' && !full;
   const body = (
     <>
-      <SheetHeader title={title} onClose={onClose} {...(done && { done })} />
+      <SheetHeader title={title} onClose={onClose} {...(icon && { icon })} {...(done && { done })} />
       {full ? (
         <View style={styles.fullContent}>{children}</View>
       ) : (
@@ -25,6 +25,7 @@ export function Sheet({ visible, title, onClose, done, full = false, children }:
           {children}
         </ScrollView>
       )}
+      {footer && <View style={styles.footer}>{footer}</View>}
     </>
   );
   return (
@@ -69,8 +70,9 @@ export function Sheet({ visible, title, onClose, done, full = false, children }:
 
 const useStyles = themed((c) => ({
   screen: { flex: 1, backgroundColor: c.surface },
-  content: { padding: space.l, paddingTop: space.xs, gap: space.m },
-  fullContent: { flex: 1, padding: space.l, paddingTop: space.xs, gap: space.m },
+  content: { padding: space.l, paddingTop: 0, gap: space.m },
+  fullContent: { flex: 1, padding: space.l, paddingTop: 0, gap: space.m },
+  footer: { paddingHorizontal: space.l, paddingVertical: space.m, borderTopWidth: 1, borderColor: c.line },
   scrim: { flex: 1, backgroundColor: c.scrim },
   bottom: {
     flexShrink: 1,
@@ -79,5 +81,5 @@ const useStyles = themed((c) => ({
     borderTopRightRadius: radius.sheet,
     backgroundColor: c.surface,
   },
-  handle: { alignSelf: 'center', width: 32, height: 4, marginTop: space.m, borderRadius: radius.full, backgroundColor: c.edge },
+  handle: { alignSelf: 'center', width: 36, height: 5, marginTop: space.s, borderRadius: radius.full, backgroundColor: c.line },
 }));

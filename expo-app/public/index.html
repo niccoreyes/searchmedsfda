@@ -32,7 +32,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script src="/startup.js"></script>
     <style>
-      :root { color-scheme: light dark; --focus: #0369a1; --field: #0b8278; --field-on: #fff; --glow: #ccfbf1; --edge: #718096; }
+      :root { color-scheme: light dark; --focus: #0369a1; --field: #0b8278; --field-on: #fff; --glow: #ccfbf1; --edge: #718096; --grip: #cbd5e1; }
       html, body { height: 100%; margin: 0; }
       body { overflow: hidden; background: #f8fafc; }
       #root { display: flex; height: 100%; flex: 1; }
@@ -55,22 +55,28 @@
       [data-slop="8"]::after { top: -8px; bottom: -8px; }
 
       .sheet { box-sizing: border-box; width: 100%; max-width: none; max-height: 90%; margin: auto 0 0; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-radius: 20px 20px 0 0; animation: sheet-in .2s ease; }
-      .sheet[open] { display: flex; flex-direction: column; }
-      .sheet::backdrop { background: rgba(15, 23, 42, .5); }
+      .sheet:focus-visible, .sheet[data-calm] :focus-visible { outline: none; }
+      .sheet .grip { flex-shrink: 0; }
+      .sheet:not(.full) .grip { touch-action: none; }
+      .sheet:not(.full) .grip::before { content: ""; display: block; width: 36px; height: 5px; margin: 8px auto -5px; border-radius: 3px; background: var(--grip); }
+      .sheet[open] { overflow: hidden; display: flex; flex-direction: column; }
+      .sheet::backdrop { background: rgba(15, 23, 42, .45); animation: fade-in .2s ease; }
       .sheet.full { height: 100%; max-height: none; padding-top: env(safe-area-inset-top); border-radius: 0; }
-      .sheet.question { width: calc(100% - 32px); max-width: 420px; margin: auto; border-radius: 20px; }
+      .sheet.question { width: calc(100% - 32px); max-width: 360px; margin: auto; border-radius: 20px; }
       @media (min-width: 600px) {
-        .sheet:where(:not(.full)) { width: 560px; margin: auto; border-radius: 20px; }
+        .sheet:not(.full) .grip::before { display: none; }
+        .sheet:where(:not(.full)) { box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .35); width: 560px; margin: auto; border-radius: 20px; }
       }
       /* A phone on its side needs all of its height to draw on. */
       @media (min-width: 600px) and (min-height: 500px) {
         .sheet.full { width: calc(100% - 48px); max-width: 960px; height: calc(100% - 48px); max-height: 640px; margin: auto; border-radius: 20px; }
       }
+      @keyframes fade-in { from { opacity: 0; } }
       @keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } }
       @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
       .notice { margin: auto; padding: 24px; max-width: 320px; text-align: center; font: 1rem/1.5 system-ui, sans-serif; color: #1e293b; }
       .notice button { margin-top: 16px; min-height: 48px; min-width: 120px; border: 0; border-radius: 10px; background: #0b8278; color: #fff; font: 600 1rem system-ui, sans-serif; }
-      @media (prefers-color-scheme: dark) { :root { --focus: #7dd3fc; --field: #5eead4; --field-on: #0f172a; --glow: #134e4a; --edge: #8293ab; } body { background: #0f172a; } .notice { color: #f1f5f9; } }
+      @media (prefers-color-scheme: dark) { :root { --focus: #7dd3fc; --field: #5eead4; --field-on: #0f172a; --glow: #134e4a; --edge: #8293ab; --grip: #475569; } body { background: #0f172a; } .notice { color: #f1f5f9; } }
     </style>
   </head>
   <body>

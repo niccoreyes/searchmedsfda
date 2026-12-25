@@ -27,16 +27,19 @@ export function ShareSheet({ visible, onClose }: { visible: boolean; onClose: ()
     <Sheet
       visible={visible}
       title="Share Rx Builder"
+      icon="share"
       onClose={() => {
         setNote(undefined);
         onClose();
       }}
     >
-      <Text tone="inkMuted">Only this address is shared, never anything you have typed.</Text>
-      <View style={{ alignItems: 'center', gap: space.s }}>
+      <View style={{ alignItems: 'center', gap: space.xs }}>
         <QrCode text={address} label={`QR code for ${address}`} />
         <Text variant="strong" selectable style={{ textAlign: 'center' }}>
           {address}
+        </Text>
+        <Text variant="small" tone="inkMuted" style={{ textAlign: 'center' }}>
+          Shares this address only.
         </Text>
       </View>
       {shareAddress && (
@@ -44,7 +47,7 @@ export function ShareSheet({ visible, onClose }: { visible: boolean; onClose: ()
       )}
       <Button kind={shareAddress ? 'secondary' : 'primary'} title="Copy link" icon="copy" onPress={copy} />
       {note && <Banner tone={note.tone} text={note.text} />}
-      <InstallSection />
+      <InstallSection bare />
     </Sheet>
   );
 }

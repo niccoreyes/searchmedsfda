@@ -108,7 +108,10 @@ export class Pack {
     const drug = {} as Drug;
     for (const name of COLUMNS) {
       const { values, ids } = this.column(name);
-      drug[name] = values[ids[index]!]!.replace(/\s+/g, ' ');
+      drug[name] = values[ids[index]!]!.replace(/\s+/g, ' ')
+        .replace(/&(amp|gt|lt|quot);/g, (_, name: string) => ({ amp: '&', gt: '>', lt: '<', quot: '"' })[name]!)
+        // A few entries begin with a stray mark, as in ": Amlodipine".
+        .replace(/^[:;,\]]\s*/, '');
     }
     return drug;
   }

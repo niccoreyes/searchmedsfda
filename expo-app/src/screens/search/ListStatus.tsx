@@ -33,7 +33,7 @@ export function ListStatus({ found, perPage }: { found: Found | undefined; perPa
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   if (failed) {
-    return <Banner tone="danger" text="The drug list could not be loaded." action={<Button title="Try again" onPress={loadDrugList} />} />;
+    return <Banner tone="danger" text="The drug list could not be loaded." action={<Button size="small" title="Try again" onPress={loadDrugList} />} />;
   }
   const searching = found !== undefined && found.query.trim() !== '';
   let text = 'Loading the drug list…';

@@ -24,8 +24,8 @@ export const savedBefore = {
 };
 
 export const vaultState = observable<StoreState>('none');
-/** Whether a passkey is set up, and how many forms are locked away. */
-export const vaultInfo = observable({ passkey: false, forms: 0 });
+/** What unlocks, and how many forms are locked away. */
+export const vaultInfo = observable({ passphrase: false, passkey: false, forms: 0 });
 
 let envelope: Envelope | undefined;
 let keys: Keys | undefined;
@@ -54,7 +54,7 @@ function forgetKeys() {
 function adopt(stored: Envelope | undefined, forms: number) {
   if (stored?.id !== envelope?.id) keys = undefined;
   envelope = stored;
-  vaultInfo.set({ passkey: Boolean(stored?.passkey), forms });
+  vaultInfo.set({ passphrase: Boolean(stored?.passphrase), passkey: Boolean(stored?.passkey), forms });
   const next = !stored ? 'none' : keys ? 'unlocked' : 'locked';
   if (next !== vaultState.get()) vaultState.set(next);
 }
@@ -88,19 +88,19 @@ export function checkSame({ envelope: stored }: Access) {
   throw gone();
 }
 
-export async function setUp(passphrase: string) {
-  const made = await createEnvelope(passphrase);
+/** Without a passphrase, Face ID, Touch ID or a fingerprint is what unlocks. */
+export async function setUp(passphrase?: string) {
+  const { envelope: made, keys: opened } = await createEnvelope(passphrase);
   await transact('readwrite', (access) => {
-    if (access.envelope) throw new StorageTrouble('A passphrase was just set in another tab. Unlock with that one.');
+    if (access.envelope) throw new StorageTrouble('This was just set up in another tab. Unlock with what you chose there.');
     putEnvelope(access, made);
   }).catch(async (error) => {
     await refresh().catch(() => {});
     throw error;
   });
-  keys = await openWithPassphrase(made, passphrase);
   envelope = made;
-  vaultInfo.set({ passkey: false, forms: 0 });
-  vaultState.set('unlocked');
+  keys = opened;
+  adopt(made, 0);
   tell('changed');
 }
 
@@ -130,7 +130,7 @@ export function lock() {
 async function change(make: (stored: Envelope) => Promise<Envelope>) {
   const before = await current();
   const next = await make(before);
-  const mark = (e: Envelope | undefined) => [e?.id, e?.passphrase.dataKey.iv, e?.passkey?.dataKey.iv].join();
+  const mark = (e: Envelope | undefined) => [e?.id, e?.passphrase?.dataKey.iv, e?.passkey?.dataKey.iv].join();
   await transact('readwrite', (access) => {
     if (mark(access.envelope) !== mark(before)) throw new StorageTrouble('The passphrase was changed in another tab. Try again.');
     putEnvelope(access, next);
@@ -138,9 +138,14 @@ async function change(make: (stored: Envelope) => Promise<Envelope>) {
   await refresh();
   tell('changed');
 }
-export const changePassphrase = (from: string, to: string) => change((stored) => withNewPassphrase(stored, from, to));
+/** `from` is left out when the passkey answers instead. */
+export const changePassphrase = (from: string | undefined, to: string) => change((stored) => withNewPassphrase(stored, from, to));
 export const addPasskey = (passphrase: string) => change((stored) => withPasskey(stored, passphrase));
-export const removePasskey = () => change(async ({ passkey, ...rest }) => rest);
+export const removePasskey = () =>
+  change(async ({ passkey, ...rest }) => {
+    if (!rest.passphrase) throw new Error('Set a passphrase first, or nothing could open the saved patients.');
+    return rest;
+  });
 
 /** Deletes the keys, every saved patient and every form locked away. */
 export async function erase() {

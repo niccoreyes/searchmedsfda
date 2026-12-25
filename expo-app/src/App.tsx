@@ -71,7 +71,7 @@ function Shell() {
         <View role="main" style={styles.main}>
           {update && (
             <View style={styles.update}>
-              <Banner text="A new version of Rx Builder is ready." action={<Button title="Reload" onPress={update} />} />
+              <Banner text="A new version of Rx Builder is ready." action={<Button title="Reload" kind="primary" size="small" onPress={update} />} />
             </View>
           )}
           <View style={styles.panes}>

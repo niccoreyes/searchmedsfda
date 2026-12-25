@@ -61,7 +61,7 @@ export function DrugListSheet({ visible, onClose }: { visible: boolean; onClose:
     });
 
   return (
-    <Sheet visible={visible} title="Drug list" onClose={onClose}>
+    <Sheet visible={visible} title="Drug list" icon="page" onClose={onClose}>
       <Text variant="strong">{`${info.count.toLocaleString()} ${info.count === 1 ? 'drug' : 'drugs'}`}</Text>
       <Text selectable>{`Source: ${SOURCE[info.source]}${info.name ? `, ${info.name}` : ''}`}</Text>
       <Text selectable>{info.version ? `Version or date: ${info.version}` : 'The file gives no date.'}</Text>

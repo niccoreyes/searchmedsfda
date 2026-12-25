@@ -14,6 +14,7 @@ import { radius, space, themed, TOUCH } from '../../ui/tokens';
 import { names } from '../search/drugText';
 import { useSearchOptions } from '../search/options';
 import { useAddDrug } from '../search/useAddDrug';
+import { VoiceButton } from './VoiceButton';
 
 /** The filters of the search, but every column and the order of the list, as today's quick add. */
 const useQuickOptions = (): Partial<SearchOptions> => {
@@ -95,7 +96,7 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
           id="quick-add"
           label="Find by name"
           hideLabel
-          placeholder="Add by generic or brand"
+          placeholder="Generic or brand"
           box={styles.box}
           icon="search"
           value={text}
@@ -117,6 +118,7 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
             ...(active >= 0 && { 'aria-activedescendant': `quick-add-option-${active}` }),
           }}
         />
+        <VoiceButton />
         <Button
           ref={button}
           kind="ghost"
@@ -177,7 +179,7 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
 const useStyles = themed((c) => ({
   all: { gap: space.s },
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s },
-  box: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
+  box: { flexGrow: 1, flexShrink: 1, flexBasis: 160 },
   matches: { overflow: 'hidden', borderWidth: 1, borderColor: c.line, borderRadius: radius.card, backgroundColor: c.surface },
   option: { minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.m, paddingVertical: space.s, borderBottomWidth: 1, borderColor: c.line },
   active: { backgroundColor: c.accentSoft },

@@ -29,7 +29,7 @@ A new colour pair needs a line in `tests/tokens.test.ts`: text 4.5:1, icons and 
 | The one main action of a screen | `Button kind="primary"`, usually in `ActionBar` |
 | Any other action | `Button`; `IconButton` where the icon is well known, always with a `label` |
 | An action beside a title or inside a card | `Button size="small"`, `kind="ghost"` unless it is the card's main action |
-| Remove or delete | `Button kind="danger"`: red outline, never filled |
+| Remove or delete | `Button kind="danger"`: red outline. Filled red (`erase`) only for the final button of `confirm` |
 | Text, numbers, search | `TextField`; `icon` and `onClear` for search, `multiline` for notes |
 | Fields that belong together | `FieldGroup`: one panel with thin lines between the fields. Every `box` must be able to grow. `GroupLine` for a line that is not a field |
 | One of two or three, among fields | `RadioField` |
@@ -38,13 +38,15 @@ A new colour pair needs a line in `tests/tokens.test.ts`: text 4.5:1, icons and 
 | One of many | `Select` |
 | A filter that is on or off | `Chip`, with a different icon for each state |
 | A titled part of a form | `Section`: the title stands on the page, the card below takes the full width. `bare` when the content is a card already. `Card` for one item in a list |
-| A suggestion for what is being typed | Chips in a `GroupLine` under the field, see `sigSuggestions.tsx`. Never change typed text without a tap or Enter, and offer the way back |
+| A suggestion for what is being typed | `SuggestionChip` in a `GroupLine` under the field, see `sigSuggestions.tsx`. Never change typed text without a tap or Enter, and offer the way back |
 | A short fact: Rx, OTC, Expiring soon | `Badge`. Always words, never only a colour |
-| Something that stays true: not encrypted, offline | `Banner` |
-| Something that just happened | `showSnackbar`; add `action` Undo when it can be undone |
+| Something that stays true: not encrypted, offline | `Banner`: a surface with an `Emblem`, no coloured block |
+| Something that just happened | `showSnackbar`: the same surface and `Emblem`, floating above the bottom bar; add `action` Undo when it can be undone |
 | Nothing to show | `EmptyState`, saying what to do next |
-| A task on top of the screen | `Sheet`; `full` for drawing |
-| Clearing everything or deleting a patient | `await confirm({ title, message, confirm })`. Name the action, never "OK" |
+| A task on top of the screen | `Sheet`, always with an `icon`; `footer` keeps the main action in view when the content is long; `full` for drawing |
+| A question inside a list, such as two medicines that sound alike | Warning-coloured words with `SuggestionChip` answers, straight on the row. Never a box |
+| Words that come from speech | Show them for review first, see `VoiceSheet.tsx`. Never pick between names that sound alike |
+| Clearing everything or deleting a patient | `await confirm({ title, message, confirm })`. Name the action, never "OK". Centred icon, two buttons of the same size |
 | Searched words in a result | `Highlighted` |
 | A screen below a tab | `BackHeader`, wrapped in `SwipeBack` by `App.tsx` |
 
@@ -58,6 +60,7 @@ go in the field's `error`. Write in sentence case.
 - Never a card inside a card. A panel of fields is the card.
 - One filled button per card or screen. The rest are outlined or plain.
 - A medicine always reads: generic name in bold ink, brand on its own line in the accent colour, strength in bold with the form beside it. Maker, registration and expiry are `meta`.
+- Colour in a message is only in its `Emblem`, the icon on a soft disc. Words stay ink.
 - Shadows only for the header, sheets, snackbars and the thumb of `Segmented`. Cards have a thin line instead.
 - Titles, cards and controls share the same left and right edge.
 
@@ -77,6 +80,6 @@ go in the field's `error`. Write in sentence case.
 | Back | Browser | System Back | Button, or swipe from the left edge |
 | Date | Browser's field | System calendar | System picker |
 | One of many | `<select>` | Bottom sheet | Bottom sheet |
-| Sheet | `<dialog>`, centred from 600 | Bottom sheet | System sheet, drag down to close |
+| Sheet | `<dialog>`, centred from 600; below that, pull down to close | Bottom sheet | System sheet, drag down to close |
 | Question | `<dialog>` | System dialog | System action sheet |
 | Text size | Browser setting (`rem`) | System setting | System setting |

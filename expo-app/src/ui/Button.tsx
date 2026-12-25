@@ -7,8 +7,9 @@ import { Text } from './Text';
 import { slop } from './slop';
 import { HEIGHT, radius, space, themed, useColors } from './tokens';
 
-type Kind = 'primary' | 'secondary' | 'ghost' | 'danger';
-type Size = 'large' | 'normal' | 'small';
+type Kind = 'primary' | 'secondary' | 'ghost' | 'danger' | 'erase' | 'quiet';
+/** `call` is the one round button that a sheet is about. */
+type Size = 'call' | 'large' | 'normal' | 'small';
 
 interface BaseProps {
   onPress: () => void;
@@ -29,7 +30,8 @@ interface ButtonProps extends BaseProps {
   icon?: IconName;
 }
 
-/** One `primary` per screen or card; `ghost` for minor actions; `danger` only for removing or deleting. */
+/** One `primary` per screen or card; `ghost` for minor actions; `danger` only for removing or deleting, and `erase` for the last word on it in a question; `quiet` is coloured words
+ * without a box, for messages and the lesser way on. */
 export function Button({ title, label, icon, kind = 'secondary', size = 'normal', ...props }: ButtonProps) {
   const tone = useTone(kind);
   return (
@@ -43,11 +45,11 @@ export function Button({ title, label, icon, kind = 'secondary', size = 'normal'
 }
 
 /** A square button showing only an icon, so it always needs a spoken label. */
-export function IconButton({ label, icon, kind = 'secondary', size = 'normal', plain, style, ...props }: BaseProps & { label: string; icon: IconName; plain?: boolean }) {
+export function IconButton({ label, icon, kind = 'secondary', size = 'normal', plain, round, style, ...props }: BaseProps & { label: string; icon: IconName; plain?: boolean; round?: boolean }) {
   const tone = useTone(kind);
   return (
-    <Base label={label} kind={kind} size={size} square plain={plain ?? false} style={style} {...props}>
-      <Icon name={icon} size={size === 'small' ? 16 : 20} color={tone.color} />
+    <Base label={label} kind={kind} size={size} square round={round ?? false} plain={plain ?? false} style={style} {...props}>
+      <Icon name={icon} size={size === 'small' ? 16 : size === 'call' ? 24 : 20} color={tone.color} />
     </Base>
   );
 }
@@ -55,11 +57,12 @@ export function IconButton({ label, icon, kind = 'secondary', size = 'normal', p
 interface InnerProps extends BaseProps {
   label: string;
   square?: boolean;
+  round?: boolean;
   plain?: boolean;
   children: ReactNode;
 }
 
-function Base({ label, kind = 'secondary', size = 'normal', square, plain, disabled = false, expanded, ref, onPress, style, children }: InnerProps) {
+function Base({ label, kind = 'secondary', size = 'normal', square, round, plain, disabled = false, expanded, ref, onPress, style, children }: InnerProps) {
   const styles = useStyles();
   const tone = useTone(kind);
   const height = HEIGHT[size];
@@ -81,7 +84,8 @@ function Base({ label, kind = 'secondary', size = 'normal', square, plain, disab
           size === 'small' && styles.small,
           square && { width: height, paddingHorizontal: 0 },
           !plain && styles[kind],
-          pressed && Platform.OS !== 'android' && (kind === 'primary' ? styles.primaryPressed : styles.pressed),
+          round && { borderRadius: height / 2, borderColor: 'transparent' },
+          pressed && Platform.OS !== 'android' && (kind === 'primary' ? styles.primaryPressed : kind === 'erase' ? styles.erasePressed : styles.pressed),
           disabled && styles.disabled,
         ]}
       >
@@ -94,6 +98,8 @@ function Base({ label, kind = 'secondary', size = 'normal', square, plain, disab
 function useTone(kind: Kind) {
   const c = useColors();
   if (kind === 'primary') return { color: c.onPrimary, ripple: c.primaryPressed };
+  if (kind === 'quiet') return { color: c.accent, ripple: c.line };
+  if (kind === 'erase') return { color: c.dangerSoft, ripple: c.dangerLine };
   return { color: kind === 'danger' ? c.danger : kind === 'ghost' ? c.inkMuted : c.inkButton, ripple: c.line };
 }
 
@@ -117,6 +123,9 @@ const useStyles = themed((c) => ({
   secondary: { backgroundColor: c.sunken, borderColor: c.line },
   ghost: { backgroundColor: c.surface, borderColor: c.line },
   danger: { backgroundColor: c.surface, borderColor: c.dangerLine },
+  quiet: {},
+  erase: { backgroundColor: c.danger, borderColor: c.danger },
+  erasePressed: { opacity: 0.85 },
   pressed: { backgroundColor: c.line },
   disabled: { opacity: 0.45 },
 }));

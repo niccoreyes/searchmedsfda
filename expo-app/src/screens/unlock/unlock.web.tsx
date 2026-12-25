@@ -63,7 +63,7 @@ export function LockButton() {
   return unlocked ? <Button title="Lock" label="Lock saved patients" kind="ghost" size="small" icon="lock-closed" onPress={lockNow} /> : null;
 }
 
-export const PassphraseButton = () => <Button title="Passphrase" label="Passphrase and passkey" kind="ghost" size="small" onPress={() => void askAboutPassphrase().catch(tell)} />;
+export const PassphraseButton = () => <Button title="Unlocking" label="Unlocking: passphrase, Face ID or fingerprint" kind="ghost" size="small" onPress={() => void askAboutPassphrase().catch(tell)} />;
 
 export function FormsAway() {
   const locked = vaultState.use((state) => state === 'locked');
@@ -73,7 +73,7 @@ export function FormsAway() {
     return (
       <Banner
         text={count === 1 ? 'An unfinished form is locked away.' : `${count} unfinished forms are locked away.`}
-        action={<Button title="Unlock" onPress={open} />}
+        action={<Button size="small" title="Unlock" onPress={open} />}
       />
     );
   }
@@ -89,8 +89,8 @@ export function FormsAway() {
       text={`An unfinished form ${whose} was locked away earlier.`}
       action={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-          <Button title="Show it" label="Show it and set the present form aside" onPress={() => void showWaiting(waiting).catch(tell)} />
-          <Button title="Discard" kind="danger" onPress={() => void discard().catch(tell)} />
+          <Button size="small" title="Show it" label="Show it and set the present form aside" onPress={() => void showWaiting(waiting).catch(tell)} />
+          <Button size="small" title="Discard" kind="danger" onPress={() => void discard().catch(tell)} />
         </View>
       }
     />

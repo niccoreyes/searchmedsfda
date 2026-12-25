@@ -1,3 +1,4 @@
+import { Ear, type HeardSpeech, type Picks } from '../voice/ear';
 import { Pack, type Column, type Drug } from './pack';
 import { COLUMN_FLAGS, DEFAULT_OPTIONS, DEVICE, expiryTime, GENERIC, isExpired, OTC, RX, SEARCHED, SUPPLEMENT, VET, type SearchOptions } from './query';
 
@@ -30,6 +31,8 @@ export class DrugEngine {
   private flags: Uint8Array | undefined;
   private expired: { day: number; rows: Uint8Array; listed: number } | undefined;
   private ordered: { key: string; rows: Uint32Array } | undefined;
+
+  private ear: Ear | undefined;
 
   constructor(private readonly pack: Pack, private readonly now = Date.now) {
     this.version = pack.header.version;
@@ -88,6 +91,18 @@ export class DrugEngine {
       }
       return { total, hidden, page: from / perPage + 1, pages, rows: matches.map((i) => this.pack.row(i)) };
     }
+  }
+
+  /** Medicines for people whose registration is in force. */
+  hear(said: string, picks?: Picks): HeardSpeech {
+    if (!this.ear) {
+      const flags = this.rowFlags();
+      const expired = this.expiredRows().rows;
+      const drugs: Drug[] = [];
+      for (let i = 0; i < this.count; i++) if (!expired[i] && !(flags[i]! & (VET | SUPPLEMENT | DEVICE))) drugs.push(this.pack.row(i));
+      this.ear = new Ear(drugs);
+    }
+    return this.ear.hear(said, picks);
   }
 
   private searchColumn(name: Column): SearchColumn {

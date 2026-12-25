@@ -62,9 +62,9 @@ export const ShowPassphrase = ({ shown, onChange }: { shown: boolean; onChange: 
   <Chip title="Show" label="Show the passphrase" icons={['eye-closed', 'eye-open']} selected={shown} onChange={onChange} />
 );
 
-/** Whether to offer Face ID, Touch ID or a fingerprint in this browser. */
-export function usePasskeyOffer(): boolean {
-  const [offered, setOffered] = useState(false);
+/** Whether to offer Face ID, Touch ID or a fingerprint in this browser. `undefined` until that is known. */
+export function usePasskeyOffer(): boolean | undefined {
+  const [offered, setOffered] = useState<boolean>();
   useEffect(() => void passkeysCanUnlock().then(setOffered), []);
   return offered;
 }
@@ -95,7 +95,7 @@ export function PassphraseForm({ submit, busy, onSubmit, children }: FormProps) 
     >
       <input type="text" name="username" autoComplete="username" value="Rx Builder saved patients" readOnly hidden />
       {children}
-      <Button title={busy ? 'One moment…' : submit} kind="primary" disabled={busy} onPress={() => form.current?.requestSubmit()} />
+      <Button title={busy ? 'One moment…' : submit} kind="primary" size="large" disabled={busy} onPress={() => form.current?.requestSubmit()} />
     </form>
   );
 }

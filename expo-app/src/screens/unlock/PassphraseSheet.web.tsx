@@ -14,15 +14,17 @@ import type { UnlockSheetProps } from './unlock.web';
 import { messageOf } from './UnlockSheet.web';
 
 const TASKS = [
-  { value: 'change', title: 'Change passphrase' },
+  { value: 'change', title: 'Passphrase' },
   { value: 'passkey', title: 'Face ID or fingerprint' },
 ] as const;
 
 /** Changes the passphrase, and adds or removes the passkey. */
 export function PassphraseSheet({ onDone }: UnlockSheetProps) {
-  const hasPasskey = vaultInfo.use(({ passkey }) => passkey);
+  const { passkey: hasPasskey, passphrase: hasPassphrase } = vaultInfo.use((info) => info);
   const offerPasskey = usePasskeyOffer();
   const [task, setTask] = useState<(typeof TASKS)[number]['value']>('change');
+  /** Face ID or fingerprint answers in place of the present passphrase. */
+  const [bySensor, setBySensor] = useState(!hasPassphrase);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [again, setAgain] = useState('');
@@ -44,7 +46,6 @@ export function PassphraseSheet({ onDone }: UnlockSheetProps) {
       onDone(true);
     } catch (error) {
       if (error instanceof WrongPassphrase) setWrong(messageOf(error));
-      else if ((error as Error).name === 'NotAllowedError') setTrouble('Not set up. Try again, or keep using the passphrase.');
       else setTrouble(messageOf(error));
     } finally {
       setBusy(false);
@@ -52,24 +53,31 @@ export function PassphraseSheet({ onDone }: UnlockSheetProps) {
   };
   const submit = () => {
     setTried(true);
-    if (!current) return setWrong('Enter the present passphrase.');
+    const needsWords = !changing || !bySensor;
+    if (needsWords && !current) return setWrong('Enter the present passphrase.');
     if (!changing) return void run(() => addPasskey(current), 'You can now unlock with Face ID, Touch ID or fingerprint.');
     if (Object.keys(checkNew(next, again)).length) return;
-    void run(() => changePassphrase(current, next), 'The passphrase was changed.');
+    void run(() => changePassphrase(bySensor ? undefined : current, next), hasPassphrase ? 'The passphrase was changed.' : 'The passphrase is set. Either one unlocks now.');
   };
 
   return (
-    <Sheet visible title="Passphrase" onClose={() => onDone(false)}>
+    <Sheet visible title="Unlocking" icon="lock-closed" onClose={() => onDone(false)}>
       {(offerPasskey || hasPasskey) && <Segmented id="passphrase-task" label="What to do" options={TASKS} value={task} onChange={setTask} />}
       {trouble ? <Banner tone="danger" text={trouble} /> : null}
       {!changing && hasPasskey ? (
         <>
-          <Text>Face ID, Touch ID or fingerprint unlocks saved patients on this device. The passphrase always works too.</Text>
-          <Button title="Stop using it" kind="danger" disabled={busy} onPress={() => void run(removePasskey, 'Only the passphrase unlocks now.')} />
+          <Text tone="inkMuted">
+            {hasPassphrase
+              ? 'Face ID, Touch ID or fingerprint unlocks saved patients on this device. The passphrase works too.'
+              : 'Face ID, Touch ID or fingerprint is the only way to open the saved patients. Add a passphrase as a backup, in case this device loses its passkey.'}
+          </Text>
+          {hasPassphrase && <Button title="Stop using it" kind="danger" disabled={busy} onPress={() => void run(removePasskey, 'Only the passphrase unlocks now.')} />}
         </>
       ) : (
-        <PassphraseForm submit={changing ? 'Change passphrase' : 'Set up'} busy={busy} onSubmit={submit}>
-          <PassphraseField id="passphrase" label="Present passphrase" use="current-password" first shown={shown} value={current} onChange={(text) => { setCurrent(text); setWrong(''); }} error={wrong} />
+        <PassphraseForm submit={!changing ? 'Set up' : hasPassphrase ? 'Change passphrase' : 'Add a passphrase'} busy={busy} onSubmit={submit}>
+          {!changing && <Text tone="inkMuted">Enter the passphrase one last time. From then on Face ID, Touch ID or your fingerprint unlocks.</Text>}
+          {(!changing || !bySensor) && <PassphraseField id="passphrase" label="Present passphrase" use="current-password" first shown={shown} value={current} onChange={(text) => { setCurrent(text); setWrong(''); }} error={wrong} />}
+          {changing && bySensor && <Text tone="inkMuted">You will confirm with Face ID, Touch ID or your fingerprint.</Text>}
           {changing && (
             <>
               <PassphraseField id="passphrase-new" label="New passphrase" use="new-password" shown={shown} value={next} onChange={setNext} hint={NEW_HINT} error={problems.first} />
@@ -80,6 +88,9 @@ export function PassphraseSheet({ onDone }: UnlockSheetProps) {
             <ShowPassphrase shown={shown} onChange={setShown} />
           </View>
         </PassphraseForm>
+      )}
+      {changing && hasPasskey && hasPassphrase && (
+        <Button title={bySensor ? 'Enter the present passphrase instead' : 'Forgot it? Confirm with Face ID or fingerprint'} kind="quiet" disabled={busy} onPress={() => setBySensor(!bySensor)} />
       )}
     </Sheet>
   );

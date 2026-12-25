@@ -33,7 +33,8 @@ const TEXT = [
   ...on(['headerFrom', 'headerTo'], 'onHeader'),
   ...on(['online'], 'onOnline'),
   ...on(['count'], 'onCount'),
-  // The close and Undo buttons in messages.
+  ...on(['danger'], 'dangerSoft'),
+  ...on(['surface'], 'warning'),
   ...on(['dangerSoft', 'successSoft', 'infoSoft', 'accentSoft'], 'ink'),
 ];
 /** Edges and rings that show where a control is. */

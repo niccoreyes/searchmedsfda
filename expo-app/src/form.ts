@@ -148,6 +148,16 @@ export const form = {
     setItems([...current.get().items, { key, reg: '', generic, brand: '', strength: '', form: '', quantity: '', sig: '' }]);
     return key;
   },
+  /** Adds several at once, and returns a function that takes them out again. */
+  addItems(items: Omit<PrescriptionItem, 'key'>[]): () => void {
+    const added = items.map((item) => ({ ...item, key: newId() }));
+    const { id } = current.get();
+    const keys = new Set(added.map((item) => item.key));
+    setItems([...current.get().items, ...added]);
+    return () => {
+      if (current.get().id === id) setItems(current.get().items.filter((item) => !keys.has(item.key)));
+    };
+  },
   updateItem: (key: string, patch: Parameters<typeof editItem>[1]) =>
     setItems(
       current.get().items.map((item) => {

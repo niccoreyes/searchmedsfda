@@ -5,10 +5,12 @@ import { compareVersions, Pack } from './pack';
 import type { SearchOptions } from './query';
 import { refreshDrugs } from './refresh';
 import type { DrugListInfo } from './client.types';
+import type { Picks } from '../voice/ear';
 
 export type WorkerRequest =
   | { type: 'load'; shipped: ArrayBuffer | null }
   | { type: 'search'; query: string; options?: Partial<SearchOptions> | undefined }
+  | { type: 'hear'; said: string; picks?: Picks | undefined }
   | { type: 'refresh'; force: boolean }
   | { type: 'loadFile'; name: string; text: string }
   | { type: 'restoreShipped'; shipped: ArrayBuffer };
@@ -41,6 +43,8 @@ async function handle(request: WorkerRequest, id: number) {
       return load(request.shipped);
     case 'search':
       return engine!.search(request.query, request.options);
+    case 'hear':
+      return engine!.hear(request.said, request.picks);
     case 'refresh':
       return refresh(request.force, () => self.postMessage({ id, downloading: true }));
     case 'loadFile': {

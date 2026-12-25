@@ -313,7 +313,7 @@ test('without a passphrase, an old form loses its patient only when nobody is us
 test('the passphrase can be changed, and a forgotten one means starting again', async ({ page }) => {
   await saveFirst(page);
   await button(page, 'Saved patients').click();
-  await button(page, 'Passphrase and passkey').click();
+  await button(page, 'Unlocking: passphrase, Face ID or fingerprint').click();
   await field(page, 'Present passphrase').fill('not the passphrase');
   await field(page, 'New passphrase').fill('quite another one');
   await field(page, 'New passphrase again').fill('quite another one');
@@ -340,12 +340,12 @@ test('the passphrase can be changed, and a forgotten one means starting again', 
   await write(page, 'Pedro Reyes');
   await button(page, 'Save').click();
   await button(page, 'Forgot the passphrase?').click();
-  const question = page.getByRole('alertdialog', { name: 'Erase all saved patients?' });
+  const question = page.getByRole('alertdialog', { name: 'Reset and start again?' });
   await expect(question.getByText(/cannot be undone/)).toBeVisible();
   await shot(page, '7-erase');
   await question.getByRole('button', { name: 'Cancel' }).click();
   await button(page, 'Forgot the passphrase?').click();
-  await question.getByRole('button', { name: 'Erase saved patients' }).click();
+  await question.getByRole('button', { name: 'Erase and reset' }).click();
   await setPassphrase(page);
   await expect(page.getByText('Saved on this device. Pedro Reyes, 1 medicine.')).toBeVisible();
   await button(page, 'Saved patients').click();
@@ -353,48 +353,114 @@ test('the passphrase can be changed, and a forgotten one means starting again', 
   await expect(page.getByRole('listitem').getByText('Pedro Reyes')).toBeVisible();
 });
 
-test('a passkey unlocks where the browser can do that, and is not offered elsewhere', async ({ page, context, browserName }) => {
-  const offer = page.getByRole('checkbox', { name: /^Also unlock with Face ID/ });
-  if (browserName !== 'chromium') {
-    await toForm(page);
-    await write(page, 'Maria Santos');
-    await button(page, 'Save').click();
-    await expect(field(page, 'Passphrase')).toBeFocused();
-    await expect(offer).toHaveCount(0);
-    return;
-  }
+const SENSOR = 'Use Face ID, Touch ID or fingerprint';
+const NEXT = 'quite another one';
+
+/** A device with a fingerprint reader. Only Chromium can pretend to have one. */
+async function withSensor(page: Page, context: BrowserContext) {
   const device = await context.newCDPSession(page);
   await device.send('WebAuthn.enable');
   const { authenticatorId } = await device.send('WebAuthn.addVirtualAuthenticator', {
     options: { protocol: 'ctap2', ctap2Version: 'ctap2_1', transport: 'internal', hasResidentKey: true, hasUserVerification: true, hasPrf: true, isUserVerified: true, automaticPresenceSimulation: true },
   });
+  return (works: boolean) => device.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: works });
+}
+
+test('Face ID or a fingerprint is not offered where the browser cannot do that', async ({ page, browserName }) => {
+  test.skip(browserName === 'chromium');
   await toForm(page);
   await write(page, 'Maria Santos');
   await button(page, 'Save').click();
-  await offer.check();
-  await setPassphrase(page);
+  await expect(field(page, 'Passphrase')).toBeFocused();
+  await expect(button(page, SENSOR)).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: /^Also unlock with Face ID/ })).toHaveCount(0);
+});
+
+test('Face ID or a fingerprint is enough, and a passphrase can be added and reset with it', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium');
+  const sensor = await withSensor(page, context);
+  await toForm(page);
+  await write(page, 'Maria Santos');
+  await button(page, 'Save').click();
+  await shot(page, '8-sensor-first');
+  await button(page, SENSOR).click();
   await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+
+  // Nothing was typed, and nothing needs to be.
   await page.reload();
   await button(page, 'Saved patients').click();
-  await shot(page, '8-passkey');
-  await button(page, 'Use Face ID, Touch ID or fingerprint').click();
+  await expect(button(page, 'Use a passphrase instead')).toHaveCount(0);
+  await button(page, SENSOR).click();
   await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
 
-  // Refused by the person or the device: the passphrase still works.
+  // The only way in cannot be removed. A passphrase can be added as a backup.
+  await button(page, 'Unlocking: passphrase, Face ID or fingerprint').click();
+  await page.getByRole('radio', { name: 'Face ID or fingerprint' }).check();
+  await expect(button(page, 'Stop using it')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Passphrase', exact: true }).check();
+  await expect(field(page, 'Present passphrase')).toHaveCount(0);
+  await field(page, 'New passphrase').fill(PASSPHRASE);
+  await field(page, 'New passphrase again').fill(PASSPHRASE);
+  await button(page, 'Add a passphrase').click();
+  await expect(page.getByText('The passphrase is set. Either one unlocks now.')).toBeVisible();
+
+  // Forgotten: the sensor vouches for the doctor and the patients stay.
   await button(page, 'Lock saved patients').click();
-  await device.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
   await button(page, 'Unlock').click();
-  await button(page, 'Use Face ID, Touch ID or fingerprint').click();
-  await expect(page.getByText(/^Not unlocked/)).toBeVisible();
-  await unlock(page);
-  await button(page, 'Passphrase and passkey').click();
+  await button(page, 'Use a passphrase instead').click();
+  await button(page, 'Forgot the passphrase?').click();
+  await shot(page, '9-reset');
+  await field(page, 'New passphrase').fill(NEXT);
+  await field(page, 'New passphrase again').fill(NEXT);
+  await button(page, 'Confirm and set').click();
+  await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
+  await button(page, 'Lock saved patients').click();
+  await button(page, 'Unlock').click();
+  await button(page, 'Use a passphrase instead').click();
+  await field(page, 'Passphrase').fill(PASSPHRASE);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('That is not the passphrase. Nothing was changed.')).toBeVisible();
+  await unlock(page, NEXT);
+  await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
+
+  // Refused by the person or the device: the passphrase works.
+  await button(page, 'Lock saved patients').click();
+  await sensor(false);
+  await button(page, 'Unlock').click();
+  await button(page, SENSOR).click();
+  await expect(page.getByText(/did not answer/)).toBeVisible();
+  await button(page, 'Use a passphrase instead').click();
+  await unlock(page, NEXT);
+  await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
+});
+
+test('Face ID or a fingerprint can be added later, and taken away again', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium');
+  await withSensor(page, context);
+  await toForm(page);
+  await write(page, 'Maria Santos');
+  await button(page, 'Save').click();
+  await button(page, 'Use a passphrase instead').click();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  await button(page, 'Saved patients').click();
+  await button(page, 'Unlocking: passphrase, Face ID or fingerprint').click();
+  await page.getByRole('radio', { name: 'Face ID or fingerprint' }).check();
+  await field(page, 'Present passphrase').fill(PASSPHRASE);
+  await button(page, 'Set up').click();
+  await expect(page.getByText('You can now unlock with Face ID, Touch ID or fingerprint.')).toBeVisible();
+  await button(page, 'Lock saved patients').click();
+  await button(page, 'Unlock').click();
+  await button(page, SENSOR).click();
+  await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
+  await button(page, 'Unlocking: passphrase, Face ID or fingerprint').click();
   await page.getByRole('radio', { name: 'Face ID or fingerprint' }).check();
   await button(page, 'Stop using it').click();
   await expect(page.getByText('Only the passphrase unlocks now.')).toBeVisible();
   await button(page, 'Lock saved patients').click();
   await button(page, 'Unlock').click();
   await expect(field(page, 'Passphrase')).toBeVisible();
-  await expect(button(page, 'Use Face ID, Touch ID or fingerprint')).toHaveCount(0);
+  await expect(button(page, SENSOR)).toHaveCount(0);
 });
 
 test('search, and delete one prescription, one patient or everything', async ({ page }) => {
@@ -663,7 +729,7 @@ test('two tabs: one passphrase, and erasing in one is noticed in the other', asy
   await page.reload();
   await button(page, 'Saved patients').click();
   await button(page, 'Forgot the passphrase?').click();
-  await page.getByRole('button', { name: 'Erase saved patients' }).click();
+  await page.getByRole('button', { name: 'Erase and reset' }).click();
   await expect(page.getByText('Nothing saved yet')).toBeVisible();
   await expect(other.getByText('Maria Santos')).toHaveCount(0);
   await expect(other.getByText('Nothing saved yet')).toBeVisible();

@@ -142,7 +142,7 @@ export const motion = { fast: 150, base: 200 } as const;
 /** Smallest touch target: 44 points on iPhone, 48 on Android and in browsers. */
 export const TOUCH = Platform.OS === 'ios' ? 44 : 48;
 /** Heights as seen. What is lower than `TOUCH` still answers to touches just above and below it. */
-export const HEIGHT = { field: 52, large: 44, normal: 40, small: 32 } as const;
+export const HEIGHT = { field: 52, call: 52, large: 44, normal: 40, small: 32 } as const;
 /** Window widths where the layout changes. */
 export const breakpoint = { medium: 600, expanded: 840 } as const;
 

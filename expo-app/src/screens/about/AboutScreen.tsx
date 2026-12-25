@@ -24,7 +24,8 @@ export function AboutScreen() {
       <Section title="How to use">
         <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge.</Text>
         <Text>2. In Rx, fill in the patient, the quantity and the directions, and sign.</Text>
-        <Text>3. View the page, then print or save it.</Text>
+        <Text>3. Or tap the microphone in Rx and say the medicines one after another.</Text>
+        <Text>4. View the page, then print or save it.</Text>
       </Section>
       <Section title="Drug list">
         <Text>{listText(info)}</Text>
@@ -48,6 +49,10 @@ export function AboutScreen() {
         <Text>
           To spell out shorthand such as “bid”, the words you type in Sig and the medicine’s generic name are looked up on the
           terminology server. No patient details go with them, so do not type any in Sig.
+        </Text>
+        <Text>
+          Adding by voice uses your browser’s speech service, which gets the sound: Google in Chrome, Apple in Safari, Microsoft in
+          Edge. The names of the medicines you say are checked on the terminology server. Say no patient details.
         </Text>
         <Text>Saved patients are encrypted. The form you have not finished yet is not, until you lock the app. Clearing the browser’s data deletes everything.</Text>
       </Section>

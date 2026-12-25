@@ -71,6 +71,10 @@ export const drugClient: DrugClient = {
     await this.ready();
     return engine!.search(query, options);
   },
+  async hear(said, picks) {
+    await this.ready();
+    return engine!.hear(said, picks);
+  },
   async refresh(force = false, onDownload) {
     const before = await this.ready();
     if (details.source === 'file' && !force) return { state: 'idle', info: info() };

@@ -1,4 +1,5 @@
 import type { SearchResult } from './engine';
+import type { HeardSpeech, Picks } from '../voice/ear';
 import type { SearchOptions } from './query';
 
 export interface DrugListInfo {
@@ -19,6 +20,8 @@ export interface DrugClient {
   /** Loads the newest list on this device. Rejects only when none can be read. */
   ready(): Promise<DrugListInfo>;
   search(query: string, options?: Partial<SearchOptions>): Promise<SearchResult>;
+  /** Finds the medicines in running speech, see `voice/ear.ts`. */
+  hear(said: string, picks?: Picks): Promise<HeardSpeech>;
   /**
    * Fetches a newer list if the server has one, and leaves a loaded file alone.
    * `force` downloads the server's list whatever is in use. `onDownload` is called when the server

@@ -3,10 +3,10 @@ import { AccessibilityInfo, Platform, View } from 'react-native';
 
 import { observable } from '../observable';
 import { Button, IconButton } from './Button';
-import { Icon } from './Icon';
+import { Emblem } from './Emblem';
 import { useKeyboardHeight } from './keyboard';
 import { Text } from './Text';
-import { elevation, radius, space, themed, useColors } from './tokens';
+import { elevation, radius, space, themed } from './tokens';
 
 export interface SnackbarMessage {
   text: string;
@@ -36,7 +36,6 @@ export function SnackbarHost() {
   // On iPhone the keyboard lies over the screen; elsewhere the screen shrinks above it.
   const bottom = Math.max(bar, Platform.OS === 'ios' ? keyboard : 0) + space.m;
   const styles = useStyles();
-  const c = useColors();
 
   useEffect(() => {
     if (!message || message.action) return;
@@ -48,14 +47,15 @@ export function SnackbarHost() {
   return (
     <View role="status" aria-live="polite" style={[styles.host, { bottom }]}>
       {message && (
-        <View style={[styles.bar, styles[tone]]}>
-          <Icon name={tone === 'success' ? 'check' : tone === 'danger' ? 'alert' : 'info'} color={c[tone]} />
+        <View style={styles.bar}>
+          <Emblem icon={tone === 'success' ? 'check' : tone === 'danger' ? 'alert' : 'info'} tone={tone === 'danger' ? 'danger' : 'accent'} size={28} />
           {/* Long medicine names must not cover the form. Errors are always shown in full. */}
-          <Text variant="label" tone={tone} style={styles.text} numberOfLines={tone === 'success' ? 2 : undefined}>
+          <Text variant="label" style={styles.text} numberOfLines={tone === 'success' ? 2 : undefined}>
             {message.text}
           </Text>
           {message.action && (
             <Button
+              kind="quiet"
               title={message.action.title}
               onPress={() => {
                 const { onPress } = message.action!;
@@ -64,7 +64,7 @@ export function SnackbarHost() {
               }}
             />
           )}
-          <IconButton plain icon="close" label="Close message" onPress={hideSnackbar} />
+          <IconButton plain kind="ghost" size="small" icon="close" label="Close message" onPress={hideSnackbar} />
         </View>
       )}
     </View>
@@ -74,20 +74,20 @@ export function SnackbarHost() {
 const useStyles = themed((c) => ({
   host: { position: 'absolute', left: space.l, right: space.l, alignItems: 'center', pointerEvents: 'box-none' },
   bar: {
-    maxWidth: 560,
+    maxWidth: 520,
     minWidth: 280,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.s,
-    paddingLeft: space.l,
-    paddingRight: space.xs,
-    paddingVertical: space.xs,
-    borderRadius: radius.control,
+    gap: 10,
+    paddingLeft: space.m,
+    paddingRight: space.s,
+    paddingVertical: space.s,
+    borderRadius: radius.card,
     borderWidth: 1,
+    borderColor: c.line,
+    backgroundColor: c.surface,
     ...elevation.floating,
   },
-  success: { backgroundColor: c.successSoft, borderColor: c.success },
-  danger: { backgroundColor: c.dangerSoft, borderColor: c.danger },
-  info: { backgroundColor: c.infoSoft, borderColor: c.info },
   text: { flex: 1 },
 }));

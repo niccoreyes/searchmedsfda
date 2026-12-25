@@ -1,6 +1,6 @@
 /**
  * How saved patients are encrypted. A random data key encrypts them; it is stored only wrapped, under
- * a key made from the passphrase and, if the doctor wants, again under one from a passkey.
+ * a key made from the passphrase, under one from a passkey (Face ID, Touch ID or fingerprint), or both.
  */
 export type Bytes = Uint8Array<ArrayBuffer>;
 
@@ -29,11 +29,11 @@ interface PasskeySlot {
   dataKey: Sealed;
 }
 
-/** All that is stored about the keys. Without the passphrase or passkey it opens nothing. */
+/** All that is stored about the keys: at least one slot. Without the passphrase or passkey it opens nothing. */
 export interface Envelope {
   version: 1;
   id: string;
-  passphrase: PassphraseSlot;
+  passphrase?: PassphraseSlot;
   passkey?: PasskeySlot;
   /** Lets a locked app put a form away that only the unlocked app can read. */
   formPublicKey: Bytes;
@@ -91,20 +91,22 @@ async function passphraseSlot(id: string, passphrase: string, dataKey: Bytes): P
   return { ...slot, dataKey: await seal(await passphraseKey(passphrase, slot), dataKey, passphraseContext(id, slot)) };
 }
 
-export async function createEnvelope(passphrase: string): Promise<Envelope> {
+/** Without a passphrase only the passkey made here opens it. */
+export async function createEnvelope(passphrase?: string): Promise<{ envelope: Envelope; keys: Keys }> {
   const id = crypto.randomUUID();
   const dataKey = random(32);
   const forms = (await crypto.subtle.generateKey(CURVE, true, ['deriveBits'])) as CryptoKeyPair;
   const privateKey = new Uint8Array(await crypto.subtle.exportKey('pkcs8', forms.privateKey));
   try {
     const root = await crypto.subtle.importKey('raw', dataKey, 'HKDF', false, ['deriveKey']);
-    return {
+    const envelope: Envelope = {
       version: 1,
       id,
-      passphrase: await passphraseSlot(id, passphrase, dataKey),
+      ...(passphrase === undefined ? { passkey: await passkeySlot(id, dataKey) } : { passphrase: await passphraseSlot(id, passphrase, dataKey) }),
       formPublicKey: new Uint8Array(await crypto.subtle.exportKey('raw', forms.publicKey)),
       formPrivateKey: await seal(await aesFrom(root, 'form key', ['encrypt']), privateKey, context(id, 'form key')),
     };
+    return { envelope, keys: await keysFrom(root, envelope) };
   } finally {
     dataKey.fill(0);
     privateKey.fill(0);
@@ -118,6 +120,10 @@ async function open(envelope: Envelope, wrapping: CryptoKey, dataKey: Sealed, ad
     .catch(() => {
       throw new WrongPassphrase();
     });
+  return keysFrom(root, envelope);
+}
+
+async function keysFrom(root: CryptoKey, envelope: Envelope): Promise<Keys> {
   const { iv, data } = envelope.formPrivateKey;
   return {
     records: await aesFrom(root, 'records', ['encrypt', 'decrypt']),
@@ -128,14 +134,27 @@ async function open(envelope: Envelope, wrapping: CryptoKey, dataKey: Sealed, ad
   };
 }
 
-export const openWithPassphrase = async (envelope: Envelope, passphrase: string): Promise<Keys> =>
-  open(envelope, await passphraseKey(passphrase, envelope.passphrase), envelope.passphrase.dataKey, passphraseContext(envelope.id, envelope.passphrase));
+export async function openWithPassphrase(envelope: Envelope, passphrase: string): Promise<Keys> {
+  const slot = envelope.passphrase;
+  if (!slot) throw new Error('No passphrase is set here. Use Face ID, Touch ID or fingerprint.');
+  return open(envelope, await passphraseKey(passphrase, slot), slot.dataKey, passphraseContext(envelope.id, slot));
+}
 
-/** Hands the bare data key to `work`, to wrap it again, and wipes it afterwards. */
-async function withDataKey<T>({ id, passphrase: slot }: Envelope, passphrase: string, work: (dataKey: Bytes) => Promise<T>): Promise<T> {
-  const dataKey = await unseal(await passphraseKey(passphrase, slot), slot.dataKey, passphraseContext(id, slot)).catch(() => {
-    throw new WrongPassphrase();
-  });
+/**
+ * Hands the bare data key to `work`, to wrap it again, and wipes it afterwards. Without a passphrase
+ * the passkey is asked.
+ */
+async function withDataKey<T>(envelope: Envelope, passphrase: string | undefined, work: (dataKey: Bytes) => Promise<T>): Promise<T> {
+  const { id, passphrase: words, passkey } = envelope;
+  let dataKey: Bytes;
+  if (passphrase !== undefined && words) {
+    dataKey = await unseal(await passphraseKey(passphrase, words), words.dataKey, passphraseContext(id, words)).catch(() => {
+      throw new WrongPassphrase();
+    });
+  } else {
+    if (!passkey) throw new WrongPassphrase();
+    dataKey = await unseal(await askPasskey(passkey), passkey.dataKey, passkeyContext(id, passkey));
+  }
   try {
     return await work(dataKey);
   } finally {
@@ -143,7 +162,8 @@ async function withDataKey<T>({ id, passphrase: slot }: Envelope, passphrase: st
   }
 }
 
-export const withNewPassphrase = (envelope: Envelope, current: string, next: string): Promise<Envelope> =>
+/** `current` is left out when it is forgotten or was never set: the passkey then answers for the doctor. */
+export const withNewPassphrase = (envelope: Envelope, current: string | undefined, next: string): Promise<Envelope> =>
   withDataKey(envelope, current, async (dataKey) => ({ ...envelope, passphrase: await passphraseSlot(envelope.id, next, dataKey) }));
 
 /** Passkeys can unlock only where the browser offers the WebAuthn PRF extension. */
@@ -158,7 +178,7 @@ export async function passkeysCanUnlock(): Promise<boolean> {
 }
 
 const passkeyWrap = async (secret: BufferSource) =>
-  aesFrom(await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']), 'passkey', ['encrypt', 'unwrapKey']);
+  aesFrom(await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']), 'passkey', ['encrypt', 'decrypt', 'unwrapKey']);
 
 const prfOf = (credential: Credential | null) => (credential as PublicKeyCredential | null)?.getClientExtensionResults().prf;
 
@@ -173,30 +193,32 @@ async function askPasskey({ credentialId, salt }: Pick<PasskeySlot, 'credentialI
     },
   });
   const secret = prfOf(credential)?.results?.first;
-  if (!secret) throw new Error('This passkey cannot unlock saved patients. Use the passphrase.');
+  if (!secret) throw new Error('This passkey cannot unlock saved patients.');
   return passkeyWrap(secret);
 }
 
+async function passkeySlot(id: string, dataKey: Bytes): Promise<PasskeySlot> {
+  const salt = random(32);
+  const credential = (await navigator.credentials.create({
+    publicKey: {
+      challenge: random(32),
+      rp: { name: 'Rx Builder' },
+      user: { id: random(16), name: 'Saved patients', displayName: 'Saved patients' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+      extensions: { prf: { eval: { first: salt } } },
+    },
+  })) as PublicKeyCredential | null;
+  const prf = prfOf(credential);
+  if (!credential || !prf?.enabled) throw new Error('This device’s passkeys cannot unlock saved patients. Use a passphrase.');
+  const slot = { credentialId: new Uint8Array(credential.rawId), salt };
+  // Some devices give the secret at once; others need to be asked a second time.
+  const wrapping = prf.results?.first ? await passkeyWrap(prf.results.first) : await askPasskey(slot);
+  return { ...slot, dataKey: await seal(wrapping, dataKey, passkeyContext(id, slot)) };
+}
+
 export const withPasskey = (envelope: Envelope, passphrase: string): Promise<Envelope> =>
-  withDataKey(envelope, passphrase, async (dataKey) => {
-    const salt = random(32);
-    const credential = (await navigator.credentials.create({
-      publicKey: {
-        challenge: random(32),
-        rp: { name: 'Rx Builder' },
-        user: { id: random(16), name: 'Saved patients', displayName: 'Saved patients' },
-        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-        authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
-        extensions: { prf: { eval: { first: salt } } },
-      },
-    })) as PublicKeyCredential | null;
-    const prf = prfOf(credential);
-    if (!credential || !prf?.enabled) throw new Error('This device’s passkeys cannot unlock saved patients.');
-    const slot = { credentialId: new Uint8Array(credential.rawId), salt };
-    // Some devices give the secret at once; others need to be asked a second time.
-    const wrapping = prf.results?.first ? await passkeyWrap(prf.results.first) : await askPasskey(slot);
-    return { ...envelope, passkey: { ...slot, dataKey: await seal(wrapping, dataKey, passkeyContext(envelope.id, slot)) } };
-  });
+  withDataKey(envelope, passphrase, async (dataKey) => ({ ...envelope, passkey: await passkeySlot(envelope.id, dataKey) }));
 
 export async function openWithPasskey(envelope: Envelope): Promise<Keys> {
   const slot = envelope.passkey;

@@ -49,6 +49,7 @@ export const drugClient: DrugClient = {
     return loading as ReturnType<DrugClient['ready']>;
   },
   search: (query, options) => ask({ type: 'search', query, options }),
+  hear: (said, picks) => ask({ type: 'hear', said, picks }),
   async refresh(force = false, onDownload) {
     const info = await this.ready();
     try {

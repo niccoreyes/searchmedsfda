@@ -129,8 +129,8 @@ export function MedicinesSection() {
       gone.at,
       0,
       <View key="removed" style={styles.removed}>
-        <Text style={styles.removedText}>Removed {gone.name}.</Text>
-        <Button ref={undoButton} title="Undo" size="small" label={`Undo removing ${gone.name}`} onPress={gone.undo} />
+        <Text variant="small" tone="inkMuted" style={styles.removedText}>Removed {gone.name}.</Text>
+        <Button ref={undoButton} title="Undo" kind="quiet" size="small" label={`Undo removing ${gone.name}`} onPress={gone.undo} />
       </View>,
     );
   }
@@ -159,10 +159,8 @@ const useStyles = themed((c) => ({
     gap: space.s,
     padding: space.s,
     paddingLeft: space.m,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: c.edge,
+    borderRadius: radius.card,
+    backgroundColor: c.sunken,
   },
   none: { textAlign: 'center', paddingVertical: space.m },
   removedText: { flexGrow: 1, flexShrink: 1 },

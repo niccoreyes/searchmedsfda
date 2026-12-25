@@ -29,8 +29,8 @@ export function DraftNotice() {
       text="Another tab changed the unfinished prescription. Changes made here are not kept until you choose."
       action={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-          <Button title="Use the other tab’s" onPress={takeOther} />
-          <Button title="Keep this one" onPress={keepThisTab} />
+          <Button size="small" title="Use the other tab’s" onPress={takeOther} />
+          <Button size="small" title="Keep this one" onPress={keepThisTab} />
         </View>
       }
     />

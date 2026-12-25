@@ -1,27 +1,31 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { Icon } from './Icon';
+import { Emblem } from './Emblem';
 import { Text } from './Text';
-import { radius, space, themed, useColors } from './tokens';
+import { radius, space, themed } from './tokens';
 
-const ICONS = { info: 'info', success: 'check', warning: 'alert', danger: 'alert' } as const;
+const LOOK = {
+  info: { icon: 'info', tone: 'accent' },
+  success: { icon: 'check', tone: 'accent' },
+  warning: { icon: 'alert', tone: 'warning' },
+  danger: { icon: 'alert', tone: 'danger' },
+} as const;
 
 interface BannerProps {
-  tone?: keyof typeof ICONS;
+  tone?: keyof typeof LOOK;
   text: string;
-  /** Usually one `Button`. */
+  /** Usually one small `Button`. */
   action?: ReactNode;
 }
 
 /** Something that stays true until it is dealt with. For a passing message use `showSnackbar`. */
 export function Banner({ tone = 'info', text, action }: BannerProps) {
   const styles = useStyles();
-  const c = useColors();
   return (
-    <View role={tone === 'danger' ? 'alert' : 'status'} style={[styles.banner, styles[tone]]}>
-      <Icon name={ICONS[tone]} color={c[tone]} />
-      <Text variant="small" tone={tone} style={styles.text}>
+    <View role={tone === 'danger' ? 'alert' : 'status'} style={styles.banner}>
+      <Emblem {...LOOK[tone]} size={28} />
+      <Text variant="small" style={styles.text}>
         {text}
       </Text>
       {action}
@@ -30,10 +34,17 @@ export function Banner({ tone = 'info', text, action }: BannerProps) {
 }
 
 const useStyles = themed((c) => ({
-  banner: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.m, padding: space.m, borderRadius: radius.control },
-  info: { backgroundColor: c.infoSoft },
-  success: { backgroundColor: c.successSoft },
-  warning: { backgroundColor: c.warningSoft },
-  danger: { backgroundColor: c.dangerSoft },
-  text: { flex: 1, minWidth: 160 },
+  banner: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: space.m,
+    paddingVertical: 10,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: c.line,
+    backgroundColor: c.surface,
+  },
+  text: { flex: 1, minWidth: 150 },
 }));
