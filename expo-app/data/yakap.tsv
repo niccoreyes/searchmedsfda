@@ -229,9 +229,9 @@
 2026-0018	15	7	226		Telmisartan	80 mg tablet	13.75	tablet	telmisartan 80 mg
 2026-0018	15	7	227		Telmisartan + Hydrochlorothiazide	40 mg + 12.5 mg tablet	11.75	tablet	telmisartan 40 mg + hydrochlorothiazide 12.5 mg
 2026-0018	15	7	228		Tiotropium	18 mcg/dose (as bromide) DPI with appropriate accompanying dispenser	52.50	dry powder inhaler	tiotropium 18 mcg
-2026-0018	15	7	229		Tobramycin	0.3% ophthalmic drop solution in 5 mL bottle	345.00	eye drops	tobramycin 0.3 %
+2026-0018	15	7	229		Tobramycin	0.3% ophthalmic drop solution in 5 mL bottle	345.00	eye drops solution	tobramycin 0.3 %
 2026-0018	15	7	230		Tobramycin	0.3% ophthalmic ointment in 3.5 g tube	519.50	eye ointment	tobramycin 0.3 %
-2026-0018	15	7	231		Tobramycin + Dexamethasone	0.3% + 0.1% ophthalmic drop suspension in 5 mL bottle	164.50	eye drops	tobramycin 0.3 % + dexamethasone 0.1 %
+2026-0018	15	7	231		Tobramycin + Dexamethasone	0.3% + 0.1% ophthalmic drop suspension in 5 mL bottle	164.50	eye drops suspension	tobramycin 0.3 % + dexamethasone 0.1 %
 2026-0018	15	7	232		Tobramycin + Dexamethasone	0.3% + 0.1% ophthalmic ointment in 3.5 g tube	491.00	eye ointment	tobramycin 0.3 % + dexamethasone 0.1 %
 2026-0018	15	7	233		Valsartan	80 mg tablet	14.50	tablet	valsartan 80 mg
 2026-0018	15	7	234		Valsartan	160 mg tablet	17.50	tablet	valsartan 160 mg
@@ -558,8 +558,8 @@
 2026-0022	39	9	306	yes	Paracetamol	250 mg suppository	29.25	suppository	paracetamol 250 mg
 2026-0022	39	9	307		Pneumococcal Polyvalent Vaccine	25 mcg/0.5 mL solution for injection, 0.5 mL pre-filled syringe or single dose vial			# fee and start not set yet
 2026-0022	39	9	308		Prednisolone	15 mg/5 mL (as sodium phosphate) syrup in 60 mL bottle	127.25	syrup	prednisolone[sodium phosphate] 15 mg / 5 ml
-2026-0022	39	9	309		Prednisolone	0.5% (as acetate) eye drops suspension in 5 mL bottle	289.25	eye drops	prednisolone[acetate] 0.5 %
-2026-0022	39	9	310		Prednisolone	1% (as acetate) eye drops suspension in 5 mL bottle	167.00	eye drops	prednisolone[acetate] 1 %
+2026-0022	39	9	309		Prednisolone	0.5% (as acetate) eye drops suspension in 5 mL bottle	289.25	eye drops suspension	prednisolone[acetate] 0.5 %
+2026-0022	39	9	310		Prednisolone	1% (as acetate) eye drops suspension in 5 mL bottle	167.00	eye drops suspension	prednisolone[acetate] 1 %
 2026-0022	39	9	311	yes	Prednisone	5 mg tablet	1.75	tablet	prednisone 5 mg
 2026-0022	39	9	312	yes	Prednisone	10 mg tablet	3.25	tablet	prednisone 10 mg
 2026-0022	39	9	313	yes	Prednisone	20 mg tablet	6.50	tablet	prednisone 20 mg
@@ -604,9 +604,9 @@
 2026-0022	40	10	352		Tenofovir Alafenamide Fumarate	25 mg (as fumarate) tablet	76.50	tablet	tenofovir alafenamide 25 mg
 2026-0022	41	11	353		Tenofovir Disoproxil Fumarate	300 mg tablet	46.50	tablet	tenofovir disoproxil 300 mg
 2026-0022	41	11	354		Tiotropium	18 mcg/dose (as bromide) DPI with appropriate accompanying dispenser	52.50	dry powder inhaler	tiotropium 18 mcg
-2026-0022	41	11	355		Tobramycin	0.3% ophthalmic drop solution in 5 mL bottle	345.00	eye drops	tobramycin 0.3 %
+2026-0022	41	11	355		Tobramycin	0.3% ophthalmic drop solution in 5 mL bottle	345.00	eye drops solution	tobramycin 0.3 %
 2026-0022	41	11	356		Tobramycin	0.3% ophthalmic ointment in 3.5 g tube	519.50	eye ointment	tobramycin 0.3 %
-2026-0022	41	11	357		Tobramycin + Dexamethasone	0.3% + 0.1% ophthalmic drop suspension in 5 mL bottle	164.50	eye drops	tobramycin 0.3 % + dexamethasone 0.1 %
+2026-0022	41	11	357		Tobramycin + Dexamethasone	0.3% + 0.1% ophthalmic drop suspension in 5 mL bottle	164.50	eye drops suspension	tobramycin 0.3 % + dexamethasone 0.1 %
 2026-0022	41	11	358		Tobramycin + Dexamethasone	0.3% + 0.1% ophthalmic ointment in 3.5 g tube	491.00	eye ointment	tobramycin 0.3 % + dexamethasone 0.1 %
 2026-0022	41	11	359		Topiramate	25 mg tablet	29.75	tablet	topiramate 25 mg
 2026-0022	41	11	360		Topiramate	50 mg tablet	41.50	tablet	topiramate 50 mg

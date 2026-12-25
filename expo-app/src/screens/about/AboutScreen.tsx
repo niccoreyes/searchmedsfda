@@ -47,8 +47,9 @@ export function AboutScreen() {
             {`A medicine marked GAMOT is on the list in effect today: ${gamot.title}, in effect since ${listDate(gamot.from.replaceAll('-', '.'))}, with ${gamot.count} preparations.`}
           </Text>
           <Text>
-            The mark means that the generic name, strength and form are those printed there. It is left out whenever the FDA entry
-            and the list cannot be matched for certain, so a medicine without it can still be covered.
+            The mark means that the generic name, strength and form are the same as those printed there, even where the FDA entry
+            spells them differently. It is left out whenever the two cannot be matched for certain, so a medicine without it can
+            still be covered.
           </Text>
           <Text>
             It does not mean that a patient will get this brand or pack. PhilHealth pays a fixed fee for each preparation, up to a

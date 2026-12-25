@@ -44,7 +44,7 @@ for (const name of [...NAMES.keys()].sort((a, b) => b.length - a.length)) {
 const WATER = /\b(?:anhydrous|hemihydrate|monohydrate|dihydrate|trihydrate|sesquihydrate|heptahydrate|hemipentahydrate|hydrate|base)\b/g;
 function saltOf(text: string) {
   const salt = text.replace(WATER, ' ').replace(/\s+/g, ' ').trim();
-  const words = salt.split(' ').map((word) => SPELLINGS[word] ?? word).join(' ');
+  const words = salt.split(' ').map((word) => SPELLINGS[word] ?? word).join(' ').trim();
   return SPELLINGS[words] ?? words;
 }
 
@@ -89,7 +89,7 @@ const FLAVOUR = /[([][^()[\]]*flavou?r(?:ed)?[)\]]|(?<=\)) [a-z, -]*flavou?r$/g;
 const ON_REVERSE = /\(see (?:formulation on )?reverse(?: side)?(?: for (?:unit dose )?formulation)?\)/g;
 
 function ingredientsOf(generic: string): Ingredient[] | undefined {
-  const text = generic.toLowerCase().replace(FLAVOUR, ' ').replace(/\s*\(\s*/g, ' (').replace(/\s+\)/g, ')').replace(/\s+/g, ' ').replace(/^[^a-z]+/, '').replace(/^co - /, 'co-').trim();
+  const text = generic.toLowerCase().replace(FLAVOUR, ' ').replace(/\s*\(\s*/g, ' (').replace(/\s+\)/g, ')').replace(/\s+/g, ' ').replace(/^[^a-z]+|[.`\s]+$/g, '').replace(/^co - /, 'co-').trim();
   const together = COMBINATIONS[text.replace(ON_REVERSE, '').trim()];
   if (together) return together.map((key) => ({ key, salt: '', whole: false }));
   const found: Ingredient[] = [];
@@ -104,7 +104,7 @@ function ingredientsOf(generic: string): Ingredient[] | undefined {
 const RELEASE = '(?:modified|extended|sustained|prolonged|controlled) release';
 /** Whole names of forms. A form that is not here is never matched. */
 const FORMS: [string, RegExp][] = [
-  ['tablet', /^(?:film coated )?tablets?$/],
+  ['tablet', /^(?:(?:film|sugar) coated )?tablets?$/],
   ['enteric-coated tablet', /^enteric (?:film )?coated tablets?$/],
   ['modified-release tablet', new RegExp(`^(?:film coated ${RELEASE}|${RELEASE}(?: film coated)?) tablets?$`)],
   ['modified-release capsule', new RegExp(`^${RELEASE}(?: hard gelatin| softgel)? capsules?$`)],
@@ -127,7 +127,9 @@ const FORMS: [string, RegExp][] = [
   ['cream', /^(?:topical )?cream$/],
   ['ointment', /^(?:topical )?ointment$/],
   ['shampoo', /^shampoo$/],
-  ['eye drops', /^(?:ophthalmic|eye) (?:drops )?(?:solution|suspension)(?: \((?:eye )?drops\))?$|^(?:ophthalmic|eye) drops$/],
+  // Drops that do not say which of the two they are fit neither.
+  ['eye drops solution', /^(?:ophthalmic|eye) (?:drops )?solution(?: \((?:eye )?drops\))?$/],
+  ['eye drops suspension', /^(?:ophthalmic|eye) (?:drops )?suspension(?: \((?:eye )?drops\))?$/],
   ['eye ointment', /^(?:ophthalmic|eye) ointment$/],
   ['nebuliser solution', /^(?:respiratory )?solution for (?:inhalation|nebuli[sz]ation)$|^(?:respiratory|inhalation) solution(?: \(for nebuli[sz]ation\))?$|^nebuli(?:zing|zer) solution$/],
   ['metered dose inhaler', /^(?:suspension |pressuri[sz]ed )?metered dose inhaler(?: \(?suspension\)?)?$|^metered dose pressurized inhalation suspension$|^inhalation aerosol \(pressurized suspension for inhalation\)$/],
@@ -355,8 +357,11 @@ export class Gamot {
   /** The FDA list has far fewer names and strengths than entries. */
   private readonly known = new Map<string, boolean>();
   private readonly read = new Map<string, Ingredient[] | undefined>();
+  /** Entries in words that no rule reads, decided one by one in data/yakap-meaning.tsv. */
+  private readonly texts: Set<string>;
 
-  constructor({ rows }: Pick<GamotList, 'rows'>) {
+  constructor({ rows, texts }: Pick<GamotList, 'rows' | 'texts'>) {
+    this.texts = new Set(texts);
     for (const [forms, content] of rows) {
       for (const one of content.split(' or ')) {
         const row = preparationOf(forms, one);
@@ -370,8 +375,8 @@ export class Gamot {
   includes(drug: Entry): boolean {
     const key = `${drug.generic}\n${drug.strength}\n${drug.form}`;
     let listed = this.known.get(key);
-    if (listed === undefined) this.known.set(key, (listed = this.look(drug)));
-    if (!listed) return false;
+    if (listed === undefined) this.known.set(key, (listed = this.texts.has(key) || this.look(drug)));
+    if (!listed) return this.texts.has(`${key}\n${drug.brand}`);
     const said = `${drug.strength} ${drug.form}`;
     return !(RELEASED.test(drug.brand) && !/release|enteric/i.test(said)) && !(DROPS.test(drug.brand) && /syrup|solution|suspension/i.test(said) && !/drops|ophthalmic/i.test(said));
   }

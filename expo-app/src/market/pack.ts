@@ -9,6 +9,8 @@ export interface GamotList {
   count: number;
   /** Forms and content of the preparations that can be told apart by name, strength and form. */
   rows: [string, string][];
+  /** Entries of the FDA list matched by meaning: generic name, strength, form and, where only it decides, brand, a line each. */
+  texts: string[];
 }
 
 export interface GamotPack {

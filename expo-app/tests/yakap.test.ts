@@ -38,6 +38,12 @@ test.each<Entry>([
   ['Metoprolol Tartrate', '100 mg', 'Tablet'],
   ['Metformin Hydrochloride', '500 mg', 'Tablet'],
   ['Salbutamol (as sulfate)', '1 mg/mL', 'Solution for Inhalation'],
+  // Misspelt in the FDA list.
+  ['Metfomin Hydrochloride', '500 mg', 'Film-Coated Tablet'],
+  ['Clopidogrel (as bisuIfate)', '75 mg', 'Film-Coated Tablet'],
+  ['Azithromycin (as dihtdrate)', '500 mg', 'Film-Coated Tablet'],
+  ['Telmisartan.', '40 mg', 'Tablet'],
+  ['Tobramycin + Dexamethasone', '3 mg/1 mg per mL', 'Ophthalmic Suspension (Eye Drops)'],
 ])('listed: %s %s %s', (...entry) => {
   expect(on(now, entry)).toBe(true);
   expect(on(next, entry)).toBe(true);
@@ -77,6 +83,9 @@ test.each<Entry>([
   ['Metronidazole (as Benzoate)', '500 mg', 'Tablet'],
   ['Cefixime (as trihydrate)', '100 mg/5 mL', 'Powder for Suspension'],
   ['Diphenhydramine Hydrochloride', '12.5 mg/5 mL', 'Oral Solution'],
+  ['Tobramycin + Dexamethasone', '3 mg/1 mg per mL', 'Ophthalmic Solution (Eye Drops)'],
+  ['Tobramycin', '3 mg/mL', 'Ophthalmic Suspension'],
+  ['Prednisolone Acetate', '10 mg/mL (1% w/v)', 'Sterile Ophthalmic Solution (Eye Drops)'],
   // Contradicts itself.
   ['Nicotine', '2 mg (equivalent to 2 mg Nicotine Polacrilex)', 'Pastille'],
   // Nothing to go by.
@@ -87,6 +96,34 @@ test.each<Entry>([
 ])('not listed: %s %s %s', (...entry) => {
   expect(on(now, entry)).toBe(false);
   expect(on(next, entry)).toBe(false);
+});
+
+describe('matched by meaning', () => {
+  const lines = readFileSync(join(__dirname, '../data/yakap-meaning.tsv'), 'utf8').split('\n').filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t'));
+  const lists = Object.fromEntries(pack.lists.map((list) => [list.circular, { all: new Gamot(list), rules: new Gamot({ ...list, texts: [] }) }]));
+
+  test('every line marks its entry, says why and when, and is needed', () => {
+    for (const [circular, , , generic, strength, form, brand, why, day] of lines) {
+      const entry: Entry = [generic!, strength!, form!, brand || 'None'];
+      expect([entry, on(lists[circular!]!.all, entry), on(lists[circular!]!.rules, entry)]).toEqual([entry, true, false]);
+      expect(why).toBeTruthy();
+      expect(day).toMatch(/^\d{4}-\d\d-\d\d$/);
+    }
+    expect(new Set(lines.map((line) => [line[0], ...line.slice(3, 7)].join('\n'))).size).toBe(lines.length);
+  });
+
+  test('an entry that only its brand decides is not marked for another brand', () => {
+    const insulin = (brand: string): Entry => ['Insulin Human (rDNA)', '100 IU/mL', 'Suspension for Injection (SC)', brand];
+    expect(on(next, insulin('Humulin N'))).toBe(true);
+    expect(on(next, insulin('Sample'))).toBe(false);
+    expect(on(next, ['Amoxicillin (as trihydrate)', '100mg/mL', 'Powder for suspension', 'Sample'])).toBe(false);
+  });
+
+  test('a brand with another release is not marked', () => {
+    const entry = (brand: string): Entry => ['Simvastatin (Reformulated)', '20 mg', 'Film-Coated Tablet', brand];
+    expect(on(next, entry('Sample'))).toBe(true);
+    expect(on(next, entry('Sample XR'))).toBe(false);
+  });
 });
 
 test('an insulin is told apart by solution and suspension, from the day insulins are listed', () => {

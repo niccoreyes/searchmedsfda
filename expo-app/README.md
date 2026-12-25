@@ -49,7 +49,7 @@ To go back to the earlier app, remove `../vercel.json`: Vercel then serves the r
   picture on every platform. After changing this folder, run `npm run data` so the phone apps get the change.
 - Files ending in `.web.ts` are used in browsers; the file without it is used on phones.
 
-The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`. The PhilHealth YAKAP GAMOT list is `data/yakap.tsv`, explained in `data/README.md`.
+The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`. The PhilHealth YAKAP GAMOT list is `data/yakap.tsv`, and the FDA entries matched with it by meaning are `data/yakap-meaning.tsv`, both explained in `data/README.md`.
 
 When `Combined_All_CPR.csv` changes, the build stops until `src/drugs/shipped.json` has the new
 version and file hash.
