@@ -54,7 +54,7 @@ export function PageScreen({ kind, onBack, onKind }: { kind: PageKind; onBack: (
           </View>
         )}
       </ScrollView>
-      <PageActions kind={kind} locked={locked} />
+      <PageActions kind={kind} onForm={onBack} locked={locked} />
     </View>
   );
 }

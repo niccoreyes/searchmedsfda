@@ -540,13 +540,13 @@ for (const [route, title] of [['page', 'The prescription is locked away'], ['lab
     await page.goto(`/#${route}`);
     await expect(sheetText(page).getByText('Maria Santos')).toBeVisible();
     await countPrints(page);
-    // The question about a missing signature is open when the app locks.
+    // The question about what is missing is open when the app locks.
     await button(page, 'Print').click();
-    await expect(button(page, 'Export unsigned')).toBeVisible();
+    await expect(button(page, 'Print anyway')).toBeVisible();
     await page.clock.runFor(16 * MINUTE);
 
     await expect(page.getByText(title)).toBeVisible();
-    await expect(button(page, 'Export unsigned')).toHaveCount(0);
+    await expect(button(page, 'Print anyway')).toHaveCount(0);
     await expect(page.locator('svg.rx-page')).toHaveCount(0);
     for (const name of ['Print', 'Save picture']) {
       await expect(button(page, name)).toBeDisabled();
@@ -561,7 +561,7 @@ for (const [route, title] of [['page', 'The prescription is locked away'], ['lab
     await unlock(page);
     await expect(sheetText(page).getByText('Maria Santos')).toBeVisible();
     await button(page, 'Print').click();
-    await button(page, 'Export unsigned').click();
+    await button(page, 'Print anyway').click();
     await expect.poll(() => prints(page)).toBe(1);
   });
 }

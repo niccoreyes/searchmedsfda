@@ -46,6 +46,7 @@ A new colour pair needs a line in `tests/tokens.test.ts`: text 4.5:1, icons and 
 | A task on top of the screen | `Sheet`, always with an `icon`; `footer` keeps the main action in view when the content is long; `full` for drawing |
 | A question inside a list, such as two medicines that sound alike | Warning-coloured words with `SuggestionChip` answers, straight on the row. Never a box |
 | Words that come from speech | Show them for review first, see `VoiceSheet.tsx`. Never pick between names that sound alike |
+| Something missing before a step | List it in one sheet and lead to it with `leadTo` (`screens/rx/lead.ts`), which opens that part, puts the cursor in the field and can leave a note under it. Always offer to go on without it |
 | Clearing everything or deleting a patient | `await confirm({ title, message, confirm })`. Name the action, never "OK". Centred icon, two buttons of the same size |
 | Searched words in a result | `Highlighted` |
 | A screen below a tab | `BackHeader`, wrapped in `SwipeBack` by `App.tsx` |

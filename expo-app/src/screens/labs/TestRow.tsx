@@ -12,6 +12,7 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { space, themed, TOUCH, useColors } from '../../ui/tokens';
 import { line } from '../rx/layout';
+import { useNeeded } from '../rx/lead';
 
 interface TestRowProps {
   test: RequestedTest;
@@ -33,6 +34,7 @@ export const TestRow = memo(function TestRow({ test, index, count, known, open, 
   const { key, name, optional, preparation, codes } = test;
   const own = usePrefs((prefs) => (known ? prefs.notes[known.id] : undefined));
   const usual = own ?? known?.preparation ?? '';
+  const needed = useNeeded(`test-${key}`, name.trim() !== '');
   const reword = (text: string) => form.updateTest(key, { preparation: text });
   return (
     <View role="listitem" style={line}>
@@ -67,6 +69,7 @@ export const TestRow = memo(function TestRow({ test, index, count, known, open, 
             autoCorrect={false}
             enterKeyHint="done"
             submitBehavior="blurAndSubmit"
+            {...(needed && { error: needed })}
           />
           <TextField
             id={`note-${key}`}

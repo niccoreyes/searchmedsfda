@@ -1,17 +1,15 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOnline } from '../connection';
 import { checkForNewerList, useDrugList } from '../drugs/list';
 import { docOf, type Navigator } from '../route.types';
+import { useShareApp } from '../screens/about/shareApp';
 import { Icon } from '../ui/Icon';
 import { Heading, Text } from '../ui/Text';
 import { elevation, radius, space, themed, TOUCH, useColors } from '../ui/tokens';
 import { DocumentSwitch } from './DocumentSwitch';
-
-// The code that draws the QR code is only needed once somebody shares.
-const ShareSheet = lazy(() => import('../screens/about/ShareSheet').then((m) => ({ default: m.ShareSheet })));
 
 /** On phones the two sides of a document take the place of the name. */
 export function Header({ route, turn, wide }: Pick<Navigator, 'route' | 'turn'> & { wide: boolean }) {
@@ -21,8 +19,7 @@ export function Header({ route, turn, wide }: Pick<Navigator, 'route' | 'turn'> 
   const doc = wide ? undefined : docOf(route);
   const { width } = useWindowDimensions();
   useCheckWhenBack();
-  const [sharing, setSharing] = useState(false);
-  const [used, setUsed] = useState(false);
+  const { share, sheet } = useShareApp();
   return (
     <View role="banner" style={[styles.header, { paddingTop: insets.top, paddingLeft: insets.left + space.l, paddingRight: insets.right + space.l }]}>
       <View style={styles.row}>
@@ -37,24 +34,18 @@ export function Header({ route, turn, wide }: Pick<Navigator, 'route' | 'turn'> 
             <ListStatus />
           </>
         )}
-        <Pressable role="button" aria-label="Share this app" onPress={() => { setUsed(true); setSharing(true); }} style={[styles.target, doc && styles.brief]}>
-          {doc ? (
-            <Icon name="share" size={20} color={c.onHeader} />
-          ) : (
+        {wide && (
+          <Pressable role="button" aria-label="Share app" onPress={share} style={styles.target}>
             <View style={styles.share}>
               <Icon name="share" size={14} color={c.onHeader} />
               <Text variant="caption" tone="onHeader">
-                Share
+                Share app
               </Text>
             </View>
-          )}
-        </Pressable>
+          </Pressable>
+        )}
       </View>
-      {used && (
-        <Suspense fallback={null}>
-          <ShareSheet visible={sharing} onClose={() => setSharing(false)} />
-        </Suspense>
-      )}
+      {sheet}
     </View>
   );
 }
@@ -112,7 +103,6 @@ const useStyles = themed((c) => ({
   row: { minHeight: 56, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: space.s },
   name: { flexGrow: 1, flexShrink: 1 },
   target: { minHeight: TOUCH, justifyContent: 'center' },
-  brief: { width: TOUCH, alignItems: 'center', marginRight: -space.m },
   share: {
     minHeight: 28,
     flexDirection: 'row',
