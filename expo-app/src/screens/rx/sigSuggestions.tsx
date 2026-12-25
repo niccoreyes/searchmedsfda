@@ -52,6 +52,7 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
   const { strength } = quantity;
   const { rows, note } = !sig.trim() || here ? nextParts(sig, { generic, strength, form }) : { rows: [], note: undefined };
   const earlier = useEarlierSigs({ generic, brand, strength, form }, !sig.trim() || here).filter((text) => text.length > sig.length && text.toLowerCase().startsWith(sig.trimStart().toLowerCase()));
+  const lineBox = useRef<ComponentRef<typeof View>>(null);
   const box = useRef<ComponentRef<typeof View>>(null);
   const tapped = useRef(false);
   const reading = useSigReading(sig, generic, form, typed === sig);
@@ -83,6 +84,8 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
     change(text);
   };
   const type = (text: string) => {
+    // The layout event can still be on its way when chips came just before this letter.
+    setHeight((lineBox.current as unknown as Partial<HTMLElement> | null)?.offsetHeight ?? height);
     setTyped(text);
     change(text);
   };
@@ -118,7 +121,7 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
   const parts = rows.length > 0 || earlier.length > 0 || note !== undefined || undo !== undefined;
   const any = back !== undefined || full !== undefined || reading?.choices.length || endings.length || quantities !== null;
   const line = (
-    <View style={any || parts || held ? styles.full : styles.none} onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}>
+    <View ref={lineBox} style={any || parts || held ? styles.full : styles.none} onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}>
       {any || parts || held ? (
         <GroupLine style={[styles.lines, { minHeight: held }]}>
           {/* First, because they follow the typing at once and the others come later. */}
