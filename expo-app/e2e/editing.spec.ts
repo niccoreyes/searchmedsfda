@@ -170,10 +170,17 @@ test('a whole prescription by keyboard: Next runs in reading order and no letter
   for (const [i, label] of PRESCRIBER.entries()) await typeAndNext(label, prescriber[i]!);
   await typeAndNext('Patient name', 'Maria Santos');
   await typeAndNext('Age', '34');
+  // On phones the keyboard closes, so that the choice of sex is seen.
+  if (await page.evaluate(() => !matchMedia('(pointer: fine)').matches)) {
+    await expect(field(page, 'Age')).not.toBeFocused();
+    await tabTo(field(page, 'Patient address'));
+  }
   await typeAndNext('Patient address', '12 Example Street');
+  await expect(page.getByRole('combobox', { name: 'Find by name' })).toBeFocused();
   await expect(field(page, 'PRC number')).toHaveValue('0012345');
 
-  await tabTo(button(page, 'Custom medicine, not in the list'));
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab');
+  await expect(button(page, 'Custom medicine, not in the list')).toBeFocused();
   await page.keyboard.press('Enter');
   for (const [label, text] of [['Generic name', 'Cetirizine'], ['Brand name', 'Sample'], ['Strength', '10 mg'], ['Form', 'Tablet'], ['Quantity', '10'], ['Sig', '1 tablet at night']] as const) {
     await typeAndNext(`${label} 1`, text);

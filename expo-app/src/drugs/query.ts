@@ -1,4 +1,4 @@
-/** What can be asked of the drug list. The rules are those of `main.js` in today's app. */
+/** What can be asked of the drug list. The filters are those of `main.js`. */
 import type { Column, Drug } from './pack';
 
 export const SEARCHED = ['generic', 'brand', 'strength', 'form', 'classification', 'category', 'manufacturer'] as const;
@@ -42,8 +42,8 @@ export const NO_FILTERS: Filters = { ...DEFAULT_FILTERS, showVet: true, showSupp
 
 export interface SearchOptions extends Filters {
   field: SearchField;
-  /** `null` keeps the order of the list. */
-  sort: Column | null;
+  /** `best` puts what fits the typed words best first, and is by generic name when nothing is typed. `null` keeps the order of the list. */
+  sort: Column | 'best' | null;
   descending: boolean;
   page: number;
   perPage: number;
@@ -52,7 +52,7 @@ export interface SearchOptions extends Filters {
 export const DEFAULT_OPTIONS: SearchOptions = {
   ...DEFAULT_FILTERS,
   field: 'all',
-  sort: 'generic',
+  sort: 'best',
   descending: false,
   page: 1,
   perPage: 50,

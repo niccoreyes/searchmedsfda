@@ -6,8 +6,9 @@ reading every control of that app and by writing the same prescription in both.
 ## The same
 
 - **Finding:** words in any order over the same seven columns, the column menu, Rx, OTC and generic locks, veterinary, supplement
-  and device switches, cards and table, sorting, highlighted words. 33 searches give the same drugs in
-  the same order over the whole list, apart from expired registrations and veterinary products (`tests/search.test.ts`).
+  and device switches, cards and table, sorting, highlighted words. 33 searches give the same drugs over
+  the whole list, apart from expired registrations and veterinary products, in the same order when sorted by generic name
+  (`tests/search.test.ts`).
 - **Adding:** the button, a tap on the card, quick add with Enter, a name that is not in the list, a blank medicine.
 - **Writing:** every field, order, duplicate, remove, clear all, live preview, copy as text (identical text).
 - **Signing:** draw, upload a photo, remove; kept for next time.
@@ -21,6 +22,10 @@ reading every control of that app and by writing the same prescription in both.
 | Before | Now |
 | --- | --- |
 | Expired registrations are listed | Left out, and the count says so |
+| Results by generic name, quick add in the order of the list | Best match first: the plain medicine before combinations and look-alike names, then the typed strength, generics before brands |
+| Quick add with Enter adds the first match | Adds only a marked row, or the one product with the typed name and strength. Otherwise nothing, and “Tap the one you want” |
+| “500mg” and “500 mg” find different lists | The same list; 50 is not found in 500 |
+| Nothing found for a misspelt name | Listed names a letter or two away are offered as “Did you mean” |
 | 145 veterinary products with VR and VRP numbers are listed among human medicines, and brands such as Levetiracetam with “vet” in the name are hidden with them | A registration number that starts with V, or a veterinary class, makes a product veterinary. Hidden until its chip is on |
 | Quick add also finds veterinary products and devices | Follows the search filters, and says how many it hides |
 | Save and Load keep one draft | The unfinished form is kept by itself. Save keeps the prescription under the patient, encrypted, and needs a name and a medicine or lab test. Without them it goes to the field |
@@ -35,7 +40,7 @@ reading every control of that app and by writing the same prescription in both.
 ## New
 
 - **Lab requests:** typed one by one or as a list, with LOINC codes, preparation from the laboratory's guidelines, Hi-Precision packages, shorthand or full names, instructions the doctor can change and keep, and a page of their own. See `labs/README.md`.
-- Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, a suggested quantity worked out from the sig, undo, dark appearance.
+- Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, a suggested quantity worked out from the sig, undo, dark appearance, months and days for a child's age.
 - **Health records:** opens from a record system, or connects to one, with SMART on FHIR, and sends orders back. Browsers only. See `README.md`.
 
 ## Not tried yet

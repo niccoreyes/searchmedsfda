@@ -12,6 +12,7 @@ import { useReveal } from '../../ui/reveal';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed, TOUCH } from '../../ui/tokens';
 import { useNeeded } from '../rx/lead';
+import { itemsField } from '../rx/FormField';
 import { addLabs, addPackage } from './addLabs';
 
 interface Match {
@@ -76,6 +77,11 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
     } else return;
     event.preventDefault();
   };
+
+  useEffect(() => {
+    itemsField(input.current);
+    return () => itemsField(null);
+  }, []);
 
   // A field of one line would join pasted lines into one word.
   const paste = useRef(addList);

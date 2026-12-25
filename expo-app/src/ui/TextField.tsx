@@ -1,9 +1,10 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentRef, type Ref } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from 'react';
 import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 
 import { IconButton } from './Button';
 import { fields } from './fields';
-import { FieldShell, useFieldStyles, useLabelRoom, type FieldShellProps } from './FieldShell';
+import { FieldShell, useFieldStyles, useGrowRoom, useLabelRoom, type FieldShellProps } from './FieldShell';
+import { useGrow } from './grow';
 import { Icon } from './Icon';
 import type { IconName } from './icons';
 import { useColors } from './tokens';
@@ -14,17 +15,22 @@ export interface TextFieldProps extends Omit<TextInputProps, 'id' | 'style'>, Fi
   icon?: IconName;
   /** Shows a button that empties the field. */
   onClear?: () => void;
+  /** Stands where the clear button comes, while the field is empty. */
+  end?: ReactNode;
+  /** One paragraph that takes up to three lines. Enter still goes on, as in a field of one line. */
+  grow?: boolean;
   ref?: Ref<TextFieldRef>;
 }
 
-/** With a real keyboard the field keeps the focus after Enter: Safari would go on from the top of the page. */
-const KEEPS_FOCUS = Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
+/** With a real keyboard fields keep the focus after Enter: Safari would go on from the top of the page. */
+export const REAL_KEYBOARD = Platform.OS === 'web' && typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 
 /** Give `multiline` with `hideLabel` for notes, whose text would scroll under the label. Pass `inputMode`, `autoComplete` and `enterKeyHint` whenever they fit. */
-export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, icon, onClear, ref, onFocus, onBlur, ...input }: TextFieldProps) {
+export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, icon, onClear, end, grow = false, ref, onFocus, onBlur, ...input }: TextFieldProps) {
   const styles = useFieldStyles();
   const c = useColors();
   const room = useLabelRoom(hideLabel);
+  const growRoom = useGrowRoom();
   const [focused, setFocused] = useState(false);
   const field = useRef<TextFieldRef>(null);
   useImperativeHandle(ref, () => field.current!, []);
@@ -34,6 +40,8 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
     // The next patient's field may have taken the name already.
     return () => void (fields.get(id) === own && fields.delete(id));
   }, [id]);
+  useGrow(field, grow, input.value);
+  const submit = { ...input, ...(REAL_KEYBOARD && input.submitBehavior === 'blurAndSubmit' && { submitBehavior: 'submit' as const, blurOnSubmit: false }) };
   return (
     <FieldShell {...{ id, label, shortLabel, hideLabel, hint, error, box, focused }}>
         {icon && (
@@ -55,13 +63,39 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[styles.input, room, input.multiline && styles.tall]}
+          style={[styles.input, room, input.multiline && styles.tall, grow && growRoom]}
           {...(error || hint ? { 'aria-describedby': `${id}-note` } : {})}
           {...(error && { 'aria-invalid': true })}
-          {...input}
-          {...(KEEPS_FOCUS && input.submitBehavior === 'blurAndSubmit' && { submitBehavior: 'submit' as const, blurOnSubmit: false })}
+          {...submit}
+          {...(grow && oneParagraph(submit, field))}
         />
-        {onClear && input.value ? <IconButton plain size="normal" icon="close" label={`Clear ${label.toLowerCase()}`} onPress={onClear} /> : null}
+        {onClear && input.value ? <IconButton plain size="normal" icon="close" label={`Clear ${label.toLowerCase()}`} onPress={onClear} /> : input.value ? null : end}
     </FieldShell>
   );
+}
+
+/** Enter goes on instead of starting a line, and pasted lines become one paragraph. Browsers do neither by themselves. */
+function oneParagraph({ value = '', onChangeText, onSubmitEditing, submitBehavior }: TextInputProps, field: RefObject<TextFieldRef | null>): TextInputProps {
+  const next = () => {
+    onSubmitEditing?.({ nativeEvent: { text: value } } as Parameters<NonNullable<typeof onSubmitEditing>>[0]);
+    if (submitBehavior === 'blurAndSubmit') field.current?.blur();
+  };
+  return {
+    multiline: true,
+    rows: 1,
+    onChangeText: (text) => {
+      const joined = text.replace(/\s*\n\s*/g, ' ');
+      // Some phone keyboards write the new line without a key.
+      if (text.endsWith('\n') && joined.trimEnd() === value.trimEnd()) next();
+      else onChangeText?.(joined);
+    },
+    ...(Platform.OS === 'web' && {
+      onKeyPress: (event) => {
+        const { key, isComposing, shiftKey } = event.nativeEvent as unknown as KeyboardEvent;
+        if (key !== 'Enter' || shiftKey || isComposing) return;
+        event.preventDefault();
+        next();
+      },
+    }),
+  };
 }

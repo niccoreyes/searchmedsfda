@@ -6,13 +6,14 @@ import type { PrescriptionItem } from '../../prescription';
 import { Button, IconButton } from '../../ui/Button';
 import { FieldGroup, fieldRow, GroupLine } from '../../ui/FieldShell';
 import { Text } from '../../ui/Text';
-import { TextField, type TextFieldRef } from '../../ui/TextField';
+import { REAL_KEYBOARD, TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed } from '../../ui/tokens';
 import { line } from './layout';
 import { target, useNeeded } from './lead';
+import { bringUp } from './place';
 import { useSigSuggestions } from './sigSuggestions';
 
-export type CardFocus = 'card' | 'up' | 'down' | 'generic';
+export type CardFocus = 'card' | 'up' | 'down' | 'generic' | 'quantity';
 
 interface MedicineCardProps {
   item: PrescriptionItem;
@@ -24,11 +25,14 @@ interface MedicineCardProps {
   onDuplicate: (key: string) => void;
   onRemove: (key: string) => void;
   onFocused: () => void;
+  /** Another medicine still needs its quantity, and Next on Sig goes there. */
+  goesOn: boolean;
+  onNext: (key: string) => void;
 }
 
 type FieldName = Exclude<keyof PrescriptionItem, 'key' | 'reg'>;
 
-export const MedicineCard = memo(function MedicineCard({ item, index, count, focusOn, onMove, onDuplicate, onRemove, onFocused }: MedicineCardProps) {
+export const MedicineCard = memo(function MedicineCard({ item, index, count, focusOn, onMove, onDuplicate, onRemove, onFocused, goesOn, onNext }: MedicineCardProps) {
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
   const number = index + 1;
@@ -55,8 +59,9 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
 
   useLayoutEffect(() => {
     if (!focusOn) return;
-    const target = { card: card.current, up: up.current, down: down.current, generic: fields.current.generic }[focusOn];
+    const target = { card: card.current, up: up.current, down: down.current, generic: fields.current.generic, quantity: fields.current.quantity }[focusOn];
     target?.focus();
+    if (focusOn === 'quantity' && !REAL_KEYBOARD) bringUp(card.current);
     onFocused();
   }, [focusOn, index, onFocused]);
 
@@ -134,7 +139,9 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
             shortLabel="Sig"
             box={{ flexGrow: 4, flexShrink: 1, flexBasis: 170 * fontScale }}
             placeholder="1 tablet twice a day"
+            grow
             {...field('sig')}
+            {...(goesOn && { enterKeyHint: 'next', submitBehavior: 'submit', onSubmitEditing: () => onNext(item.key) })}
             {...suggestions.fieldProps}
           />
         </View>

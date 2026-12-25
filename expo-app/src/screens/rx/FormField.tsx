@@ -2,15 +2,21 @@ import { memo } from 'react';
 
 import { form, useForm } from '../../form';
 import type { PrescriptionFields } from '../../prescription';
-import { focusField } from '../../ui/fields';
-import { TextField, type TextFieldProps } from '../../ui/TextField';
+import { fields, focusField } from '../../ui/fields';
+import { TextField, type TextFieldProps, type TextFieldRef } from '../../ui/TextField';
 import { useNeeded } from './lead';
 
 type TextName = Exclude<keyof PrescriptionFields, 'patientSex' | 'date'>;
 type FormFieldProps = Omit<TextFieldProps, 'id' | 'ref' | 'value' | 'onChangeText'> & {
   name: TextName;
-  /** Where the keyboard's Next key goes. */
-  next?: TextName;
+  /** Where the keyboard's Next key goes. `items` is the box that adds a medicine or a test. */
+  next?: TextName | 'items';
+};
+
+/** The box that adds a medicine or a test, whichever is on screen. */
+export const itemsField = (input: TextFieldRef | null) => {
+  if (input) fields.set('items', input);
+  else fields.delete('items');
 };
 
 /** A text field tied to one value of the prescription. */

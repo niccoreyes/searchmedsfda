@@ -14,7 +14,7 @@ const FIELDS: { value: SearchField; title: string }[] = [
   { value: 'all', title: 'Search all fields' },
   ...SEARCHED.map((value) => ({ value, title: `Search ${COLUMN_TITLES[value].toLowerCase()}` })),
 ];
-const SORTS = SORTABLE.map((value) => ({ value, title: `Sort by ${COLUMN_TITLES[value].toLowerCase()}` }));
+const SORTS = [{ value: 'best' as const, title: 'Best match' }, ...SORTABLE.map((value) => ({ value, title: `Sort by ${COLUMN_TITLES[value].toLowerCase()}` }))];
 
 /** Filters, choices and the count. Scrolls away with the results. */
 export function SearchPanel({ found, table }: { found: Found | undefined; table: boolean }) {
@@ -51,14 +51,14 @@ export function SearchPanel({ found, table }: { found: Found | undefined; table:
       {view === 'table' && !table && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
           <Select id="sort" label="Sort by" hideLabel slim box={{ flexGrow: 1, flexShrink: 1 }} options={SORTS} value={sort!} onChange={(sort) => setSearchOptions({ sort })} />
-          <Button
+          {sort !== 'best' && <Button
             kind="ghost"
             size="small"
             title={descending ? 'Descending' : 'Ascending'}
             label={`${descending ? 'Descending' : 'Ascending'}, reverse the order`}
             icon={descending ? 'arrow-down' : 'arrow-up'}
             onPress={() => setSearchOptions({ descending: !descending })}
-          />
+          />}
         </View>
       )}
       <ListStatus found={found} />
