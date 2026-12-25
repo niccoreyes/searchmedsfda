@@ -28,9 +28,15 @@ const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole
 const field = (page: Page) => page.getByRole('combobox', { name: 'Add a test' });
 const lines = (page: Page) => page.getByRole('list', { name: 'Tests on the request' }).getByRole('listitem');
 
+/** To the other side of the document. Wide screens show both. */
+const turn = async (page: Page, side: 'Tests' | 'Request') => {
+  if (isPhone(page)) await page.getByRole('tab', { name: new RegExp(`^${side}`) }).click();
+};
+
 async function open(page: Page) {
   await page.goto('/');
   await tab(page, 'Labs').click();
+  await turn(page, 'Request');
   await expect(field(page)).toBeVisible();
 }
 async function addAll(page: Page) {
@@ -85,7 +91,7 @@ test('finds a test by its short name, and takes one that is not known', async ({
 
 test('ticks tests and adds a package from the list', async ({ page }) => {
   await open(page);
-  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await turn(page, 'Tests');
   const category = (name: string) => page.getByRole('radio', { name: new RegExp(`^${name}`) });
   const tile = (name: string) => page.getByRole('checkbox', { name, exact: true });
   await expect(category('Most requested')).toBeChecked();
@@ -111,10 +117,7 @@ test('ticks tests and adds a package from the list', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Search tests' }).fill('renal');
   await renal.getByRole('button', { name: 'Add the Renal Health Care' }).click();
   await shot(page, 'browse-search');
-  if (isPhone(page)) {
-    await expect(page.getByText(/^\d+ on the request$/)).toBeVisible();
-    await page.getByRole('button', { name: 'Done' }).click();
-  }
+  await turn(page, 'Request');
   await expect(lines(page).first()).toContainText('ESR');
   await expect(lines(page).filter({ hasText: 'Cystatin' })).toHaveCount(0);
   expect(await lines(page).count()).toBeGreaterThan(8);
@@ -126,10 +129,10 @@ test('Undo of a removal keeps what was asked for since', async ({ page }) => {
   await field(page).press('Enter');
   await expect(lines(page)).toHaveCount(2);
   await lines(page).nth(0).getByRole('button', { name: /^Remove/ }).click();
-  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await turn(page, 'Tests');
   await page.getByRole('checkbox', { name: 'HbA1c', exact: true }).click();
   await page.getByRole('button', { name: 'Undo' }).click();
-  if (isPhone(page)) await page.getByRole('button', { name: 'Done' }).click();
+  await turn(page, 'Request');
   await expect(lines(page)).toHaveCount(3);
   await expect(lines(page).nth(0)).toContainText('CBC');
   await expect(lines(page).nth(1)).toContainText('UA');
@@ -138,7 +141,7 @@ test('Undo of a removal keeps what was asked for since', async ({ page }) => {
 
 test('removing a package leaves what was there before it', async ({ page }) => {
   await open(page);
-  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await turn(page, 'Tests');
   await page.getByRole('radio', { name: /^Packages/ }).click();
   const pack = (name: string) => page.getByRole('group', { name, exact: true });
   await pack('Prenatal Package').getByRole('button', { name: /^Add/ }).click();
@@ -155,7 +158,7 @@ test('removing a package leaves what was there before it', async ({ page }) => {
 
 test('names that differ only at the end are shown whole', async ({ page }) => {
   await open(page);
-  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await turn(page, 'Tests');
   await page.getByRole('searchbox', { name: 'Search tests' }).fill('mtb pcr');
   const tile = page.getByRole('checkbox', { name: /MTB PCR.*Pleural/i });
   await expect(tile).toBeVisible();
@@ -170,7 +173,7 @@ test('shows which tests another line already covers', async ({ page }) => {
   await field(page).fill('lipid profile');
   await field(page).press('Enter');
   await expect(lines(page)).toHaveCount(1);
-  if (isPhone(page)) await page.getByRole('button', { name: 'Browse tests and packages' }).click();
+  await turn(page, 'Tests');
   await page.getByRole('searchbox', { name: 'Search tests' }).fill('hdl');
   await expect(page.getByRole('checkbox', { name: /included in/ }).first()).toBeVisible();
 });
@@ -219,14 +222,8 @@ test('offers what is asked for most in one tap', async ({ page }) => {
   const most = page.getByRole('checkbox', { name: 'HbA1c', exact: true });
   await most.click();
   await expect(lines(page)).toHaveCount(1);
-  if (isPhone(page)) {
-    // What is on the request is not offered again.
-    await expect(most).toHaveCount(0);
-    await page.getByRole('button', { name: 'Undo' }).click();
-  } else {
-    await expect(most).toBeChecked();
-    await most.click();
-  }
+  await expect(most).toBeChecked();
+  await most.click();
   await expect(page.getByRole('list', { name: 'Tests on the request' })).toHaveCount(0);
 });
 
@@ -236,6 +233,7 @@ test('shares the patient with the prescription and is saved with it', async ({ p
   await field(page).fill('CBC, TSH');
   await field(page).press('Enter');
   await tab(page, 'Rx').click();
+  if (isPhone(page)) await page.getByRole('tab', { name: 'Prescription' }).click();
   await expect(page.getByLabel('Patient name')).toHaveValue('Maria Santos');
   await tab(page, 'Labs').click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();

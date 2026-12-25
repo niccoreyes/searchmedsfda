@@ -1,15 +1,16 @@
-import { memo, useMemo, useState, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, SectionList, View } from 'react-native';
 
+import { useTappedAgain } from '../../again';
+import { crossing } from '../../crossing';
+import { drugClient } from '../../drugs/client';
 import { form, useForm } from '../../form';
-import { askLoinc, type Catalogue, type LabPackage, type LabTest } from '../../labs/catalogue';
+import { askLoinc, askTyped, type Catalogue, type LabPackage, type LabTest } from '../../labs/catalogue';
 import { useLabs, loadLabs } from '../../labs/list';
 import { onRequest } from '../../labs/packages';
 import { ask, mostRequested, usePrefs, writtenName, type LabPrefs } from '../../labs/prefs';
-import { searchLabs } from '../../labs/search';
+import { readList, searchLabs, splitLines } from '../../labs/search';
 import type { LoincCode } from '../../prescription';
-import { ActionBar } from '../../ui/ActionBar';
-import { BackHeader } from '../../ui/BackHeader';
 import { Button } from '../../ui/Button';
 import { Choice } from '../../ui/Choice';
 import { EmptyState } from '../../ui/EmptyState';
@@ -19,6 +20,7 @@ import { DISMISS_ON_DRAG } from '../../ui/keyboard';
 import { Heading, Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { HEIGHT, radius, space, themed, TOUCH, useColors } from '../../ui/tokens';
+import { useSearchOptions } from '../search/options';
 import { addLabs, addPackage, removePackage } from './addLabs';
 
 type Item = { test: LabTest } | { pack: LabPackage } | { code: LoincCode };
@@ -63,8 +65,8 @@ function inRows(items: Item[], columns: number): Item[][] {
   return Array.from({ length: Math.ceil(items.length / width) }, (_, row) => items.slice(row * width, (row + 1) * width));
 }
 
-/** Every test and package, one category at a time, to tick as on a paper request. Beside the form on wide screens. */
-export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
+/** Every test and package, one category at a time, to tick as on a paper request. Beside the form on wide screens, its other side on phones. */
+export function BrowseTests({ onMedicines }: { onMedicines: (words: string) => void }) {
   const styles = useStyles();
   const { catalogue, failed } = useLabs();
   const [query, setQuery] = useState('');
@@ -72,24 +74,38 @@ export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
   const [width, setWidth] = useState(0);
   // Taken once: a list that reorders itself under the finger is hard to tick.
   const [used] = useState(usePrefs((prefs) => prefs.used));
+  const asked = crossing.use((value) => value);
+  useEffect(() => {
+    if (asked?.to !== 'tests') return;
+    setQuery(asked.words);
+    crossing.set(undefined);
+  }, [asked]);
+  const list = useRef<SectionList<Item[], { title: string }>>(null);
+  useTappedAgain(() => sections.length && list.current?.scrollToLocation({ sectionIndex: 0, itemIndex: 0, viewOffset: 100 }));
   const searching = query.trim() !== '';
+  /** A whole list, typed or pasted with commas. */
+  const several = splitLines(query).length > 1;
   const beside = width >= BESIDE;
   const columns = Math.max(1, Math.floor((width - space.l * 2 - (beside ? RAIL : 0) + space.s) / (TILE + space.s)));
 
   const groups = useMemo(
-    () => (!catalogue ? [] : searching ? matching(catalogue, query) : [{ title: category, items: inCategory(catalogue, category, used) }]),
-    [catalogue, searching, query, category, used],
+    () => (!catalogue || several ? [] : searching ? matching(catalogue, query) : [{ title: category, items: inCategory(catalogue, category, used) }]),
+    [catalogue, several, searching, query, category, used],
   );
   const sections = useMemo(() => groups.map(({ title, items }) => ({ title, data: inRows(items, columns) })), [groups, columns]);
+  const addList = () => {
+    if (!catalogue || !several) return;
+    addLabs(readList(catalogue, query));
+    setQuery('');
+  };
   const open = (next: string) => {
     setQuery('');
     setCategory(next);
   };
 
   return (
-    <View style={{ flex: 1 }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+    <View style={{ flex: 1 }} onLayout={({ nativeEvent }) => nativeEvent.layout.width && setWidth(nativeEvent.layout.width)}>
       <View style={styles.top}>
-        {onBack && <BackHeader title="Tests and packages" back="the lab request" onBack={onBack} />}
         <TextField
           id="test-search"
           label="Search tests"
@@ -100,7 +116,8 @@ export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
           onChangeText={setQuery}
           onClear={() => setQuery('')}
           inputMode="search"
-          enterKeyHint="search"
+          enterKeyHint={several ? 'done' : 'search'}
+          onSubmitEditing={addList}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="off"
@@ -111,6 +128,7 @@ export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
         <View style={{ flex: 1, flexDirection: beside ? 'row' : 'column' }}>
           {catalogue && <Categories catalogue={catalogue} beside={beside} active={searching ? '' : category} onOpen={open} />}
           <SectionList
+            ref={list}
             // Another category or search starts at the top.
             key={searching ? `find ${query}` : category}
             style={{ flex: 1 }}
@@ -138,20 +156,21 @@ export function BrowseTests({ onBack }: { onBack?: (() => void) | undefined }) {
               </View>
             )}
             ListEmptyComponent={
-              failed ? (
+              catalogue && several ? (
+                <YourList catalogue={catalogue} text={query} onAdd={addList} />
+              ) : failed ? (
                 <EmptyState icon="alert" title="The list of tests could not be loaded" action={<Button title="Try again" size="small" onPress={() => void loadLabs()} />} />
               ) : !catalogue ? (
                 <Text tone="inkMuted" style={{ padding: space.l }}>
                   Loading…
                 </Text>
               ) : (
-                <EmptyState icon="search" title="No test with that name" text="Type it in the request to print it as you write it." />
+                <NoTest words={query.trim()} onMedicines={onMedicines} onAdded={() => setQuery('')} />
               )
             }
           />
         </View>
       )}
-      {onBack && <Chosen onDone={onBack} />}
     </View>
   );
 }
@@ -207,22 +226,54 @@ function Categories({ catalogue, beside, active, onOpen }: { catalogue: Catalogu
   );
 }
 
-/** What is on the request so far, and the way back to it. */
-function Chosen({ onDone }: { onDone: () => void }) {
-  const tests = useForm((rx) => rx.tests);
+/** What a list typed with commas would add. A line that is not known keeps its words. */
+function YourList({ catalogue, text, onAdd }: { catalogue: Catalogue; text: string; onAdd: () => void }) {
+  const styles = useStyles();
+  const lines = readList(catalogue, text);
   return (
-    <ActionBar>
-      <View role="status" style={{ flex: 1, minWidth: 0, justifyContent: 'center' }}>
-        <Text variant="label">{tests.length ? `${tests.length} on the request` : 'Nothing on the request yet'}</Text>
-        {tests.length > 0 && (
-          <Text variant="meta" tone="inkMuted" numberOfLines={1}>
-            {/* The newest first, since only the start fits. */}
-            {tests.map((test) => test.name).reverse().join(', ')}
+    <View role="group" aria-label="Your list" style={styles.pack}>
+      <View style={{ flex: 1, minWidth: 0, paddingVertical: space.xs }}>
+        <Text variant="label">Your list</Text>
+        {lines.map((line, at) => (
+          <Text key={at} variant="small" tone="inkMuted">
+            {line.test || line.codes.length ? line.name : `${line.name} (as typed)`}
           </Text>
-        )}
+        ))}
       </View>
-      <Button title="Done" kind="primary" onPress={onDone} />
-    </ActionBar>
+      <Button title={`Add ${lines.length}`} label={`Add these ${lines.length} tests`} kind="primary" size="small" icon="plus" onPress={onAdd} />
+    </View>
+  );
+}
+
+function NoTest({ words, onMedicines, onAdded }: { words: string; onMedicines: (words: string) => void; onAdded: () => void }) {
+  const { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice } = useSearchOptions();
+  const [medicines, setMedicines] = useState(0);
+  useEffect(() => {
+    let wanted = true;
+    setMedicines(0);
+    const filters = { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice };
+    drugClient
+      .ready()
+      .then(() => drugClient.search(words, { ...filters, field: 'all', sort: null, page: 1, perPage: 1 }))
+      .then(({ total }) => wanted && setMedicines(total))
+      .catch(() => {});
+    return () => void (wanted = false);
+  }, [words, onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice]);
+  const add = () => {
+    addLabs([askTyped(words)]);
+    onAdded();
+  };
+  return (
+    <EmptyState
+      icon="search"
+      title="No test with that name"
+      action={
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.s }}>
+          {medicines > 0 && <Button title={`Show ${medicines.toLocaleString()} in medicines`} kind="primary" icon="logo" onPress={() => onMedicines(words)} />}
+          <Button title="Add as typed" label={`Add ${words} as typed`} onPress={add} />
+        </View>
+      }
+    />
   );
 }
 

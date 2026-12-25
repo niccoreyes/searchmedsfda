@@ -7,7 +7,7 @@ import { Text } from './Text';
 import { slop } from './slop';
 import { HEIGHT, radius, space, themed, useColors } from './tokens';
 
-type Kind = 'primary' | 'secondary' | 'ghost' | 'danger' | 'erase' | 'quiet';
+type Kind = 'primary' | 'secondary' | 'ghost' | 'danger' | 'erase' | 'quiet' | 'added';
 /** `call` is the one round button that a sheet is about. */
 type Size = 'call' | 'large' | 'normal' | 'small';
 
@@ -30,7 +30,7 @@ interface ButtonProps extends BaseProps {
   icon?: IconName;
 }
 
-/** One `primary` per screen or card; `ghost` for minor actions; `danger` only for removing or deleting, and `erase` for the last word on it in a question; `quiet` is coloured words
+/** One `primary` per screen or card; `ghost` for minor actions; `danger` only for removing or deleting, and `erase` for the last word on it in a question; `added` for a choice that was made; `quiet` is coloured words
  * without a box, for messages and the lesser way on. */
 export function Button({ title, label, icon, kind = 'secondary', size = 'normal', ...props }: ButtonProps) {
   const tone = useTone(kind);
@@ -98,7 +98,7 @@ function Base({ label, kind = 'secondary', size = 'normal', square, round, plain
 function useTone(kind: Kind) {
   const c = useColors();
   if (kind === 'primary') return { color: c.onPrimary, ripple: c.primaryPressed };
-  if (kind === 'quiet') return { color: c.accent, ripple: c.line };
+  if (kind === 'quiet' || kind === 'added') return { color: c.accent, ripple: c.line };
   if (kind === 'erase') return { color: c.dangerSoft, ripple: c.dangerLine };
   return { color: kind === 'danger' ? c.danger : kind === 'ghost' ? c.inkMuted : c.inkButton, ripple: c.line };
 }
@@ -124,6 +124,7 @@ const useStyles = themed((c) => ({
   ghost: { backgroundColor: c.surface, borderColor: c.line },
   danger: { backgroundColor: c.surface, borderColor: c.dangerLine },
   quiet: {},
+  added: { backgroundColor: c.accentSoft, borderColor: c.accentLine },
   erase: { backgroundColor: c.danger, borderColor: c.danger },
   erasePressed: { opacity: 0.85 },
   pressed: { backgroundColor: c.line },
