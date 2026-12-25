@@ -1,0 +1,285 @@
+# What a browser writes down when medicines are dictated, and what was meant.
+#
+#   said => medicine ; medicine ! words that must stay visible
+#
+# A medicine is: name @strength #quantity : part of the directions
+#   name    the generic name; a + b for a combination; Brand=generic when a brand was said
+#   name~   may also be asked, with this name among the answers
+#   name?   must be asked, because another name sounds like it
+#   @?      the strength must be asked
+#   \n      a pause
+
+## clear
+amoxicillin 500 mg capsule one cap three times a day for seven days => amoxicillin @500 mg : 1 cap 3 times a day for 7 days
+losartan 50 mg tablet one tablet once a day => losartan @50 mg : 1 tablet once a day
+amlodipine five milligrams once a day => amlodipine @5 mg : once a day
+metformin five hundred milligrams twice a day with meals => metformin @500 mg : twice a day with meals
+omeprazole twenty milligrams capsule before breakfast => omeprazole @20 mg : before breakfast
+atorvastatin forty mg at bedtime quantity thirty => atorvastatin @40 mg #30 : at bedtime
+paracetamol five hundred every four hours as needed for fever => paracetamol @500 mg : every 4 hours as needed for fever
+azithromycin 500 mg once a day for three days => azithromycin @500 mg : once a day for 3 days
+clopidogrel 75 mgs one tab once daily => clopidogrel @75 mg : 1 tab once daily
+cetirizine 10 mg tab one tab at night => cetirizine @10 mg : 1 tab at night
+mefenamic acid 500 mg capsule every eight hours for pain => mefenamic acid @500 mg : every 8 hours for pain
+co-amoxiclav 625 mg tablet twice a day for seven days => co-amoxiclav @625 mg : twice a day for 7 days
+carvedilol six point two five milligrams twice daily => carvedilol @6.25 mg : twice daily
+ibuprofen 400 milligram tablet three times a day after meals => ibuprofen @400 mg : 3 times a day after meals
+allopurinol 100 mg once a day quantity 30 => allopurinol @100 mg #30 : once a day
+folic acid 5 mg capsule once a day => folic acid @5 mg : once a day
+prednisone 20 mg once a day for 5 days => prednisone? : once a day for 5 days
+cefuroxime 500 mg twice a day => cefuroxime? : twice a day
+hydralazine 25 mg three times a day => hydralazine? : 3 times a day
+isosorbide mononitrate 30 mg once a day => isosorbide mononitrate? : once a day
+
+## misheard, split and joined names
+amoksisilin 500 mg capsule => amoxicillin @500 mg
+a moxie sealing 500 mg three times a day => amoxicillin~ : 3 times a day
+amox a cillin 500 mg => amoxicillin @500 mg
+a mock see silin 500 mg => amoxicillin~
+low sartan 50 mg once a day => losartan @50 mg : once a day
+love sartan 50 mg => losartan~
+lost certain 50 mg once daily => losartan~ : once daily
+lo Sartan potassium 100 mg => losartan @100 mg
+am load a pin 5 mg once daily => amlodipine @5 mg : once daily
+am low dip in 10 mg => amlodipine~
+um lo dip een 5 mg => amlodipine~
+amla deepin 5 mg once a day => amlodipine~ : once a day
+met for min 500 mg twice a day => metformin @500 mg : twice a day
+met four men 500 mg => metformin~
+meth formin 850 mg => metformin @850 mg
+a tour vast a tin 20 mg => atorvastatin~
+at or vastatin 40 mg => atorvastatin @40 mg
+a toes statin 10 mg at bedtime => atorvastatin~ : at bedtime
+rosy vastatin 10 mg => rosuvastatin~
+rose uva statin 20 mg => rosuvastatin~
+sim va statin 20 mg => simvastatin @20 mg
+clopi dog rel 75 mg => clopidogrel @75 mg
+clue peed oh grill 75 mg => clopidogrel~
+clopidogril 75 mg once a day => clopidogrel @75 mg : once a day
+Omi prazole 20 mg => omeprazole~
+oh me prazole 40 mg => omeprazole~
+pan to prasol 40 mg before breakfast => pantoprazole~ : before breakfast
+panto prazole 40 mg => pantoprazole @40 mg
+is so mep razole 40 mg => esomeprazole~
+sally butamol 2 mg three times a day => salbutamol~ : 3 times a day
+sal beauty mall 2 mg => salbutamol~
+para setamol 500 mg every 6 hours => paracetamol @500 mg : every 6 hours
+parrot set a mall 500 mg => paracetamol~
+paracetamole 500 mg => paracetamol @500 mg
+citrizine 10 mg once a day => cetirizine~ : once a day
+set tear a zine 10 mg => cetirizine~
+eye be profen 400 mg => ibuprofen~
+i buprofen 200 mg => ibuprofen @200 mg
+as it romycin 500 mg once a day => azithromycin~ : once a day
+a zithro mycin 500 mg => azithromycin @500 mg
+clarity romycin 500 mg twice a day => clarithromycin~ : twice a day
+clinda my sin 300 mg every 6 hours => clindamycin @300 mg : every 6 hours
+carbo sistine 500 mg three times a day => carbocisteine~ : 3 times a day
+carbocystine 500 mg => carbocisteine~
+see tag lip tin 100 mg => sitagliptin~
+seat a gliptin 50 mg => sitagliptin~
+tell me sartan 40 mg => telmisartan @40 mg
+telmi sartan 80 mg once a day => telmisartan @80 mg : once a day
+monte lucas 10 mg at bedtime => montelukast~ : at bedtime
+monty lukast 10 mg => montelukast~
+few rose a mide 40 mg => furosemide~
+furo semide 40 mg once a day => furosemide @40 mg : once a day
+spear on a lactone 25 mg => spironolactone~
+spirono lactone 25 mg => spironolactone @25 mg
+glick lazide 80 mg => gliclazide~
+gly class side 60 mg => gliclazide~
+metro nida zole 500 mg three times a day => metronidazole~ : 3 times a day
+me phenomic acid 500 mg => mefenamic acid~
+mefenamik asid 500 mg => mefenamic acid @500 mg
+siprofloxacin 500 mg twice a day => ciprofloxacin @500 mg : twice a day
+sip row flocks a sin 500 mg => ciprofloxacin~
+sella coxib 200 mg => celecoxib~
+celery coxib 200 mg => celecoxib~
+eat or a coxib 90 mg => etoricoxib~
+fab uxostat 40 mg => febuxostat~
+alo purinol 300 mg => allopurinol @300 mg
+al a pure in all 100 mg => allopurinol~
+gabba pentin 300 mg at bedtime => gabapentin @300 mg : at bedtime
+pre gabalin 75 mg => pregabalin @75 mg
+beta histine 16 mg => betahistine @16 mg
+better his teen 16 mg => betahistine~
+trammadol 50 mg => tramadol @50 mg
+tram a doll 50 mg => tramadol~
+am brock sol 30 mg => ambroxol~
+ambroksol 30 mg three times a day => ambroxol @30 mg : 3 times a day
+seffalexin 500 mg => cefalexin?
+warfarine 5 mg once a day => warfarin @5 mg : once a day
+di jocksin 250 mcg once a day => digoxin~ : once a day
+levo thyroxine 50 mcg before breakfast => levothyroxine? : before breakfast
+tranex amic acid 500 mg => tranexamic acid @500 mg
+tran examine acid 500 mg => tranexamic acid~
+apixa ban 5 mg twice a day => apixaban @5 mg : twice a day
+river oxaban 20 mg => rivaroxaban~
+dapa gliflozin 10 mg => dapagliflozin @10 mg
+empa gliflozin 25 mg => empagliflozin @25 mg
+
+## Filipino pronunciation
+ibupropen 400 mg => ibuprofen @400 mg
+balsartan 80 mg => valsartan @80 mg
+atorbastatin 40 mg => atorvastatin @40 mg
+purosemide 40 mg => furosemide @40 mg
+siproploxacin 500 mg => ciprofloxacin~
+sepiksim 200 mg twice a day => cefixime? : twice a day
+sitirisin 10 mg => cetirizine~
+omiprasol 20 mg => omeprazole~
+salbutamul 2 mg => salbutamol @2 mg
+parasitamol 500 mg => paracetamol @500 mg
+metpormin 500 mg twice a day => metformin @500 mg : twice a day
+karbidilol 25 mg => carvedilol~
+losarten 50 mg => losartan @50 mg
+klopidogrel 75 mg => clopidogrel @75 mg
+simbastatin 20 mg => simvastatin @20 mg
+flukonasol 150 mg => fluconazole @150 mg
+lebofloksasin 500 mg => levofloxacin~
+azitromaysin 500 mg => azithromycin~
+bitamin b complex once a day => vitamin b-complex~ : once a day
+glimepirayd 2 mg => glimepiride?
+kotrimoksasol 960 mg twice a day => cotrimoxazole~ : twice a day
+doksisiklin 100 mg twice a day => doxycycline~ : twice a day
+
+## Tagalog words and numbers
+losartan 50 mg isang tableta isang beses sa isang araw => losartan @50 mg : isang tableta isang beses sa isang araw
+amoxicillin 500 isang kapsula tatlong beses sa isang araw pitong araw => amoxicillin @500 mg : isang kapsula tatlong beses sa isang araw pitong araw
+paracetamol limang daang milligram tuwing anim na oras kung may lagnat => paracetamol @500 mg : tuwing anim na oras kung may lagnat
+amlodipine sampung milligram isang tablet sa umaga => amlodipine @10 mg : isang tablet sa umaga
+amlodipine singko milligrams sa gabi => amlodipine @5 mg : sa gabi
+metformin kinyentos milligrams dalawang beses sa isang araw pagkatapos kumain => metformin @500 mg : dalawang beses sa isang araw pagkatapos kumain
+losartan singkwenta mg sa umaga => losartan @50 mg : sa umaga
+simvastatin bente milligrams bago matulog => simvastatin @20 mg : bago matulog
+cetirizine diyes mg sa gabi => cetirizine @10 mg : sa gabi
+sige paracetamol 500 mg tapos amoxicillin 500 mg => paracetamol @500 mg ; amoxicillin @500 mg
+tapos bigyan natin ng omeprazole 20 mg bago kumain => omeprazole @20 mg : bago kumain
+yung losartan 50 mg po isang beses sa isang araw => losartan @50 mg : isang beses sa isang araw
+ano amlodipine 10 mg saka metformin 500 mg => amlodipine @10 mg ; metformin @500 mg
+amlodipine 5 mg sa umaga at losartan 50 mg sa gabi => amlodipine @5 mg : sa umaga ; losartan @50 mg : sa gabi
+carbocisteine 500 mg tatlong beses sa isang araw para sa ubo => carbocisteine @500 mg : tatlong beses sa isang araw para sa ubo
+sunod atorvastatin 20 mg bago matulog => atorvastatin @20 mg : bago matulog
+mefenamic acid 500 mg kada walong oras kung masakit => mefenamic acid @500 mg : kada walong oras kung masakit
+cetirizine 10 mg tag isa sa gabi => cetirizine @10 mg : sa gabi
+
+## strengths and forms in any order
+500 mg amoxicillin capsule three times a day => amoxicillin @500 mg : 3 times a day
+50 mg losartan once a day => losartan @50 mg : once a day
+tablet amlodipine 5 mg once a day => amlodipine @5 mg : once a day
+capsule omeprazole 20 mg => omeprazole @20 mg
+losartan tablet 50 mg once a day => losartan @50 mg : once a day
+amlodipine once a day 10 mg => amlodipine @10 mg : once a day
+ten mg of amlodipine once a day => amlodipine @10 mg : once a day
+500 milligrams of metformin twice a day => metformin @500 mg : twice a day
+atorvastatin one tablet at bedtime 40 mg => atorvastatin @40 mg : 1 tablet at bedtime
+syrup paracetamol 250 mg per 5 ml 5 ml every 4 hours => paracetamol @250 mg/5 mL : 5 ml every 4 hours
+amoxicillin capsule 500 mg quantity 21 one capsule three times a day => amoxicillin @500 mg #21 : 1 capsule 3 times a day
+losartan 50 quantity 30 once a day => losartan @50 mg #30 : once a day
+salbutamol nebule 2.5 mg per 2.5 ml every 6 hours => salbutamol @2.5 mg/2.5 mL : every 6 hours
+40 mg tablet telmisartan once a day => telmisartan @40 mg : once a day
+500 mg paracetamol every 4 hours 10 mg cetirizine at night => paracetamol @500 mg : every 4 hours ; cetirizine @10 mg : at night
+50 mg losartan 5 mg amlodipine 500 mg metformin => losartan @50 mg ; amlodipine @5 mg ; metformin @500 mg
+
+## how amounts are written
+paracetamol 500mg q4h prn => paracetamol @500 mg : q4h prn
+amoxicillin 500 m g capsule => amoxicillin @500 mg
+losartan 50 em gee once a day => losartan @50 mg : once a day
+metformin 1 gram once a day => metformin @1 g : once a day
+metformin one thousand mg twice a day => metformin @1 g : twice a day
+levetiracetam five hundred mg twice a day => levetiracetam @500 mg : twice a day
+carvedilol 12 point 5 mg twice a day => carvedilol @12.5 mg : twice a day
+amoxicillin 250 mg per five ml suspension 5 ml three times a day => amoxicillin @250 mg/5 mL : 5 ml 3 times a day
+cefixime 100 slash 5 suspension 5 ml twice a day => cefixime? : 5 ml twice a day
+tamsulosin 400 micrograms at bedtime => tamsulosin @400 mcg : at bedtime
+tamsulosin 0.4 mg at bedtime => tamsulosin @400 mcg : at bedtime
+betahistine twenty four mg twice a day => betahistine @24 mg : twice a day
+warfarin two point five mg once a day => warfarin @2.5 mg : once a day
+amoxicillin 500 mg #21 => amoxicillin @500 mg #21
+losartan 50 mg 30 tablets => losartan @50 mg #30
+amlodipine 5 mg 30 tabs once a day => amlodipine @5 mg #30 : once a day
+fluconazole one fifty mg single dose => fluconazole @150 mg : single dose
+azithromycin 500 mg dispense three => azithromycin @500 mg #3
+amlodipine 60 mg => amlodipine @?
+losartan once a day => losartan @? : once a day
+
+## brands
+biogesic 500 mg every 4 hours => Biogesic=paracetamol @500 mg : every 4 hours
+bio gesic 500 mg => Biogesic=paracetamol @500 mg
+norvasc 5 mg once a day => Norvasc=amlodipine @5 mg : once a day
+nor vask 5 mg => Norvasc~=amlodipine
+plavix 75 mg once a day => Plavix=clopidogrel @75 mg : once a day
+lipitor 20 mg at bedtime => Lipitor=atorvastatin @20 mg : at bedtime
+crestor 10 mg => Crestor=rosuvastatin @10 mg
+cozaar 50 mg once daily => Cozaar=losartan @50 mg : once daily
+januvia 100 mg once a day => Januvia=sitagliptin @100 mg : once a day
+micardis 40 mg once a day => Micardis=telmisartan @40 mg : once a day
+jardiance 25 mg => Jardiance=empagliflozin @25 mg
+arcoxia 90 mg once a day => Arcoxia=etoricoxib @90 mg : once a day
+celebrex 200 mg twice a day => Celebrex=celecoxib @200 mg : twice a day
+twynsta 40 over 5 once a day => Twynsta=telmisartan+amlodipine @40 mg/5 mg : once a day
+janumet 50 over 500 twice a day => Janumet=sitagliptin+metformin @50 mg/500 mg : twice a day
+eliquis 5 mg twice a day => Eliquis=apixaban @5 mg : twice a day
+keppra 500 mg twice a day => Keppra=levetiracetam @500 mg : twice a day
+biogesic 500 mg next solmux 500 mg next allerta 10 mg => Biogesic=paracetamol @500 mg ; Solmux=carbocisteine @500 mg ; Allerta=loratadine @10 mg
+
+## combinations
+losartan hydrochlorothiazide 50 over 12.5 once a day => losartan+hydrochlorothiazide @50 mg/12.5 mg : once a day
+losartan plus hctz 50 over 12.5 => losartan+hydrochlorothiazide @50 mg/12.5 mg
+losartan and amlodipine 50 over 5 once a day => losartan+amlodipine @50 mg/5 mg : once a day
+telmisartan amlodipine 40 slash 5 => telmisartan+amlodipine @40 mg/5 mg
+telmisartan 40 mg plus amlodipine 5 mg tablet once a day => telmisartan @40 mg ; amlodipine @5 mg : once a day
+tell me sartan am low dip in 80 over 5 => telmisartan+amlodipine~
+paracetamol tramadol 325 over 37.5 every 8 hours => paracetamol+tramadol @325 mg/37.5 mg : every 8 hours
+montelukast levocetirizine 10 over 5 at bedtime => montelukast+levocetirizine @10 mg/5 mg : at bedtime
+sitagliptin metformin 50 500 twice a day => sitagliptin+metformin @50 mg/500 mg : twice a day
+ibuprofen with paracetamol 200 over 325 three times a day => ibuprofen+paracetamol @200 mg/325 mg : 3 times a day
+co amoxiclav 625 twice a day => co-amoxiclav @625 mg : twice a day
+coamoxiclav 457 mg per 5 ml suspension => co-amoxiclav @457 mg/5 mL
+koa moxie clav 625 mg => co-amoxiclav~
+piperacillin tazobactam 4 grams over 500 mg => piperacillin+tazobactam @4 g/500 mg
+ferrous sulfate plus folic acid once a day => ferrous sulfate+folic acid : once a day
+
+## many in one breath
+amlodipine 5 mg losartan 50 mg metformin 500 mg atorvastatin 40 mg => amlodipine @5 mg ; losartan @50 mg ; metformin @500 mg ; atorvastatin @40 mg
+amlodipine five losartan fifty metformin five hundred => amlodipine @5 mg ; losartan @50 mg ; metformin @500 mg
+amlodipine 5 mg once a day losartan 50 mg once a day metformin 500 mg twice a day atorvastatin 20 mg at bedtime aspirin 80 mg after lunch => amlodipine @5 mg : once a day ; losartan @50 mg : once a day ; metformin @500 mg : twice a day ; atorvastatin @20 mg : at bedtime ; aspirin @80 mg : after lunch
+paracetamol cetirizine carbocisteine => paracetamol ; cetirizine ; carbocisteine
+paracetamol 500 mg cetirizine 10 mg and carbocisteine 500 mg three times a day => paracetamol @500 mg ; cetirizine @10 mg ; carbocisteine @500 mg : 3 times a day
+clopidogrel atorvastatin omeprazole bisoprolol => clopidogrel ; atorvastatin ; omeprazole ; bisoprolol
+low sartan 50 once a day am load a pin 5 once a day met for min 500 twice a day => losartan @50 mg : once a day ; amlodipine @5 mg : once a day ; metformin @500 mg : twice a day
+co-amoxiclav 625 twice a day for 7 days mefenamic acid 500 three times a day tranexamic acid 500 three times a day => co-amoxiclav @625 mg : twice a day for 7 days ; mefenamic acid @500 mg : 3 times a day ; tranexamic acid @500 mg : 3 times a day
+losartan 50 mg one tablet once a day quantity 30 amlodipine 5 mg one tablet once a day quantity 30 => losartan @50 mg #30 : 1 tablet once a day ; amlodipine @5 mg #30 : 1 tablet once a day
+aspirin 80 clopidogrel 75 atorvastatin 40 carvedilol 6.25 spironolactone 25 furosemide 40 => aspirin @80 mg ; clopidogrel @75 mg ; atorvastatin @40 mg ; carvedilol @6.25 mg ; spironolactone @25 mg ; furosemide @40 mg
+azithromycin 500 mg once a day for 3 days then paracetamol 500 mg every 4 hours for fever then ambroxol 30 mg three times a day => azithromycin @500 mg : once a day for 3 days ; paracetamol @500 mg : every 4 hours for fever ; ambroxol @30 mg : 3 times a day
+biogesic 500 mg every 4 hours solmux 500 mg three times a day cetirizine 10 mg at night => Biogesic=paracetamol @500 mg : every 4 hours ; Solmux=carbocisteine @500 mg : 3 times a day ; cetirizine @10 mg : at night
+one amlodipine 5 mg two losartan 50 mg three metformin 500 mg => amlodipine @5 mg ; losartan @50 mg ; metformin @500 mg
+number one amlodipine 5 mg number two losartan 50 mg number three metformin 500 mg => amlodipine @5 mg ; losartan @50 mg ; metformin @500 mg
+first medicine paracetamol 500 mg second medicine amoxicillin 500 mg => paracetamol @500 mg ; amoxicillin @500 mg
+
+## corrections
+amlodipine 5 mg no make that 10 mg once a day => amlodipine @10 mg : once a day
+amlodipine 5 mg no make that 10 => amlodipine @10 mg
+losartan 50 sorry 100 mg once a day => losartan @100 mg : once a day
+metformin 500 mg I mean 850 mg twice a day => metformin @850 mg : twice a day
+atorvastatin 20 mg ay mali 40 mg at bedtime => atorvastatin @40 mg : at bedtime
+cetirizine 10 mg twice a day no make that once a day => cetirizine @10 mg : once a day
+amoxicillin 500 mg three times a day for 7 days no make that 5 days => amoxicillin @500 mg : 3 times a day for 5 days
+losartan 50 mg quantity 30 no make that 60 => losartan @50 mg #60
+losartan 50 mg I mean telmisartan 40 mg once a day => telmisartan @40 mg : once a day
+losartan 50 mg scratch that amlodipine 5 mg => amlodipine @5 mg
+amlodipine 5 mg losartan 50 mg delete that => amlodipine @5 mg
+metformin 500 mg correction 1 gram twice a day => metformin @1 g : twice a day
+
+## repeats, noise and other talk
+losartan losartan 50 mg once a day => losartan @50 mg : once a day
+losartan 50 mg losartan 50 mg once a day => losartan @50 mg : once a day
+amlodipine 5 mg 5 mg once a day => amlodipine @5 mg : once a day
+uh losartan uh 50 mg um once a day => losartan @50 mg : once a day
+okay so let's give amlodipine 5 mg once a day => amlodipine @5 mg : once a day
+good morning doctor => ! good morning doctor
+the patient has cough and colds amoxicillin 500 mg three times a day => amoxicillin @500 mg : 3 times a day ! cough and colds
+maria santos 58 female losartan 50 mg once a day => losartan @50 mg : once a day ! maria santos
+flurbinator 50 mg once a day => flurbinator~ : once a day
+losartan 50 mg once a day flurbinator 25 mg twice a day => losartan @50 mg : once a day ; flurbinator~ : twice a day
+losartan 50 mg\none tablet once a day\namlodipine 5 mg\none tablet once a day => losartan @50 mg : 1 tablet once a day ; amlodipine @5 mg : 1 tablet once a day
+next patient hello hello => ! hello

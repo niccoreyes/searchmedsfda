@@ -1,0 +1,62 @@
+# Written before the reading was improved, and never used to tune it. Same form as voice-phrases.txt.
+
+domperidone 10 mg three times a day before meals => domperidone @10 mg : 3 times a day before meals
+dome paradone 10 mg => domperidone~
+high o scene 10 mg every 8 hours => hyoscine-n-butylbromide~ : every 8 hours
+bisop rolol 5 mg once a day => bisoprolol @5 mg : once a day
+bee so pro lol 5 mg => bisoprolol~
+met a pro lol 50 mg twice a day => metoprolol~ : twice a day
+erbesartan 150 mg once daily => irbesartan @150 mg : once daily
+herb a sartan 150 mg => irbesartan~
+finofibrate 160 mg => fenofibrate @160 mg
+feeno fibrate 160 mg at night => fenofibrate @160 mg : at night
+try met a zidine 35 mg twice a day => trimetazidine~ : twice a day
+city coline 500 mg => citicoline~
+low rata dean 10 mg => loratadine~
+pexopenadine 180 mg => fexofenadine~
+lebetirasetam 500 mg twice a day => levetiracetam~ : twice a day
+rebamipide 100 mg three times a day => rebamipide @100 mg : 3 times a day
+lagundi 600 mg tablet tatlong beses sa isang araw => vitex negundo l @600 mg : tatlong beses sa isang araw
+sambong 500 mg three times a day => blumea balsamifera dc @500 mg : 3 times a day
+es italo pram 10 mg => escitalopram~
+sir tra lean 50 mg once a day => sertraline~ : once a day
+quit tie a peen 25 mg at bedtime => quetiapine~ : at bedtime
+escitalopram 10 mg no make that 20 mg at bedtime => escitalopram @20 mg : at bedtime
+clonazepam 2 mg at bedtime => clonazepam? : at bedtime
+risperidon 2 mg => risperidone @2 mg
+glimepiride 2 mg before breakfast metformin 500 mg twice a day sitagliptin 100 mg once a day => glimepiride? : before breakfast ; metformin @500 mg : twice a day ; sitagliptin @100 mg : once a day
+vildagliptin metformin 50 over 1000 twice a day => vildagliptin+metformin @50 mg/1 g : twice a day
+valsartan 160 mg once a day rosuvastatin 20 mg at bedtime => valsartan @160 mg : once a day ; rosuvastatin @20 mg : at bedtime
+100 mg allopurinol once a day => allopurinol @100 mg : once a day
+75 mg clopidogrel 80 mg aspirin once a day => clopidogrel @75 mg ; aspirin @80 mg : once a day
+capsule celecoxib 200 mg twice a day as needed for pain => celecoxib @200 mg : twice a day as needed for pain
+loperamide 2 mg after every loose stool => loperamide @2 mg : after every loose stool
+low pair a mide 2 mg => loperamide~
+cinnarizine 25 mg three times a day for dizziness => cinnarizine @25 mg : 3 times a day for dizziness
+butamirate 50 mg twice a day => butamirate @50 mg : twice a day
+levo floxacin seven fifty mg once a day for five days => levofloxacin? : once a day for 5 days
+moxi floxacin 400 mg once a day => moxifloxacin @400 mg : once a day
+cloxacillin 500 mg four times a day for 7 days quantity 28 => cloxacillin @500 mg #28 : 4 times a day for 7 days
+clocks a sillin 500 mg => cloxacillin~
+xarelto 20 mg once a day with food => Xarelto=rivaroxaban @20 mg : once a day with food
+singulair 10 mg at bedtime => Singulair=montelukast @10 mg : at bedtime
+nexium 40 mg before breakfast => Nexium=esomeprazole @40 mg : before breakfast
+exforge 5 over 80 once a day => Exforge=amlodipine+valsartan @5 mg/80 mg : once a day
+lasix 40 mg once a day in the morning aldactone 50 mg once a day => Lasix=furosemide @40 mg : once a day in the morning ; Aldactone=spironolactone @50 mg : once a day
+dolfenal 500 mg => Dolfenal=mefenamic acid @500 mg
+telmisartan hydrochlorothiazide 40 over 12.5 once a day in the morning => telmisartan+hydrochlorothiazide @40 mg/12.5 mg : once a day in the morning
+amlodipine valsartan 5 slash 160 => amlodipine+valsartan @5 mg/160 mg
+losartan 100 mg sorry 50 mg isang beses sa isang araw => losartan @50 mg : isang beses sa isang araw
+ibuprofen 200 mg I mean paracetamol 500 mg every 6 hours => paracetamol @500 mg : every 6 hours
+rosuvastatin diyes milligrams sa gabi => rosuvastatin @10 mg : sa gabi
+pregabalin 75 mg dalawang beses sa isang araw at saka gabapentin 300 mg sa gabi => pregabalin @75 mg : dalawang beses sa isang araw ; gabapentin @300 mg : sa gabi
+um okay ano febuxostat 40 mg once a day => febuxostat @40 mg : once a day
+celecoxib pregabalin eperisone => celecoxib ; pregabalin ; eperisone
+rivaroxaban fifteen mg twice a day for 21 days => rivaroxaban @15 mg : twice a day for 21 days
+furosemide 40 potassium citrate 10 meq digoxin 250 micrograms => furosemide @40 mg ; potassium citrate? ; digoxin @250 mcg
+hydroxyzine 25 mg at bedtime as needed for itching => hydroxyzine? : at bedtime as needed for itching
+nebivolol 5 mg once a day ivabradine 5 mg twice a day dapagliflozin 10 mg once a day sacubitril valsartan 50 mg twice a day => nebivolol @5 mg : once a day ; ivabradine @5 mg : twice a day ; dapagliflozin @10 mg : once a day ; sacubitril+valsartan : twice a day
+juan dela cruz 45 male amlodipine 5 mg => amlodipine @5 mg ! juan dela cruz
+blood pressure 140 over 90 losartan 100 mg once a day => losartan @100 mg : once a day ! blood pressure 140
+zorvantex 20 mg once a day => zorvantex~ : once a day
+trimetazidine 35 mg one tablet twice a day quantity sixty clopidogrel 75 mg one tablet once a day quantity thirty => trimetazidine @35 mg #60 : 1 tablet twice a day ; clopidogrel @75 mg #30 : 1 tablet once a day
