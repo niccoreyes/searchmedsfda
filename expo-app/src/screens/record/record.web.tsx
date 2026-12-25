@@ -2,7 +2,8 @@ import { lazy, Suspense } from 'react';
 import { View } from 'react-native';
 
 import { draftTrouble, form, useForm } from '../../form';
-import { missingForSave } from '../../save';
+import { missingForSave } from '../../gaps';
+import type { PageKind } from '../../prescription';
 import { connection, disconnect, isForPatient, lastServer, recordSheet } from '../../smart/connection.web';
 import { USUAL_CLIENT_ID } from '../../smart/address';
 import { Banner } from '../../ui/Banner';
@@ -11,6 +12,7 @@ import { Section } from '../../ui/Card';
 import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
+import { leadTo } from '../rx/lead';
 
 const ConnectSheet = lazy(() => import('./ConnectSheet.web').then((m) => ({ default: m.ConnectSheet })));
 const PatientSheet = lazy(() => import('./PatientSheet.web').then((m) => ({ default: m.PatientSheet })));
@@ -52,18 +54,18 @@ export function RecordBar() {
 }
 
 /** Beside Save while connected. It only opens the question. */
-export function SendButton() {
+export function SendButton({ kind }: { kind: PageKind }) {
   const record = connection.use((value) => value);
   if (!record) return null;
   const ask = () => {
     const rx = form.get();
-    const problem =
-      draftTrouble.get() === 'other tab'
-        ? 'First choose which version of the form to keep, at the top.'
-        : (missingForSave(rx)?.replace('before saving', 'before sending') ??
-          (isForPatient(rx, record) ? undefined : `Not sent. This form is not for ${record.patient.patientName}, the patient open in ${record.name}. Choose “Use this patient” at the top first.`));
-    if (problem) showSnackbar({ text: problem, tone: 'danger' });
-    else recordSheet.set({ kind: 'send', record, rx });
+    const refuse = (why: string) => showSnackbar({ text: why, tone: 'danger' });
+    if (draftTrouble.get() === 'other tab') return refuse('First choose which version of the form to keep, at the top.');
+    const missing = missingForSave(rx, kind);
+    if (missing?.on === kind) return leadTo(missing.field, missing.save?.replace(/\bsave$/, 'send'));
+    if (missing) return refuse(`Not sent. A ${missing.on === 'rx' ? 'medicine' : 'lab test'} has no name yet.`);
+    if (!isForPatient(rx, record)) return refuse(`Not sent. This form is not for ${record.patient.patientName}, the patient open in ${record.name}. Choose “Use this patient” at the top first.`);
+    recordSheet.set({ kind: 'send', record, rx });
   };
   return <Button title="Send to the record" size="large" icon="upload" onPress={ask} style={GROW} />;
 }

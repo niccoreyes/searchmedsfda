@@ -7,3 +7,6 @@ export function fileNames({ patientName, kind }: Sheet, pages: number, type: 'pn
   const base = `${prefix}-${(patientName.trim() || unnamed).replace(/[\s/\\:]+/g, '_')}-${today()}`;
   return Array.from({ length: pages }, (_, i) => `${base}${pages > 1 ? `-page-${i + 1}-of-${pages}` : ''}.${type}`);
 }
+
+/** For files that go to somebody else. Their names are read on locked screens, so they leave out the patient. */
+export const sentNames = (rx: Sheet, pages: number, type: 'png' | 'pdf') => fileNames({ ...rx, patientName: '' }, pages, type);

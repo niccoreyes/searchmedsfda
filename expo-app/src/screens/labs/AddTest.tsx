@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, View, type TextInputKeyPressEvent } from 'react-native';
 
+import { useForm } from '../../form';
 import { askLoinc, askTyped, type Catalogue } from '../../labs/catalogue';
 import { ask } from '../../labs/prefs';
 import { readList, searchLabs, splitLines } from '../../labs/search';
@@ -10,6 +11,7 @@ import { Text } from '../../ui/Text';
 import { useReveal } from '../../ui/reveal';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { radius, space, themed, TOUCH } from '../../ui/tokens';
+import { useNeeded } from '../rx/lead';
 import { addLabs, addPackage } from './addLabs';
 
 interface Match {
@@ -28,6 +30,8 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
   const [text, setText] = useState('');
   const [active, setActive] = useState(-1);
   const several = splitLines(text).length > 1;
+  const some = useForm((rx) => rx.tests.length > 0);
+  const needed = useNeeded('add-test', some || text !== '');
 
   const matches = useMemo((): Match[] => {
     if (!catalogue || !text.trim() || several) return [];
@@ -112,6 +116,7 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
           autoCorrect={false}
           autoComplete="off"
           spellCheck={false}
+          {...(needed && { error: needed })}
           {...{
             role: 'combobox' as const,
             'aria-expanded': open,

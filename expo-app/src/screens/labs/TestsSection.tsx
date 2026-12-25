@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { form, useForm } from '../../form';
@@ -14,6 +14,7 @@ import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
 import { copyText } from '../rx/clipboard';
+import { target } from '../rx/lead';
 import { AddTest } from './AddTest';
 import { PackageHint } from './PackageHint';
 import { QuickTests } from './QuickTests';
@@ -29,6 +30,10 @@ export function TestsSection({ alone }: { alone: boolean }) {
   const fullNames = usePrefs((prefs) => prefs.fullNames);
   const [open, setOpen] = useState<string>();
   const [said, setSaid] = useState('');
+  const wanted = target.use((field) => tests.find(({ key }) => field === `test-${key}`)?.key);
+  useLayoutEffect(() => {
+    if (wanted) setOpen(wanted);
+  }, [wanted]);
 
   const copy = () =>
     // Called straight from the press: WebKit refuses a copy that comes later.

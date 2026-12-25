@@ -4,9 +4,9 @@ import { inWords } from '../../dates';
 import { form, useForm } from '../../form';
 import type { NotesName } from '../../prescription';
 import { Button, IconButton } from '../../ui/Button';
+import { focusField } from '../../ui/fields';
 import { Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
-import { focusField } from './FormField';
 
 /** After repeating a prescription: its notes came along, and stand far down the form. */
 export function CopiedNotes({ name }: { name: NotesName }) {

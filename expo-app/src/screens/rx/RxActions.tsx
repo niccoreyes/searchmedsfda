@@ -1,21 +1,25 @@
 import { useState } from 'react';
 
 import { draftTrouble, form } from '../../form';
-import { contentsOf, missingForSave, saveForm } from '../../save';
+import { missingForSave } from '../../gaps';
+import type { PageKind } from '../../prescription';
+import { contentsOf, saveForm } from '../../save';
 import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
 import { showSnackbar } from '../../ui/Snackbar';
 import { SendButton } from '../record/record';
 import { askToUnlock } from '../unlock/unlock';
+import { leadTo } from './lead';
 
-export function RxActions({ onPreview }: { onPreview: () => void }) {
+export function RxActions({ kind, onPreview }: { kind: PageKind; onPreview: () => void }) {
   const [saving, setSaving] = useState(false);
   const save = async () => {
     if (draftTrouble.get() === 'other tab') {
       return showSnackbar({ text: 'Not saved. First choose which version to keep, at the top.', tone: 'danger' });
     }
-    const missing = missingForSave(form.get());
-    if (missing) return showSnackbar({ text: missing, tone: 'danger' });
+    const missing = missingForSave(form.get(), kind);
+    if (missing?.on === kind) return leadTo(missing.field, missing.save);
+    if (missing) return showSnackbar({ text: `Not saved. A ${missing.on === 'rx' ? 'medicine' : 'lab test'} has no name yet.`, tone: 'danger' });
     setSaving(true);
     try {
       if (!(await askToUnlock('save'))) return showSnackbar({ text: 'Not saved. The form is still here.' });
@@ -31,7 +35,7 @@ export function RxActions({ onPreview }: { onPreview: () => void }) {
     <ActionBar>
       <Button title="Save" size="large" icon="save" disabled={saving} onPress={save} style={GROW} />
       <Button title="View page" size="large" icon="page" kind="primary" onPress={onPreview} style={MAIN} />
-      <SendButton />
+      <SendButton kind={kind} />
     </ActionBar>
   );
 }

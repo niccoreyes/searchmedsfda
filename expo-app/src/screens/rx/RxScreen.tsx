@@ -42,7 +42,7 @@ export function RxScreen({ alone, onPreview, onSaved }: { alone: boolean; onPrev
         <NotesSection name="notes" placeholder="Advice, follow-up date" />
         <KeepingNote />
       </ScrollView>
-      <RxActions onPreview={onPreview} />
+      <RxActions kind="rx" onPreview={onPreview} />
     </View>
   );
 }
