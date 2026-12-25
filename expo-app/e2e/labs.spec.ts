@@ -222,14 +222,8 @@ test('offers what is asked for most in one tap', async ({ page }) => {
   const most = page.getByRole('checkbox', { name: 'HbA1c', exact: true });
   await most.click();
   await expect(lines(page)).toHaveCount(1);
-  if (isPhone(page)) {
-    // What is on the request is not offered again.
-    await expect(most).toHaveCount(0);
-    await page.getByRole('button', { name: 'Undo' }).click();
-  } else {
-    await expect(most).toBeChecked();
-    await most.click();
-  }
+  await expect(most).toBeChecked();
+  await most.click();
   await expect(page.getByRole('list', { name: 'Tests on the request' })).toHaveCount(0);
 });
 
@@ -239,6 +233,7 @@ test('shares the patient with the prescription and is saved with it', async ({ p
   await field(page).fill('CBC, TSH');
   await field(page).press('Enter');
   await tab(page, 'Rx').click();
+  if (isPhone(page)) await page.getByRole('tab', { name: 'Prescription' }).click();
   await expect(page.getByLabel('Patient name')).toHaveValue('Maria Santos');
   await tab(page, 'Labs').click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
