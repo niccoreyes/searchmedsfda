@@ -17,6 +17,7 @@ export function PatientSection() {
   const sex = useForm((rx) => rx.patientSex);
   const { fontScale } = useWindowDimensions();
   const date = useForm((rx) => rx.date);
+  const picked = useForm((rx) => rx.datePicked);
   return (
     <Section bare title="Patient">
       <FieldGroup>
@@ -25,7 +26,7 @@ export function PatientSection() {
         <View style={[fieldRow, line]}>
           <FormField name="patientAge" next="patientAddress" label="Age" autoComplete="off" inputMode="numeric" box={{ flexGrow: 1, flexShrink: 1, flexBasis: 72 * fontScale }} />
           <RadioField id="patientSex" label="Sex" options={SEXES} value={sex} onChange={(patientSex) => form.update({ patientSex })} box={{ flexGrow: 2, flexShrink: 1, flexBasis: 188 * fontScale }} />
-          <DateField id="date" label="Date" value={date} onChange={(next) => form.update({ date: next })} box={{ flexGrow: 2, flexShrink: 1, flexBasis: 140 * fontScale }} />
+          <DateField id="date" label="Date" value={date} onChange={form.pickDate} {...(picked && { hint: 'Date you chose' })} box={{ flexGrow: 2, flexShrink: 1, flexBasis: 140 * fontScale }} />
         </View>
         <FormField name="patientAddress" label="Patient address" autoComplete="off" autoCapitalize="words" box={line} />
       </FieldGroup>

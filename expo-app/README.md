@@ -94,6 +94,14 @@ The lab tests, packages and LOINC codes are tables in `labs/`, explained in `lab
 When `Combined_All_CPR.csv` changes, the build stops until `src/drugs/shipped.json` has the new
 version and file hash.
 
+## One record for each day
+
+An unfinished form belongs to a day. On a later day it becomes a new prescription dated today, unless the
+doctor picked another date, so saving it leaves the earlier record as it was. Save checks the stored record
+once more and replaces only one that was last saved today. Repeating a prescription takes the patient,
+medicines, tests and notes from the record, and the prescriber's details and signature from the form as it
+is now. The rule is in `src/rxDate.ts`.
+
 ## What is encrypted
 
 Android and iOS: saved patients, prescriptions and the unfinished form, with SQLCipher. The key is
@@ -110,6 +118,8 @@ passphrase; the first Save asks for one.
 - Unlocked keys are in memory only and cannot be exported. Each tab, and each reload, asks again.
 - Lock, 15 minutes without use, or locking in another tab forgets them. The unfinished form's patient and
   medicines then go into the encrypted store, even if the app was already locked, and come back after unlocking.
+
+While the form is locked away, its page shows an Unlock button and cannot be printed.
 
 What is not protected in browsers:
 
