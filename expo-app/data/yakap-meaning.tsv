@@ -1,0 +1,338 @@
+# Entries of the FDA list that say the same as a row of yakap.tsv in words the rules do not read. See README.md.
+# circular	circular page	no.	generic name	strength	form	brand, where only it decides	why it is that row	decided
+2026-0018	9	5	Amlodipine (as besilate)	5 mg Tablet (Reformulated)			"Reformulated" changes neither name, strength nor form	2026-12-25
+2026-0018	9	9	Amoxicillin (as trihydrate)	100mg/mL	Powder for suspension	Moxylor	Suspension of 100 mg/mL packed with a dropper: these are the drops	2026-12-25
+2026-0018	9	11	Co-Amoxiclav	500mg/125mg FilmCoated	Tablet		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	11	Co-Amoxiclav	625 mg Film-Coated	Tablet (See reverse for formulation)		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	11	Co-Amoxiclav	625 mg Film-Coated	Tablet (see reverse for formulation)		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	11	Co-Amoxiclav	Formulation: (CPR at the back) Each Tablet contains Amoxicillin (as trihydrate) 500 mg Clavulanic Acid (as Clavulanate Potassium) 125 mg	Film-Coated Tablet		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	12	Co-Amoxiclav	1 g Film-Coated	Tablet (see reverse for formulation)		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	13	Co-Amoxiclav	Each 5 mL contains: Amoxicillin (as trihydrate) 200 mg Clavulanic acid (as Potassium clavulanate) 28.50 mg	Powder for Oral Suspension		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	13	Co-Amoxiclav (see reverse for formulation)	228.50mg./5mL	Powder for Oral Suspension		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	14	Co-Amoxiclav	457 mg/5 mL	Powder for Oral Suspension. Antibacterial (Penicillin-Beta-lactamase Inhibitor Combination)		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	14	Co-Amoxiclav	457mg/5mL Power for	Oral Suspension		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0018	9	20	Atorvastatin (as Calcium Trihydrate)	10mg	FIlm-Coated		The form is written another way or stands with the strength	2026-12-25
+2026-0018	9	21	Atorvastatin (as calcium propylene glycol solvate)	20mg	Film-Coated tablet		Atorvastatin calcium; propylene glycol is a part of its crystals	2026-12-25
+2026-0018	9	22	Atorvastatin (as calcium propylene glycol solvate)	40 mg	Film-Coated tablet		Atorvastatin calcium; propylene glycol is a part of its crystals	2026-12-25
+2026-0018	9	22	Atorvastatin (as calcium)	40 mg FiIm-Coated	Tablet		The form or strength is misspelt	2026-12-25
+2026-0018	9	23	Atorvastatin (as calcium propylene glycol solvate)	80 mg	Film-Coated Tablet		Atorvastatin calcium; propylene glycol is a part of its crystals	2026-12-25
+2026-0018	9	27	Azithromycin (as monohydrate)	200 mg/5 mL	Powder Suspension		The form is written another way or stands with the strength	2026-12-25
+2026-0018	9	30	Budesonide + Formoterol Fumarate	160 mcg/4.5 mcg Dry	Powder For Inhalation in Hard Capsule		The form is written another way or stands with the strength	2026-12-25
+2026-0018	10	34	Butamitate Citrate	50 mg	Sustained-Release Tablet		Butamirate misspelt; a modified-release form, worded another way	2026-12-25
+2026-0018	10	38	Cefixime (as Trihydrate)	200 mg Capsle			The form or strength is misspelt	2026-12-25
+2026-0018	10	41	Cefixime (as trihydrate)	100 mg/5 mL	Granules for Supension		The form or strength is misspelt	2026-12-25
+2026-0018	10	42	Cefuroxime (As Axetil)	500 mg Tabet			The form or strength is misspelt	2026-12-25
+2026-0018	10	42	Cefuroxime (as axetil0	500 mg	Film-Coated Tablet		A misplaced parenthesis	2026-12-25
+2026-0018	10	49	CETIRIZINE DIHYDROCHLORIDE	2.5mg/ml	Suspension (Oral Drops, Lemon Flavor)		A flavour stands with the form or strength	2026-12-25
+2026-0018	10	49	Cetirizine Hydrochloride	Banana Flavor 2.5 mg / mL	Syrup (Oral Drops)		A flavour stands with the form or strength	2026-12-25
+2026-0018	10	53	Cetirizine Dihydrochloride	5 mg/5 mL	Syrup (Grape Flavor		A flavour stands with the form or strength	2026-12-25
+2026-0018	10	53	Cetirizine Dihydrochloride	5 mg/5 mL Syrup (Grape Flavor0			The form or strength is misspelt	2026-12-25
+2026-0018	10	67	Clopidogrel (as bisulfite)	75 mg	Film-Coated Tablet		Bisulfate misspelt	2026-12-25
+2026-0018	10	68	Clotimazole	10mg/g (1% w/w)	Cream		Clotrimazole misspelt	2026-12-25
+2026-0018	10	68	Clotrimazole	10 mg (1% w/w)	Topical Cream		The same percentage, written another way	2026-12-25
+2026-0018	10	68	Clotrimazole	10 mg/g (1%) (Cream)			The same percentage, written another way	2026-12-25
+2026-0018	10	68	Clotrimazole	10 mg/g (1%) w/w	Cream		The same percentage, written another way	2026-12-25
+2026-0018	10	72	Cloxacillin (As Sodium)	250mg/5mL	Power For Oral Solution		The form or strength is misspelt	2026-12-25
+2026-0018	10	74	Dapagliflozin (as propanediol monohydrate)	10 mg FiIm-Coated	Tablet		Dapagliflozin propanediol; "film-coated" stands with the strength	2026-12-25
+2026-0018	11	89	Enalapril maleate maleate	5 mg	Tablet		The salt is written twice	2026-12-25
+2026-0018	11	96	Fenofibrate	200 mg	Micronised Capsule		Fenofibrate; "micronized" is how it is ground	2026-12-25
+2026-0018	11	97	Fenofibrate	160 mg Micronized	Tablet		Fenofibrate; "micronized" is how it is ground	2026-12-25
+2026-0018	11	103	Salmeterol (as xinafoate) + Fluticasone Propionate	25 mcg/250 mcg per Actuation Metered Dose Inhaler (CFC Free) ( 120 doses)			Metered dose inhaler; the form stands with the strength	2026-12-25
+2026-0018	11	104	Salmeterol (as xinafoate) + Fluticasone propionate + Fluticasone propionate	50 mcg/100 mcg	Powder for Inhalation (in Capsule)		Fluticasone is written twice; two strengths are given	2026-12-25
+2026-0018	11	110	Iron Sulfate + Folic Acid	60 mg (equivalent to 187.5 mg Ferrous Sulfate) / 400 mcg	Capsule		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0018	11	111	Ferrous Sulfate + Folic Acid	60 mg (equivalent to 190 mg Ferrous Sulfate)/400 mcg	Film-Coated Tablet		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0018	11	111	Ferrous sulfate + Folic acid	200 mg (equivalent to 60 mg elemental Iron) 400 mcg	Film-Coated Tablet		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0018	11	111	Iron + Folic Acid	60 mg (equivalent to 200 mg Dried Ferrous Sulphate)/400 mcg	Film-Coated Tablet		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0018	11	111	Iron + Folic Acid	60mg (equivalent to 182.58mg Dried Ferrous Sulfate)/ 400 mcg	Film-Coated Tablet		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0018	12	115	Gliclazide	30mg Modified Release	Tablets		A modified-release form, worded another way	2026-12-25
+2026-0018	12	116	Gliclazide	60 mg	Sustained Released Tablet		A modified-release form, worded another way	2026-12-25
+2026-0018	12	116	Gliclazide	60 mg Modified	Tablet	Melanov MR 60	Modified-release tablet, as the brand says	2026-12-25
+2026-0018	12	116	Gliclazide	60 mg Prolonged -Release	Tablet		A modified-release form, worded another way	2026-12-25
+2026-0018	12	118	Hydrochlorothiazide	12.5	Film-Coated Tablet		The unit of 12.5 is left out; it is mg	2026-12-25
+2026-0018	12	120	Ibuprofen	Film-Coated Tablet ; 200mg			The form is written another way or stands with the strength	2026-12-25
+2026-0018	12	125	Ipratropium (as Bromide) + Salbutamol (as Sulfate)	200 mcg/ 1 mg per mL (500 mcg/ 2.5 mg per 2.5 mL)	Solution For Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0018	12	125	Ipratropium (as bromide) + Salbutamol (as sulfate)	200 mcg / 1 mg per mL (500 mcg / 2.5 mg per 2.5 mL)	Solution for Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0018	12	125	Ipratropium (as bromide) + Salbutamol (as sulfate)	200 mcg/ 1 mg per mL (500mcg/2.5 mg per 2.5 mL)	Solution for Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0018	12	125	Salbutamol (as sulfate) + Ipratropium (as bromide)	1mg/200mcg per mL (2.5mg/500mcg per 2.5mL)	Solution for Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0018	12	125	Salbutamol (as sulfate) + Ipratropium bromide	1 mg/200 mcg per mL (2.5 mg/500 mcg per 2.5 mL)	Solution for Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0018	12	125	Salbutamol (as sulfate) + Ipratropium bromide	2.5 mg/500 mcg per 2.5 mL Nebulizer	Solution		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0018	12	125	Salbutamol (as sulfate) + Ipratropium bromide	2.5mg/500 mcg per 2.5mL Nebulizer	Solution		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0018	12	125	Salbutamol (as sulfate) + Ipratropium bromide	2.5mg/500mcg per 2.5mL Nebulizer	Solution		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0018	12	128	Ferrous Sulfate (as Heptahydrate)	75 mg/0.6 mL (equivalent to 15 mg Elemental Iron)	Oral Solution (Drops) [Lemon and Peppermint Flavor]		The elemental weight is that of the row	2026-12-25
+2026-0018	12	128	Ferrous Sulfate Heptahydrate (Butter Scotch Flavor)	75 mg/0.6 mL (equivalent to 15 mg elemental Iron)	Syrup	Ironfer	15 mg iron per 0.6 mL, packed with a dropper: these are the drops	2026-12-25
+2026-0018	12	128	Iron (as Ferrous Sulfate Heptahydrate)	75mg (equivalent to 15mg elemental Iron)/0.6mL	Syrup (Oral Drops) (Orange Flavor)		The elemental weight is that of the row	2026-12-25
+2026-0018	12	130	Iron (as Ferrous Sulfate Heptahydrate)	30 mg/5 mL Syrup (equivalent to 150 mg Ferrous Sulfate Heptahydrate per 5 mL Syrup)			The elemental weight is that of the row	2026-12-25
+2026-0018	12	130	Iron (as Ferrous Sulfate heptahhydrate)	30 mg (equivalent as 150 mg Ferrous Sulfate Hepatahydrate) per 5 mL	Syrup		The elemental weight is that of the row	2026-12-25
+2026-0018	12	135	Isosorbide dinitrate	5 mg Tablet (Sublingual)			The form is written another way or stands with the strength	2026-12-25
+2026-0018	12	142	Isosorbide mononitrate	30 mg Prolonged Release	Film Coated Tablet		A modified-release form, worded another way	2026-12-25
+2026-0018	12	144	Ketoconazole	20 mg/g (2% w/w	Cream		The same percentage, written another way	2026-12-25
+2026-0018	12	144	Ketoconazole	20mg/g (2% w/w/)	Cream		The form or strength is misspelt	2026-12-25
+2026-0018	12	152	Losartan Potassium	50 mg Film-Coated Tabler			The form or strength is misspelt	2026-12-25
+2026-0018	12	153	Losartan Potassium	100 mg Film-Coated Tabelt			The form or strength is misspelt	2026-12-25
+2026-0018	13	154	Losartan Potassium + Hydrochlorothiazide	50 mg/12 .5 mg	Film-Coated Tablet		A space in 12.5 mg	2026-12-25
+2026-0018	13	154	Losartan Potassium + Hydrochlorothiazide	50 mg/12.5	Film-Coated Tablet		The unit of 12.5 is left out; it is mg	2026-12-25
+2026-0018	13	154	Losartan potassium + Hydrochlorothiazide	50 mg/12.50	Film Coated Tablet		The unit of 12.5 is left out; it is mg	2026-12-25
+2026-0018	13	175	Montelukast (as sodium)	4 mg/sachet	Oral Granules		Oral granules of 4 mg in a sachet	2026-12-25
+2026-0018	13	175	Montelukast (as sodium)	4mg	Pediatric Granules		Oral granules of 4 mg in a sachet	2026-12-25
+2026-0018	13	188	Paracetamol	500 mg Tabet			The form or strength is misspelt	2026-12-25
+2026-0018	14	189	Paracetamol	100 mg / mL Suspension (Oral Drops) [Orange Sugar Free]			The form is written another way or stands with the strength	2026-12-25
+2026-0018	14	189	Paracetamol	100 mg/mL	Suspension (Oral Drops) Raspberry/Grapes Flavor		A flavour stands with the form or strength	2026-12-25
+2026-0018	14	189	Paracetamol	100mg/mL	Suspension	PARAWELL-100	Suspension of 100 mg/mL packed with a dropper: these are the drops	2026-12-25
+2026-0018	14	191	Paracetamol	120 mg/5 mL Oral	Suspension (Melon Flavor)		A flavour stands with the form or strength	2026-12-25
+2026-0018	14	196	Paracetamol	250 mg/5 mL Syrup Strawberry Flavor)			A flavour stands with the form or strength	2026-12-25
+2026-0018	14	196	Paracetamol (Alcohol Free)	250 mg/5 mL	Syrup		The form is written another way or stands with the strength	2026-12-25
+2026-0018	14	209	Rosuvastatin (as calcium	20 mg	Tablet		A missing parenthesis	2026-12-25
+2026-0018	14	210	Salbutamol (as sulfate)	Syrup / 2mg per 5mL			The form is written another way or stands with the strength	2026-12-25
+2026-0018	14	211	Salbutamol (As Sulfate)	1mg/mL	Nebulizing Solution For Inhalation		The form is written another way or stands with the strength	2026-12-25
+2026-0018	14	214	Salbutamol (As Sulfate)	100mcg	Metered Dose Inhaler (200 Actuation)		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as Sulfate)	100 mcg /	Actuation Aerosol for Inhalation (CFC Free)		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as Sulfate)	100 mcg Pressurized Metered Dose for Inhalation			Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as Sulfate)	100 mcg/Actuation	Aerosol for Inhalation (CFC Free)		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as Sulfate)	100 mcg/Actuation (200 Doses/Canister)	Metered Dose Inhaler		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as Sulfate)	100 mcg/actuation	Metered Dose Aerosol Inhaler		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as sulfate)	100 mcg Metered Dose Inhaler (200 doses/canister) CFC-free			Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as sulfate)	100 mcg/ Actuation Metered Dose Inhalation (CFC-Free)			Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as sulfate)	100 mcg/dose (200 doses per container)	Metered Dose Inhaler		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	214	Salbutamol (as sulfate)	100mcg/dose	Inhalational Aerosol		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0018	14	215	Simvastatin (Reformulated)	20 mg	Film Coated Tablet		"Reformulated" changes neither name, strength nor form	2026-12-25
+2026-0018	14	215	Simvastatin (Reformulated)	20 mg	Film-Coated Tablet		"Reformulated" changes neither name, strength nor form	2026-12-25
+2026-0018	14	216	Simvastatin (Reformulated)	40 mg	Film-Coated Tablet		"Reformulated" changes neither name, strength nor form	2026-12-25
+2026-0018	14	221	Cotrimoxazole	400 mg/80 mg per 5 mL	Forte Suspension		400 mg and 80 mg per 5 mL; "forte" is this strength	2026-12-25
+2026-0018	15	227	Telmisartan/Hydrochlorothiazide	40mg/12.5mg Uncoated Bilayered	Tablet		"Uncoated bilayered" is a plain tablet	2026-12-25
+2026-0018	15	228	Tiotropium (as bromide)	18 mcg (equivalent to 10 mcg delivered dose)	Pre-metered Dose Dry Powder for Inhalation		Capsule of 18 mcg for inhalation; 10 mcg is what is delivered of it	2026-12-25
+2026-0018	15	228	Tiotropium (as bromide)	18 mcg (equivalent to 10 mcg delivered-dose)	Dry Powder For Inhalation In Capsule		Capsule of 18 mcg for inhalation; 10 mcg is what is delivered of it	2026-12-25
+2026-0018	15	228	Tiotropium (as bromide)	18 mcg (equivalent to 10 mcg delivered-dose)	Pre-metered Dose Dry Powder for Inhalation		Capsule of 18 mcg for inhalation; 10 mcg is what is delivered of it	2026-12-25
+2026-0018	15	228	Tiotropium (as bromide, monohydrate)	18 mcg	Powder for Inhalation in Capsule		Capsule of 18 mcg for inhalation	2026-12-25
+2026-0018	15	229	Tobramycin	3 mg/mL (0.3 % w/v	Sterile Ophthalmic Solution (Eye Drops)		The same percentage, written another way	2026-12-25
+2026-0018	15	230	Tobramycin (as sulfate)	3 mg per gram (0.3 % w/w)	Sterile Opthalmic Ointment		The form or strength is misspelt	2026-12-25
+2026-0018	15	231	Tobramycin (as sulfate) + Dexamethasone	3 mg/1 mg per mL (0.3% /0.1% w/v)	Ophthalmic Suspension		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0018	15	231	Tobramycin (as sulfate) + Dexamethasone	3mg/1mg per mL (0.3%/0.1% w/v)	Ophthalmic Suspension		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0018	15	231	Tobramycin + Dexamethasone	3 mg/1 mg per mL (0.3% 0.1% w/v)	Sterile Ophthalmic Suspension (Eye Drops)		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0018	15	231	Tobramycin + Dexamethasone	3 mg/1 mg per mL (0.3%/0.1% w/v)	Ophthalmic Suspension (Eye Drops)		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0018	15	231	Tobramycin + Dexamethasone	3 mg/1 mg per mL Ophtalmic	Suspension (Eye Drops)		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0018	15	232	Dexamethasone + Tobramycin	1 mg/3 mg per mL (0.1 % 0.3% w/v)	Sterile Ophthalmic Ointment		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0018	15	237	Valsartan + Hydrochlorothiazide	80 mg/12. 5 mg	Tablet		A space in 12.5 mg	2026-12-25
+2026-0018	15	240	Vitex Negundo L.	300mg/5ml	Syrup		Vitex negundo is lagundi	2026-12-25
+2026-0018	15	242	Vitex Negundo L. (Nirgundi Leaf)	600 mg/5 mL	Syrup (Tutti Frutti Flavor)		Vitex negundo is lagundi (nirgundi is another name of it)	2026-12-25
+2026-0018	15	242	Vitex negundo L. (Lagundi Leaf)	600 mg/5 mL Syrup (Ginger)			Vitex negundo is lagundi	2026-12-25
+2026-0018	15	245	Zinc Gluconate Trihydrate (equivalent to 30mg elemental Zinc)	30 mg	Tablet		The elemental weight is that of the row	2026-12-25
+2026-0018	15	246	Zinc (As Sulfate Monohydrate)	27.5 mg/mL Syrup (equivalent to 10 mg elemental Zinc/mL)	Syrup (Oral Drops)		The elemental weight is that of the row	2026-12-25
+2026-0018	15	246	Zinc (As Sulfate Monohydrate)	27.5mg/mL (equivalent to 10 mg elemental Zinc/mL)	Syrup (Oral Drops)		The elemental weight is that of the row	2026-12-25
+2026-0018	15	246	Zinc (as Sulfate Monohydrate)	27.5 mg/mL (equivalent to 10 mg elemental Zinc/mL )	Syrup (Oral Drops)		The elemental weight is that of the row	2026-12-25
+2026-0018	15	246	Zinc (as Zinc sulfate monohydrate)	10 mg/mL	Syrup (Oral Drops) (Orange Flavor) Equivalent to 27.5 mg Zinc Sulfate monhydrate)		The elemental weight is that of the row	2026-12-25
+2026-0018	15	246	Zinc Sulfate Monohydrate	27.5 mg/mL	Syrup (Oral Drops)		27.5 mg zinc sulfate monohydrate holds 10 mg zinc	2026-12-25
+2026-0018	15	247	Zinc (as sulfate monohydrate)	55 mg/5 mL Syrup (equivalent to 20 mg elemental Zinc /5mL)			The elemental weight is that of the row	2026-12-25
+2026-0018	15	247	Zinc (as sulfate monohydrate)	55 mg/5 mL Syrup (equivalent to 20 mg elemental Zinc/5 mL)			The elemental weight is that of the row	2026-12-25
+2026-0018	15	248	Zinc (as gluconate)	10 mg Elemental Zinc (equivalent to 70 mg Zinc Gluconate) per 5 mL	Syrup		The elemental weight is that of the row	2026-12-25
+2026-0018	15	248	Zinc Gluconate	70mg/5mL	Syrup		70 mg zinc gluconate, as in the row	2026-12-25
+2026-0022	31	10	Allopurinol	Tablet ; 100mg			The form is written another way or stands with the strength	2026-12-25
+2026-0022	31	11	Allopurinol	Tablet ; 300 mg			The form is written another way or stands with the strength	2026-12-25
+2026-0022	31	15	Amlodipine (as besilate)	5 mg Tablet (Reformulated)			"Reformulated" changes neither name, strength nor form	2026-12-25
+2026-0022	31	19	Amoxicillin (as trihydrate)	100mg/mL	Powder for suspension	Moxylor	Suspension of 100 mg/mL packed with a dropper: these are the drops	2026-12-25
+2026-0022	31	21	Co-Amoxiclav	500mg/125mg FilmCoated	Tablet		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	21	Co-Amoxiclav	625 mg Film-Coated	Tablet (See reverse for formulation)		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	21	Co-Amoxiclav	625 mg Film-Coated	Tablet (see reverse for formulation)		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	21	Co-Amoxiclav	Formulation: (CPR at the back) Each Tablet contains Amoxicillin (as trihydrate) 500 mg Clavulanic Acid (as Clavulanate Potassium) 125 mg	Film-Coated Tablet		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	22	Co-Amoxiclav	1 g Film-Coated	Tablet (see reverse for formulation)		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	23	Co-Amoxiclav	Each 5 mL contains: Amoxicillin (as trihydrate) 200 mg Clavulanic acid (as Potassium clavulanate) 28.50 mg	Powder for Oral Suspension		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	23	Co-Amoxiclav (see reverse for formulation)	228.50mg./5mL	Powder for Oral Suspension		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	24	Co-Amoxiclav	457 mg/5 mL	Powder for Oral Suspension. Antibacterial (Penicillin-Beta-lactamase Inhibitor Combination)		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	24	Co-Amoxiclav	457mg/5mL Power for	Oral Suspension		The strengths are those of the row; the form is written another way	2026-12-25
+2026-0022	31	26	Apixaban	Film-Coated Tablet and 2.5mg			The form is written another way or stands with the strength	2026-12-25
+2026-0022	31	32	Atorvastatin (as Calcium Trihydrate)	10mg	FIlm-Coated		The form is written another way or stands with the strength	2026-12-25
+2026-0022	31	33	Atorvastatin (as calcium propylene glycol solvate)	20mg	Film-Coated tablet		Atorvastatin calcium; propylene glycol is a part of its crystals	2026-12-25
+2026-0022	31	34	Atorvastatin (as calcium propylene glycol solvate)	40 mg	Film-Coated tablet		Atorvastatin calcium; propylene glycol is a part of its crystals	2026-12-25
+2026-0022	31	34	Atorvastatin (as calcium)	40 mg FiIm-Coated	Tablet		The form or strength is misspelt	2026-12-25
+2026-0022	31	35	Atorvastatin (as calcium propylene glycol solvate)	80 mg	Film-Coated Tablet		Atorvastatin calcium; propylene glycol is a part of its crystals	2026-12-25
+2026-0022	32	40	Azithromycin (as monohydrate)	200 mg/5 mL	Powder Suspension		The form is written another way or stands with the strength	2026-12-25
+2026-0022	32	43	Betamethasone (As Dipropionate)	500 mcg/g (0.05% w/w/) Cream	Topical Cream		The form or strength is misspelt	2026-12-25
+2026-0022	32	45	Betamethasone (as Valerate)	1 mg per gram (0 .1 % w/w)	Topical Cream		The same percentage, written another way	2026-12-25
+2026-0022	32	51	Insulin Human (DNA)	100 IU/mL (30% Soluble Insulin Human / 70% Isophane Insulin Human)	Suspension for Injection (IM/SC)		30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (IM/SC)	Insuget 70/30	30% soluble and 70% isophane insulin, as the brand says	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (IM/SC)	Insulet 30/70	30% soluble and 70% isophane insulin, as the brand says	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (IM/SC) (30% Soluble Insulin Human/ 70% Isophane Insulin Human)		30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (SC)	Glysolin 30/70	30% soluble and 70% isophane insulin, as the brand says	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (SC)	Insugen-30/70 (Biphasic)	30% soluble and 70% isophane insulin, as the brand says	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (SC)	Wosulin-30/70	30% soluble and 70% isophane insulin, as the brand says	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL (30% Soluble Insulin Human / 70% Isophane Insulin Human)	Suspension for Injection (IM/SC)		30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL Suspension for Injection (IM/SC) (30% Soluble Insulin Human / 70% Isophane Insulin Human)	Suspension for Injection (IM/SC)		30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL Suspension for Injection (IM/SC) (30% Soluble Insulin Human/70% Isophane Insulin Human)			30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL Suspension for Injection (SC) (70% Isophane Insulin Human/ 30% Soluble Insulin Human)			30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	100 IU/mL Suspension for Injection (SC) 70% Isophane + 30% Soluble Human Insulin (rDNA Origin)			30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	30 % Soluble Insulin + 70 % Isophane Insulin 100 IU/mL	Suspension for Injection (SC)		30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Insulin Human (rDNA)	30% Soluble Insulin + 70% Isophane Insulin 100 IU/mL	Suspension for Injection (SC)		30% soluble and 70% isophane insulin	2026-12-25
+2026-0022	32	51	Neutral Insulin Human + Isophane Insulin Human, Recombinant DNA	100 units/mL Sterile Suspension for Injection (SC) (30% Neutral Insulin Human + 70% Isophane Insulin Human)			Neutral insulin is soluble insulin: 30% soluble and 70% isophane	2026-12-25
+2026-0022	32	55	Budesonide + Formoterol Fumarate	160 mcg/4.5 mcg Dry	Powder For Inhalation in Hard Capsule		The form is written another way or stands with the strength	2026-12-25
+2026-0022	32	59	Butamitate Citrate	50 mg	Sustained-Release Tablet		Butamirate misspelt; a modified-release form, worded another way	2026-12-25
+2026-0022	33	67	Carbamazepine	400 mg	Long Acting Film-Coated Tablet	Tegretol LA	A modified-release form, worded another way	2026-12-25
+2026-0022	33	70	Cefixime (as Trihydrate)	200 mg Capsle			The form or strength is misspelt	2026-12-25
+2026-0022	33	73	Cefixime (as trihydrate)	100 mg/5 mL	Granules for Supension		The form or strength is misspelt	2026-12-25
+2026-0022	33	74	Cefuroxime (As Axetil)	500 mg Tabet			The form or strength is misspelt	2026-12-25
+2026-0022	33	74	Cefuroxime (as axetil0	500 mg	Film-Coated Tablet		A misplaced parenthesis	2026-12-25
+2026-0022	33	81	CETIRIZINE DIHYDROCHLORIDE	2.5mg/ml	Suspension (Oral Drops, Lemon Flavor)		A flavour stands with the form or strength	2026-12-25
+2026-0022	33	81	Cetirizine Hydrochloride	Banana Flavor 2.5 mg / mL	Syrup (Oral Drops)		A flavour stands with the form or strength	2026-12-25
+2026-0022	33	85	Cetirizine Dihydrochloride	5 mg/5 mL	Syrup (Grape Flavor		A flavour stands with the form or strength	2026-12-25
+2026-0022	33	85	Cetirizine Dihydrochloride	5 mg/5 mL Syrup (Grape Flavor0			The form or strength is misspelt	2026-12-25
+2026-0022	33	101	Clobetasol Propionate	500 mcg/g Cream (0.05% w/w)			The same percentage, written another way	2026-12-25
+2026-0022	34	106	Clopidogrel (as bisulfite)	75 mg	Film-Coated Tablet		Bisulfate misspelt	2026-12-25
+2026-0022	34	109	Clotimazole	10mg/g (1% w/w)	Cream		Clotrimazole misspelt	2026-12-25
+2026-0022	34	109	Clotrimazole	10 mg (1% w/w)	Topical Cream		The same percentage, written another way	2026-12-25
+2026-0022	34	109	Clotrimazole	10 mg/g (1%) (Cream)			The same percentage, written another way	2026-12-25
+2026-0022	34	109	Clotrimazole	10 mg/g (1%) w/w	Cream		The same percentage, written another way	2026-12-25
+2026-0022	34	111	Cloxacillin (As Sodium)	250mg/5mL	Power For Oral Solution		The form or strength is misspelt	2026-12-25
+2026-0022	34	119	Dapagliflozin (as propanediol monohydrate)	10 mg FiIm-Coated	Tablet		Dapagliflozin propanediol; "film-coated" stands with the strength	2026-12-25
+2026-0022	34	128	Diclofenac Sodium	50 mg	Delayed-Release Tablet		Delayed-release diclofenac tablet, which the row calls enteric-coated	2026-12-25
+2026-0022	34	132	Diclofenac Sodium	100 mg Controlled-Release	Capsule		A modified-release form, worded another way	2026-12-25
+2026-0022	34	145	Enalapril maleate maleate	5 mg	Tablet		The salt is written twice	2026-12-25
+2026-0022	35	160	Levonorgestrel + Ethinylestradiol Conchoice	150 mcg/30 mcg	Tablet		The brand stands with the name	2026-12-25
+2026-0022	35	164	Fenofibrate	200 mg	Micronised Capsule		Fenofibrate; "micronized" is how it is ground	2026-12-25
+2026-0022	35	165	Fenofibrate	160 mg Micronized	Tablet		Fenofibrate; "micronized" is how it is ground	2026-12-25
+2026-0022	35	171	Salmeterol (as xinafoate) + Fluticasone Propionate	25 mcg/250 mcg per Actuation Metered Dose Inhaler (CFC Free) ( 120 doses)			Metered dose inhaler; the form stands with the strength	2026-12-25
+2026-0022	35	173	Salmeterol (as xinafoate) + Fluticasone propionate + Fluticasone propionate	50 mcg/100 mcg	Powder for Inhalation (in Capsule)		Fluticasone is written twice; two strengths are given	2026-12-25
+2026-0022	35	178	Iron Sulfate + Folic Acid	60 mg (equivalent to 187.5 mg Ferrous Sulfate) / 400 mcg	Capsule		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0022	35	180	Ferrous Sulfate + Folic Acid	60 mg (equivalent to 190 mg Ferrous Sulfate)/400 mcg	Film-Coated Tablet		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0022	35	180	Ferrous sulfate + Folic acid	200 mg (equivalent to 60 mg elemental Iron) 400 mcg	Film-Coated Tablet		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0022	35	180	Iron + Folic Acid	60 mg (equivalent to 200 mg Dried Ferrous Sulphate)/400 mcg	Film-Coated Tablet		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0022	35	180	Iron + Folic Acid	60mg (equivalent to 182.58mg Dried Ferrous Sulfate)/ 400 mcg	Film-Coated Tablet		60 mg elemental iron, from the weight of ferrous sulfate, and 400 mcg folic acid	2026-12-25
+2026-0022	36	183	Gliclazide	30mg Modified Release	Tablets		A modified-release form, worded another way	2026-12-25
+2026-0022	36	184	Gliclazide	60 mg	Sustained Released Tablet		A modified-release form, worded another way	2026-12-25
+2026-0022	36	184	Gliclazide	60 mg Modified	Tablet	Melanov MR 60	Modified-release tablet, as the brand says	2026-12-25
+2026-0022	36	184	Gliclazide	60 mg Prolonged -Release	Tablet		A modified-release form, worded another way	2026-12-25
+2026-0022	36	190	Hydrochlorothiazide	12.5	Film-Coated Tablet		The unit of 12.5 is left out; it is mg	2026-12-25
+2026-0022	36	196	Ibuprofen	Film-Coated Tablet ; 200mg			The form is written another way or stands with the strength	2026-12-25
+2026-0022	36	201	Insulin glargine	100 Units/mL (3.64 mg Insulin glargine equivalent to 100 Units Human Insulin)	Solution for Injection (SC)		100 units/mL; the weight in mg is the same dose	2026-12-25
+2026-0022	36	203	Ipratropium (as Bromide) + Salbutamol (as Sulfate)	200 mcg/ 1 mg per mL (500 mcg/ 2.5 mg per 2.5 mL)	Solution For Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0022	36	203	Ipratropium (as bromide) + Salbutamol (as sulfate)	200 mcg / 1 mg per mL (500 mcg / 2.5 mg per 2.5 mL)	Solution for Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0022	36	203	Ipratropium (as bromide) + Salbutamol (as sulfate)	200 mcg/ 1 mg per mL (500mcg/2.5 mg per 2.5 mL)	Solution for Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0022	36	203	Salbutamol (as sulfate) + Ipratropium (as bromide)	1mg/200mcg per mL (2.5mg/500mcg per 2.5mL)	Solution for Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0022	36	203	Salbutamol (as sulfate) + Ipratropium bromide	1 mg/200 mcg per mL (2.5 mg/500 mcg per 2.5 mL)	Solution for Inhalation		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0022	36	203	Salbutamol (as sulfate) + Ipratropium bromide	2.5 mg/500 mcg per 2.5 mL Nebulizer	Solution		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0022	36	203	Salbutamol (as sulfate) + Ipratropium bromide	2.5mg/500 mcg per 2.5mL Nebulizer	Solution		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0022	36	203	Salbutamol (as sulfate) + Ipratropium bromide	2.5mg/500mcg per 2.5mL Nebulizer	Solution		500 mcg and 2.5 mg in each 2.5 mL nebule, as in the row	2026-12-25
+2026-0022	36	207	Irbesartan Hydrochlorothiazide	150 mg/12.5 mg	Film-Coated Tablet		The plus sign is left out	2026-12-25
+2026-0022	36	210	Ferrous Sulfate (as Heptahydrate)	75 mg/0.6 mL (equivalent to 15 mg Elemental Iron)	Oral Solution (Drops) [Lemon and Peppermint Flavor]		The elemental weight is that of the row	2026-12-25
+2026-0022	36	210	Ferrous Sulfate Heptahydrate (Butter Scotch Flavor)	75 mg/0.6 mL (equivalent to 15 mg elemental Iron)	Syrup	Ironfer	15 mg iron per 0.6 mL, packed with a dropper: these are the drops	2026-12-25
+2026-0022	36	210	Iron (as Ferrous Sulfate Heptahydrate)	75mg (equivalent to 15mg elemental Iron)/0.6mL	Syrup (Oral Drops) (Orange Flavor)		The elemental weight is that of the row	2026-12-25
+2026-0022	36	211	Iron (as Ferrous Sulfate Heptahydrate)	30 mg/5 mL Syrup (equivalent to 150 mg Ferrous Sulfate Heptahydrate per 5 mL Syrup)			The elemental weight is that of the row	2026-12-25
+2026-0022	36	211	Iron (as Ferrous Sulfate heptahhydrate)	30 mg (equivalent as 150 mg Ferrous Sulfate Hepatahydrate) per 5 mL	Syrup		The elemental weight is that of the row	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	100 IU/mL	Suspension For Injection (S.C.)	Humulin N Kwikpen	Isophane insulin, as the brand says (N)	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (IM/SC)	Insuget-N	Isophane insulin, as the brand says (N)	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (IM/SC)	Insulet N	Isophane insulin, as the brand says (N)	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (SC)	Glysolin N	Isophane insulin, as the brand says (N)	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (SC)	Humulin N	Isophane insulin, as the brand says (N)	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	100 IU/mL	Suspension for Injection (SC)	Wosulin-N	Isophane insulin, as the brand says (N)	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	100 IU/mL (100% Isophane Insulin Human)	Suspension for Injection (IM/SC)		Isophane insulin, 100 units/mL	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	Isophane 100 IU/ mL	Suspension for Injection (SC)		Isophane insulin, 100 units/mL	2026-12-25
+2026-0022	37	218	Insulin Human (rDNA)	Isophane 100 IU/mL	Suspension for Injection (SC)		Isophane insulin, 100 units/mL	2026-12-25
+2026-0022	37	218	Isophane Insulin Human, Recombinant DNA	100 units/mL Sterile	Suspension for Injection (SC)		Isophane insulin, 100 units/mL	2026-12-25
+2026-0022	37	219	Isosorbide dinitrate	5 mg Tablet (Sublingual)			The form is written another way or stands with the strength	2026-12-25
+2026-0022	37	226	Isosorbide mononitrate	30 mg Prolonged Release	Film Coated Tablet		A modified-release form, worded another way	2026-12-25
+2026-0022	37	229	Ketoconazole	20 mg/g (2% w/w	Cream		The same percentage, written another way	2026-12-25
+2026-0022	37	229	Ketoconazole	20mg/g (2% w/w/)	Cream		The form or strength is misspelt	2026-12-25
+2026-0022	37	241	Losartan Potassium	50 mg Film-Coated Tabler			The form or strength is misspelt	2026-12-25
+2026-0022	37	242	Losartan Potassium	100 mg Film-Coated Tabelt			The form or strength is misspelt	2026-12-25
+2026-0022	37	243	Losartan Potassium + Hydrochlorothiazide	50 mg/12 .5 mg	Film-Coated Tablet		A space in 12.5 mg	2026-12-25
+2026-0022	37	243	Losartan Potassium + Hydrochlorothiazide	50 mg/12.5	Film-Coated Tablet		The unit of 12.5 is left out; it is mg	2026-12-25
+2026-0022	37	243	Losartan potassium + Hydrochlorothiazide	50 mg/12.50	Film Coated Tablet		The unit of 12.5 is left out; it is mg	2026-12-25
+2026-0022	38	269	Montelukast (as sodium)	4 mg/sachet	Oral Granules		Oral granules of 4 mg in a sachet	2026-12-25
+2026-0022	38	269	Montelukast (as sodium)	4mg	Pediatric Granules		Oral granules of 4 mg in a sachet	2026-12-25
+2026-0022	38	285	Olanzapine	10 mg	Oral Disintegrating Tablet		Orodispersible tablet, worded another way	2026-12-25
+2026-0022	38	285	Olanzapine	10 mg	Orodispersable Tablet		The form or strength is misspelt	2026-12-25
+2026-0022	39	291	Paracetamol	500 mg Tabet			The form or strength is misspelt	2026-12-25
+2026-0022	39	292	Paracetamol	100 mg / mL Suspension (Oral Drops) [Orange Sugar Free]			The form is written another way or stands with the strength	2026-12-25
+2026-0022	39	292	Paracetamol	100 mg/mL	Suspension (Oral Drops) Raspberry/Grapes Flavor		A flavour stands with the form or strength	2026-12-25
+2026-0022	39	292	Paracetamol	100mg/mL	Suspension	PARAWELL-100	Suspension of 100 mg/mL packed with a dropper: these are the drops	2026-12-25
+2026-0022	39	298	Paracetamol	120 mg/5 mL Oral	Suspension (Melon Flavor)		A flavour stands with the form or strength	2026-12-25
+2026-0022	39	303	Paracetamol	250 mg/5 mL Syrup Strawberry Flavor)			A flavour stands with the form or strength	2026-12-25
+2026-0022	39	303	Paracetamol (Alcohol Free)	250 mg/5 mL	Syrup		The form is written another way or stands with the strength	2026-12-25
+2026-0022	39	308	Prednisolone (As Sodium Phosphate)	15mg/5mL	Syrup (Grapes Flavor) :		A flavour stands with the form or strength	2026-12-25
+2026-0022	39	310	Prednisolone (as acetate)	10 mg/mL (1% w/v)	Sterile Suspension (Ophthalmic Drops)		The form is written another way or stands with the strength	2026-12-25
+2026-0022	39	316	Insulin Human (rDNA)	100 IU/mL	Solution for Injection (IM/IV/SC)		Human insulin in solution is regular insulin	2026-12-25
+2026-0022	39	316	Insulin Human (rDNA)	100 IU/mL	Solution for Injection (IV/SC)		Human insulin in solution is regular insulin	2026-12-25
+2026-0022	39	316	Insulin Human (rDNA)	100 IU/mL	Solution for Injection (SC)		Human insulin in solution is regular insulin	2026-12-25
+2026-0022	39	316	Insulin Human (rDNA)	100IU/mL	Solution for Injection (IV/SC)		Human insulin in solution is regular insulin	2026-12-25
+2026-0022	39	318	Insulin Human (rDNA)	100 IU/mL	Solution for Injection (IM/SC)		Human insulin in solution is regular insulin	2026-12-25
+2026-0022	39	318	Insulin Human (rDNA)	100 IU/mL Suspension for Injection (SC/IV)			Regular insulin; the row allows a solution or a suspension	2026-12-25
+2026-0022	39	318	Regular Insulin Human, Recombinant DNA	100 units/mL Sterile	Suspension for Injection (SC)		Regular insulin; the row allows a solution or a suspension	2026-12-25
+2026-0022	40	326	Rosuvastatin (as calcium	20 mg	Tablet		A missing parenthesis	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50 mg (eq. to Sacubitril 24 mg + Valsartan 26 mg sodium salt complex)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50 mg (eq. to Sacubitril 24 mg + Valsartan 26 mg)	Film- Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50 mg (eq. to Sacubitril 24 mg + Valsartan 26 mg)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50 mg (equivalent to 24 mg Sacubitril + 26 mg Valsartan sodium salt complex)	Film-coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50 mg (equivalent to Sacubitril 24 mg + Valsartan 26 mg)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50 mg 50 mg Film-Coated Tablet (eq. to Sacubitril 24.3 mg + Valsartan 25.7 mg)			The parts are those of the row	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50 mg Film-Coated Tablet (eq. to 24.3 mg Sacubitril + 25.7 mg Valsartan	Film Coated Tablet		The parts are those of the row	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50 mg to (eq Sacubitril 24 mg + Valsartan 26 mg in sodium salt complex)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan	50mg (equivalent to 24mg Sacubitril + 26mg Valsartan sodium salt complex)	Film-Coated Tablet		The parts are those of the row	2026-12-25
+2026-0022	40	327	Sacubitril + Valsartan (sodium hemipentahydrate)	50 mg (eq. to Sacubitril 24 mg + Valsartan 26 mg)	Film Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	327	Sacubitril-Valsartan	50 mg Film-Coated Tablet (eq. to 24.3 mg sacubitril and 25.7 mg valsartan as crystalline sodium salt complex			The parts are those of the row	2026-12-25
+2026-0022	40	328	Sacubitril + Valsartan	100 mg (eq. to Sacubitril 49 mg + Valsartan 51 mg in sodium salt complex)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	328	Sacubitril + Valsartan	100 mg (eq. to Sacubitril 49 mg + Valsartan 51 mg)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	328	Sacubitril + Valsartan	100 mg (equivalent to Sacubitril 49 mg + Valsartan 51 mg)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	328	Sacubitril + Valsartan	100 mg Film-Coated Tablet (eq. to 48.6 mg sacubitril and 51.4 mg valsartan as crystalline sodium salt complex)	Tablet		The parts are those of the row	2026-12-25
+2026-0022	40	328	Sacubitril + Valsartan	100 mg Film-Coated Tablet (eq. to Sacubitril 48 .6 mg + Valsartan 51.4 mg sodium salt complex)	Film-Coated Tablet		The parts are those of the row	2026-12-25
+2026-0022	40	328	Sacubitril + Valsartan (sodium hemipentahydrate)	100 mg (eq. to Sacubitril 49 mg + Valsartan 51 mg)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	328	Sacubitril-Valsartan	100 mg Film-Coated Tablet (eq. to 48.6 mg sacubitril and 51.4 mg valsartan as crystalline sodium salt complex)			The parts are those of the row	2026-12-25
+2026-0022	40	329	Sacubitril + Valsartan	200 mg (eq. to Sacubitril 97 mg + Valsartan 103 mg in sodium salt complex	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	329	Sacubitril + Valsartan	200 mg (eq. to Sacubitril 97 mg + Valsartan 103 mg)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	329	Sacubitril + Valsartan	200 mg (eq. to Sacubitril 97.2 mg + Valsartan 102.8	Film-Coated Tablet		The parts are those of the row	2026-12-25
+2026-0022	40	329	Sacubitril + Valsartan	200 mg (equivalent to Sacubitril 97 mg + Valsartan 103 mg)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	329	Sacubitril + Valsartan	200 mg Film-Coated Tablet (eq. to 97.2 mg sacubitril and 102.8 mg valsartan as crystalline sodium salt complex)	Film-Coated Tablet		The parts are those of the row	2026-12-25
+2026-0022	40	329	Sacubitril + Valsartan	200 mg Film-Coated Tablet (eq. to Sacubitril + 97.2 mg + Valsartan 102.8 mg sodium salt complex)			The parts are those of the row	2026-12-25
+2026-0022	40	329	Sacubitril + Valsartan (sodium hemipentahydrate)	200 mg (eq. to Sacubitril 97 mg + Valsartan 103 mg)	Film-Coated Tablet		The parts are those of the row, rounded	2026-12-25
+2026-0022	40	329	Sacubitril-Valsartan	200 mg Film-Coated Tablet (eq. to 97.2 mg sacubitril and 102.8 mg valsartan as crystalline sodium salt complex)			The parts are those of the row	2026-12-25
+2026-0022	40	330	Salbutamol (as sulfate)	Syrup / 2mg per 5mL			The form is written another way or stands with the strength	2026-12-25
+2026-0022	40	331	Salbutamol (As Sulfate)	1mg/mL	Nebulizing Solution For Inhalation		The form is written another way or stands with the strength	2026-12-25
+2026-0022	40	334	Salbutamol (As Sulfate)	100mcg	Metered Dose Inhaler (200 Actuation)		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as Sulfate)	100 mcg /	Actuation Aerosol for Inhalation (CFC Free)		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as Sulfate)	100 mcg Pressurized Metered Dose for Inhalation			Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as Sulfate)	100 mcg/Actuation	Aerosol for Inhalation (CFC Free)		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as Sulfate)	100 mcg/Actuation (200 Doses/Canister)	Metered Dose Inhaler		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as Sulfate)	100 mcg/actuation	Metered Dose Aerosol Inhaler		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as sulfate)	100 mcg Metered Dose Inhaler (200 doses/canister) CFC-free			Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as sulfate)	100 mcg/ Actuation Metered Dose Inhalation (CFC-Free)			Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as sulfate)	100 mcg/dose (200 doses per container)	Metered Dose Inhaler		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	334	Salbutamol (as sulfate)	100mcg/dose	Inhalational Aerosol		Metered dose inhaler of 100 mcg a dose, worded another way	2026-12-25
+2026-0022	40	336	Simvastatin (Reformulated)	20 mg	Film Coated Tablet		"Reformulated" changes neither name, strength nor form	2026-12-25
+2026-0022	40	336	Simvastatin (Reformulated)	20 mg	Film-Coated Tablet		"Reformulated" changes neither name, strength nor form	2026-12-25
+2026-0022	40	337	Simvastatin (Reformulated)	40 mg	Film-Coated Tablet		"Reformulated" changes neither name, strength nor form	2026-12-25
+2026-0022	40	345	Cotrimoxazole	400 mg/80 mg per 5 mL	Forte Suspension		400 mg and 80 mg per 5 mL; "forte" is this strength	2026-12-25
+2026-0022	40	351	Telmisartan/Hydrochlorothiazide	40mg/12.5mg Uncoated Bilayered	Tablet		"Uncoated bilayered" is a plain tablet	2026-12-25
+2026-0022	41	354	Tiotropium (as bromide)	18 mcg (equivalent to 10 mcg delivered dose)	Pre-metered Dose Dry Powder for Inhalation		Capsule of 18 mcg for inhalation; 10 mcg is what is delivered of it	2026-12-25
+2026-0022	41	354	Tiotropium (as bromide)	18 mcg (equivalent to 10 mcg delivered-dose)	Dry Powder For Inhalation In Capsule		Capsule of 18 mcg for inhalation; 10 mcg is what is delivered of it	2026-12-25
+2026-0022	41	354	Tiotropium (as bromide)	18 mcg (equivalent to 10 mcg delivered-dose)	Pre-metered Dose Dry Powder for Inhalation		Capsule of 18 mcg for inhalation; 10 mcg is what is delivered of it	2026-12-25
+2026-0022	41	354	Tiotropium (as bromide, monohydrate)	18 mcg	Powder for Inhalation in Capsule		Capsule of 18 mcg for inhalation	2026-12-25
+2026-0022	41	355	Tobramycin	3 mg/mL (0.3 % w/v	Sterile Ophthalmic Solution (Eye Drops)		The same percentage, written another way	2026-12-25
+2026-0022	41	356	Tobramycin (as sulfate)	3 mg per gram (0.3 % w/w)	Sterile Opthalmic Ointment		The form or strength is misspelt	2026-12-25
+2026-0022	41	357	Tobramycin (as sulfate) + Dexamethasone	3 mg/1 mg per mL (0.3% /0.1% w/v)	Ophthalmic Suspension		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0022	41	357	Tobramycin (as sulfate) + Dexamethasone	3mg/1mg per mL (0.3%/0.1% w/v)	Ophthalmic Suspension		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0022	41	357	Tobramycin + Dexamethasone	3 mg/1 mg per mL (0.3% 0.1% w/v)	Sterile Ophthalmic Suspension (Eye Drops)		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0022	41	357	Tobramycin + Dexamethasone	3 mg/1 mg per mL (0.3%/0.1% w/v)	Ophthalmic Suspension (Eye Drops)		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0022	41	357	Tobramycin + Dexamethasone	3 mg/1 mg per mL Ophtalmic	Suspension (Eye Drops)		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0022	41	358	Dexamethasone + Tobramycin	1 mg/3 mg per mL (0.1 % 0.3% w/v)	Sterile Ophthalmic Ointment		0.3% tobramycin and 0.1% dexamethasone, both named	2026-12-25
+2026-0022	41	364	Tramadol Hydrochloride	100 mg	Retard Tablet		A modified-release form, worded another way	2026-12-25
+2026-0022	41	369	Divalproex Sodium (equivalent to Valproic Acid)	250 mg	Film-Coated Tablet		Divalproex sodium, with the strength in valproic acid	2026-12-25
+2026-0022	41	371	Divalproex sodium (equivalent to Valproic acid)	250 mg	Extended Release Tablet		Divalproex sodium, with the strength in valproic acid	2026-12-25
+2026-0022	41	372	Divalproex Sodium (equivalent to Valproic Acid)	500 mg	Extended -Release Tablet		Divalproex sodium, with the strength in valproic acid	2026-12-25
+2026-0022	41	372	Divalproex Sodium (equivalent to Valproic Acid)	500 mg	Extended-Release Tablet		Divalproex sodium, with the strength in valproic acid	2026-12-25
+2026-0022	41	372	Divalproex sodium (equivalent to Valproic Acid)	500 mg	Extended-Release Tablet		Divalproex sodium, with the strength in valproic acid	2026-12-25
+2026-0022	41	373	Sodium Valproate + Valproic Acid	500 mg	Controlled-Release Tablet		The row gives the same 500 mg for the two together	2026-12-25
+2026-0022	41	373	Sodium Valproate + Valproic Acid (as sodium valproate)	333 mg/145 mg	Controlled-Release Tablet		333 mg sodium valproate and 145 mg valproic acid, controlled release	2026-12-25
+2026-0022	41	379	Valsartan + Hydrochlorothiazide	80 mg/12. 5 mg	Tablet		A space in 12.5 mg	2026-12-25
+2026-0022	41	385	Vitex Negundo L.	300mg/5ml	Syrup		Vitex negundo is lagundi	2026-12-25
+2026-0022	41	387	Vitex Negundo L. (Nirgundi Leaf)	600 mg/5 mL	Syrup (Tutti Frutti Flavor)		Vitex negundo is lagundi (nirgundi is another name of it)	2026-12-25
+2026-0022	41	387	Vitex negundo L. (Lagundi Leaf)	600 mg/5 mL Syrup (Ginger)			Vitex negundo is lagundi	2026-12-25
+2026-0022	41	388	Warfarin sodium (as clathrate)	1 mg	Tablet		Warfarin sodium; the clathrate is a form of its crystals	2026-12-25
+2026-0022	41	389	Warfarin sodium (as clathrate)	2.5 mg	Tablet		Warfarin sodium; the clathrate is a form of its crystals	2026-12-25
+2026-0022	41	390	Warfarin Sodium (as Clathrate)	5 mg	Tablet		Warfarin sodium; the clathrate is a form of its crystals	2026-12-25
+2026-0022	41	390	Warfarin sodium (as clathrate)	5 mg	Tablet		Warfarin sodium; the clathrate is a form of its crystals	2026-12-25
+2026-0022	42	392	Zinc Gluconate Trihydrate (equivalent to 30mg elemental Zinc)	30 mg	Tablet		The elemental weight is that of the row	2026-12-25
+2026-0022	42	393	Zinc (As Sulfate Monohydrate)	27.5 mg/mL Syrup (equivalent to 10 mg elemental Zinc/mL)	Syrup (Oral Drops)		The elemental weight is that of the row	2026-12-25
+2026-0022	42	393	Zinc (As Sulfate Monohydrate)	27.5mg/mL (equivalent to 10 mg elemental Zinc/mL)	Syrup (Oral Drops)		The elemental weight is that of the row	2026-12-25
+2026-0022	42	393	Zinc (as Sulfate Monohydrate)	27.5 mg/mL (equivalent to 10 mg elemental Zinc/mL )	Syrup (Oral Drops)		The elemental weight is that of the row	2026-12-25
+2026-0022	42	393	Zinc (as Zinc sulfate monohydrate)	10 mg/mL	Syrup (Oral Drops) (Orange Flavor) Equivalent to 27.5 mg Zinc Sulfate monhydrate)		The elemental weight is that of the row	2026-12-25
+2026-0022	42	393	Zinc Sulfate Monohydrate	27.5 mg/mL	Syrup (Oral Drops)		27.5 mg zinc sulfate monohydrate holds 10 mg zinc	2026-12-25
+2026-0022	42	394	Zinc (as sulfate monohydrate)	55 mg/5 mL Syrup (equivalent to 20 mg elemental Zinc /5mL)			The elemental weight is that of the row	2026-12-25
+2026-0022	42	394	Zinc (as sulfate monohydrate)	55 mg/5 mL Syrup (equivalent to 20 mg elemental Zinc/5 mL)			The elemental weight is that of the row	2026-12-25
+2026-0022	42	395	Zinc Gluconate	70mg/5mL	Syrup		70 mg zinc gluconate, as in the row	2026-12-25
+2026-0022	42	396	Zinc (as gluconate)	10 mg Elemental Zinc (equivalent to 70 mg Zinc Gluconate) per 5 mL	Syrup		The elemental weight is that of the row	2026-12-25

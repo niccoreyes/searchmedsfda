@@ -494,3 +494,54 @@ test('shows the drug class, and finds by it', async ({ page }) => {
     await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-search-class-table.png` });
   }
 });
+
+test('medicines on the GAMOT list are marked, and can be shown alone', async ({ page }) => {
+  await open(page);
+  await find(page, 'amlodipine');
+  const mark = page.getByRole('img', { name: 'On the PhilHealth YAKAP GAMOT list' });
+  await expect(mark.first()).toBeVisible();
+  await expect(mark.first()).toHaveText('GAMOT');
+  await expect(mark.first()).toHaveAttribute('title', 'On the PhilHealth YAKAP GAMOT list');
+  const plain = await total(page);
+  await toggle(page, /^GAMOT only/);
+  await expect.poll(() => total(page)).toBeLessThan(plain);
+  const few = await total(page);
+  expect(few).toBeGreaterThan(0);
+  // Each one says so, in every view.
+  for (let n = 0; n < 5; n++) await expect(cards(page).nth(n).getByRole('img', { name: /GAMOT/ })).toBeVisible();
+  await view(page, isPhone(page) ? 'List' : 'Table');
+  const rows = isPhone(page) ? cards(page) : page.locator('tbody tr');
+  for (let n = 0; n < 5; n++) await expect(rows.nth(n).getByRole('img', { name: /GAMOT/ })).toBeVisible();
+  // A combination is not one of its parts.
+  await find(page, 'amlodipine losartan');
+  await expect(page.getByText('No drugs found')).toBeVisible();
+  await toggle(page, /^GAMOT only/);
+  await expect.poll(() => total(page)).toBeGreaterThan(0);
+  await expect(mark).toHaveCount(0);
+  await page.getByRole('navigation').getByRole('link', { name: 'About' }).click();
+  await expect(page.getByText(/PhilHealth Circular No\. 2026-00\d\d, .*in effect since 1 \w+ 202\d/)).toBeVisible();
+});
+
+test.describe('without the GAMOT list', () => {
+  // Its own copy of the list would answer in place of the network.
+  test.use({ serviceWorkers: 'block' });
+  test('the search works as before', async ({ page, context }) => {
+    await context.route(/yakap.*packgz/, (route) => route.abort());
+    await open(page);
+    await find(page, 'amlodipine');
+    await expect(chip(page, /^Rx only/)).toBeVisible();
+    await expect(chip(page, /^GAMOT/)).toHaveCount(0);
+    await expect(page.getByText('GAMOT')).toHaveCount(0);
+  });
+});
+
+test('three badges leave room for the name on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.clock.setFixedTime(new Date(2026, 11, 25, 9));
+  await open(page);
+  await find(page, 'atenolol therabloc');
+  const card = cards(page).filter({ hasText: 'Expiring soon' }).filter({ hasText: 'GAMOT' }).first();
+  await expect(card).toBeVisible();
+  expect((await card.getByText('Expiring soon').boundingBox())!.x).toBeGreaterThan(160);
+  expect((await card.getByText('Atenolol', { exact: true }).first().boundingBox())!.height).toBeLessThan(30);
+});

@@ -1,6 +1,6 @@
-import type { Drug } from './pack';
+import type { Column, Drug } from './pack';
 
-const HEADERS: Record<keyof Drug, string> = {
+const HEADERS: Record<Column, string> = {
   reg: 'Registration Number',
   generic: 'Generic Name',
   brand: 'Brand Name',
@@ -58,5 +58,5 @@ export function drugsFromCsv(text: string): Drug[] {
   });
   return rows
     .slice(headerAt + 1)
-    .map((row) => Object.fromEntries(columns.map(([key, i]) => [key, row[i] ?? ''])) as Drug);
+    .map((row) => Object.fromEntries(columns.map(([key, i]) => [key, row[i] ?? ''])) as Record<Column, string>);
 }

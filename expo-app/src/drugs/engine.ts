@@ -1,3 +1,5 @@
+import { listOn, type GamotPack } from '../market/pack';
+import { Gamot } from '../market/yakap';
 import { Ear, type HeardSpeech, type Picks } from '../voice/ear';
 import { brandFits, FIT, FITS, genericFits, lettersApart, strengthFit } from './match';
 import { Pack, type Column, type Drug } from './pack';
@@ -17,6 +19,8 @@ export interface SearchResult {
   /** Listed names a letter or two from a word that is not in the list, each with the search it leads to. */
   near?: { name: string; query: string }[];
 }
+
+const NOT_MEDICINE = VET | SUPPLEMENT | DEVICE;
 
 interface SearchColumn {
   /** Amounts are joined, so it is not the text to show. */
@@ -47,6 +51,8 @@ export class DrugEngine {
   private readonly ranks = new Map<Column, { of: Uint32Array; size: number }>();
   private flags: Uint8Array | undefined;
   private expired: { day: number; rows: Uint8Array; listed: number } | undefined;
+  private lists: GamotPack | undefined;
+  private gamot: { circular: string; list: Gamot; rows?: Uint8Array } | undefined;
   private ordered: { key: string; rows: Uint32Array } | undefined;
 
   private firstWords: { excluded: number; names: Map<string, number> } | undefined;
@@ -67,6 +73,12 @@ export class DrugEngine {
     if (this.count) this.search('a');
   }
 
+  /** Marks what is on these lists from now on. */
+  mark(lists: GamotPack | undefined) {
+    this.lists = lists;
+    this.gamot = undefined;
+  }
+
   search(query: string, options: Partial<SearchOptions> = {}): SearchResult {
     const asked = { ...DEFAULT_OPTIONS, ...options };
     const { perPage, field } = asked;
@@ -79,6 +91,7 @@ export class DrugEngine {
     const excluded = excludedBy(asked);
     const flags = this.rowFlags();
     const expired = this.expiredRows().rows;
+    const listed = asked.onlyGamot ? this.gamotRows() : undefined;
     const best = asked.sort === 'best' && wanted > 0;
     const order = asked.sort ? this.order(asked.sort === 'best' ? 'generic' : asked.sort, asked.sort !== 'best' && asked.descending) : undefined;
     const named = asVitamin(terms);
@@ -96,7 +109,7 @@ export class DrugEngine {
         for (let c = 0; c < columns.length; c++) mask |= marks[c]!.found[columns[c]!.ids[row]!]!;
         if (mask !== wanted) continue;
       }
-      if ((flags[row]! & required) !== required || flags[row]! & excluded) {
+      if ((flags[row]! & required) !== required || flags[row]! & excluded || (listed && !listed[row])) {
         hidden++;
         continue;
       }
@@ -119,8 +132,8 @@ export class DrugEngine {
     const exact = best ? this.exactRow(terms, matches, total) : undefined;
     const near = !total && !hidden && field === 'all' ? this.near(terms, marks, asked) : [];
     return {
-      total, hidden, page, pages, rows: rows.map((i) => this.pack.row(i)),
-      ...(exact !== undefined && { exact: this.pack.row(exact) }),
+      total, hidden, page, pages, rows: rows.map((i) => this.shown(i)),
+      ...(exact !== undefined && { exact: this.shown(exact) }),
       ...(near.length > 0 && { near }),
     };
   }
@@ -243,10 +256,44 @@ export class DrugEngine {
       const flags = this.rowFlags();
       const expired = this.expiredRows().rows;
       const drugs: Drug[] = [];
-      for (let i = 0; i < this.count; i++) if (!expired[i] && !(flags[i]! & (VET | SUPPLEMENT | DEVICE))) drugs.push(this.pack.row(i));
+      for (let i = 0; i < this.count; i++) if (!expired[i] && !(flags[i]! & NOT_MEDICINE)) drugs.push(this.pack.row(i));
       this.ear = new Ear(drugs);
     }
     return this.ear.hear(said, picks);
+  }
+
+  private shown(i: number): Drug {
+    const drug = this.pack.row(i);
+    if (!(this.rowFlags()[i]! & NOT_MEDICINE) && this.gamotToday()?.list.includes(drug)) drug.gamot = true;
+    return drug;
+  }
+
+  /** Follows the calendar, because one list takes over from another on a given day. */
+  private gamotToday() {
+    const list = this.lists && listOn(this.lists, this.now());
+    if (!list) return undefined;
+    if (this.gamot?.circular !== list.circular) this.gamot = { circular: list.circular, list: new Gamot(list) };
+    return this.gamot;
+  }
+
+  /** Every row on the list, worked out when the filter is first used. Nothing is on a list that is not there. */
+  private gamotRows(): Uint8Array {
+    const today = this.gamotToday();
+    if (!today) return new Uint8Array(this.count);
+    if (!today.rows) {
+      const flags = this.rowFlags();
+      const rows = new Uint8Array(this.count);
+      const [generic, brand, strength, form] = (['generic', 'brand', 'strength', 'form'] as const).map((name) => {
+        const values = this.pack.shown(name);
+        const { ids } = this.pack.column(name);
+        return (i: number) => values[ids[i]!]!;
+      }) as [(i: number) => string, (i: number) => string, (i: number) => string, (i: number) => string];
+      for (let i = 0; i < this.count; i++) {
+        if (!(flags[i]! & NOT_MEDICINE)) rows[i] = Number(today.list.includes({ generic: generic(i), brand: brand(i), strength: strength(i), form: form(i) }));
+      }
+      today.rows = rows;
+    }
+    return today.rows;
   }
 
   private searchColumn(name: Column): SearchColumn {

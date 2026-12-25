@@ -40,6 +40,7 @@ reading every control of that app and by writing the same prescription in both.
 ## New
 
 - **Lab requests:** typed one by one or as a list, with LOINC codes, preparation from the laboratory's guidelines, Hi-Precision packages, shorthand or full names, instructions the doctor can change and keep, and a page of their own. A list is read as doctors write it, with commas, spaces or slashes, and with package names. A line that is not clear stays as typed and asks what is meant. Changed instructions say so when they are not printed. See `labs/README.md`.
+- **GAMOT mark and filter:** medicines on the PhilHealth YAKAP GAMOT list, by generic name, salt, strength and form, or matched by meaning where the FDA entry words them differently. The list in effect is chosen by the date. See `data/README.md`.
 - Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, a suggested quantity worked out from the sig, undo, dark appearance, months and days for a child's age.
 - **Health records:** opens from a record system, or connects to one, with SMART on FHIR, and sends orders back. Browsers only. See `README.md`.
 

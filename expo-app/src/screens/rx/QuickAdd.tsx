@@ -24,8 +24,8 @@ import { VoiceButton } from './VoiceButton';
 
 /** The filters of the search, but every column and always the best match first. */
 const useQuickOptions = (): Partial<SearchOptions> => {
-  const { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice } = useSearchOptions();
-  return { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice, field: 'all', sort: 'best', page: 1, perPage: 10 };
+  const { onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice } = useSearchOptions();
+  return { onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice, field: 'all', sort: 'best', page: 1, perPage: 10 };
 };
 
 interface QuickAddProps {

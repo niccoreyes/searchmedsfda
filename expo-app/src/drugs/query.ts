@@ -23,6 +23,8 @@ export interface Filters {
   onlyRx: boolean;
   onlyOtc: boolean;
   onlyGeneric: boolean;
+  /** Only what is on the GAMOT list in effect. */
+  onlyGamot: boolean;
   showVet: boolean;
   showSupplement: boolean;
   showDevice: boolean;
@@ -32,6 +34,7 @@ export const DEFAULT_FILTERS: Filters = {
   onlyRx: false,
   onlyOtc: false,
   onlyGeneric: false,
+  onlyGamot: false,
   showVet: false,
   showSupplement: false,
   showDevice: false,

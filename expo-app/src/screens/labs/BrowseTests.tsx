@@ -321,19 +321,19 @@ function YourList({ lines: read, onAdd }: { lines: ReadLine[]; onAdd: () => void
 }
 
 function NoTest({ words, onMedicines, onAdded }: { words: string; onMedicines: (words: string) => void; onAdded: () => void }) {
-  const { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice } = useSearchOptions();
+  const { onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice } = useSearchOptions();
   const [medicines, setMedicines] = useState(0);
   useEffect(() => {
     let wanted = true;
     setMedicines(0);
-    const filters = { onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice };
+    const filters = { onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice };
     drugClient
       .ready()
       .then(() => drugClient.search(words, { ...filters, field: 'all', sort: null, page: 1, perPage: 1 }))
       .then(({ total }) => wanted && setMedicines(total))
       .catch(() => {});
     return () => void (wanted = false);
-  }, [words, onlyRx, onlyOtc, onlyGeneric, showVet, showSupplement, showDevice]);
+  }, [words, onlyRx, onlyOtc, onlyGeneric, onlyGamot, showVet, showSupplement, showDevice]);
   const add = () => {
     addLabs([askTyped(words)]);
     onAdded();

@@ -1,3 +1,4 @@
+import { loadGamot } from '../market/list';
 import { observable } from '../observable';
 import { drugClient } from './client';
 import type { DrugListInfo, RefreshState } from './client.types';
@@ -19,8 +20,19 @@ export async function loadDrugList(): Promise<void> {
   try {
     state.set({ ...state.get(), info: await drugClient.ready() });
   } catch {
-    state.set({ ...state.get(), failed: true });
+    return state.set({ ...state.get(), failed: true });
   }
+  void markGamot();
+}
+
+/** Comes after the list, so that searching never waits for it. */
+async function markGamot() {
+  const lists = await loadGamot();
+  if (!lists) return;
+  await drugClient.mark(lists);
+  const { info } = state.get();
+  // What is on the screen is looked up again, now with its marks.
+  if (info) state.set({ ...state.get(), info: { ...info } });
 }
 
 /** `force` downloads the server's list again, replacing even a loaded file. */

@@ -80,6 +80,7 @@ record systems are known one day, list them in place of `https:`.
 - `src/signature` – drawing a signature, or finding it in a photo.
 - `src/legacy` – reads the draft of today's app without changing it, and brings it over once.
 - `src/drugs` – the drug list: packing, search, and the check for a newer list. In browsers it runs in `worker.ts`.
+- `src/market` – the PhilHealth YAKAP GAMOT list, and finding an FDA entry on it.
 - `src/fhir` – prescription to FHIR R4 `Patient` and `MedicationRequest`, and back. The prescriber and clinic are contained in the request.
 - `src/smart`, `src/screens/record` – signing in to a health record, reading its patient and sending orders.
 - `src/store` – the only code that saves patients. For browsers: `keys.web.ts` encrypts, `database.web.ts` stores,
@@ -89,7 +90,7 @@ record systems are known one day, list them in place of `https:`.
   picture on every platform. After changing this folder, run `npm run data` so the phone apps get the change.
 - Files ending in `.web.ts` are used in browsers; the file without it is used on phones.
 
-The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`.
+The lab tests, packages and LOINC codes are tables in `labs/`, explained in `labs/README.md`. The PhilHealth YAKAP GAMOT list is `data/yakap.tsv`, and the FDA entries matched with it by meaning are `data/yakap-meaning.tsv`, both explained in `data/README.md`.
 
 When `Combined_All_CPR.csv` changes, the build stops until `src/drugs/shipped.json` has the new
 version and file hash.
