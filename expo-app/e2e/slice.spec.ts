@@ -51,7 +51,10 @@ const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole
 const about = (page: Page) => tab(page, 'About');
 
 async function toForm(page: Page) {
-  if (isPhone(page)) await tab(page, 'Rx').click();
+  if (!isPhone(page)) return;
+  const side = page.getByRole('tab', { name: /^Prescription/ });
+  if (!(await side.isVisible())) await tab(page, 'Rx').click();
+  await side.click();
   await expect(page.getByLabel('Patient name')).toBeVisible();
 }
 
@@ -67,6 +70,7 @@ async function fill(page: Page) {
   await expect(page.getByText(/found/)).toBeVisible();
   await page.getByRole('button', { name: /^Add to Rx: Salbutamol/i }).first().click();
   await toForm(page);
+  await page.getByRole('button', { name: 'Add your details' }).click();
   for (const [label, value] of Object.entries({
     'Patient name': 'Maria Santos Patiño', Age: '34', 'Patient address': '12 Example Street, Sample City',
     'Quantity 1': '30', 'Sig 1': '1 tablet once a day', 'Quantity 2': '10', 'Sig 2': '1 nebule every 6 hours as needed',

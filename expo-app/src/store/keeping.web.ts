@@ -78,6 +78,8 @@ function content(rx: Prescription | PatientPart): string {
  * `alsoKept` is false when another tab was locked, because that tab sees to the kept copy.
  */
 async function putPatientAway(alsoKept: boolean) {
+  // A form left on screen overnight moves on first: a change halfway would look like typing.
+  refreshDate();
   const shown = form.get();
   const kept = await readKept().catch(() => undefined);
   const found = [...(kept && alsoKept ? [kept] : []), { rx: shown, changed: form.lastChange() }].filter(({ rx }) => hasPatient(rx));
@@ -110,7 +112,7 @@ async function putPatientAway(alsoKept: boolean) {
   clearMessages();
   if (state !== 'none') return;
   // This happens when nobody is at the app, so the message stays until someone has read it.
-  showSnackbar({ text: 'The patient and medicines of the unfinished form were cleared after 12 hours without changes.', action: { title: 'OK', onPress: () => {} } });
+  showSnackbar({ text: 'The patient and medicines of the unfinished form were cleared after 12 hours without changes.', stays: true, action: { title: 'OK', onPress: () => {} } });
 }
 
 let puttingAway: Promise<void> | undefined;
@@ -119,7 +121,7 @@ function putAway(alsoKept: boolean): Promise<void> {
   puttingAway ??= putPatientAway(alsoKept)
     .then(() => void (failed = false))
     .catch((error: Error) => {
-      if (!failed) showSnackbar({ text: `The unfinished form could not be locked away and is still readable in this browser. ${error.message}`, tone: 'danger', action: { title: 'OK', onPress: () => {} } });
+      if (!failed) showSnackbar({ text: `The unfinished form could not be locked away and is still readable in this browser. ${error.message}`, tone: 'danger', stays: true, action: { title: 'OK', onPress: () => {} } });
       failed = true;
     })
     .finally(() => (puttingAway = undefined));
@@ -128,8 +130,6 @@ function putAway(alsoKept: boolean): Promise<void> {
 
 function checkIdle() {
   if (!idle()) return;
-  // Left on screen overnight.
-  refreshDate();
   if (vault.vaultState.get() === 'unlocked') {
     vault.lock();
     clearMessages();
@@ -214,7 +214,7 @@ function bringOver() {
   if (!earlier) return;
   form.replace(earlier.rx);
   earlier.seen();
-  showSnackbar({ text: describeImport(earlier.rx), tone: 'success', action: { title: 'Show', onPress: () => (location.hash = 'rx') } });
+  showSnackbar({ text: describeImport(earlier.rx), tone: 'success', stays: true, action: { title: 'Show', onPress: () => (location.hash = 'rx') } });
 }
 
 /** A draft saved in the earlier app after the first one came over. The form here stays until the doctor asks for it. */
@@ -228,6 +228,7 @@ function offerEarlier() {
   // No name: the message can stand on a screen that someone else sees.
   showSnackbar({
     text: 'The earlier Rx Builder has a saved draft that is not shown here.',
+    stays: true,
     action: {
       title: 'Bring over',
       onPress: () => {

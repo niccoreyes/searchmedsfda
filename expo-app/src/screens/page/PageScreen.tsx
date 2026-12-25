@@ -9,11 +9,12 @@ import { BackHeader } from '../../ui/BackHeader';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
+import { Segmented } from '../../ui/Segmented';
 import { screenContent, themed } from '../../ui/tokens';
 import { askToUnlock } from '../unlock/unlock';
 import { PageActions } from './PageActions';
 
-export function PageScreen({ kind, onBack }: { kind: PageKind; onBack: () => void }) {
+export function PageScreen({ kind, onBack, onKind }: { kind: PageKind; onBack: () => void; onKind: (kind: PageKind) => void }) {
   const styles = useStyles();
   const current = useForm((rx) => rx);
   const rx = useMemo(() => ({ ...current, kind }), [current, kind]);
@@ -26,6 +27,19 @@ export function PageScreen({ kind, onBack }: { kind: PageKind; onBack: () => voi
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={screenContent}>
         <BackHeader title={kind === 'rx' ? 'Prescription page' : 'Lab request page'} back="the form" onBack={onBack} />
+        {current.items.length > 0 && current.tests.length > 0 && (
+          <Segmented
+            id="paper"
+            label="Page"
+            hideLabel
+            options={[
+              { value: 'rx', title: 'Prescription' },
+              { value: 'labs', title: 'Lab request' },
+            ]}
+            value={kind}
+            onChange={onKind}
+          />
+        )}
         {problem && <Banner tone="danger" text={problem} />}
         {locked ? (
           <EmptyState

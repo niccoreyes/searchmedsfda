@@ -1,12 +1,12 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLifecycle } from './lifecycle';
 import { onShellPainted } from './marks';
-import type { PageKind } from './prescription';
 import { useRoute } from './route';
-import { parentOf, tabOf } from './route.types';
+import { crossing } from './crossing';
+import { docOf, parentOf, tabOf, type Doc, type Route, type Tab } from './route.types';
 import { SearchScreen } from './screens/search/SearchScreen';
 import { UnlockHost } from './screens/unlock/unlock';
 import { Failure } from './shell/Failure';
@@ -18,7 +18,7 @@ import { Banner } from './ui/Banner';
 import { Button } from './ui/Button';
 import { ConfirmHost } from './ui/ConfirmSheet';
 import { KeyboardSpace, useKeyboardHeight } from './ui/keyboard';
-import { SnackbarHost } from './ui/Snackbar';
+import { leaveMessage, SnackbarHost } from './ui/Snackbar';
 import { Text } from './ui/Text';
 import { breakpoint, elevation, radius, space, themed, TOUCH } from './ui/tokens';
 
@@ -47,7 +47,7 @@ export const App = () => (
 );
 
 function Shell() {
-  const [route, go] = useRoute();
+  const { route, go, turn, swap } = useRoute();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const update = useLifecycle();
@@ -56,6 +56,8 @@ function Shell() {
   const expanded = width >= breakpoint.expanded;
 
   useLayoutEffect(onShellPainted, []);
+  // A message belongs to the screen it came up on.
+  useEffect(leaveMessage, [route]);
   useEffect(() => {
     openForm().catch((error) => console.warn('The draft could not be read.', error));
     // Fetches the other screens once the first is up, so opening them does not wait.
@@ -66,8 +68,27 @@ function Shell() {
   }, []);
 
   // Saved patients open from either form and go back to it.
-  const form = useRef<PageKind>('rx');
-  if (route === 'rx' || route === 'labs') form.current = route;
+  const form = useRef<Doc>('rx');
+  /** The side of each document that was last in use. The first time that is the list. */
+  const sides = useRef<Record<Doc, Route>>({ rx: 'search', labs: 'tests' });
+  const doc = docOf(route);
+  if (doc) {
+    form.current = doc;
+    sides.current[doc] = route;
+  }
+  const active = tabOf(route, form.current);
+  // From a page or the saved patients, the tab leads back to the form.
+  const targetOf = (to: Doc): Route => (expanded || (!doc && to === active) ? to : sides.current[to]);
+  const targets: Record<Tab, Route> = { rx: targetOf('rx'), labs: targetOf('labs'), about: 'about' };
+  // Once opened, the list of tests keeps its words, category and place like the search does.
+  const testsUsed = useRef(false);
+  testsUsed.current ||= doc === 'labs';
+  const cross = useCallback((to: 'search' | 'tests', words: string) => {
+    crossing.set({ to, words });
+    go(to);
+  }, [go]);
+  const toTests = useCallback((words: string) => cross('tests', words), [cross]);
+  const toMedicines = useCallback((words: string) => cross('search', words), [cross]);
   const back = () => go(parentOf(route, form.current) ?? 'search');
   // Wide screens show each form beside the list it is filled from.
   const together = expanded && (route === 'search' || route === 'rx');
@@ -75,9 +96,9 @@ function Shell() {
 
   return (
     <View style={styles.app}>
-      <Header />
+      <Header route={route} turn={turn} wide={expanded} />
       <View style={[styles.body, { paddingLeft: insets.left, paddingRight: insets.right }]}>
-        {expanded && <Navigation shape="rail" active={tabOf(route, form.current)} go={go} />}
+        {expanded && <Navigation shape="rail" {...{ active, route, targets, go }} />}
         <View role="main" style={styles.main}>
           {update && (
             <View style={styles.update}>
@@ -88,21 +109,21 @@ function Shell() {
           <View style={styles.panes}>
             {/* Search stays mounted so its text and results survive a visit to another screen. */}
             <Pane visible={route === 'search' || together}>
-              <SearchScreen />
+              <SearchScreen onTests={toTests} />
             </Pane>
             {(route === 'rx' || together) && (
               <Pane id="form-pane" beside={together}>
-                <RxScreen onPreview={() => go('page')} onSaved={() => go('saved')} />
+                <RxScreen alone={!together} onPreview={() => go('page')} onSaved={() => go('saved')} />
               </Pane>
             )}
-            {(route === 'tests' || labsTogether) && (
-              <Pane key="tests">
-                <BrowseTests onBack={labsTogether ? undefined : back} />
+            {testsUsed.current && (
+              <Pane key="tests" visible={route === 'tests' || labsTogether}>
+                <BrowseTests onMedicines={toMedicines} />
               </Pane>
             )}
             {(route === 'labs' || labsTogether) && (
               <Pane key="labs" id="form-pane" beside={labsTogether}>
-                <LabsScreen onPreview={() => go('lab-page')} onSaved={() => go('saved')} onBrowse={labsTogether ? undefined : () => go('tests')} />
+                <LabsScreen alone={!labsTogether} onPreview={() => go('lab-page')} onSaved={() => go('saved')} />
               </Pane>
             )}
             {route === 'saved' && (
@@ -115,7 +136,7 @@ function Shell() {
             {(route === 'page' || route === 'lab-page') && (
               <Pane key={route}>
                 <SwipeBack onBack={back}>
-                  <PageScreen kind={route === 'page' ? 'rx' : 'labs'} onBack={back} />
+                  <PageScreen kind={route === 'page' ? 'rx' : 'labs'} onBack={back} onKind={(kind) => swap(kind === 'rx' ? 'page' : 'lab-page')} />
                 </SwipeBack>
               </Pane>
             )}
@@ -128,7 +149,7 @@ function Shell() {
           <SnackbarHost />
         </View>
       </View>
-      {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} active={tabOf(route, form.current)} go={go} />}
+      {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} {...{ active, route, targets, go }} hideCount={doc !== undefined} />}
       <UnlockHost />
       <ConfirmHost />
     </View>

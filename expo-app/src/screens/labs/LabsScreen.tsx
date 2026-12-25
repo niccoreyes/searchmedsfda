@@ -8,6 +8,7 @@ import { DraftNotice } from '../rx/DraftNotice';
 import { KeepingNote } from '../rx/KeepingNote';
 import { NotesSection } from '../rx/NotesSection';
 import { PatientSection } from '../rx/PatientSection';
+import { usePlace } from '../rx/place';
 import { PrescriberSection } from '../rx/PrescriberSection';
 import { RxActions } from '../rx/RxActions';
 import { RxHeader } from '../rx/RxHeader';
@@ -16,26 +17,29 @@ import { FormsAway } from '../unlock/unlock';
 import { TestsSection } from './TestsSection';
 
 interface LabsScreenProps {
+  /** The list of tests does not stand beside the form. */
+  alone: boolean;
   onPreview: () => void;
   onSaved: () => void;
-  /** Opens the list of tests, where it does not stand beside the form. */
-  onBrowse?: (() => void) | undefined;
 }
 
 /** The lab request. It shares the patient, the prescriber and the signature with the prescription. */
-export function LabsScreen({ onPreview, onSaved, onBrowse }: LabsScreenProps) {
+export function LabsScreen({ alone, onPreview, onSaved }: LabsScreenProps) {
   const id = useForm((rx) => rx.id);
+  const { scroll, items } = usePlace('labs', alone);
   usePrintCommand('labs');
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <RxHeader kind="labs" onSaved={onSaved} />
+      <ScrollView {...scroll} style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <RxHeader kind="labs" alone={alone} onSaved={onSaved} />
         <DraftNotice />
         <FormsAway />
         <PrescriberSection />
         <PatientSection />
         <CopiedNotes name="testNotes" />
-        <TestsSection key={id} onBrowse={onBrowse} />
+        <View {...items}>
+          <TestsSection key={id} alone={alone} />
+        </View>
         <SignatureSection />
         <NotesSection name="testNotes" placeholder="Impression, when to come back with the results" />
         <KeepingNote />

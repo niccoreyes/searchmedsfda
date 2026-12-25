@@ -106,9 +106,9 @@ export function QuickAdd({ onCustom, button }: { onCustom: (name: string) => voi
           id="quick-add"
           label="Find by name"
           hideLabel
-          placeholder="Generic or brand"
+          placeholder="Add by name"
           box={styles.box}
-          icon="search"
+          icon="plus"
           value={text}
           onChangeText={change}
           onClear={finish}
