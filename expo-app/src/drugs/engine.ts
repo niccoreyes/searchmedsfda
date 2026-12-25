@@ -1,4 +1,5 @@
 import { listOn, type GamotPack } from '../market/pack';
+import type { Priced } from '../market/pricePack';
 import { Gamot } from '../market/yakap';
 import { Ear, type HeardSpeech, type Picks } from '../voice/ear';
 import { brandFits, FIT, FITS, genericFits, lettersApart, strengthFit } from './match';
@@ -53,8 +54,8 @@ export class DrugEngine {
   private flags: Uint8Array | undefined;
   private expired: { day: number; rows: Uint8Array; listed: number } | undefined;
   private lists: GamotPack | undefined;
-  /** Registration numbers of products whose own price is known. */
-  private pricedNumbers: ReadonlySet<string> = new Set();
+  /** Products whose own price is known. */
+  private prices: Priced = [];
   private priced: Uint8Array | undefined;
   private gamot: { circular: string; list: Gamot; rows?: Uint8Array } | undefined;
   private ordered: { key: string; rows: Uint32Array } | undefined;
@@ -78,10 +79,11 @@ export class DrugEngine {
   }
 
   /** Marks what is on these lists from now on, and puts products with a known price before their equals. */
-  mark(lists: GamotPack | undefined, priced: readonly string[] = []) {
+  mark(lists: GamotPack | undefined, priced: Priced = []) {
     this.lists = lists;
-    this.pricedNumbers = new Set(priced);
+    this.prices = priced;
     this.priced = undefined;
+    if (this.ordered?.key.startsWith('price')) this.ordered = undefined;
     this.gamot = undefined;
   }
 
@@ -99,7 +101,7 @@ export class DrugEngine {
     const expired = this.expiredRows().rows;
     const listed = asked.onlyGamot ? this.gamotRows() : undefined;
     const best = asked.sort === 'best' && wanted > 0;
-    const order = asked.sort ? this.order(asked.sort === 'best' ? 'generic' : asked.sort, asked.sort !== 'best' && asked.descending) : undefined;
+    const order = asked.sort === 'price' ? this.priceOrder(asked.descending) : asked.sort ? this.order(asked.sort === 'best' ? 'generic' : asked.sort, asked.sort !== 'best' && asked.descending) : undefined;
     const named = asVitamin(terms);
     const rankOf = best ? this.ranking(named ?? terms, columns, named ? columns.map((column) => markTerms(column, named)) : marks) : undefined;
 
@@ -305,7 +307,8 @@ export class DrugEngine {
   private pricedRows(): Uint8Array {
     if (!this.priced) {
       const { values, ids } = this.pack.column('reg');
-      const byValue = Uint8Array.from(values, (value) => Number(this.pricedNumbers.has(value.trim())));
+      const numbers = new Set(this.prices.flat());
+      const byValue = Uint8Array.from(values, (value) => Number(numbers.has(value.trim())));
       this.priced = Uint8Array.from({ length: this.count }, (_, i) => byValue[ids[i]!]!);
     }
     return this.priced;
@@ -374,6 +377,25 @@ export class DrugEngine {
       this.ranks.set(name, (rank = { of, size: size + 1 }));
     }
     return rank;
+  }
+
+  /** By price within each kind of price, then what has none, by name. */
+  private priceOrder(descending: boolean): Uint32Array {
+    const key = `price ${descending}`;
+    if (this.ordered?.key !== key) {
+      const byName = this.order('generic', false);
+      const { values, ids } = this.pack.column('reg');
+      const places = new Map<string, number>();
+      for (const kind of this.prices) for (const number of descending ? [...kind].reverse() : kind) if (!places.has(number)) places.set(number, places.size);
+      const last = places.size;
+      const place = values.map((value) => places.get(value.trim()) ?? last);
+      const priced = byName.filter((row) => place[ids[row]!]! < last).sort((a, b) => place[ids[a]!]! - place[ids[b]!]!);
+      const rows = new Uint32Array(this.count);
+      rows.set(priced);
+      rows.set(byName.filter((row) => place[ids[row]!]! === last), priced.length);
+      this.ordered = { key, rows };
+    }
+    return this.ordered.rows;
   }
 
   /** Row numbers in sorted order. A counting sort, so equal rows keep the order of the list. */

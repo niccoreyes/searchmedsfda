@@ -35,6 +35,8 @@ export function Filters() {
       onChange={(selected) => setSearchOptions({ [key]: selected, ...(selected && excludes && { [excludes]: false }) })}
     />
   ));
+  const cheapest = options.sort === 'price' && !options.descending;
+  chips.unshift(<Chip key="price" title="Lowest price" label="Lowest price first" icons={['arrow-up', 'check']} selected={cheapest} onChange={(on) => setSearchOptions({ sort: on ? 'price' : 'best', descending: false })} />);
   return (
     <View role="group" aria-label="Filters">
       {narrow ? (

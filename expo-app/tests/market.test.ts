@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { brandOf, entryIdentity, keyOf, type Entry } from '../src/market/identify';
 import type { PricePack, PriceRow } from '../src/market/pricePack';
-import { ownPrice, pricesFor } from '../src/market/prices';
+import { lowestOf, ownPrice, pricesFor } from '../src/market/prices';
 import { brandName, day, ownText, packText, pesos } from '../src/screens/details/priceText';
 import { known, readListing } from '../scripts/prices/listing';
 
@@ -198,4 +198,11 @@ test('a card says what this very product costs, and never what another brand doe
   expect(say('Odd')).toBe('₱350.00 a pack');
   expect(say('None', 'DR-2')).toBeUndefined();
   expect(say('Amvasc')).toBeUndefined();
+});
+
+test('the lowest price is named only among prices of the same unit', () => {
+  const tablet = (low: number) => ({ unit: 'tablet', low });
+  expect([...lowestOf([tablet(5), tablet(4), undefined])]).toEqual([1]);
+  expect([...lowestOf([tablet(4), tablet(4.001), tablet(9)])]).toEqual([0, 1]);
+  for (const prices of [[tablet(4)], [tablet(4), tablet(4)], [tablet(4), { unit: 'mL', low: 1 }], [{ unit: '', low: 4 }, { unit: '', low: 5 }]]) expect(lowestOf(prices).size).toBe(0);
 });

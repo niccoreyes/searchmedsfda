@@ -4,6 +4,7 @@ import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { Heading, Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
+import { CompareButton } from '../compare/CompareButton';
 import { DrugBadges } from '../search/DrugBadges';
 import { MainFacts } from '../search/DrugFacts';
 import { addLabel } from '../search/drugText';
@@ -23,7 +24,7 @@ export function DetailsHost() {
     ['Valid until', drug.expiry],
   ];
   return (
-    <Sheet visible title="Medicine details" icon="info" onClose={() => !justTurned() && hideDetails()} footer={unlisted ? undefined : <AddButton drug={drug} />}>
+    <Sheet visible title="Medicine details" icon="info" onClose={() => !justTurned() && hideDetails()} footer={unlisted ? undefined : <View style={{ flexDirection: 'row', gap: space.s }}><CompareButton drug={drug} titled /><View style={{ flex: 1 }}><AddButton drug={drug} /></View></View>}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.m }}>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <MainFacts drug={drug} query="" />

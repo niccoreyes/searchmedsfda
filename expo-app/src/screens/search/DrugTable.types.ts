@@ -6,6 +6,6 @@ export interface DrugTableProps {
   query: string;
   sort: SearchOptions['sort'];
   descending: boolean;
-  onSort: (column: Column) => void;
+  onSort: (column: Column | 'price') => void;
   onAdd: (drug: Drug) => void;
 }

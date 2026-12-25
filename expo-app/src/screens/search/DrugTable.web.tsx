@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button';
 import { highlightParts } from '../../ui/highlight';
 import { Icon } from '../../ui/Icon';
 import { radius, space, TOUCH, useColors, type Colors } from '../../ui/tokens';
+import { CompareButton } from '../compare/CompareButton';
 import { showDetails, tapDetails } from '../details/details';
 import { ClassBadge, ExpiryBadge, GamotBadge } from './DrugBadges';
 import { DrugPrice } from './DrugPrice';
@@ -20,6 +21,7 @@ const HIGHLIGHTED = new Set<string>(['generic', 'brand', 'strength', 'category',
 
 /** What a product costs is read beside what it is. */
 const PRICE_AFTER = 'strength';
+const COLUMNS = SORTABLE.flatMap((column) => (column === PRICE_AFTER ? ([column, 'price'] as const) : [column]));
 
 const cellStyle = (c: Colors): CSSProperties => ({ padding: space.s, textAlign: 'left', verticalAlign: 'top', borderBottom: `1px solid ${c.line}` });
 
@@ -37,32 +39,21 @@ export function DrugTable({ rows, query, sort, descending, onSort, onAdd }: Drug
       <table style={{ width: '100%', minWidth: 1380, borderCollapse: 'collapse', color: c.ink, font: '0.875rem/1.25rem system-ui, sans-serif' }}>
         <thead>
           <tr>
-            {SORTABLE.map((column) => (
-              <Fragment key={column}>
-                <th
-                  scope="col"
-                  aria-sort={sort === column ? (descending ? 'descending' : 'ascending') : 'none'}
-                  style={{ ...cell, padding: 0 }}
+            {COLUMNS.map((column) => (
+              <th key={column} scope="col" aria-sort={sort === column ? (descending ? 'descending' : 'ascending') : 'none'} style={{ ...cell, padding: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => onSort(column)}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: space.xs, width: '100%', minHeight: TOUCH, padding: space.s,
+                    border: 0, background: 'none', cursor: 'pointer', font: 'inherit', fontWeight: 600,
+                    color: sort === column ? c.accent : c.inkMuted, textAlign: 'left', whiteSpace: 'nowrap',
+                  }}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSort(column)}
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: space.xs, width: '100%', minHeight: TOUCH, padding: space.s,
-                      border: 0, background: 'none', cursor: 'pointer', font: 'inherit', fontWeight: 600,
-                      color: sort === column ? c.accent : c.inkMuted, textAlign: 'left', whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {COLUMN_TITLES[column]}
-                    {sort === column && <Icon name={descending ? 'arrow-down' : 'arrow-up'} size={14} color={c.accent} />}
-                  </button>
-                </th>
-                {column === PRICE_AFTER && (
-                  <th scope="col" style={{ ...cell, color: c.inkMuted, fontWeight: 600, verticalAlign: 'middle' }}>
-                    Price
-                  </th>
-                )}
-              </Fragment>
+                  {column === 'price' ? 'Price' : COLUMN_TITLES[column]}
+                  {sort === column && <Icon name={descending ? 'arrow-down' : 'arrow-up'} size={14} color={c.accent} />}
+                </button>
+              </th>
             ))}
             <th scope="col" style={{ ...cell, color: c.inkMuted, fontWeight: 600 }}>
               Add
@@ -120,6 +111,7 @@ const Row = memo(function Row({ drug, query, onAdd }: Pick<DrugTableProps, 'quer
       <td style={cell}>
         <div style={{ display: 'flex', gap: space.s }}>
           <Button title={added ? 'Added' : 'Add'} label={addLabel(drug, added)} kind={added ? 'added' : 'primary'} size="small" onPress={() => (added ? void takeOff(drug) : onAdd(drug))} />
+          <CompareButton drug={drug} />
           <Button title="Details" label={detailsLabel(drug)} kind="ghost" size="small" onPress={() => showDetails(drug)} />
         </div>
       </td>

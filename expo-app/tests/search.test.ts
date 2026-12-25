@@ -138,9 +138,14 @@ test('products with a known price come before their equals, and after generics w
   const rx = (reg: string, brand = 'None', strength = '50 mg') => drug(reg, { generic: 'Losartan', brand, strength });
   const engine = engineOf([rx('1'), rx('2', 'Sample'), rx('3'), rx('4', 'Other'), rx('5', 'None', '100 mg')]);
   expect(regs(engine, 'losartan 50')).toEqual(['1', '3', '2', '4']);
-  engine.mark(undefined, ['3', '4', '5']);
+  engine.mark(undefined, [['5', '4'], ['3']]);
   expect(regs(engine, 'losartan 50')).toEqual(['3', '1', '4', '2']);
   expect(engine.search('other').exact?.reg).toBe('4');
+  // By price: each kind in its own order, and what has no price at the end either way.
+  expect(regs(engine, 'losartan', { sort: 'price' })).toEqual(['5', '4', '3', '1', '2']);
+  expect(regs(engine, 'losartan', { sort: 'price', descending: true })).toEqual(['4', '5', '3', '1', '2']);
+  engine.mark(undefined, [['2']]);
+  expect(regs(engine, 'losartan 50', { sort: 'price' })).toEqual(['2', '1', '3', '4']);
 });
 
 /**

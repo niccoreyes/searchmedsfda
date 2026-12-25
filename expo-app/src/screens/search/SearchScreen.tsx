@@ -6,6 +6,7 @@ import { form } from '../../form';
 import { announce } from '../../ui/Snackbar';
 import { TextField } from '../../ui/TextField';
 import { space } from '../../ui/tokens';
+import { CompareTray } from '../compare/CompareTray';
 import { writeNext } from '../rx/place';
 import { DropZone } from './DropZone';
 import { Results } from './Results';
@@ -48,6 +49,7 @@ export function SearchScreen({ onTests, onForm }: { onTests: (words: string) => 
           />
       </View>
       <Results query={query} found={found} onMore={more} onSearch={search} onTests={onTests} onTyped={addTyped} />
+      <CompareTray />
       <DropZone />
     </View>
   );

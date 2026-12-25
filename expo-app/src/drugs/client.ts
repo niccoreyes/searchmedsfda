@@ -2,6 +2,7 @@ import { Asset } from 'expo-asset';
 import { File, Paths } from 'expo-file-system';
 
 import type { GamotPack } from '../market/pack';
+import type { Priced } from '../market/pricePack';
 import type { DrugClient, DrugListInfo } from './client.types';
 import { DrugEngine } from './engine';
 import { compareVersions, Pack } from './pack';
@@ -12,7 +13,7 @@ import shipped from './shipped.json';
 let engine: DrugEngine | undefined;
 let details: Pick<DrugListInfo, 'source' | 'name' | 'lostFile'> = { source: 'shipped' };
 let lists: GamotPack | undefined;
-let priced: readonly string[] = [];
+let priced: Priced = [];
 let loading: Promise<DrugListInfo> | undefined;
 /** Counts changes of list, so that a slow download cannot undo a later choice. */
 let generation = 0;
