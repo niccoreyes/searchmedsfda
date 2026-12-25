@@ -16,23 +16,29 @@ const state = observable<DrugListState>({ failed: false, refresh: 'idle' });
 /** The state of the drug list, for the header, the search and the About screen. */
 export const useDrugList = () => state.use((value) => value);
 
+/** How long the first search waits for the GAMOT lists and prices, in milliseconds. They are small, and load beside the drug list. */
+const PATIENCE = 2000;
+
 export async function loadDrugList(): Promise<void> {
   state.set({ ...state.get(), failed: false });
+  const marks = Promise.all([loadGamot(), loadPrices()]);
+  let info;
   try {
-    state.set({ ...state.get(), info: await drugClient.ready() });
+    info = await drugClient.ready();
   } catch {
     return state.set({ ...state.get(), failed: true });
   }
-  void markProducts();
+  const marked = marks.then(markProducts);
+  // A price puts a product before its equals. Known before the first answer, it moves nothing that is about to be tapped.
+  await Promise.race([marked, new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
+  state.set({ ...state.get(), info });
 }
 
-/** Comes after the list, so that searching never waits for it. */
-async function markProducts() {
-  const [lists, prices] = await Promise.all([loadGamot(), loadPrices()]);
+async function markProducts([lists, prices]: [Awaited<ReturnType<typeof loadGamot>>, Awaited<ReturnType<typeof loadPrices>>]) {
   if (!lists && !prices) return;
   await drugClient.mark(lists, prices?.priced ?? []);
   const { info } = state.get();
-  // What is on the screen is looked up again, now with its marks.
+  // When they came late, what is on the screen is looked up again, now with its marks.
   if (info) state.set({ ...state.get(), info: { ...info } });
 }
 

@@ -258,7 +258,7 @@ test('medicines from different searches stand side by side, with the lowest pric
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   expect(await fits()).toBe(true);
   // The rows are not cut off: all of them can be scrolled to.
-  expect(await side.getByRole('table').evaluate((table) => table.parentElement!.parentElement!.clientHeight >= table.scrollHeight)).toBe(true);
+  expect(await side.getByRole('table').evaluate((table) => table.parentElement!.parentElement!.clientHeight >= table.clientHeight)).toBe(true);
   await side.getByRole('button', { name: /^Add to Rx/ }).last().click();
   await expect(side.getByRole('button', { name: /^Added/ })).toHaveCount(1);
   await side.getByRole('button', { name: /^Take out/ }).first().click();

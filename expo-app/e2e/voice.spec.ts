@@ -5,7 +5,7 @@ test.use({ serviceWorkers: 'block' });
 
 const cors = { 'Access-Control-Allow-Origin': '*' };
 const KNOWN: Record<string, string[]> = {
-  Amoxicillin: ['amoxicillin'], Metformin: ['metformin'], Losartan: ['losartan'], Hydralazine: ['hydralazine'], Hydroxyzine: ['hydroxyzine'], Acetaminophen: ['acetaminophen', 'paracetamol'],
+  Amoxicillin: ['amoxicillin'], Metformin: ['metformin'], Losartan: ['losartan', 'examplartan'], Hydralazine: ['hydralazine'], Hydroxyzine: ['hydroxyzine'], Acetaminophen: ['acetaminophen', 'paracetamol'],
 };
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
 const heard = (page: Page) => page.getByRole('dialog', { name: 'Add by voice' }).getByRole('listitem');
@@ -201,7 +201,15 @@ test('many medicines in one breath, misheard and corrected, are all kept', async
   await expect(page.getByText(/^Not used/)).toHaveCount(0);
 });
 
-test('another name for the same medicine is found through SNOMED CT', async ({ page }) => {
+test('another name that the app does not know is found through SNOMED CT', async ({ page }) => {
+  await start(page);
+  await button(page, 'Use the microphone').click();
+  await say(page, 'examplartan 50 mg one tablet once a day');
+  await expect(heard(page).first()).toContainText('Losartan');
+  await expect(heard(page).first()).toContainText('“examplartan” is the same medicine');
+});
+
+test('a name used in other countries is taken for the one in the list, and it says so', async ({ page }) => {
   await start(page);
   await button(page, 'Use the microphone').click();
   await say(page, 'acetaminophen 500 mg one tablet every 6 hours');

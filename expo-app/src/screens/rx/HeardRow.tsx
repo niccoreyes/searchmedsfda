@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { spokenName } from '../../drugs/synonyms';
 import type { HeardMedicine, NameOption, Pick } from '../../voice/ear';
 import type { SnomedCheck } from '../../voice/useHeard';
 import { IconButton } from '../../ui/Button';
@@ -46,7 +47,7 @@ export function HeardRow({ medicine, check, alias, onPick }: HeardRowProps) {
             </Text>
           ) : null}
           {directions ? <Text variant="small">{directions}</Text> : null}
-          {asks !== 'name' && <Checked check={check} heard={alias ? `“${heard}” is the same medicine` : medicine.inexact ? `heard “${heard}”` : undefined} />}
+          {asks !== 'name' && <Checked check={check} heard={alias || spokenName(heard.toLowerCase()) !== heard.toLowerCase() ? `“${heard}” is the same medicine` : medicine.inexact ? `heard “${heard}”` : undefined} />}
         </View>
         <IconButton plain kind="ghost" size="small" icon="close" label={`Leave out ${name}`} onPress={() => onPick({ removed: true })} />
       </View>
