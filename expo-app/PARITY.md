@@ -35,6 +35,7 @@ reading every control of that app and by writing the same prescription in both.
 - **Lab requests:** typed one by one or as a list, with LOINC codes, preparation from the laboratory's guidelines, Hi-Precision packages, shorthand or full names, instructions the doctor can change and keep, and a page of their own. See `labs/README.md`.
 - **GAMOT mark and filter:** medicines on the PhilHealth YAKAP GAMOT list, by generic name, salt, strength and form. The list in effect is chosen by the date. See `data/README.md`.
 - Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, undo, dark appearance.
+- Works without a connection after one visit, saved patients, voice entry, shorthand suggestions in Sig, a suggested quantity worked out from the sig, undo, dark appearance.
 
 ## Not tried yet
 
