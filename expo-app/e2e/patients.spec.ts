@@ -51,7 +51,8 @@ async function write(page: Page, name: string, medicine = 'Zinc oxide') {
 
 async function saveFirst(page: Page, name = 'Maria Santos') {
   await toForm(page);
-  await button(page, 'Add your details').click();
+  // The prescriber's fields are folded until something is typed there.
+  if (!(await field(page, 'Prescriber name').isVisible())) await button(page, 'Add your details').click();
   await field(page, 'Prescriber name').fill('Juan Dela Cruz, MD');
   await field(page, 'PRC number').fill('0012345');
   await write(page, name);
@@ -499,6 +500,7 @@ test('a form kept by the version before this one is read, and dated today', asyn
 test('a repeated prescription has the prescriber’s details of now, and says where its notes are from', async ({ page }) => {
   await page.clock.install({ time: december(1) });
   await toForm(page);
+  await button(page, 'Add your details').click();
   await field(page, 'Clinic name').fill('Old Example Clinic');
   await field(page, 'PTR number').fill('0000001');
   await field(page, 'Additional notes').fill('Return in a week.');
