@@ -68,6 +68,8 @@ const DIRECTIONS = set(
 const JOINS = set('and then plus also with at tapos saka pati yung ng medicine medication gamot');
 /** A number after these is a dose, not what the medicine comes in. */
 const DOSE = set('take give use apply inject every each at of to up max maximum by per exceed exceeding than or for');
+/** Never a part of a name, also not of one that was misheard. */
+const APART = set('once twice thrice daily day days week weeks every each times morning afternoon evening night bedtime hours breakfast lunch dinner meals isang beses araw umaga gabi tuwing kada tatlong dalawang kumain');
 const PERIOD = /^(minutes?|hours?|days?|weeks?|months?|times?|to|ml)$/;
 const DOSES = /^(ml|x|to|times?|drops?|puffs?|sprays?|units?|iu|teaspoons?|tablespoons?|pieces?|pcs?|minutes?|hours?|days?|weeks?|months?)$/;
 const NOT_NEXT = set('day week month morning visit dose hour');
@@ -166,13 +168,16 @@ const aliasesOf = (generic: string) =>
 /** Names further apart than this are not worth offering. */
 const FAR = 0.35;
 const FAR_BRAND = 0.2;
+/** Several words run together have to fit better than one. */
+const FAR_JOINED = 0.26;
 const SLIP = 0.1;
 const MISSPELLED = 0.081;
 /** Two names this close, which also begin alike, are asked about even when one was heard exactly. */
 const ALIKE = 0.24;
 
-/** Close enough to be taken for that name when no other is near. A word that only sounds like a brand never is. */
-const isSure = ({ brand, off }: Match) => off <= (brand ? 0 : SLIP);
+/** Close enough to be taken for that name when no other is near. A word that only sounds like a brand never is,
+ * nor a short one: "that" is not Tawa-Tawa. */
+const isSure = ({ brand, off, codes }: Match) => off <= (brand ? 0 : codes.length < 6 ? 0.02 : SLIP);
 
 const COUNTED = /^(tab(let)?s|cap(sule|let)?s|sachets|nebules|suppositories|patches|lozenges|vials|ampoules|ampules)$/;
 const OFTEN = /^(?:(?:once|twice|thrice|\d+ times)(?: (?:(?:a|per|every|each) (?:day|week|month)|daily|weekly))?|every \d+(?: to \d+)? (?:hours?|days?)|every (?:other )?(?:day|night|morning|week)|daily)(?= |$)/;
@@ -200,7 +205,8 @@ export class Ear {
   private readonly starts: number[] = [];
   /** Letters of each entry, counted by group: a quick look that rules most names out. */
   private readonly tallies: Uint8Array;
-  private readonly brands: Uint8Array;
+  private readonly branded: Uint8Array;
+  private readonly brands = new Map<string, Entry>();
   private readonly found = new Map<string, Match[]>();
   private readonly named = new WeakMap<Word[], Map<number, Found | undefined>>();
   private readonly ingredients: string[][];
@@ -241,12 +247,13 @@ export class Ear {
       if (own && own.toLowerCase() !== 'none' && !generic()) add(own, true, row);
     });
     for (const { entry, names } of byKey.values()) {
+      if (entry.brand) this.brands.set(lettersOf(entry.name), entry);
       if (entry.brand) entry.name = [...names].sort((a, b) => b[1] - a[1])[0]![0];
       this.entries.push(entry);
     }
     this.entries.sort((a, b) => a.sound.length - b.sound.length);
     this.tallies = new Uint8Array(this.entries.flatMap(({ sound }) => tallyOf(sound)));
-    this.brands = Uint8Array.from(this.entries, ({ brand }) => Number(brand));
+    this.branded = Uint8Array.from(this.entries, ({ brand }) => Number(brand));
     this.entries.forEach(({ sound }, i) => {
       while (this.starts.length <= sound.length) this.starts.push(i);
     });
@@ -283,12 +290,13 @@ export class Ear {
     const letters = lettersOf(text);
     const digits = digitsOf(text);
     const tally = tallyOf(sounds(text));
-    const { entries, tallies, brands, starts } = this;
-    const shortest = Math.max(3, Math.floor(codes.length * (1 - FAR / 0.4)) - 1);
+    const { entries, tallies, branded, starts } = this;
+    const farthest = text.includes(' ') ? FAR_JOINED : FAR;
+    const shortest = Math.max(3, Math.floor(codes.length * (1 - farthest / 0.4)) - 1);
     for (let length = shortest; length < starts.length - 1; length++) {
       const size = Math.max(codes.length, length);
-      if ((Math.abs(codes.length - length) - 1) * 0.4 > FAR * size) continue;
-      const near = [FAR * size, FAR_BRAND * size];
+      if ((Math.abs(codes.length - length) - 1) * 0.4 > farthest * size) continue;
+      const near = [farthest * size, FAR_BRAND * size];
       for (let i = starts[length]!, at = i * GROUPS; i < starts[length + 1]!; i++, at += GROUPS) {
         let more = 0;
         let less = 0;
@@ -299,9 +307,9 @@ export class Ear {
         }
         const vowels = tally[CONSONANTS]! - tallies[at + CONSONANTS]!;
         // Every consonant too many or too few costs at least 0.8, every vowel 0.4.
-        if ((more > less ? more : less) * 0.8 + (vowels > 0 ? vowels : -vowels) * 0.4 > near[brands[i]!]! + 1e-9) continue;
+        if ((more > less ? more : less) * 0.8 + (vowels > 0 ? vowels : -vowels) * 0.4 > near[branded[i]!]! + 1e-9) continue;
         const entry = entries[i]!;
-        const far = entry.brand ? FAR_BRAND : FAR;
+        const far = entry.brand ? FAR_BRAND : farthest;
         const off = apart(codes, entry.codes, far) + (digits === entry.digits ? 0 : 0.2);
         // Short brand names sound like too many words.
         if (off > far || (entry.brand && off > 0 && entry.codes.length < 5)) continue;
@@ -328,7 +336,7 @@ export class Ear {
     let text = '';
     for (let used = 1; used <= 5; used++) {
       const word = words[from + used - 1];
-      if (!word || word.pause || isUnit(word.text) || word.text === '/' || (used > 1 && formWord(word.text))) break;
+      if (!word || word.pause || isUnit(word.text) || APART.has(word.text) || word.text === '/' || (used > 1 && formWord(word.text))) break;
       if (word.number) {
         // "Met four min", but not "losartan fifty".
         const small = SMALL[Number(word.text)];
@@ -344,8 +352,8 @@ export class Ear {
       // Brands such as "Co-Life 625" have a number in their name.
       const number = words[from + used];
       if (!number?.number || isUnit(words[from + used + 1]?.text)) continue;
-      const numbered = this.match(`${text} ${number.text}`).filter((match) => match.rank === 0 && match.brand);
-      if (numbered.length) return { matches: numbered, used: used + 1, worth };
+      const numbered = this.brands.get(lettersOf(text) + lettersOf(number.text));
+      if (numbered) return { matches: [{ ...numbered, off: 0, rank: 0 }], used: used + 1, worth };
     }
     return best;
   }
@@ -430,6 +438,14 @@ export class Ear {
             left.push([open.heard, open.strength?.text, ...open.sig.map((other) => other.text)].filter(Boolean).join(' '));
           }
           current = undefined;
+          i += wrong.used;
+          continue;
+        }
+        if (!open) {
+          // What it corrects is not here any more.
+          current = undefined;
+          left.push(text(i, wrong.used));
+          talk = i + wrong.used - 1;
           i += wrong.used;
           continue;
         }
@@ -726,7 +742,7 @@ export class Ear {
     if (word.number || formWord(word.text) || isUnit(word.text)) return undefined;
     const direction = DIRECTIONS.has(word.text);
     if (direction) {
-      const number = words.slice(at, at + 8).findIndex((other) => other.number);
+      const number = words.slice(at, at + 7).findIndex((other) => other.number);
       if (number < 2 || PERIOD.test(words[at + number + 1]?.text ?? '')) return undefined;
     }
     const name = this.bestAt(words, at);
@@ -774,11 +790,13 @@ export class Ear {
       const [short, long] = [match.name.toLowerCase(), best.name.toLowerCase()].sort((a, b) => a.length - b.length);
       if (long!.startsWith(`${short} `)) return false;
       if (match.brand && !best.brand) return false;
-      const between = difference(match.sound, best.sound, ALIKE);
+      // A little further for betamethasone valerate and dipropionate.
+      const alike = long!.split(' ')[0] === short!.split(' ')[0] ? ALIKE + 0.02 : ALIKE;
+      const between = difference(match.sound, best.sound, alike);
       if (best.brand) return between <= 0.12 && match.sound[0] === best.sound[0];
       // What was misheard may as well be the other one.
       if (best.off > 0 && match.off <= best.off + 0.06) return true;
-      return between > 0.05 && between <= ALIKE && match.sound.slice(0, 3) === best.sound.slice(0, 3);
+      return between > 0.05 && between <= alike && match.sound.slice(0, 3) === best.sound.slice(0, 3);
     });
     // The nearest one is always asked about; others only when they come in the strength that was said.
     return alike

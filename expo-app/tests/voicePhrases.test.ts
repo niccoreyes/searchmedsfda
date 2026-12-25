@@ -80,7 +80,8 @@ test('nothing more is added to a combination than what was said', () => {
 
 test('a medicine that is taken back stays in sight, and one already added is not changed', () => {
   expect(hear('losartan 50 mg i mean telmisartan 40 mg').left).toBe('losartan 50 mg');
-  expect(hear('losartan 50 mg no make that 100 mg', { 0: { removed: true } }).left + JSON.stringify(hear('losartan 50 mg no make that 100 mg', { 0: { removed: true } }).medicines)).toContain('100 mg');
+  expect(hear('losartan 50 mg no make that 100 mg', { 0: { removed: true } })).toEqual({ medicines: [], left: 'no make that 100 mg' });
+  expect(hear('no make that 10 mg')).toEqual({ medicines: [], left: 'no make that 10 mg' });
 });
 
 test('medicines keep their place while more is said', () => {
@@ -90,4 +91,10 @@ test('medicines keep their place while more is said', () => {
     expect(new Set(ids).size).toBe(ids.length);
     if (n > 1) expect(ids[0]).toBe(0);
   }
+});
+
+test('names that begin with the same word are asked', () => {
+  const [medicine] = hear('betamethasone valerate cream').medicines;
+  expect(medicine!.asks).toBe('name');
+  expect(medicine!.options.map((option) => option.name)).toEqual(['betamethasone valerate', 'betamethasone dipropionate']);
 });
