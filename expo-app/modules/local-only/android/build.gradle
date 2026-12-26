@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.rxbuilder'
+version = '1.0.0'
+
+android {
+  namespace "app.rxbuilder.localonly"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  compileOnly 'com.facebook.react:react-android'
+  compileOnly 'com.squareup.okhttp3:okhttp:4.12.0'
+  implementation "androidx.biometric:biometric:1.1.0"
+}

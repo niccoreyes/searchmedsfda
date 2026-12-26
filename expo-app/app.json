@@ -2,14 +2,18 @@
   "expo": {
     "name": "Rx Builder",
     "slug": "rx-builder",
-    "scheme": "rxbuilder",
+    "scheme": [
+      "rxbuilder",
+      "app.vercel.rxbuilder"
+    ],
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.rxbuilder.trial"
+      "bundleIdentifier": "app.rxbuilder.trial",
+      "buildNumber": "1"
     },
     "android": {
       "package": "app.rxbuilder.trial",
@@ -25,13 +29,19 @@
       "name": "Rx Builder"
     },
     "plugins": [
+      "./modules/local-only/app.plugin.js",
       [
         "expo-sqlite",
         {
           "useSQLCipher": true
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Unlocks the patients saved on this device."
+        }
+      ],
       "expo-asset",
       "expo-sharing",
       [
@@ -39,7 +49,15 @@
         {
           "photosPermission": "Lets you choose a photo of your signature.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Lets you say medicines and directions instead of typing them."
+        }
+      ],
+      "expo-web-browser",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Lets you say medicines and directions instead of typing them.",
+          "speechRecognitionPermission": "Turns what you say into text on this phone."
         }
       ]
     ],

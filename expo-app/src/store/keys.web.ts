@@ -53,6 +53,8 @@ export interface SealedForm extends Sealed {
 }
 
 export class WrongPassphrase extends Error {}
+/** Only phones can tell. */
+export class SensorChanged extends Error {}
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

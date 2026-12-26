@@ -128,9 +128,11 @@ function create({ transcript, onHeard, onStop }: Handlers): Microphone {
   };
 }
 
+const service = /Edg\//.test(agent) ? 'Microsoft' : /Chrome|CriOS/.test(agent) ? 'Google' : 'Apple';
+
 export const dictation: Dictation | undefined = Recognition && {
   create,
-  service: /Edg\//.test(agent) ? 'Microsoft' : /Chrome|CriOS/.test(agent) ? 'Google' : 'Apple',
+  note: `Your browser turns speech into text with ${service}’s speech service, so the sound goes to ${service}. Say medicines and directions only, never the patient’s name.`,
   agreed: () => {
     try {
       return localStorage.getItem(AGREED) === 'yes';

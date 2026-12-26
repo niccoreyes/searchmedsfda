@@ -71,6 +71,8 @@ MIT License, unless noted. The packages are not in this repository. They are ins
 | base64-js | © 2014 Jameson Little |
 | css-in-js-utils | © 2017 Robin Frischmann |
 | escape-string-regexp | © Sindre Sorhus |
+| expo-speech-recognition | © 2024 jamsch |
+| fflate | © 2026 Arjun Barrett |
 | hyphenate-style-name (BSD 3-Clause License) | © 2015 Espen Hovlandsdal |
 | inline-style-prefixer | © 2015 Robin Frischmann |
 | memoize-one | © 2019 Alexander Reardon |

@@ -16,8 +16,8 @@ export interface Microphone {
 
 export interface Dictation {
   create: (handlers: Handlers) => Microphone;
-  /** Whose service turns the sound into text. */
-  service: string;
+  /** Where the sound goes, told before it is first used. */
+  note: string;
   agreed: () => boolean;
   agree: () => void;
 }

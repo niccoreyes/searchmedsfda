@@ -1,0 +1,15 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "lab-test",
+  "url": "https://rxbuilder.vercel.app/fhir/lab-test",
+  "name": "LabTest",
+  "title": "Lab tests of Rx Builder",
+  "version": "1.0.0",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-12-26",
+  "publisher": "Rx Builder",
+  "description": "The short names by which Rx Builder knows the tests in its own list. They keep a request apart when no LOINC code fits. Each request also has the name of the test as text.",
+  "caseSensitive": true,
+  "content": "not-present"
+}

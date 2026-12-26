@@ -1,0 +1,52 @@
+import { form } from '../form';
+import { observable } from '../observable';
+import type { Prescription } from '../prescription';
+import { showSnackbar } from '../ui/Snackbar';
+import { isDemo } from './address';
+import type { Access, Way } from './client';
+import { isPatientOf } from './guard';
+import { sameName, type RecordPatient } from './patient';
+
+/** A health record this app is connected to, for the one patient that was open there. */
+export interface Connection extends Access {
+  patient: RecordPatient;
+  /** What the patient is called on this device. The form is for this patient while it has this id. */
+  localId: string;
+}
+
+/** What is on screen about it. `connect` with `launch` was asked for by a page outside this app. */
+export type RecordSheet =
+  | ({ kind: 'connect'; iss: string; clientId: string; error?: string } & Way)
+  | { kind: 'patient' }
+  /** As they were when the question was asked, so that what is confirmed is what goes. */
+  | { kind: 'send'; record: Connection; rx: Prescription };
+
+/** What was sent on this connection, and what it was then. The server recognises the rest by its identifier. */
+export const sent = new Map<string, string>();
+
+export const connection = observable<Connection | undefined>(undefined);
+export const recordSheet = observable<RecordSheet | undefined>(undefined);
+
+export const lasting = (text: string) => showSnackbar({ text, tone: 'danger', stays: true, action: { title: 'OK', onPress: () => {} } });
+export const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'The health record could not be opened.');
+
+/** Whether what is written now is for the patient who is open in the record. */
+export const isForPatient = (rx: Prescription, record: Connection | undefined) =>
+  record !== undefined &&
+  rx.patientId === record.localId &&
+  (isDemo(record) ? isPatientOf(rx, record.patient) : sameName(rx.patientName, record.patient.patientName));
+
+export const patientOf = ({ patient: { patientName, patientAge, patientSex, patientAddress }, localId }: Connection) => ({ patientId: localId, patientName, patientAge, patientSex, patientAddress });
+
+/** Puts the patient on the form that is there, or on a new one with the prescriber's details. */
+export function putOnForm(record: Connection, startNew: boolean) {
+  const { patient, localId } = record;
+  if (isDemo(record)) return form.update(patientOf(record));
+  const earlier = form.get();
+  const { patientName, patientAge, patientSex, patientAddress } = patient;
+  if (startNew) form.startFor({ ...earlier, patientId: localId, patientName, patientAge, patientSex, patientAddress });
+  // What the record does not know, such as the age, stays as it was typed for the same patient.
+  else form.update({ patientId: localId, patientName, patientAge: patientAge || earlier.patientAge, patientSex: patientSex || earlier.patientSex, patientAddress: patientAddress || earlier.patientAddress });
+  recordSheet.set(undefined);
+  showSnackbar({ text: `The form is for ${patientName}.`, tone: 'success', action: { title: 'Undo', onPress: () => form.replace(earlier) } });
+}

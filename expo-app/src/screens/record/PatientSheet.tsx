@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { form } from '../../form';
 import { contentsOf } from '../../save';
-import { putOnForm, recordSheet, type Connection } from '../../smart/connection.web';
+import { putOnForm, recordSheet, type Connection } from '../../smart/connection';
 import { sameName, type RecordPatient } from '../../smart/patient';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';

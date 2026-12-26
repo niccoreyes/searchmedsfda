@@ -114,6 +114,7 @@ const useStyles = themed((c) => ({
     backgroundColor: c.surface,
     ...elevation.floating,
   },
-  text: { flex: 1 },
+  // On phones `flex: 1` alone would keep the bar at its smallest width.
+  text: Platform.OS === 'web' ? { flex: 1 } : { flexGrow: 1, flexShrink: 1 },
   spoken: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
 }));

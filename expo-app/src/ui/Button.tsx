@@ -105,7 +105,8 @@ function useTone(kind: Kind) {
 
 const useStyles = themed((c) => ({
   button: {
-    flexGrow: 1,
+    // On phones it would become as tall as the space below it.
+    flexGrow: Platform.OS === 'web' ? 1 : 0,
     overflow: Platform.OS === 'android' ? 'hidden' : 'visible',
     paddingHorizontal: space.l,
     paddingVertical: space.xs,

@@ -25,6 +25,13 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
+      "source": "/fhir/(.*)",
+      "headers": [
+        { "key": "Content-Type", "value": "application/fhir+json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
       "source": "/((?!ehr\\.html$).*)",
       "headers": [
         {

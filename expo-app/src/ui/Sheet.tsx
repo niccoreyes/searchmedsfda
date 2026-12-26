@@ -1,6 +1,7 @@
 import { Modal, Platform, Pressable, ScrollView, StatusBar, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { noteUse } from '../inUse';
 import { KeyboardSpace } from './keyboard';
 import type { SheetProps } from './Sheet.types';
 import { SheetHeader } from './SheetHeader';
@@ -43,13 +44,14 @@ export function Sheet({ visible, title, icon, onClose, done, full = false, foote
       {bottom ? (
         <KeyboardSpace>
           <Pressable aria-label="Close" role="button" onPress={onClose} style={[styles.scrim, { minHeight: insets.top + 56 }]} />
-          <View style={[styles.bottom, { paddingBottom: insets.bottom }]}>
+          <View onTouchStart={noteUse} style={[styles.bottom, { paddingBottom: insets.bottom }]}>
             <View style={styles.handle} />
             {body}
           </View>
         </KeyboardSpace>
       ) : (
         <View
+          onTouchStart={noteUse}
           style={[
             styles.screen,
             {

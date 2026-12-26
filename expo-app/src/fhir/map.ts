@@ -5,10 +5,10 @@ import { medicineName, type Prescription, type PrescriptionItem, type RequestedT
 import { strokesToSvg, svgToStrokes } from '../signature/svg';
 
 const BASE = 'https://rxbuilder.vercel.app/fhir';
-const EXTENSION = `${BASE}/StructureDefinition`;
+export const EXTENSION = `${BASE}/StructureDefinition`;
 /** R4 Patient holds a birth date, not an age, and a birth date must not be guessed from one. */
 const AGE = `${EXTENSION}/stated-age`;
-const SIGNATURE = `${EXTENSION}/prescriber-signature`;
+export const SIGNATURE = `${EXTENSION}/prescriber-signature`;
 const NAMES = {
   generic: `${EXTENSION}/generic-name`,
   brand: `${EXTENSION}/brand-name`,
@@ -20,6 +20,7 @@ const TEST = `${BASE}/lab-test`;
 /** Whether the page of the lab request also prints how the patient prepares. */
 const PRINTED = `${EXTENSION}/printed-preparation`;
 const OPTIONAL = `${EXTENSION}/optional-test`;
+const ABSENT = 'http://hl7.org/fhir/StructureDefinition/data-absent-reason';
 const LOINC = 'http://loinc.org';
 /** The LOINC release the codes and names come from. */
 export const LOINC_VERSION = '2.83';
@@ -171,7 +172,8 @@ function prescriber(rx: Prescription): [PractitionerRole, Practitioner, ...Organ
       ? {
           resourceType: 'Organization',
           id: 'clinic',
-          ...(rx.clinicName && { name: rx.clinicName }),
+          // R4 asks every organization for a name (org-1), so a missing one is stated as such.
+          ...(rx.clinicName ? { name: rx.clinicName } : { _name: { extension: [{ url: ABSENT, valueCode: 'unknown' }] } }),
           ...(rx.clinicAddress && { address: [{ text: rx.clinicAddress }] }),
         }
       : undefined;

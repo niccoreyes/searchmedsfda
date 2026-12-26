@@ -29,11 +29,20 @@ export async function printPrescription(rx: Sheet): Promise<void> {
   await Print.printAsync({ html: await printDocument(rx), ...LETTER });
 }
 
-/** Files wait here for the app they are shared with. The next export removes them. */
+const exports = () => new Directory(Paths.cache, 'rx-export');
+/** They name a patient. Removed by the next export, when the app locks and when it starts. */
+export function clearExports() {
+  try {
+    if (exports().exists) exports().delete();
+  } catch {
+    // Then next time.
+  }
+}
+/** Files wait here for the app they are shared with. */
 function emptyFolder(): Directory {
-  const folder = new Directory(Paths.cache, 'rx-export');
-  if (folder.exists) folder.delete();
-  folder.create();
+  clearExports();
+  const folder = exports();
+  folder.create({ idempotent: true });
   return folder;
 }
 

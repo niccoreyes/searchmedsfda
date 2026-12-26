@@ -1,20 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
-import { MIN_PASSPHRASE, passkeysCanUnlock } from '../../store/keys.web';
+import { passkeysCanUnlock } from '../../store/keys.web';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
 import { TextField, type TextFieldRef } from '../../ui/TextField';
 import { space } from '../../ui/tokens';
 
-/** Why a new passphrase cannot be used yet, for each of its two fields. */
-export function checkNew(first: string, again: string): { first?: string; again?: string } {
-  const missing = MIN_PASSPHRASE - [...first].length;
-  if (missing > 0) return { first: `Use at least ${MIN_PASSPHRASE} characters: ${missing} more.` };
-  if (first !== again) return { again: 'The two do not match.' };
-  return {};
-}
-
-export const NEW_HINT = `At least ${MIN_PASSPHRASE} characters. Four unrelated words are easy to remember and hard to guess.`;
+export { checkNew, NEW_HINT } from './newPassphrase';
 
 interface FieldProps {
   id: string;

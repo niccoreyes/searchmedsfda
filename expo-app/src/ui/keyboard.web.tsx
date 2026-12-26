@@ -10,3 +10,4 @@ export const useKeyboardHeight = () => 0;
  * in browsers, also when a new search goes to the top, and the letters typed next would be lost.
  */
 export const DISMISS_ON_DRAG = { onTouchMove: () => (document.activeElement as HTMLElement | null)?.matches('input, textarea') && (document.activeElement as HTMLElement).blur() };
+export const PUT_AWAY = {};

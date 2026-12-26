@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { bringFormsBack } from '../../store/keeping.web';
-import { WrongPassphrase } from '../../store/keys.web';
-import { addPasskey, changePassphrase, erase, savedBefore, setUp, unlock, unlockWithPasskey, vaultInfo, vaultState } from '../../store/vault.web';
+import { forgetBackup } from '../../backup/note';
+import { bringFormsBack } from '../../store/keeping';
+import { SensorChanged, WrongPassphrase } from '../../store/keys';
+import { addPasskey, changePassphrase, erase, savedBefore, setUp, unlock, unlockWithPasskey, vaultInfo, vaultState } from '../../store/vault';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
@@ -12,15 +13,18 @@ import { Sheet } from '../../ui/Sheet';
 import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
-import { checkNew, NEW_HINT, PassphraseField, PassphraseForm, ShowPassphrase, usePasskeyOffer } from './PassphraseForm.web';
-import type { UnlockSheetProps } from './unlock.web';
+import { checkNew, NEW_HINT, PassphraseField, PassphraseForm, ShowPassphrase, usePasskeyOffer } from './PassphraseForm';
+import type { UnlockSheetProps } from './unlock';
+import { ASKS_AT_ONCE, OFFERS_BACKUP, words } from './words';
 
-/** The browser's own words for "you pressed Cancel" help nobody. */
+/** A browser's own words for "you pressed Cancel" help nobody. */
 export const messageOf = (error: unknown) => {
   if (error instanceof WrongPassphrase) return 'That is not the passphrase. Nothing was changed.';
-  if ((error as Error | undefined)?.name === 'NotAllowedError') return 'Face ID, Touch ID or fingerprint did not answer. Try again, or use a passphrase.';
+  if ((error as Error | undefined)?.name === 'NotAllowedError') return `${words.sensor()} did not answer. Try again, or use a passphrase.`;
   return error instanceof Error ? error.message : 'That did not work.';
 };
+
+const cap = (text: string) => text.replace(/^./, (first) => first.toUpperCase());
 
 /** Sets up how to unlock the first time, and asks for it from then on. */
 export function UnlockSheet({ purpose, onDone }: UnlockSheetProps) {
@@ -28,7 +32,7 @@ export function UnlockSheet({ purpose, onDone }: UnlockSheetProps) {
   const { passkey: hasPasskey, passphrase: hasPassphrase } = vaultInfo.use((info) => info);
   const offerPasskey = usePasskeyOffer();
   /** What the doctor chose, instead of what is shown at first. */
-  const [way, setWay] = useState<'words' | 'reset'>();
+  const [way, setWay] = useState<'words' | 'reset' | 'backup'>();
   const [passphrase, setPassphrase] = useState('');
   const [again, setAgain] = useState('');
   const [shown, setShown] = useState(false);
@@ -41,8 +45,10 @@ export function UnlockSheet({ purpose, onDone }: UnlockSheetProps) {
   const [noPasskey, setNoPasskey] = useState(false);
 
   const resetting = way === 'reset';
+  /** Set up a moment ago without a passphrase, and asked whether to add one. */
+  const backingUp = way === 'backup';
   const bySensor = !way && (isNew ? offerPasskey === true : hasPasskey);
-  const choosing = isNew || resetting;
+  const choosing = isNew || resetting || backingUp;
   const problems = choosing && tried ? checkNew(passphrase, again) : {};
   const go = (next: typeof way) => {
     setWay(next);
@@ -72,7 +78,8 @@ export function UnlockSheet({ purpose, onDone }: UnlockSheetProps) {
     if (choosing && Object.keys(checkNew(passphrase, again)).length) return;
     if (!passphrase) return setWrong('Enter the passphrase.');
     void run(async () => {
-      if (resetting) await changePassphrase(undefined, passphrase);
+      if (resetting || backingUp) await changePassphrase(undefined, passphrase);
+      if (backingUp) return true;
       if (isNew) await setUp(passphrase);
       else await unlock(passphrase);
       const failed = wantsPasskey ? await addPasskey(passphrase).then(() => false, () => true) : false;
@@ -86,21 +93,39 @@ export function UnlockSheet({ purpose, onDone }: UnlockSheetProps) {
   const withPasskey = () =>
     run(async () => {
       if (isNew) await setUp();
-      else await unlockWithPasskey();
+      else {
+        try {
+          await unlockWithPasskey();
+        } catch (error) {
+          // The passphrase opens them, and from then on the device does so again.
+          if (!(error instanceof SensorChanged) || !hasPassphrase) throw error;
+          go('words');
+          throw new Error(`${error.message} Enter the passphrase once, then ${words.sensor()} unlocks again.`);
+        }
+      }
       await bringFormsBack();
-      return true;
+      if (isNew && OFFERS_BACKUP) go('backup');
+      return !(isNew && OFFERS_BACKUP);
     });
+  const atOnce = ASKS_AT_ONCE && !isNew && hasPasskey;
+  useEffect(() => {
+    if (!atOnce) return;
+    // The sheet comes up first, so that it says what the question is about.
+    const timer = setTimeout(withPasskey, 400);
+    return () => clearTimeout(timer);
+    // Once, as it was when it opened.
+  }, []);
 
   const startAgain = async () => {
     const sure = await confirm({
       title: 'Reset and start again?',
-      message:
-        'Nobody can open the patients saved here without what locked them. A reset erases every saved patient, prescription and locked away form in this browser. The form you are writing stays. This cannot be undone.',
+      message: words.reset,
       confirm: 'Erase and reset',
     });
     if (!sure) return;
     await run(async () => {
       await erase();
+      forgetBackup();
       go(undefined);
       return purpose === 'open';
     });
@@ -109,36 +134,40 @@ export function UnlockSheet({ purpose, onDone }: UnlockSheetProps) {
   if (noPasskey) {
     return (
       <Sheet visible title="Unlocked" icon="lock-open" onClose={() => onDone(true)}>
-        <Banner tone="warning" text="Face ID, Touch ID or fingerprint could not be set up. Your passphrase works." />
+        <Banner tone="warning" text={`${words.sensor()} could not be set up. Your passphrase works.`} />
         <Button title="Continue" kind="primary" size="large" onPress={() => onDone(true)} />
       </Sheet>
     );
   }
 
-  const title = resetting ? 'Set a new passphrase' : isNew ? 'Protect saved patients' : 'Unlock saved patients';
-  const why = 'Saved patients are encrypted, so that others who use this browser cannot read them.';
+  const title = backingUp ? 'Add a backup passphrase?' : resetting ? 'Set a new passphrase' : isNew ? 'Protect saved patients' : 'Unlock saved patients';
   return (
-    <Sheet visible title={title} icon={bySensor ? 'face' : 'lock-closed'} onClose={() => onDone(false)}>
+    <Sheet visible title={title} icon={bySensor ? words.icon() : 'lock-closed'} onClose={() => onDone(backingUp)}>
       {isNew && savedBefore.get() && <Banner tone="warning" text="The browser has removed the patients saved here before. This starts a new, empty list." />}
       {trouble ? <Banner tone="danger" text={trouble} /> : null}
       {bySensor ? (
         <>
-          {isNew && <Text tone="inkMuted">{`${why} Only you can open them, with Face ID, Touch ID or your fingerprint. There is nothing to remember.`}</Text>}
-          <Button title="Use Face ID, Touch ID or fingerprint" kind="primary" size="large" icon="face" disabled={busy} onPress={withPasskey} />
+          {isNew && <Text tone="inkMuted">{`${words.why} Only you can open them, with ${words.yours()}. There is nothing to remember.`}</Text>}
+          <Button title={`Use ${words.sensor()}`} kind="primary" size="large" icon={words.icon()} disabled={busy} onPress={withPasskey} />
           {(isNew || hasPassphrase) && <Button title="Use a passphrase instead" size="large" disabled={busy} onPress={() => go('words')} />}
           {isNew && (
             <Text variant="small" tone="inkMuted">
-              If this device loses its passkey, the saved patients are lost too. You can add a passphrase as a backup at any time, under Saved.
+              {words.loss()}
             </Text>
           )}
-          {!isNew && !hasPassphrase && <Button title="Face ID or fingerprint does not work" kind="quiet" disabled={busy} onPress={() => void startAgain()} />}
+          {!isNew && !hasPassphrase && <Button title={`${cap(words.short())} does not work`} kind="quiet" disabled={busy} onPress={() => void startAgain()} />}
         </>
       ) : offerPasskey === undefined ? null : (
         <>
-          {resetting && <Text tone="inkMuted">Choose a new passphrase, then confirm with Face ID, Touch ID or your fingerprint. Your saved patients stay.</Text>}
-          {isNew && <Text tone="inkMuted">{`${why} Only your passphrase opens them: it cannot be recovered, so keep it somewhere safe.`}</Text>}
+          {resetting && <Text tone="inkMuted">{`Choose a new passphrase, then confirm with ${words.yours()}. Your saved patients stay.`}</Text>}
+          {backingUp && (
+            <Text tone="inkMuted">
+              {`Your saved patients are protected by ${words.yours()}. If that ever stops working, a passphrase is the only other way to open them: there is no other copy. Keep it somewhere safe.`}
+            </Text>
+          )}
+          {isNew && <Text tone="inkMuted">{`${words.why} Only your passphrase opens them: it cannot be recovered, so keep it somewhere safe.`}</Text>}
           <PassphraseForm
-            submit={resetting ? 'Confirm and set' : isNew ? (purpose === 'save' ? 'Set passphrase and save' : 'Set passphrase') : purpose === 'save' ? 'Unlock and save' : 'Unlock'}
+            submit={backingUp ? 'Add passphrase' : resetting ? 'Confirm and set' : isNew ? (purpose === 'save' ? 'Set passphrase and save' : 'Set passphrase') : purpose === 'save' ? 'Unlock and save' : 'Unlock'}
             busy={busy}
             onSubmit={submit}
           >
@@ -163,12 +192,13 @@ export function UnlockSheet({ purpose, onDone }: UnlockSheetProps) {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
               <ShowPassphrase shown={shown} onChange={setShown} />
               {offerPasskey && !hasPasskey && (
-                <Chip title="Also use Face ID or fingerprint" label="Also unlock with Face ID, Touch ID or fingerprint from now on" icons={['lock-open', 'check']} selected={wantsPasskey} onChange={setWantsPasskey} />
+                <Chip title={`Also use ${words.short()}`} label={`Also unlock with ${words.sensor()} from now on`} icons={['lock-open', 'check']} selected={wantsPasskey} onChange={setWantsPasskey} />
               )}
             </View>
           </PassphraseForm>
           {!choosing && <Button title="Forgot the passphrase?" kind="quiet" disabled={busy} onPress={() => (hasPasskey ? go('reset') : void startAgain())} />}
-          {way && <Button title="Use Face ID or fingerprint instead" kind="quiet" disabled={busy} onPress={() => go(undefined)} />}
+          {backingUp && <Button title="Not now" size="large" disabled={busy} onPress={() => onDone(true)} />}
+          {way && !backingUp && <Button title={`Use ${words.short()} instead`} kind="quiet" disabled={busy} onPress={() => go(undefined)} />}
         </>
       )}
     </Sheet>
