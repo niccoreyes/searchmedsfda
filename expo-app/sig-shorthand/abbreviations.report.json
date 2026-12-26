@@ -1,0 +1,26 @@
+{
+  "rowsRead": 702439,
+  "dropped": {
+    "repeat": 159937,
+    "left out: UMLS": 290699,
+    "same as its meaning": 26,
+    "left out: Wikipedia": 2946
+  },
+  "kept": 248831,
+  "abbreviations": 78486,
+  "withOneMeaning": 38156,
+  "seenInClinicalNotes": 4104,
+  "megabytes": 9.1,
+  "megabytesGzipped": 1.8,
+  "sha256": "523bc284953ec727c56ab8683a08750b4bd8cf4cecb3f5cc0715481ee2924131",
+  "sources": {
+    "UMLS": 290699,
+    "ADAM": 94616,
+    "Berman": 11912,
+    "Vanderbilt Clinic Notes": 2377,
+    "Vanderbilt Discharge Sums": 2058,
+    "Wikipedia": 2946,
+    "Stetson": 716,
+    "Columbia": 219
+  }
+}

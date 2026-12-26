@@ -43,8 +43,18 @@ yarn-error.*
 # built by `npm run data`
 /assets/data
 /src/rx-page/phone.generated.ts
+/src/sig/shorthand.generated.ts
 
 # browser test output
 /test-results
 /e2e/screenshots
 .prices-cache/
+
+# large sources of sig-shorthand, kept as .gz
+/sig-shorthand/abbreviations.tsv
+/sig-shorthand/answers.tsv
+/sig-shorthand/pilot.tsv
+
+# SNOMED CT content: licensed, never in a public repository
+/snomed-local/
+/sig-shorthand/snomed.tsv

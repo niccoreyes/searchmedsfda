@@ -9,21 +9,12 @@ const cors = { 'Access-Control-Allow-Origin': '*' };
 const sig = (page: Page) => page.getByLabel('Sig 1', { exact: true });
 const suggestions = (page: Page) => page.getByRole('group', { name: 'Suggestions for sig 1' });
 
-async function start(page: Page, answer: 'bid' | 'od' | 'down') {
+/** The terminology server answers nothing here. What is asked about words is counted. */
+async function start(page: Page) {
   const asked: string[] = [];
   await page.context().route('https://tx.fhirlab.net/**', (route) => {
-    const url = decodeURIComponent(route.request().url().replaceAll('+', ' '));
-    if (!url.includes('$expand')) return route.fulfill({ json: { resourceType: 'CodeSystem', version: '2026.12.10.0810', count: 65476 }, headers: cors });
-    asked.push(url);
-    if (answer === 'down') return route.fulfill({ status: 503, headers: cors });
-    const concept = (display: string, ...names: string[]) => ({ display, designation: names.map((value) => ({ value })) });
-    const timing = url.includes('ecl/<<307430002');
-    const contains = [
-      ...(answer === 'bid' && timing && url.includes('"bid"') ? [concept('Twice a day', 'BID - twice a day')] : []),
-      ...(answer === 'od' && timing && url.includes('"od"') ? [concept('Once daily', 'od - Once daily')] : []),
-      ...(answer === 'od' && url.includes('ecl/* ') && url.includes('"od - *"') ? [concept('Right eye structure', 'Right eye structure (body structure)', 'OD - Right eye')] : []),
-    ];
-    return route.fulfill({ json: { resourceType: 'ValueSet', expansion: { contains } }, headers: cors });
+    if (route.request().url().includes('expand')) asked.push(route.request().url());
+    return route.fulfill({ status: 503, headers: cors });
   });
   await page.goto('/#rx');
   await page.getByLabel('Patient name', { exact: true }).fill('Maria Santos');
@@ -32,8 +23,8 @@ async function start(page: Page, answer: 'bid' | 'od' | 'down') {
   return asked;
 }
 
-test('shorthand gets a chip, which fills the sig and can be undone', async ({ page }) => {
-  const asked = await start(page, 'bid');
+test('shorthand gets a chip without any server, which fills the sig and can be undone', async ({ page }) => {
+  const asked = await start(page);
   await sig(page).fill('BID');
   const use = suggestions(page).getByRole('button', { name: 'Use: Twice a day' });
   await expect(use).toBeVisible();
@@ -51,28 +42,57 @@ test('shorthand gets a chip, which fills the sig and can be undone', async ({ pa
   await sig(page).fill('sa umaga');
   await page.waitForTimeout(1000);
   await expect(suggestions(page).getByRole('button')).toHaveCount(0);
-  expect(asked.length).toBeGreaterThan(0);
-  expect(asked.join()).not.toMatch(/maria|santos/i);
+  expect(asked).toEqual([]);
 });
 
-test('without the server nothing shows and the sig stays as typed', async ({ page }) => {
-  const logged: string[] = [];
-  page.on('console', (message) => message.text().includes('Sig suggestions') && logged.push(message.text()));
-  await start(page, 'down');
-  await sig(page).fill('1 tab bid');
-  await expect.poll(() => logged.length).toBeGreaterThan(0);
-  expect(logged[0]).toContain('503');
-  expect(logged[0]).not.toContain('bid');
-  await expect(suggestions(page).getByRole('button')).toHaveCount(0);
-  await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(sig(page)).toHaveValue('1 tab bid');
+test('a shorthand that is asked about can stay as it was typed', async ({ page }) => {
+  await start(page);
+  await page.getByLabel('Generic name 1', { exact: true }).fill('Tobramycin');
+  await page.getByLabel('Form 1', { exact: true }).fill('Ophthalmic Solution');
+  await sig(page).fill('1 gtt OS QID x 1 wk, OD x 1 wk');
+  await expect(suggestions(page).getByRole('button', { name: 'OD is once a day' })).toBeVisible();
+  await expect(suggestions(page).getByRole('button', { name: 'OD is right eye' })).toBeVisible();
+  await expect(suggestions(page).getByRole('button', { name: /^Use:/ })).toHaveCount(0);
+  await suggestions(page).getByRole('button', { name: 'Keep OD as typed' }).click();
+  await suggestions(page).getByRole('button', { name: 'Use: 1 drop in the left eye four times a day for 1 week, OD for 1 week' }).click();
+  await expect(sig(page)).toHaveValue('1 drop in the left eye four times a day for 1 week, OD for 1 week');
+});
+
+test('an abbreviation after "for" is looked up, and only written when it is picked', async ({ page }) => {
+  await start(page);
+  await sig(page).fill('1 tab bid for RA');
+  await expect(suggestions(page).getByRole('button', { name: 'Use: 1 tablet twice a day for RA' })).toBeVisible();
+  await suggestions(page).getByRole('button', { name: 'RA is rheumatoid arthritis', exact: true }).click();
+  await expect(sig(page)).toHaveValue('1 tab bid for RA');
+  await suggestions(page).getByRole('button', { name: 'RA is rheumatoid arthritis. Change' }).click();
+  await suggestions(page).getByRole('button', { name: 'More meanings of RA' }).click();
+  await suggestions(page).getByRole('button', { name: 'RA is rheumatoid arthritis', exact: true }).click();
+  await suggestions(page).getByRole('button', { name: 'Use: 1 tablet twice a day for rheumatoid arthritis' }).click();
+  await expect(sig(page)).toHaveValue('1 tablet twice a day for rheumatoid arthritis');
+  await suggestions(page).getByRole('button', { name: 'Back to “1 tab bid for RA”' }).click();
+  await expect(sig(page)).toHaveValue('1 tab bid for RA');
 });
 
 const quantity = (page: Page) => page.getByLabel('Quantity 1', { exact: true });
 const suggested = (page: Page) => page.getByRole('group', { name: 'Suggested quantity' });
 
+test('a picked meaning never moves to another word when the dosage form changes', async ({ page }) => {
+  await start(page);
+  const form = page.getByLabel('Form 1', { exact: true });
+  await form.fill('Ophthalmic Solution');
+  await sig(page).fill('1 gtt od pc for RA now');
+  await suggestions(page).getByRole('button', { name: 'RA is rheumatoid arthritis', exact: true }).click();
+  await expect(suggestions(page).getByRole('button', { name: /RA/ }).first()).toBeVisible();
+  await form.fill('Tablet');
+  await sig(page).focus();
+  // The words are now read in another way, so the doctor is asked again.
+  await expect(suggestions(page).getByRole('button', { name: 'RA is rheumatoid arthritis', exact: true })).toBeVisible();
+  await expect(suggestions(page).getByRole('button', { name: /RA rheumatoid/ })).toHaveCount(0);
+  await expect(sig(page)).toHaveValue('1 gtt od pc for RA now');
+});
+
 test('a complete sig gets a quantity, which follows the sig and can be undone', async ({ page }) => {
-  await start(page, 'bid');
+  await start(page);
   await page.getByLabel('Form 1', { exact: true }).fill('Tablet');
   await sig(page).fill('1 tablet bid for 7 days');
   const chip = suggested(page).getByRole('button', { name: 'Quantity 14, 2 a day for 7 days' });
@@ -101,7 +121,7 @@ test('a complete sig gets a quantity, which follows the sig and can be undone', 
 });
 
 test('full words get a quantity without the server, and a typed quantity is left alone', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await sig(page).fill('1 tablet once a day');
   for (const name of ['Quantity 7 tablets for 7 days, 1 a day', 'Quantity 14 tablets for 14 days, 1 a day']) await expect(suggested(page).getByRole('button', { name })).toBeVisible();
   await suggested(page).getByRole('button', { name: 'Quantity 30 tablets for 30 days, 1 a day' }).click();
@@ -120,17 +140,22 @@ test('full words get a quantity without the server, and a typed quantity is left
 });
 
 test('shorthand that can mean two things gets no quantity until the doctor has said which', async ({ page }) => {
-  await start(page, 'od');
+  await start(page);
+  await page.getByLabel('Generic name 1', { exact: true }).fill('Tobramycin');
+  await page.getByLabel('Form 1', { exact: true }).fill('Solution');
   await sig(page).fill('1 drop od for 7 days');
-  await expect(suggestions(page).getByRole('button', { name: 'OD is once daily' })).toBeVisible();
+  await expect(suggestions(page).getByRole('button', { name: 'OD is right eye' })).toBeVisible();
+  await suggestions(page).getByRole('button', { name: 'OD is once a day' }).click();
+  await expect(suggestions(page).getByRole('button', { name: 'Use: 1 drop once a day for 7 days' })).toBeVisible();
+  await sig(page).fill('1 drop od for 7 days ');
   await expect(suggested(page)).toHaveCount(0);
+  await page.getByLabel('Form 1', { exact: true }).fill('Capsule');
   await sig(page).fill('1 capsule od for 7 days');
-  await suggestions(page).getByRole('button', { name: 'OD is once daily' }).click();
-  await expect(suggested(page).getByRole('button', { name: 'Quantity 7 capsules, 1 a day for 7 days' })).toBeVisible();
+  await expect(suggested(page).getByRole('button', { name: 'Quantity 7, 1 a day for 7 days' })).toBeVisible();
 });
 
 test('a quantity from a chip is questioned when the strength changes, and a typed one never', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await page.getByLabel('Strength 1', { exact: true }).fill('500 mg');
   await page.getByLabel('Form 1', { exact: true }).fill('Tablet');
   await sig(page).fill('500 mg twice a day for 7 days');
@@ -150,7 +175,7 @@ test('a quantity from a chip is questioned when the strength changes, and a type
 });
 
 test('what stands below the suggestions stays put while typing goes on', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await page.getByLabel('Form 1', { exact: true }).fill('Tablet');
   await sig(page).fill('1 tablet once a day');
   await expect(suggested(page).getByRole('button').first()).toBeVisible();
@@ -168,7 +193,7 @@ test('what stands below the suggestions stays put while typing goes on', async (
 });
 
 test('a chosen quantity stays with its own medicine and patient', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await page.getByLabel('Form 1', { exact: true }).fill('Tablet');
   await sig(page).fill('1 tablet twice a day for 7 days');
   await suggested(page).getByRole('button', { name: /^Quantity 14,/ }).click();
@@ -186,27 +211,20 @@ test('a chosen quantity stays with its own medicine and patient', async ({ page 
   await expect(page.getByRole('group', { name: 'Medicine 2' }).getByRole('button', { name: 'Clear quantity “14”' })).toBeVisible();
 });
 
-test('a late answer from the server does not move a quantity chip', async ({ page }) => {
-  await start(page, 'bid');
+test('the reading, which comes a moment later, does not move a quantity chip', async ({ page }) => {
+  await start(page);
   await page.getByLabel('Form 1', { exact: true }).fill('Tablet');
-  let answer = () => {};
-  const waiting = new Promise<void>((done) => (answer = done));
-  await page.context().route('https://tx.fhirlab.net/**', async (route) => {
-    await waiting;
-    await route.fallback();
-  });
   await sig(page).fill('1 tab twice a day for 7 days');
   const chip = suggested(page).getByRole('button', { name: /^Quantity 14,/ });
   await expect(chip).toBeVisible();
   const place = async () => (await chip.boundingBox())!.y - (await sig(page).boundingBox())!.y;
   const before = await place();
-  answer();
   await expect(suggestions(page).getByRole('button', { name: 'Use: 1 tablet twice a day for 7 days' })).toBeVisible();
   expect(await place()).toBe(before);
 });
 
 test('the next patient starts without the earlier quantity', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await page.getByLabel('Patient name', { exact: true }).fill('Maria Santos');
   await page.getByLabel('Form 1', { exact: true }).fill('Tablet');
   await sig(page).fill('1 tablet twice a day for 7 days');
@@ -224,7 +242,7 @@ test('the next patient starts without the earlier quantity', async ({ page }) =>
 });
 
 test('the keyboard reaches a chip, and large text keeps it on the page', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await page.addStyleTag({ content: 'html{font-size:200%!important}' });
   await page.getByLabel('Form 1', { exact: true }).fill('Tablet');
   await sig(page).fill('3 tablets once a day for 3 days, then 2 tablets once a day for 3 days, then 1 tablet once a day for 3 days');
@@ -249,7 +267,7 @@ async function describe(page: Page, form: string, strength: string, number = 1) 
 }
 
 test('four taps write a sig without the server, the quantity follows, and undo goes back part by part', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await describe(page, 'Tablet', '5 mg');
   await expect(sig(page)).toHaveValue('');
   await expect(parts(page)).toContainText('Common wording');
@@ -270,7 +288,7 @@ test('four taps write a sig without the server, the quantity follows, and undo g
 });
 
 test('typing narrows the chips, and a chip keeps every typed letter', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await describe(page, 'Syrup', '250 mg/5 mL');
   await expect(parts(page)).toContainText('Type the amount in mL first.');
   await expect(parts(page).getByRole('button')).toHaveCount(0);
@@ -288,7 +306,7 @@ test('typing narrows the chips, and a chip keeps every typed letter', async ({ p
 });
 
 test('Enter never takes a part', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await describe(page, 'Tablet', '5 mg');
   await sig(page).fill('1 tablet tw');
   await expect(part(page, 'twice a day')).toBeVisible();
@@ -296,12 +314,10 @@ test('Enter never takes a part', async ({ page }) => {
   await expect(sig(page)).toHaveValue('1 tablet tw');
 });
 
-test('shorthand after a part is still asked of SNOMED CT', async ({ page }) => {
-  const asked = await start(page, 'bid');
+test('shorthand after a part is spelled out too', async ({ page }) => {
+  await start(page);
   await describe(page, 'Tablet', '5 mg');
   await part(page, '1 tablet').click();
-  await page.waitForTimeout(600);
-  expect(asked).toHaveLength(0);
   await sig(page).press('End');
   await sig(page).pressSequentially(' bid');
   await expect(parts(page)).toHaveCount(0);
@@ -311,7 +327,7 @@ test('shorthand after a part is still asked of SNOMED CT', async ({ page }) => {
 });
 
 test('with two medicines only the one being written shows what comes next', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await describe(page, 'Tablet', '5 mg');
   await page.getByRole('button', { name: 'Custom medicine, not in the list' }).click();
   await page.getByLabel('Generic name 2', { exact: true }).fill('Tobramycin');
@@ -329,7 +345,7 @@ test('with two medicines only the one being written shows what comes next', asyn
 test('the keyboard goes from part to part, on a narrow phone with large text in the dark', async ({ page }, info) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ colorScheme: 'dark' });
-  await start(page, 'down');
+  await start(page);
   await describe(page, 'Tablet', '5 mg');
   await part(page, '1 tablet').focus();
   await page.keyboard.press('Enter');
@@ -351,7 +367,7 @@ test('the keyboard goes from part to part, on a narrow phone with large text in 
 });
 
 test('own earlier sigs come first while unlocked, and nothing of them stays readable', async ({ page }, info) => {
-  await start(page, 'down');
+  await start(page);
   await describe(page, 'Tablet', '5 mg');
   const mine = 'One tablet every morning, skip if dizzy';
   await sig(page).fill(mine);
@@ -406,7 +422,7 @@ test('own earlier sigs come first while unlocked, and nothing of them stays read
 });
 
 test('a sig deleted in another tab is not offered here any more', async ({ page, context }) => {
-  await start(page, 'down');
+  await start(page);
   await describe(page, 'Tablet', '5 mg');
   await sig(page).fill('1 tablet every morning');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -426,7 +442,7 @@ test('a sig deleted in another tab is not offered here any more', async ({ page,
 });
 
 test('methotrexate named only by its brand is offered once a week alone', async ({ page }) => {
-  await start(page, 'down');
+  await start(page);
   await page.getByLabel('Generic name 1', { exact: true }).fill('');
   await page.getByLabel('Brand name 1', { exact: true }).fill('Methotrexate Example');
   await describe(page, 'Tablet', '2.5 mg');

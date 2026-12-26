@@ -1,0 +1,653 @@
+status	kind	shorthand	writes	reason
+review	action	apl	apply	
+review	action	dil	dilute	Shortened spelling of the same word
+ready	action	d/c'd	discontinue	
+ready	action	dissolv	dissolve	
+ready	action	dslv	dissolve	
+ready	action	injct	inject	
+ready	action	instil	instill	
+ready	action	shake w	shake well	
+ready	condition	ad lib	as desired	
+ready	condition	ad libitum	as desired	
+ready	condition	as dir	as directed	
+ready	condition	uad	as directed	
+ready	condition	ut dict	as directed	
+ready	condition	p.r.n.	as needed	
+ready	condition	prn	as needed	
+ready	condition	pro re nata	as needed	
+ready	condition	prn fever	as needed for fever	
+ready	condition	prn for fever	as needed for fever	
+ready	condition	prn for pain	as needed for pain	
+ready	condition	prn pain	as needed for pain	
+ready	condition	stat	immediately	
+ready	condition	statim	immediately	
+ready	condition	may rpt	may repeat	
+ready	condition	npo	nothing by mouth	
+ready	condition	til fin	until finished	
+ready	condition	til finished	until finished	
+ready	condition	till finished	until finished	
+ready	duration	h	hour	
+ready	duration	hr	hour	
+ready	duration	hrs	hour	
+ready	duration	min	minute	
+ready	duration	mins	minute	Shortened spelling of the same word
+ready	duration	mo	month	
+ready	duration	mos	month	
+ready	duration	mth	month	
+ready	duration	mths	month	
+ready	duration	wk	week	
+ready	duration	wks	week	
+ready	duration	yr	year	
+ready	duration	yrs	year	
+ready	form	amp	ampoule	
+ready	form	amps	ampoule	
+ready	form	ampul	ampoule	
+ready	form	bot	bottle	Shortened spelling of the same word
+ready	form	btl	bottle	
+ready	form	cap	capsule	
+ready	form	capl	capsule	
+ready	form	caps	capsule	
+ready	form	drps	drop	
+ready	form	gtt	drop	
+ready	form	gtts	drop	
+ready	form	elix	elixir	
+ready	form	emul	emulsion	
+ready	form	ec tab	enteric-coated tablet	
+ready	form	er	extended-release	
+ready	form	ext rel	extended-release	
+ready	form	mr tab	extended-release	
+ready	form	sr	extended-release	
+ready	form	xl	extended-release	
+ready	form	xr	extended-release	
+ready	form	fc tab	film-coated tablet	
+ready	form	inj	injection	
+ready	form	lot	lotion	
+ready	form	loz	lozenge	
+ready	form	lozs	lozenge	Shortened spelling of the same word
+ready	form	troche	lozenge	
+ready	form	nebules	nebule	Shortened spelling of the same word
+ready	form	oint	ointment	Shortened spelling of the same word
+ready	form	ung	ointment	
+ready	form	ungt	ointment	
+ready	form	oph oint	ophthalmic ointment	
+ready	form	ophth oint	ophthalmic ointment	
+ready	form	oph soln	ophthalmic solution	
+ready	form	ophth sol'n	ophthalmic solution	
+ready	form	ophth soln	ophthalmic solution	
+ready	form	odt	orally disintegrating tablet	
+ready	form	otic sol'n	otic solution	
+ready	form	otic soln	otic solution	
+ready	form	pess	pessary	Shortened spelling of the same word
+ready	form	pulv	powder	
+ready	form	puf	puff	Shortened spelling of the same word
+ready	form	sach	sachet	Shortened spelling of the same word
+ready	form	sachs	sachet	Shortened spelling of the same word
+ready	form	softg	softgel	Shortened spelling of the same word
+ready	form	sol	solution	
+ready	form	sol'n	solution	
+ready	form	soln	solution	
+ready	form	spr	spray	
+ready	form	sprs	spray	Shortened spelling of the same word
+ready	form	supp	suppository	
+ready	form	suppos	suppository	
+ready	form	supps	suppository	
+review	form	susp	suspension	
+ready	form	syp	syrup	
+review	form	syr	syrup	
+ready	form	tab	tablet	
+ready	form	tabl	tablet	
+ready	form	tabs	tablet	
+ready	form	tbl	tablet	
+ready	form	tinc	tincture	
+ready	form	tinct	tincture	
+ready	frequency	q12h	every 12 hours	
+ready	frequency	q12hr	every 12 hours	
+ready	frequency	q12hrs	every 12 hours	
+ready	frequency	q15m	every 15 minutes	
+ready	frequency	q15min	every 15 minutes	
+ready	frequency	q15mins	every 15 minutes	
+ready	frequency	q2h	every 2 hours	
+ready	frequency	q2hr	every 2 hours	
+ready	frequency	q2hrs	every 2 hours	
+ready	frequency	q2w	every 2 weeks	
+ready	frequency	q2wk	every 2 weeks	
+ready	frequency	q2wks	every 2 weeks	
+ready	frequency	q24h	every 24 hours	
+ready	frequency	q24hr	every 24 hours	
+ready	frequency	q24hrs	every 24 hours	
+ready	frequency	q3d	every 3 days	
+ready	frequency	q3h	every 3 hours	
+ready	frequency	q3hr	every 3 hours	
+ready	frequency	q3hrs	every 3 hours	
+ready	frequency	q3mo	every 3 months	
+ready	frequency	q3months	every 3 months	
+ready	frequency	q3mos	every 3 months	
+ready	frequency	q3w	every 3 weeks	
+ready	frequency	q3wk	every 3 weeks	
+ready	frequency	q3wks	every 3 weeks	
+ready	frequency	q30m	every 30 minutes	
+ready	frequency	q30min	every 30 minutes	
+ready	frequency	q30mins	every 30 minutes	
+ready	frequency	q36h	every 36 hours	
+ready	frequency	q36hr	every 36 hours	
+ready	frequency	q36hrs	every 36 hours	
+ready	frequency	q4h	every 4 hours	
+ready	frequency	q4hr	every 4 hours	
+ready	frequency	q4hrs	every 4 hours	
+ready	frequency	q4w	every 4 weeks	
+ready	frequency	q4wk	every 4 weeks	
+ready	frequency	q4wks	every 4 weeks	
+ready	frequency	q48h	every 48 hours	
+ready	frequency	q48hr	every 48 hours	
+ready	frequency	q48hrs	every 48 hours	
+ready	frequency	q6h	every 6 hours	
+ready	frequency	q6hourly	every 6 hours	
+ready	frequency	q6hr	every 6 hours	
+ready	frequency	q6hrs	every 6 hours	
+ready	frequency	q6mo	every 6 months	
+ready	frequency	q6mos	every 6 months	
+ready	frequency	q72h	every 72 hours	
+ready	frequency	q72hr	every 72 hours	
+ready	frequency	q72hrs	every 72 hours	
+ready	frequency	q8h	every 8 hours	
+ready	frequency	q8hr	every 8 hours	
+ready	frequency	q8hrs	every 8 hours	
+ready	frequency	q day	every day	
+ready	frequency	qday	every day	
+ready	frequency	qpm	every evening	
+review	frequency	hrly	every hour	
+ready	frequency	q 1 h	every hour	
+ready	frequency	q1h	every hour	
+ready	frequency	q1hr	every hour	
+ready	frequency	qh	every hour	
+ready	frequency	qhr	every hour	
+ready	frequency	q am	every morning	
+ready	frequency	qam	every morning	
+ready	frequency	qd am	every morning	
+ready	frequency	q noc	every night	
+ready	frequency	qn	every night	
+ready	frequency	qnoc	every night	
+ready	frequency	od hs	every night at bedtime	
+ready	frequency	q hs	every night at bedtime	
+ready	frequency	qbedtime	every night at bedtime	
+ready	frequency	qhs	every night at bedtime	
+ready	frequency	alt days	every other day	
+ready	frequency	alt die	every other day	
+ready	frequency	alternate days	every other day	
+ready	frequency	q.o.d.	every other day	
+ready	frequency	q2d	every other day	
+ready	frequency	qod	every other day	
+ready	frequency	5x a day	five times a day	
+ready	frequency	5x/day	five times a day	
+ready	frequency	4x a day	four times a day	
+ready	frequency	4x/day	four times a day	
+ready	frequency	4xday	four times a day	
+ready	frequency	q.i.d.	four times a day	
+ready	frequency	qds	four times a day	
+ready	frequency	qid	four times a day	
+ready	frequency	qidpc	four times a day after meals	
+ready	frequency	qidprn	four times a day as needed	
+ready	frequency	qidac	four times a day before meals	Two known shorthands joined
+ready	frequency	1x a day	once a day	
+ready	frequency	1x/day	once a day	
+ready	frequency	1xday	once a day	
+ready	frequency	once daily	once a day	
+ready	frequency	q.d.	once a day	
+ready	frequency	qd	once a day	
+ready	frequency	odpc	once a day after meals	Two known shorthands joined
+ready	frequency	qdpc	once a day after meals	Two known shorthands joined
+ready	frequency	qdprn	once a day as needed	
+ready	frequency	qdhs	once a day at bedtime	
+ready	frequency	odac	once a day before meals	Two known shorthands joined
+ready	frequency	qdac	once a day before meals	
+ready	frequency	1x/mo	once a month	
+ready	frequency	1x/month	once a month	
+ready	frequency	q1mo	once a month	
+ready	frequency	qmo	once a month	
+ready	frequency	1x/week	once a week	
+ready	frequency	1x/wk	once a week	
+ready	frequency	once wkly	once a week	
+ready	frequency	q wk	once a week	
+ready	frequency	q1w	once a week	
+ready	frequency	qw	once a week	
+ready	frequency	qwk	once a week	
+review	frequency	wkly	once a week	
+ready	frequency	once only	one time only	
+review	frequency	one time	one time only	
+ready	frequency	6x a day	six times a day	
+ready	frequency	6x/day	six times a day	
+ready	frequency	3x a day	three times a day	
+ready	frequency	3x/day	three times a day	
+ready	frequency	3xday	three times a day	
+ready	frequency	t.i.d.	three times a day	
+ready	frequency	tds	three times a day	
+ready	frequency	tid	three times a day	
+ready	frequency	tidpc	three times a day after meals	
+ready	frequency	tidprn	three times a day as needed	
+ready	frequency	tidac	three times a day before meals	Two known shorthands joined
+ready	frequency	3x a week	three times a week	
+ready	frequency	3x/week	three times a week	
+ready	frequency	3x/wk	three times a week	
+ready	frequency	2x a day	twice a day	
+ready	frequency	2x/day	twice a day	
+ready	frequency	2xday	twice a day	
+ready	frequency	b.i.d.	twice a day	
+ready	frequency	bd	twice a day	
+ready	frequency	bds	twice a day	
+ready	frequency	bid	twice a day	
+ready	frequency	bidpc	twice a day after meals	
+ready	frequency	bidprn	twice a day as needed	
+ready	frequency	bidac	twice a day before meals	Two known shorthands joined
+ready	frequency	2x a week	twice a week	
+ready	frequency	2x/week	twice a week	
+ready	frequency	2x/wk	twice a week	
+review	measure	pct	%	
+ready	measure	g	g	
+ready	measure	gm	g	
+ready	measure	gms	g	
+ready	measure	i.u.	international unit	
+ready	measure	iu	international unit	
+ready	measure	kg	kg	
+ready	measure	meq	mEq	
+ready	measure	meqs	mEq	
+ready	measure	m.l.	mL	
+ready	measure	ml	mL	
+ready	measure	mcg	mcg	
+ready	measure	mcgs	mcg	
+ready	measure	ug	mcg	
+ready	measure	µg	mcg	
+ready	measure	μg	mcg	
+ready	measure	mg	mg	
+ready	measure	mgs	mg	
+ready	measure	mmol	mmol	
+ready	measure	tblsp	tablespoon	
+ready	measure	tbs	tablespoon	
+ready	measure	tbsp	tablespoon	
+ready	measure	tbsps	tablespoon	
+ready	measure	teasp	teaspoon	Shortened spelling of the same word
+ready	measure	tsp	teaspoon	
+ready	measure	tsps	teaspoon	
+ready	measure	u	unit	
+ready	reason	h/a	headache	
+ready	reason	htn	high blood pressure	
+ready	reason	n&v	nausea/vomiting	
+ready	reason	n/v	nausea/vomiting	
+ready	reason	uri	upper respiratory tract infection	
+ready	reason	uti	urinary tract infection	
+ready	route	garg	as a gargle	
+ready	route	gargarisma	as a gargle	
+ready	route	buc	between the cheek and gum	
+ready	route	bucc	between the cheek and gum	
+ready	route	inhal	by inhalation	
+ready	route	iv drip	by intravenous infusion	
+ready	route	iv inf	by intravenous infusion	
+ready	route	iv pb	by intravenous piggyback	
+ready	route	ivpb	by intravenous piggyback	
+ready	route	iv push	by intravenous push	
+ready	route	ivp	by intravenous push	
+ready	route	by po	by mouth	
+ready	route	oral	by mouth	
+ready	route	orally	by mouth	
+ready	route	p.o.	by mouth	
+ready	route	per os	by mouth	
+ready	route	po	by mouth	
+ready	route	nebulize	by nebulizer	
+ready	route	via neb	by nebulizer	
+ready	route	sivp	by slow intravenous push	
+ready	route	slow iv push	by slow intravenous push	
+ready	route	slow ivp	by slow intravenous push	
+ready	route	s&sp	by swish and spit	
+ask	route	s&s	by swish and swallow	
+review	route	otic	into the ear	
+review	route	ophth	into the eye	
+ready	route	intra-artic	into the joint	
+ready	route	i.m.	into the muscle	
+ready	route	im	into the muscle	
+ready	route	intramusc	into the muscle	
+ready	route	intranas	into the nose	
+ready	route	nas	into the nose	
+ready	route	per nares	into the nose	
+ready	route	p.r.	into the rectum	
+ready	route	per rectum	into the rectum	
+ready	route	pr	into the rectum	
+ready	route	rect	into the rectum	
+ready	route	rectally	into the rectum	
+ready	route	intrathec	into the spinal fluid	
+ready	route	urethr	into the urethra	Shortened spelling of the same word
+ready	route	p.v.	into the vagina	
+ready	route	per vag	into the vagina	
+ready	route	pv	into the vagina	
+ready	route	vag	into the vagina	
+ready	route	vaginally	into the vagina	
+ready	route	i.v.	into the vein	
+ready	route	iv	into the vein	
+ready	route	cutan	on the skin	
+ready	route	top	on the skin	
+ready	route	topically	on the skin	
+ready	route	dpi	through a dry powder inhaler	
+ready	route	via dpi	through a dry powder inhaler	
+ready	route	mdi	through a metered-dose inhaler	
+ready	route	via mdi	through a metered-dose inhaler	
+ready	route	transderm	through a skin patch	
+ready	route	ng tube	through the nasogastric tube	
+ready	route	ngt	through the nasogastric tube	
+ready	route	per ngt	through the nasogastric tube	
+ready	route	via ngt	through the nasogastric tube	
+ready	route	g-tube	through the gastrostomy tube	
+ready	route	per peg	through the gastrostomy tube	
+ready	route	via peg	through the gastrostomy tube	
+ready	route	j-tube	through the jejunostomy tube	
+ready	route	ogt	through the orogastric tube	
+ready	route	per ogt	through the orogastric tube	
+ready	route	via ogt	through the orogastric tube	
+ready	route	s.c.	under the skin	
+ready	route	s/c	under the skin	
+ready	route	sc	under the skin	
+ready	route	sq	under the skin	
+ready	route	sub-q	under the skin	
+ready	route	subcut	under the skin	
+ready	route	subq	under the skin	
+ready	route	s.l.	under the tongue	
+ready	route	sl	under the tongue	
+ready	route	subl	under the tongue	
+ready	route	subling	under the tongue	
+ready	site	aff area	affected area	Shortened spelling of the same word
+ready	site	a.u.	both ears	
+ready	site	au	both ears	
+ready	site	o.u.	both eyes	
+ready	site	ou	both eyes	
+ready	site	ea nostril	each nostril	
+ready	site	each nos	each nostril	Shortened spelling of the same word
+ready	site	(l)	left	
+ready	site	lt	left	
+ready	site	(r)	right	
+ready	site	rt	right	
+review	small word	aft	after	Shortened spelling of the same word
+ready	small word	&	and	
+ready	small word	b4	before	
+ready	small word	bef	before	Shortened spelling of the same word
+ready	small word	q	every	
+ready	small word	c̄	with	
+ready	small word	w/	with	
+ready	small word	w/o	without	
+ready	timing	aft bfast	after breakfast	
+ready	timing	pc bfast	after breakfast	
+ready	timing	aft dinner	after dinner	Shortened spelling of the same word
+ready	timing	pc dinner	after dinner	
+ready	timing	pc supper	after dinner	
+ready	timing	aft lunch	after lunch	Shortened spelling of the same word
+ready	timing	pc lunch	after lunch	
+ready	timing	aft meals	after meals	Shortened spelling of the same word
+ready	timing	p.c.	after meals	
+ready	timing	p/c	after meals	
+ready	timing	pc	after meals	
+ready	timing	post cibum	after meals	
+ready	timing	pc & hs	after meals and at bedtime	
+ready	timing	pc and hs	after meals and at bedtime	
+ready	timing	pc hs	after meals and at bedtime	
+ready	timing	bedtime	at bedtime	
+ready	timing	12 mn	at midnight	
+ready	timing	12mn	at midnight	
+ready	timing	mn	at midnight	
+ready	timing	noc	at night	
+ready	timing	noct	at night	
+ready	timing	nocte	at night	
+ready	timing	12 nn	at noon	
+ready	timing	12nn	at noon	
+ready	timing	nn	at noon	
+ready	timing	noon	at noon	Shortened spelling of the same word
+ready	timing	a.c. bfast	before breakfast	
+ready	timing	ac bfast	before breakfast	
+ready	timing	b4 bfast	before breakfast	
+ready	timing	bef bfast	before breakfast	
+ready	timing	ac dinner	before dinner	
+ready	timing	ac supper	before dinner	
+review	timing	acd	before dinner	
+ready	timing	bef dinner	before dinner	
+ready	timing	ac lunch	before lunch	
+review	timing	acl	before lunch	
+ready	timing	b4 lunch	before lunch	
+ready	timing	bef lunch	before lunch	
+ready	timing	a.c.	before meals	
+ready	timing	a/c	before meals	
+ready	timing	ac	before meals	
+ready	timing	b4 meals	before meals	
+ready	timing	bef meals	before meals	
+ready	timing	ac & hs	before meals and at bedtime	
+ready	timing	ac and hs	before meals and at bedtime	
+ready	timing	ac hs	before meals and at bedtime	
+ready	timing	b/w meals	between meals	
+ready	timing	btw meals	between meals	
+ready	timing	a.m.	in the morning	
+ready	timing	am	in the morning	
+ready	timing	mane	in the morning	
+ready	timing	empty stom	on an empty stomach	
+ready	timing	w/ food	with food	
+ready	timing	cum cibo	with meals	
+ready	timing	w/ meals	with meals	
+ready	timing	wm	with meals	
+ask	action	d/c	discontinue	Also: discharge
+ask	action	dc	discontinue	Also: discharge
+ask	action	ins	insert	Also: insulin
+ask	action	sw	shake well	Also: sterile water
+ask	condition	u.d.	as directed	Also: unit dose
+ask	condition	ud	as directed	Also: unit dose
+ask	condition	sos	as needed	Also: if needed
+ask	condition	s.o.s.	if needed	Also: as needed
+ask	condition	mr	may repeat	Also: modified-release
+ask	form	cp	capsule	Also: chest pain
+ask	form	cr	cream	Also: controlled-release
+ask	form	gt	drop	Also: through the gastrostomy tube / gastrostomy tube
+ask	form	la	extended-release	Also: left arm
+ask	form	pfs	prefilled syringe	Also: puff
+ask	form	pf	puff	Also: preservative-free
+ask	form	pfs	puff	Also: prefilled syringe
+ask	frequency	om	every morning	Also: otitis media
+ask	frequency	o.d.	once a day	Also: right eye
+ask	frequency	od	once a day	Also: right eye
+ask	frequency	td	three times a day	Also: transdermal
+ask	frequency	biw	twice a week	Also: every 2 weeks
+ask	measure	q.s.	as much as needed	Also: every shift
+ask	measure	qs	as much as needed	Also: every shift
+ask	measure	s.s.	half	Also: sliding scale
+ask	measure	ss	half	Also: sliding scale
+ask	measure	l	liter	Also: left
+ask	measure	cc	mL	Also: with meals
+ask	reason	ha	headache	Also: hyaluronic acid
+ask	route	inh	by inhalation	Also: isoniazid
+ask	route	neb	by nebulizer	Also: nebule
+ask	route	nebs	by nebulizer	Also: nebules
+ask	route	s/s	by swish and swallow	Also: signs and symptoms
+ask	route	i.p.	into the abdominal cavity	Also: inpatient
+ask	route	ip	into the abdominal cavity	Also: inpatient
+ask	route	i.d.	into the skin	Also: identification
+ask	route	id	into the skin	Also: identification
+ask	route	gt	through the gastrostomy tube	Also: drop / gastrostomy tube
+ask	route	peg	through the gastrostomy tube	Also: polyethylene glycol
+ask	site	aa	affected area	Also: of each
+ask	site	l	left	Also: liter
+ask	site	o.s.	left eye	Also: by mouth
+ask	site	os	left eye	Also: by mouth
+ask	site	r	right	Also: route
+ask	site	a.d.	right ear	"Also: the word ""ad"" as in ""ad lib"""
+ask	site	ad	right ear	"Also: the word ""ad"" as in ""ad lib"""
+ask	site	o.d.	right eye	Also: once a day
+ask	site	od	right eye	Also: once a day
+ask	timing	pcs	after dinner	Also: pieces
+ask	timing	h.s.	at bedtime	Also: half strength
+ask	timing	hs	at bedtime	Also: half strength
+ask	timing	nte	at night	Also: not to exceed
+ask	timing	bf	before food	Also: breakfast
+ask	timing	bm	between meals	Also: bowel movement
+ask	timing	es	on an empty stomach	Also: extra strength
+ask	timing	c.c.	with meals	Also: milliliter
+ask	timing	cc	with meals	Also: milliliter
+ask	timing	ic	with meals	Also: intracardiac
+review	action	adm	give	Meaning not confirmed
+review	action	gv	give	Meaning not confirmed
+review	action	tk	take	Meaning not confirmed
+review	condition	anst	after negative skin test	Meaning not confirmed
+review	condition	m dict	as directed	Meaning not confirmed
+review	condition	mdu	as directed	Meaning not confirmed
+review	condition	utd	as directed	Meaning not confirmed
+review	condition	hld	hold	Uncommon or easily confused
+review	condition	si op sit	if needed	Meaning not confirmed
+review	condition	rep	may repeat	Uncommon or easily confused
+review	condition	rpt	may repeat	Meaning not confirmed
+review	condition	mr x 1	may repeat once	Meaning not confirmed
+review	condition	mr x1	may repeat once	Meaning not confirmed
+review	condition	mrx1	may repeat once	Meaning not confirmed
+review	condition	rpt x1	may repeat once	Meaning not confirmed
+review	condition	nmt	not to exceed	Meaning not confirmed
+review	condition	nbm	nothing by mouth	Meaning not confirmed
+review	condition	nil po	nothing by mouth	Meaning not confirmed
+review	condition	until gone	until finished	Meaning not confirmed
+review	condition	qwa	while awake	Meaning not confirmed
+review	condition	w/a	while awake	Meaning not confirmed
+review	condition	wa	while awake	Meaning not confirmed
+review	form	appful	applicatorful	Meaning not confirmed
+review	form	appl	applicatorful	Meaning not confirmed
+review	form	bots	bottle	Meaning not confirmed
+review	form	btls	bottle	Meaning not confirmed
+review	form	caplt	caplet	Meaning not confirmed
+review	form	cplt	caplet	Meaning not confirmed
+review	form	cplts	caplet	Meaning not confirmed
+review	form	crm	cream	Meaning not confirmed
+review	form	drp	drop	Meaning not confirmed
+review	form	ect	enteric-coated tablet	Meaning not confirmed
+review	form	cr tab	extended-release	Meaning not confirmed
+review	form	fct	film-coated tablet	Meaning not confirmed
+review	form	lotn	lotion	Meaning not confirmed
+review	form	mw	mouthwash	Meaning not confirmed
+review	form	neb amp	nebule	Meaning not confirmed
+review	form	ptch	patch	Meaning not confirmed
+review	form	pdr	powder	Meaning not confirmed
+review	form	pwd	powder	Meaning not confirmed
+review	form	pre-filled syr	prefilled syringe	Meaning not confirmed
+review	form	sct	sachet	Meaning not confirmed
+review	form	sg	softgel	Meaning not confirmed
+review	form	tr	tincture	Uncommon or easily confused
+review	form	u/d	unit dose	Meaning not confirmed
+review	form	vl	vial	Meaning not confirmed
+review	form	vls	vial	Meaning not confirmed
+review	frequency	atc	around the clock	Meaning not confirmed
+review	frequency	rtc	around the clock	Meaning not confirmed
+review	frequency	q12hourly	every 12 hours	Meaning not confirmed
+review	frequency	q2hourly	every 2 hours	Meaning not confirmed
+review	frequency	eow	every 2 weeks	Meaning not confirmed
+review	frequency	q4hourly	every 4 hours	Meaning not confirmed
+review	frequency	qqh	every 4 hours	Meaning not confirmed
+review	frequency	q6months	every 6 months	Meaning not confirmed
+review	frequency	q8hourly	every 8 hours	Meaning not confirmed
+review	frequency	od pm	every evening	Meaning not confirmed
+review	frequency	q pm	every evening	Meaning not confirmed
+review	frequency	od am	every morning	Meaning not confirmed
+review	frequency	odhs	every night at bedtime	Meaning not confirmed
+review	frequency	eod	every other day	Meaning not confirmed
+review	frequency	q shift	every shift	Meaning not confirmed
+review	frequency	qshift	every shift	Meaning not confirmed
+review	frequency	5xday	five times a day	Meaning not confirmed
+review	frequency	oad	once a day	Meaning not confirmed
+review	frequency	sid	once a day	Meaning not confirmed
+review	frequency	odprn	once a day as needed	Two known shorthands joined
+review	frequency	qmonth	once a month	Meaning not confirmed
+review	frequency	x 1 dose	one time only	Meaning not confirmed
+review	frequency	x1	one time only	Meaning not confirmed
+review	frequency	x1 dose	one time only	Meaning not confirmed
+review	frequency	tiw	three times a week	Meaning not confirmed
+review	measure	grm	g	Meaning not confirmed
+review	measure	kgs	kg	Meaning not confirmed
+review	measure	ltr	liter	Meaning not confirmed
+review	measure	mls	mL	Meaning not confirmed
+review	measure	m.g.	mg	Meaning not confirmed
+review	measure	ana	of each	Uncommon or easily confused
+review	measure	t.s.p.	teaspoon	Meaning not confirmed
+review	measure	un	unit	Meaning not confirmed
+review	reason	bp	blood pressure	Meaning not confirmed
+review	reason	dob	difficulty of breathing	Meaning not confirmed
+review	reason	gerd	gastroesophageal reflux	Meaning not confirmed
+review	reason	hbp	high blood pressure	Meaning not confirmed
+review	reason	hpn	high blood pressure	Meaning not confirmed
+review	reason	sob	shortness of breath	Meaning not confirmed
+review	reason	t2dm	type 2 diabetes	Meaning not confirmed
+review	reason	urti	upper respiratory tract infection	Meaning not confirmed
+review	route	per inh	by inhalation	Meaning not confirmed
+review	route	ivf	by intravenous infusion	Meaning not confirmed
+review	route	ivtt	by intravenous push	Meaning not confirmed
+review	route	nebz	by nebulizer	Meaning not confirmed
+review	route	per neb	by nebulizer	Meaning not confirmed
+review	route	siv	by slow intravenous push	Meaning not confirmed
+review	route	i.o.	into the bone	Meaning not confirmed
+review	route	io	into the bone	Meaning not confirmed
+review	route	aur	into the ear	Uncommon or easily confused
+review	route	oph	into the eye	Meaning not confirmed
+review	route	ophthal	into the eye	Meaning not confirmed
+review	route	opth	into the eye	Meaning not confirmed
+review	route	i.a.	into the joint	Meaning not confirmed
+review	route	ia	into the joint	Meaning not confirmed
+review	route	intraderm	into the skin	Meaning not confirmed
+review	route	per ureth	into the urethra	Meaning not confirmed
+review	route	intraven	into the vein	Meaning not confirmed
+review	route	tiv	into the vein	Meaning not confirmed
+review	route	td patch	through a skin patch	Meaning not confirmed
+review	route	tdd	through a skin patch	Meaning not confirmed
+review	route	ng	through the nasogastric tube	Meaning not confirmed
+review	route	jt	through the jejunostomy tube	Meaning not confirmed
+review	route	per jt	through the jejunostomy tube	Meaning not confirmed
+review	route	sub q	under the skin	Meaning not confirmed
+review	site	aaa	affected area	Meaning not confirmed
+review	site	oo	both eyes	Uncommon or easily confused
+review	site	bil	both sides	Meaning not confirmed
+review	site	bilat	both sides	Meaning not confirmed
+review	site	en	each nostril	Meaning not confirmed
+review	site	ol	left eye	Uncommon or easily confused
+review	small word	p̄	after	Meaning not confirmed
+review	small word	et	and	Meaning not confirmed
+review	small word	ea	every	Meaning not confirmed
+review	small word	til	until	Meaning not confirmed
+review	small word	till	until	Meaning not confirmed
+review	small word	aq	water	Uncommon or easily confused
+review	small word	h2o	water	Meaning not confirmed
+review	small word	s̄	without	Meaning not confirmed
+review	timing	abf	after breakfast	Meaning not confirmed
+review	timing	pcb	after breakfast	Meaning not confirmed
+review	timing	pcd	after dinner	Meaning not confirmed
+review	timing	pcl	after lunch	Meaning not confirmed
+review	timing	pchs	after meals and at bedtime	Meaning not confirmed
+review	timing	acb	before breakfast	Meaning not confirmed
+review	timing	bbf	before breakfast	Meaning not confirmed
+review	timing	acs	before dinner	Meaning not confirmed
+review	timing	b4 dinner	before dinner	Meaning not confirmed
+review	timing	achs	before meals and at bedtime	Meaning not confirmed
+review	timing	int cib	between meals	Meaning not confirmed
+review	timing	in pm	in the afternoon or evening	Meaning not confirmed
+review	timing	p.m.	in the afternoon or evening	Meaning not confirmed
+review	timing	pm	in the afternoon or evening	Meaning not confirmed
+review	timing	in am	in the morning	Meaning not confirmed
+review	timing	wf	with food	Meaning not confirmed
+rule	duration	_/7	for the number of days	Pattern with a number
+rule	duration	x _ d	for the number of days	Pattern with a number
+rule	duration	x _ days	for the number of days	Pattern with a number
+rule	duration	x _/7	for the number of days	Pattern with a number
+rule	duration	x_d	for the number of days	Pattern with a number
+rule	duration	_/12	for the number of months	Pattern with a number
+rule	duration	x _ mo	for the number of months	Pattern with a number
+rule	duration	x _ mos	for the number of months	Pattern with a number
+rule	duration	x _/12	for the number of months	Pattern with a number
+rule	duration	_/52	for the number of weeks	Pattern with a number
+rule	duration	x _ wk	for the number of weeks	Pattern with a number
+rule	duration	x _ wks	for the number of weeks	Pattern with a number
+rule	duration	x _/52	for the number of weeks	Pattern with a number
+never	action	app	apply	Also an ordinary word, or cannot be told apart from one
+never	action	inst	instill	Also an ordinary word, or cannot be told apart from one
+never	condition	max	maximum	Also an ordinary word, or cannot be told apart from one
+never	form	el	elixir	Also an ordinary word, or cannot be told apart from one
+never	frequency	on	every night	Also an ordinary word, or cannot be told apart from one
+never	route	i.n.	into the nose	Also an ordinary word, or cannot be told apart from one
+never	route	in	into the nose	Also an ordinary word, or cannot be told apart from one
+never	route	i.t.	into the spinal fluid	Also an ordinary word, or cannot be told apart from one
+never	route	it	into the spinal fluid	Also an ordinary word, or cannot be told apart from one
+ask	site	a.s.	left ear	Always asked. Also: the word as
+ask	site	as	left ear	Always asked. Also: the word as
+never	small word	#	number	Also the number sign for the amount to dispense
+never	small word	no.	number	Also an ordinary word, or cannot be told apart from one

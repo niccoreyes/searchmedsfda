@@ -35,6 +35,11 @@ export function AboutScreen() {
           part by part. They are common wording for the form, not advice on the dose. While saved patients are unlocked, your own
           earlier directions for the same medicine, strength and form come first.
         </Text>
+        <Text>
+          Shorthand such as “1 tab bid pc” gets a chip with the full words. Where it can mean two things, such as OD, the app asks, or
+          leaves it as typed. Other abbreviations, such as RA after “for”, are only looked up: you pick the meaning. Read the
+          directions before you sign.
+        </Text>
         <Text>3. Or tap the microphone in Rx and say the medicines one after another.</Text>
         <Text>4. In Labs, type the tests as you write them, one by one or as a list with commas. The patient, your details and the signature are shared with Rx. Open a line to change its name or instructions.</Text>
         <Text>5. View the page, then print, send or save it. What is still missing is listed first.</Text>
@@ -81,6 +86,36 @@ export function AboutScreen() {
           of Regenstrief Institute, Inc.
         </Text>
       </Section>
+      <Section title="Abbreviations">
+        <Text>
+          The meanings to pick from come from two published lists, changed here: put together, shortened and put in order. They are the
+          table LRABR of the SPECIALIST Lexicon, 2026 release, from the SPECIALIST NLP Tools, a product of the United States Government
+          (National Library of Medicine), and the Medical Abbreviation and Acronym Meta-Inventory 1.0.0 of Columbia University, CC BY 4.0.
+          Neither of them endorses this app.
+        </Text>
+        <TextLink title="Terms of the SPECIALIST NLP Tools" url="https://lhncbc.nlm.nih.gov/LSG/Docs/termsAndConditions.html" />
+        <TextLink title="The Meta-Inventory" url="https://github.com/lisavirginia/clinical-abbreviations" />
+        <TextLink title="CC BY 4.0" url="https://creativecommons.org/licenses/by/4.0/" />
+      </Section>
+      <Section title="FHIR, FHIRLab and SNOMED CT">
+        <Text>
+          Rx Builder shows what open standards for health data can do in a small app. It uses FHIR terminology services from the
+          FHIRLab server in two places. The FDA drug list is kept there as a FHIR code system, so the app can ask whether there is a
+          newer version and get it. When you add medicines by voice, the names are checked against the substances in SNOMED CT.
+        </Text>
+        <Text>
+          Both need a connection. Without one, or when the server is down, the app goes on with the list that it has, and tells you
+          that spoken names were not checked. Shorthand in Sig does not use the server or SNOMED CT.
+        </Text>
+        <Text>
+          No SNOMED CT content comes with the app. SNOMED CT® is a registered trademark of SNOMED International. This app is not
+          connected with, or endorsed by, SNOMED International, FHIRLab or HL7. FHIR® is a registered trademark of Health Level Seven
+          International.
+        </Text>
+        <TextLink title="FHIRLab" url="https://fhirlab.net" />
+        <TextLink title="SNOMED International" url="https://www.snomed.org" />
+        <TextLink title="FHIR terminology services" url="https://hl7.org/fhir/terminology-service.html" />
+      </Section>
       <Section title="Limits">
         <Text>
           The list can be out of date, incomplete or wrong. Check a medicine’s registration with the FDA when it matters. The app
@@ -89,10 +124,7 @@ export function AboutScreen() {
       </Section>
       <Section title="Privacy">
         <Text>Patients, prescriptions and lab requests stay on this device until you print, send or save a page, or send them to a health record you connected to.</Text>
-        <Text>
-          To spell out shorthand such as “bid”, the words you type in Sig, or repeat there from an earlier prescription, and the
-          medicine’s generic name are looked up on the terminology server. No patient details go with them, so do not type any in Sig.
-        </Text>
+        <Text>Shorthand in Sig is spelled out inside the app, without a server.</Text>
         <Text>
           Adding by voice uses your browser’s speech service, which gets the sound: Google in Chrome, Apple in Safari, Microsoft in
           Edge. The names of the medicines you say are checked on the terminology server. Say no patient details.

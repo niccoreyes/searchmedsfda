@@ -80,6 +80,7 @@ record systems are known one day, list them in place of `https:`.
 - `src/signature` – drawing a signature, or finding it in a photo.
 - `src/legacy` – reads the draft of today's app without changing it, and brings it over once.
 - `src/drugs` – the drug list: packing, search, and the check for a newer list. In browsers it runs in `worker.ts`.
+- `src/sig` – reads shorthand in directions, see `sig-shorthand/README.md`, and works out the quantity. All of it is in the app.
 - `src/market` – the PhilHealth YAKAP GAMOT list, and finding an FDA entry on it.
 - `src/fhir` – prescription to FHIR R4 `Patient` and `MedicationRequest`, and back. The prescriber and clinic are contained in the request.
 - `src/smart`, `src/screens/record` – signing in to a health record, reading its patient and sending orders.

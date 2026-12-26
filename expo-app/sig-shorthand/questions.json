@@ -1,0 +1,46 @@
+{
+  "model": "jev-1.16.0",
+  "state": "Abbreviations and their meanings, from published lists of medical abbreviations.",
+  "ask": {
+    "usual": {
+      "about": "abbreviation and meaning",
+      "type": "noul",
+      "instructions": "Is \"{short}\" a usual abbreviation of \"{long}\" in doctors' notes about patients?",
+      "criteria": { "true": "Doctors in clinics and hospitals write \"{short}\" for \"{long}\"", "false": "It comes from a research paper, or \"{short}\" stands for something else" }
+    },
+    "clinical": {
+      "about": "meaning",
+      "type": "noul",
+      "instructions": "Would a doctor write \"{long}\" in a patient's medical record?"
+    },
+    "reason": {
+      "about": "meaning",
+      "type": "noul",
+      "instructions": "Is \"{long}\" an illness or a symptom that a patient takes a medicine for?"
+    },
+    "kind": {
+      "about": "meaning",
+      "type": "choice",
+      "instructions": "What is \"{long}\"?",
+      "criteria": {
+        "diagnosis": "A disease, injury or condition",
+        "symptom": "A symptom or a sign found on examination",
+        "test": "A laboratory test, scan, measurement or score",
+        "medicine": "A medicine, drug class or vaccine",
+        "procedure": "An operation, treatment or device",
+        "body": "A part of the body",
+        "route": "A way or place to give a medicine",
+        "timing": "A time of day, a frequency or a duration",
+        "amount": "A unit, dose or dosage form",
+        "science": "A gene, molecule, cell, organism or laboratory method",
+        "people": "A person, profession, place or organisation",
+        "other": "Something else, such as an everyday word"
+      }
+    },
+    "dosing": {
+      "about": "abbreviation",
+      "type": "noul",
+      "instructions": "In the directions on a prescription, would \"{short}\" be read as how much, how often, when or where to take the medicine?"
+    }
+  }
+}

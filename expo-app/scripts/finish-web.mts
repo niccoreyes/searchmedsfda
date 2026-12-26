@@ -14,6 +14,9 @@ const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((file) => file !== 'sw.js' && file !== 'metadata.json' && file !== HEALTH_RECORD && !file.startsWith('images'))
   .sort();
 
+// The terms ask to be delivered with the list.
+copyFileSync(join(root, 'sig-shorthand/NLM-TERMS.txt'), join(dist, 'SPECIALIST-NLP-TERMS.txt'));
+
 // The lab tests wait until a lab request is opened.
 const drugList = files.filter((file) => /drugs[^/]*\.packgz$/.test(file));
 if (drugList.length !== 1) throw new Error(`Expected one drug list, found ${drugList.length}`);

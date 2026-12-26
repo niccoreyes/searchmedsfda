@@ -35,7 +35,10 @@ const loadPage = () => import('./screens/page/PageScreen');
 const loadSaved = () => import('./screens/saved/SavedScreen');
 const loadAbout = () => import('./screens/about/AboutScreen');
 const RxScreen = lazy(() => loadRx().then((m) => ({ default: m.RxScreen })));
-const LabsScreen = lazy(() => loadLabsScreen().then((m) => ({ default: m.LabsScreen })));
+// Opens with its list of tests: a list that comes while someone types redraws the field, and a letter can be lost.
+// A slow connection does not hold the screen back for long.
+const loadLabList = () => import('./labs/list').then(({ loadLabs }) => Promise.race([loadLabs(), new Promise((resolve) => setTimeout(resolve, 1500))]));
+const LabsScreen = lazy(() => Promise.all([loadLabsScreen(), loadLabList()]).then(([m]) => ({ default: m.LabsScreen })));
 const BrowseTests = lazy(() => loadTests().then((m) => ({ default: m.BrowseTests })));
 const PageScreen = lazy(() => loadPage().then((m) => ({ default: m.PageScreen })));
 const SavedScreen = lazy(() => loadSaved().then((m) => ({ default: m.SavedScreen })));

@@ -1,0 +1,301 @@
+medicine	form	sig	shorthand	expected	why
+Amlodipine	Tablet	1 tab OD after breakfast	od	once a day	tablet frequency
+Tobramycin	Ophthalmic Solution	Instill 1 drop OD q4h x 7 days	od	right eye	frequency already given
+Latanoprost	Eye Drops	1 gtt OD	od	ASK	eye or daily, no other clue
+Travoprost	Eye Drops	1 gtt OU OD 9pm	od	once a day	both eyes already named
+Timolol	Eye Drops	1 drop left eye OD	od	once a day	site already given
+Moxifloxacin	Ophthalmic Solution	1 drop OD OD x 7 days	od#1	right eye	site then frequency
+Moxifloxacin	Ophthalmic Solution	1 drop OD OD x 7 days	od#2	once a day	site then frequency
+Olopatadine	Ophthalmic Solution	1 drop OD prn for itching	od	ASK	site or frequency missing
+Prednisone	Tablet	20 mg OD x 5 days then 10 mg OD x 5 days, then stop	od#2	once a day	taper
+Sodium Hyaluronate		1 drop OD, may use anytime	od	ASK	eye drop, no site
+Ketorolac	Solution	1 drop OD QID s/p phaco	od	right eye	eye surgery, QID given
+Activated Charcoal	Powder for Suspension	50 g PO once, hx of OD on paracetamol	od	TYPED	overdose
+Dexamethasone		2 drops OD x 5 days	od	ASK	form and site unknown
+Cholecalciferol	Capsule	2000 IU o.d., pc lunch	od	once a day	oral vitamin
+Prednisolone Acetate	Ophthalmic Suspension	OD: 1 drop q2h while awake x 2 days, then QID	od	right eye	interval given
+Tafluprost	Eye Drops	1 drop OD, 1 drop OS every night	od	right eye	paired with left eye
+Acetazolamide	Tablet	250 mg OS TID x 3 days	os	by mouth	tablet
+Cefalexin	Capsule	500mg per os q6h x 7/7	os	by mouth	per os
+Valacyclovir	Tablet	1 g OS TID x 7 days for zoster ophthalmicus OS	os#1	by mouth	tablet route
+Valacyclovir	Tablet	1 g OS TID x 7 days for zoster ophthalmicus OS	os#2	left eye	site of disease
+Acyclovir		use 5x/day OS x 10 days	os	ASK	ointment or tablet unknown
+Azithromycin		o.s. once daily x 3 days	os	ASK	oral or ophthalmic product
+Dexamethasone	Solution	OS TID x 5 days	os	ASK	oral or eye solution
+Chloramphenicol	Eye Ointment	Apply to lower lid O.S. at night	os	left eye	lid ointment
+Brimonidine	Ophthalmic Solution	1 gtt BID os only, not the right	os	left eye	right ruled out
+Gatifloxacin	Drops	OS: 1 drop q1h today then QID x 1 wk	os	left eye	antibiotic eye drug
+Metoclopramide	Tablet	1 tab per O.S. 30 mins before meals	os	by mouth	tablet, per os
+Ofloxacin	Ear Drops	5 drops AD BID x 7 days	ad	right ear	ear drops
+Neomycin + Polymyxin B + Fluocinolone	Otic Solution	Instill 3 gtts A.D. TID, tilt head x 5 mins	ad	right ear	otic
+Oral Rehydration Salts	Powder for Solution	Dissolve in 1 glass water, sip ad lib	ad	=	ad lib
+Desonide	Cream	Apply thinly BID for AD flares x 2 weeks	ad	TYPED	atopic dermatitis
+Donepezil	Film-Coated Tablet	5 mg tab at night for AD, caregiver to supervise	ad	TYPED	Alzheimer disease
+Carbamide Peroxide	Drops	5 drops AD BID x 4 days for impacted cerumen	ad	right ear	earwax
+Zinc Oxide	Cream	Use ad libitum on diaper area	ad	=	ad libitum
+Tobramycin + Dexamethasone	Eye Drops	2 drops AD QID x 5 days	ad	ASK	ear site for eye drops
+Mometasone	Cream	Apply OD AD	ad	ASK	ear canal or dermatitis
+Betahistine	Tablet	1 tab TID x 2 weeks for tinnitus AD	ad	right ear	tinnitus side
+Acetic Acid	Ear Drops	AD 4 drops, AS 2 drops q8h	ad	right ear	both ears dosed
+Ciprofloxacin	Otic Solution	4 drops AS BID x 7 days	as	left ear	otic
+Mefenamic Acid	Capsule	1 cap TID as needed for pain	as	=	as needed
+Warfarin	Tablet	Take as directed by the anticoagulation clinic	as	=	as directed
+Ofloxacin	Drops	10 drops A.S. once daily x 7 days	as	left ear	otitis dose
+Antipyrine + Benzocaine	Ear Drops	3 drops AS as needed for ear pain	as#1	left ear	site
+Antipyrine + Benzocaine	Ear Drops	3 drops AS as needed for ear pain	as#2	=	as needed
+Polymyxin B + Trimethoprim	Ophthalmic Solution	1 drop AS QID x 7 days	as	ASK	ear site for eye drops
+Salbutamol	Metered Dose Inhaler	2 puffs AS NEEDED for wheeze	as	=	full words in capitals
+Amoxicillin	Capsule	500 mg TID x 10 days for acute otitis media, AS	as	left ear	ear infection side
+Loratadine	Tablet	10 mg once daily as long as with symptoms	as#1	=	as long as
+Docusate Sodium	Solution	5 drops as for 2 nights to soften wax	as	left ear	ear wax site
+Celecoxib	Capsule	200 mg OD PC for AS, back stiffness in AM	as	TYPED	ankylosing spondylitis
+Ambroxol	Syrup	5 cc TID x 5 days	cc	mL	volume
+Metformin	Tablet	500 mg tab BID cc	cc	with meals	tablet no volume
+Cefuroxime	Suspension	5cc BID cc x 7 days	cc#1	mL	follows number
+Cefuroxime	Suspension	5cc BID cc x 7 days	cc#2	with meals	volume already given
+Amoxicillin	Suspension	5 TID cc x 7 days	cc	ASK	volume lacks unit
+Lagundi	Syrup	CC: cough x 3 days. Give 10 mL TID	cc	TYPED	chief complaint
+Paracetamol	Drops	0.6 c.c. q4h PRN T > 38	cc	mL	volume
+Ceftriaxone	Powder for Injection (IV)	1 g diluted in 10 cc SW, slow IV push OD	cc	mL	diluent volume
+Cefixime	Suspension	Give 2.5, cc, BID x 7 days	cc	ASK	missing unit or meals
+Ferrous Sulfate	Syrup	OD cc 5, watch for dark stools	cc	ASK	unit or meals
+Potassium Chloride	Extended-Release Tablet	1 tab BID x 3 days, cc, full glass of water	cc	with meals	tablet
+Referral Letter		Continue meds, cc Dr. on duty	cc	TYPED	copy to
+Fluorometholone	Eye Drops	1 gt OU TID x 5 days	gt	drop	eye drops
+Phenytoin	Suspension	5 mL via GT TID	gt	through the gastrostomy tube	via with volume
+Levetiracetam	Solution	5 GT BID	gt	ASK	drops or tube, unit missing
+Omeprazole	Powder for Suspension	20 mg per GT OD, flush 30 mL water after	gt	through the gastrostomy tube	per, flush
+Multivitamins	Drops	10 GT OD	gt	ASK	drops count or tube volume
+Baclofen	Tablet	Crush 1 tab, GT q8h	gt	through the gastrostomy tube	crushed tablet
+Amoxicillin	Capsule	1 cap TID x 7 days	cap	capsule	count
+Levofloxacin	Film-Coated Tablet	750 mg OD x 5 days for CAP	cap	community-acquired pneumonia	indication, tablet
+Doxycycline		100 mg BID x 7 days CAP	cap	ASK	dose form or indication
+Cefdinir	Capsule	300 mg BID, CAP, x 7 days	cap	ASK	capsule or indication
+Amoxicillin	Capsule	2 cap TID x 7 days for CAP low risk	cap#1	capsule	count
+Amoxicillin	Capsule	2 cap TID x 7 days for CAP low risk	cap#2	community-acquired pneumonia	indication
+Azithromycin	Tablet	500 mg OD x 3 days, CAP-LR	cap	community-acquired pneumonia	low risk pneumonia
+Polyethylene Glycol 3350	Powder	Fill bottle cap to the line, mix in water, OD	cap	TYPED	bottle lid
+Chlorhexidine	Solution	Twist off cap, gargle 15 mL BID	cap	TYPED	bottle lid
+Omeprazole	Capsule	1 cap. OD 30 min before breakfast	cap	capsule	count
+Co-amoxiclav	Powder for Injection (IV)	1.2 g IV q8h, dx CAP MR	cap	community-acquired pneumonia	diagnosis
+Clarithromycin	Suspension	7.5 mL BID x 10 days, CAP	cap	community-acquired pneumonia	suspension
+Salbutamol	Nebule	1 neb q6h PRN	neb	nebule	count
+Salbutamol	Solution for Inhalation	2.5 mg via neb q4h	neb	by nebulizer	via
+Ipratropium + Salbutamol	Nebule	neb q8h x 3 days	neb	ASK	unit or route
+Budesonide	Suspension for Inhalation	2 mL per neb BID x 5 days	neb	by nebulizer	volume, per
+Budesonide	Nebule	1/2 neb BID, discard the rest	neb	nebule	fraction of a unit
+Salbutamol	Nebule	Give neb now, reassess after 20 mins	neb	ASK	unit or route
+Salbutamol	Nebule	1 neb by neb q4h	neb#1	nebule	count
+Salbutamol	Nebule	1 neb by neb q4h	neb#2	by nebulizer	by
+Acetylcysteine	Solution	3 mL neb TID, do after chest physio	neb	by nebulizer	volume given
+Sodium Chloride 0.9%	Solution	Use 3 mL to rinse neb kit after each use	neb	TYPED	the machine
+Salbutamol	Solution for Inhalation	One neb every 20 min x 3 doses, then prn	neb	nebule	count
+Salbutamol	Nebule	2 nebs q20 min x 1 hr	nebs	nebule	count
+Ipratropium	Solution for Inhalation	500 mcg via nebs q6h	nebs	by nebulizer	via with dose
+Fluticasone	Nebule	nebs BID x 7 days	nebs	ASK	unit or route
+Salbutamol	Nebule	Buy 10 nebs, use 1 q8h	nebs	nebule	count
+Salbutamol		nebs prn dob	nebs	ASK	no count
+Aluminum Hydroxide + Magnesium Hydroxide	Suspension	10 mL BM and at bedtime	bm	between meals	antacid timing
+Lactulose	Syrup	15 mL BM	bm	ASK	laxative, no preposition
+Senna	Tablet	2 tabs at night until with regular BM	bm	bowel movement	laxative goal
+Psyllium	Powder	1 sachet in water, BM	bm	ASK	timing or stool
+Sucralfate	Tablet	1 g TID BM on empty stomach	bm	between meals	empty stomach
+Paracetamol	Drops	0.5 mL, may mix with BM for infants	bm	TYPED	breast milk
+Oral Rehydration Salts	Powder for Solution	100 mL BM	bm	ASK	per stool or timing
+Hydrocortisone	Suppository	1 supp PR BM BID	bm	ASK	after stool or timing
+Lactulose	Syrup	30 mL hs, titrate to 2-3 BM/day	bm	bowel movement	count per day
+Ferrous Sulfate	Tablet	1 tab BID B.M. with calamansi juice, not with food	bm	between meals	iron absorption
+Zinc Sulfate	Syrup	5 mL OD BM x 14 days	bm	ASK	diarrhea drug or timing
+Bisacodyl	Suppository	1 supp PR if no BM x 3 days	bm	bowel movement	no stool
+Omeprazole	Capsule	1 cap 30 min before BF	bf	breakfast	before is already written
+Domperidone	Tablet	10 mg TID BF	bf	before food	three times, not breakfast
+Pantoprazole	Tablet	40 mg OD BF	bf	ASK	before food or at breakfast
+Metformin	Tablet	1 tab after BF, 1 tab after supper	bf	breakfast	after, paired meal
+Cetirizine	Syrup	5 mL at night, okay while BF	bf	TYPED	breastfeeding
+Gliclazide	Tablet	1 tab with bf, none at dinner	bf	breakfast	with a meal
+Salbutamol	Metered Dose Inhaler	2 pfs q4h PRN	pfs	puff	inhaler
+Enoxaparin	Injection	1 PFS SC OD x 7 days	pfs	prefilled syringe	subcutaneous
+Fluticasone	Nasal Spray	2 pfs each nostril OD	pfs	puff	nostril
+Terbutaline		1 pfs q8h prn	pfs	ASK	inhaler or injection
+Calcitonin		1 PFS OD	pfs	ASK	nasal or injection
+Epoetin Alfa	Solution	4000 IU PFS SC 3x a week post HD	pfs	prefilled syringe	subcutaneous biologic
+Influenza Vaccine	Suspension	0.5 mL PFS IM x 1 dose	pfs	prefilled syringe	vaccine IM
+Epinephrine		1 pfs PRN, go to ER	pfs	ASK	syringe or inhaler
+Tiotropium	Inhalation Solution	2 pfs once daily in am	pfs	puff	inhaled
+Sumatriptan		1 PFS at onset, may repeat after 2 hrs	pfs	ASK	nasal or injection
+Salmeterol + Fluticasone		Hold 24 hrs prior to PFS at pulmo lab, then resume BID	pfs	TYPED	lung function test
+Beclomethasone	Metered Dose Inhaler	2 pf BID via spacer	pf	puff	count, spacer
+Carboxymethylcellulose	Ophthalmic Solution	PF tears, 1 drop OU q4h	pf	preservative-free	eye drops
+Ipratropium		PF 2 QID	pf	ASK	puff or preservative-free
+Ketotifen	Eye Drops	1 drop BID OU (PF single-use vials)	pf	preservative-free	single-use vials
+Mometasone	Nasal Spray	1 pf/nostril OD x 1 month	pf	puff	per nostril
+Celecoxib	Tablet	1 tab OD PC for PF, stretch heels daily	pf	TYPED	plantar fasciitis
+Amoxicillin	Capsule	1 cp TID x 7/7	cp	capsule	count
+Isosorbide Dinitrate	Sublingual Tablet	5 mg SL prn CP, max 3 doses	cp	chest pain	nitrate
+Isosorbide Mononitrate	Capsule	60 mg OD CP	cp	ASK	capsule or indication
+Diltiazem	Capsule	60 mg CP TID	cp	ASK	capsule or indication
+Baclofen	Tablet	5 mg TID, spasticity, known CP since birth	cp	TYPED	cerebral palsy
+Aspirin	Chewable Tablet	Chew 4 tabs if severe C.P. then go to ER	cp	chest pain	emergency
+Clotrimazole	Cream	Apply cr BID x 2 weeks	cr	cream	apply
+Nifedipine	Tablet	CR 30 mg 1 tab OD	cr	controlled-release	tablet
+Diltiazem		CR BID x 6 weeks	cr	ASK	anal cream or oral
+Metronidazole		CR OD x 7 days	cr	ASK	cream or tablet
+Losartan	Tablet	50 mg OD, repeat Cr and K after 2 weeks	cr	TYPED	creatinine lab
+Terbinafine	Cream	Thin layer of cr on soles hs x 4 weeks	cr	cream	layer
+Propranolol	Capsule	LA 80 mg 1 cap OD	la	extended-release	oral capsule
+Influenza Vaccine	Injection	0.5 mL IM LA x 1	la	left arm	vaccine site
+Benzathine Penicillin G	Powder for Injection	LA 1.2 MU IM x 1 dose	la	ASK	long-acting or left arm
+Medroxyprogesterone	Injection	150 mg IM LA q 3 months	la	ASK	depot or arm
+Tetanus Toxoid	Injection	Give IM, LA, other vaccine on right arm	la	left arm	other arm named
+Warfarin	Tablet	2.5 mg OD, with LA thrombus on echo	la	TYPED	left atrium
+Mefenamic Acid	Capsule	500 mg TD PC x 5 days	td	three times a day	oral capsule
+Fentanyl	Patch	25 mcg/hr TD q72h	td	through a skin patch	interval given
+Nitroglycerin		5 mg TD	td	ASK	patch or oral three times
+Clonidine		0.1 mg TD	td	ASK	patch or tablet
+Diclofenac		TD to right knee x 1 week	td	ASK	gel or patch
+Ambroxol	Tablet	30mg/tab 1 tab T.D. x 5 days	td	three times a day	tablet
+Rivastigmine	Patch	1 patch TD once daily, rotate sites	td	through a skin patch	daily already given
+Tetanus-Diphtheria Vaccine	Injection	Td 0.5 mL IM x 1, wound > 6 hrs	td	TYPED	the vaccine
+Ketoprofen	Patch	1 TD x 3 days	td	ASK	route or frequency
+Hyoscine Butylbromide	Film-Coated Tablet	10 mg td prn crampy pain	td	three times a day	tablet
+Estradiol	Transdermal Patch	TD, apply 1 to lower abdomen Mon and Thu	td	through a skin patch	days given
+Co-amoxiclav	Tablet	625 mg TD x 1 week then reassess	td	three times a day	antibiotic tablet
+Amoxicillin	Suspension	7.5 mL BID x 10 days for OM	om	otitis media	for, antibiotic
+Levofloxacin	Tablet	500 mg OD OM x 10 days	om	ASK	morning or ear infection
+Cefixime	Suspension	5 mL OD x 7 days OM	om	ASK	morning or ear infection
+Clindamycin	Capsule	300 mg q6h x 6 weeks for OM of the foot, s/p debridement	om	TYPED	osteomyelitis
+Furosemide	Tablet	40 mg tab o.m., monitor weight	om	every morning	diuretic
+Ofloxacin	Ear Drops	5 drops BID both ears, chronic suppurative O.M.	om	otitis media	diagnosis
+Estradiol	Patch	1 patch BIW, Mon and Thu	biw	twice a week	days named
+Adalimumab	Injection	40 mg SC BIW, every other Monday	biw	every 2 weeks	every other week
+Methotrexate	Tablet	2.5 mg BIW with folic acid	biw	ASK	dangerous ambiguity
+Epoetin Alfa	Injection	4000 IU SC BIW	biw	ASK	both schedules used
+Cholecalciferol	Capsule	50,000 IU BIW	biw	ASK	both schedules used
+Testosterone Enanthate	Injection	200 mg IM BIW, next dose after 14 days	biw	every 2 weeks	14 days
+Amoxicillin	Powder for Suspension	Add water QS to 60 mL, 5 mL TID	qs	as much as needed	to a final volume
+Sodium Chloride 0.9%	Solution	Flush IV line QS, 7-3, 3-11, 11-7	qs	every shift	nursing shifts named
+Zinc Oxide	Cream	Apply to sacrum QS	qs	ASK	enough or every shift
+Salicylic Acid	Ointment	Salicylic acid 3 g, petrolatum q.s. ad 100 g	qs	as much as needed	compounding
+Chlorhexidine	Solution	Oral care QS by nurse on duty	qs	every shift	nursing care
+Petrolatum	Ointment	QS on dry skin	qs	ASK	enough or every shift
+Carvedilol	Tablet	ss tab BID, hold if BP < 90/60	ss	half	before tab
+Insulin Regular	Injection	SC per SS TID AC, CBG prior	ss	sliding scale	insulin, CBG
+Cotrimoxazole	Tablet	SS tab OD	ss	ASK	half or single strength
+Insulin Lispro	Injection	Follow SS: 180-220 = 2 u, 221-260 = 4 u	ss	sliding scale	scale listed
+Alprazolam	Tablet	1 ss tabs hs PRN anxiety	ss	half	one and a half
+Insulin		5 units SS	ss	ASK	half unit or scale
+Oxygen	Gas	2 L/min via nasal cannula	l	liter	flow rate
+Sodium Chloride 0.9%	Solution	1 L IV x 8 hrs, insert at L forearm	l#1	liter	volume
+Sodium Chloride 0.9%	Solution	1 L IV x 8 hrs, insert at L forearm	l#2	left	site
+Diclofenac	Gel	Rub on L knee TID	l	left	joint side
+Naproxen	Tablet	550 mg BID PC, x-ray L spine if no relief	l	TYPED	lumbar
+Sodium Chloride 0.9%	Irrigation Solution	Irrigate 1 L wound OD	l	ASK	one liter or left wound
+Mupirocin	Ointment	Apply to R big toe TID x 7 days	r	right	toe side
+Insulin (Human)	Injection	Humulin R 6 units SC TID AC	r	TYPED	regular insulin
+Diazepam	Solution	5 mg R PRN seizure	r	ASK	rectal, route or side unclear
+Metoprolol	Tablet	Dose: 50 mg, R: oral, Freq: BID	r	route	field label
+Tramadol	Injection	D: 50 mg R: IV F: q8h PRN	r	route	field label
+Fluticasone	Nasal Spray	2 sprays R nostril, 1 spray left OD	r	right	left also named
+Paracetamol	Tablet	500 mg q6h PRN HA	ha	headache	analgesic
+Sodium Hyaluronate	Injection	Inject 2 mL HA into right knee weekly x 3	ha	hyaluronic acid	knee injection
+		1 tab OD HA	ha	ASK	medicine unknown
+Artificial Tears	Ophthalmic Solution	HA 0.1% 1 drop OU QID	ha	hyaluronic acid	strength given
+Flunarizine	Capsule	5 mg hs to prevent H.A. x 2 months	ha	headache	prophylaxis
+Salbutamol	Metered Dose Inhaler	100 mcg, 2 puffs INH q6h PRN	inh	by inhalation	inhaler
+Amikacin	Solution	INH OD	inh	ASK	inhaled or with isoniazid
+Isoniazid	Tablet	INH 300 mg OD x 6 months, AC	inh	isoniazid	the drug itself
+Budesonide	Dry Powder Inhaler	200 mcg inh BID, gargle after	inh	by inhalation	inhaler
+Levofloxacin		INH BID x 28 days	inh	ASK	inhaled product or add-on
+Rifampicin	Capsule	600 mg OD AC, take together with INH	inh	isoniazid	TB partner drug
+Nystatin	Suspension	5 mL S/S QID x 7 days	s/s	by swish and swallow	oral thrush
+Rivaroxaban	Film-Coated Tablet	15 mg BID, watch out for s/s of bleeding	s/s	signs and symptoms	of bleeding
+Chlorhexidine	Oral Rinse	15 mL s/s BID x 1 week	s/s	ASK	should be spat out
+Nystatin	Oral Suspension	1 mL QID, continue 2 days after s/s resolve	s/s	signs and symptoms	resolve
+Sucralfate	Suspension	10 mL s/s q6h for mucositis	s/s	by swish and swallow	mucositis
+Cefazolin	Powder for Injection	1 g IP OD in last PD bag x 14 days	ip	into the abdominal cavity	peritoneal dialysis
+Furosemide	Tablet	40 mg BID, same dose as IP, ff up OPD after 1 week	ip	inpatient	contrast with OPD
+Ceftazidime	Powder for Injection	1 g IP OD x 7 days	ip	ASK	peritoneal or inpatient
+Triamcinolone	Injection	0.3 mL to IP joint of left thumb x 1	ip	TYPED	interphalangeal
+Heparin	Injection	500 units/L IP per dialysate exchange	ip	into the abdominal cavity	dialysate
+Meropenem	Powder for Injection (IV)	1 g IV q8h, for IP use only, not home	ip	inpatient	IV route given
+Tuberculin PPD	Injection	0.1 mL ID volar forearm, read after 48-72 hrs	id	into the skin	skin test
+Methylphenidate	Tablet	10 mg OD, present valid ID and yellow Rx	id	identification	present valid
+Lidocaine	Solution	ID, prior to procedure	id	ASK	route or check identity
+Meropenem	Powder for Injection	1 g IV q8h, refer to ID for clearance	id	TYPED	infectious diseases
+BCG Vaccine	Powder for Injection	0.05 mL ID right deltoid x 1	id	into the skin	newborn vaccine
+Morphine	Tablet	10 mg q4h PRN, bring senior ID for claiming	id	identification	bring
+Lansoprazole	Orally Disintegrating Tablet	Dissolve in 10 mL water, give via PEG OD	peg	through the gastrostomy tube	via
+Macrogol 3350	Powder	PEG 17 g in 1 glass water OD	peg	polyethylene glycol	the drug itself
+Lactulose	Syrup	30 mL PEG OD	peg	ASK	tube or second laxative
+Bisacodyl	Tablet	2 tabs hs then PEG 2 liters in AM, colonoscopy prep	peg	polyethylene glycol	bowel prep
+Levetiracetam	Solution	500 mg per PEG tube BID	peg	through the gastrostomy tube	per tube
+Betamethasone	Ointment	Apply thinly to AA BID x 7 days	aa	affected area	apply to
+Hydrocortisone + Clotrimazole	Cream	Mix hydrocortisone, clotrimazole aa 15 g, apply BID	aa	of each	equal weights
+Mupirocin + Betamethasone	Ointment	aa BID x 1 week	aa	ASK	area or equal parts
+Amino Acids	Solution	AA 500 mL IV x 12 hrs OD	aa	TYPED	amino acids
+Salicylic Acid + Benzoic Acid	Ointment	Compound: SA, BA a.a. 5%, petrolatum to 30 g	aa	of each	compounding
+Ascorbic Acid	Chewable Tablet	2 pcs OD	pcs	piece	count
+Simvastatin	Tablet	1 tab OD pcs	pcs	after dinner	unit already given
+Metformin	Tablet	500 mg PCS	pcs	ASK	unit or evening meal
+Paracetamol	Tablet	1 tab TID PRN for headache from PCS, s/p concussion	pcs	TYPED	post-concussion syndrome
+Butamirate	Lozenge	Dissolve 1 pcs in mouth q4h	pcs	piece	count
+Atorvastatin	Film-Coated Tablet	20 mg one tablet p.c.s., not in AM	pcs	after dinner	evening, unit given
+Paracetamol	Tablet	1-2 tabs q4h, NTE 4 g/day	nte	not to exceed	max dose
+Montelukast	Chewable Tablet	1 tab nte x 1 month	nte	at night	night drug, no limit
+Zolpidem	Tablet	10 mg NTE	nte	ASK	night or maximum
+Ibuprofen	Suspension	5 mL q6h PRN, nte 4 doses in 24h	nte	not to exceed	limit follows
+Clonazepam	Tablet	0.5 mg tab every nte	nte	at night	every
+Levothyroxine	Tablet	50 mcg OD ES, 1 hr before breakfast	es	on an empty stomach	thyroid timing
+Co-amoxiclav	Powder for Suspension	ES 600 mg/5 mL, 5 mL BID x 10 days	es	extra strength	named product
+Paracetamol	Tablet	500 mg ES q6h PRN	es	ASK	strength or timing
+Aluminum Hydroxide + Magnesium Hydroxide	Suspension	10 mL ES QID	es	ASK	strength or timing
+Rifampicin	Capsule	450 mg OD E.S.	es	on an empty stomach	TB drug timing
+Ibuprofen	Tablet	ES 400 mg, 1 tab TID on full stomach	es	extra strength	full stomach excludes other
+Acarbose	Tablet	50 mg TID IC, first bite	ic	with meals	first bite
+Epinephrine	Injection	1 mg IC during arrest if no IV access	ic	into the heart	cardiac arrest
+Epinephrine	Solution	0.3 mL IC PRN	ic	ASK	unsafe route, unclear
+Pentosan Polysulfate	Capsule	100 mg TID AC for IC	ic	TYPED	interstitial cystitis
+Sevelamer	Tablet	800 mg TID i.c.	ic	with meals	binder
+Atorvastatin	Tablet	40 mg 1 tab HS	hs	at bedtime	fixed meaning
+Clotrimazole	Vaginal Tablet	1 vag tab h.s. x 6 nights	hs	at bedtime	fixed meaning
+Insulin Glargine	Injection	12 units SC hs, hold if CBG < 100	hs	at bedtime	fixed meaning
+Lubricant	Eye Ointment	Apply OU HS	hs	at bedtime	fixed meaning
+Prednisone	Tablet	5 mg OD x 3 days then d/c	d/c	discontinue	end of taper
+Cefuroxime	Tablet	500 mg BID x 7 days upon d/c from hospital	d/c	discharge	from hospital
+Enoxaparin	Injection	40 mg SC OD until d/c	d/c	ASK	discharge or order to stop
+Ofloxacin	Ear Drops	5 drops BID until no more ear d/c	d/c	discharge	ear fluid
+Allopurinol	Tablet	100 mg OD, D/C if with rash	d/c	discontinue	adverse effect
+Metronidazole	Vaginal Tablet	1 tab PV hs x 7 days for foul-smelling DC	dc	discharge	vaginal fluid
+Losartan	Tablet	50 mg OD, DC amlodipine	dc	discontinue	stop other drug
+Paracetamol	Tablet	500 mg q6h, until DC	dc	ASK	discharge or order to stop
+Tramadol	Capsule	50 mg q8h PRN, dc if dizzy	dc	discontinue	adverse effect
+Clopidogrel	Film-Coated Tablet	75 mg OD, home med post-DC from ward	dc	discharge	from ward
+Clotrimazole	Vaginal Tablet	Ins 1 tab PV hs x 6 days	ins	insert	vaginal tablet
+Metformin	Tablet	500 mg BID with meals, continue INS 10 u hs	ins	insulin	units
+Pen Needle	Device	INS daily	ins	ASK	insert or insulin
+Bisacodyl	Suppository	ins 1 supp per rectum PRN	ins	insert	suppository
+Cetirizine	Tablet	10 mg OD, add on to INS, both nostrils	ins	TYPED	intranasal steroid
+Cefalexin	Suspension	SW before use, 5 mL q6h x 7 days	sw	shake well	before use
+Ceftriaxone	Powder for Injection	Reconstitute with 10 mL SW, IV OD	sw	sterile water	diluent
+Azithromycin	Powder for Suspension	SW, 5 mL OD x 3 days	sw	ASK	water or shaking
+Fluticasone	Metered Dose Inhaler	s.w., 2 puffs BID	sw	shake well	inhaler
+Cefuroxime	Powder for Injection	750 mg IM q8h, SW	sw	ASK	diluent or shake vial
+Methylprednisolone	Tablet	Take UD, see dose pack	ud	as directed	see pack
+Salbutamol	Nebule	1 UD vial q6h PRN	ud	unit dose	vial
+Ipratropium	Solution for Inhalation	UD QID	ud	ASK	vial or instructions
+Permethrin	Cream	Use u.d. overnight, repeat after 1 week	ud	as directed	use
+Budesonide	Suspension for Inhalation	0.5 mg UD BID	ud	ASK	vial or instructions
+Paracetamol	Tablet	500 mg SOS, 6 hrs apart	sos	as needed	only meaning
+Domperidone	Tablet	1 tab S.O.S. for vomiting	sos	as needed	only meaning
+Diazepam	Suppository	1 supp PR sos for seizure > 5 min	sos	as needed	only meaning
+Salbutamol	Metered Dose Inhaler	2 puffs sos, max 8/day	sos	as needed	only meaning
+Isosorbide Dinitrate	Sublingual Tablet	5 mg SL for chest pain, MR x 2 q5 min	mr	may repeat	repeat count
+Gliclazide	Tablet	MR 60 mg OD before breakfast	mr	modified-release	before strength
+Tramadol	Tablet	50 mg MR q6h	mr	ASK	release type or repeat
+Metformin		500 mg mr tab BID with meals	mr	modified-release	before tab
+Enalapril	Tablet	5 mg BID, with severe MR on 2D echo	mr	TYPED	mitral regurgitation
+Sumatriptan	Tablet	50 mg at onset, m.r. once after 2 hrs	mr	may repeat	once after 2 hours
+Metoprolol	Tablet	1 tab OD BID	od	ASK	contradicts itself, doctor must fix
+Celecoxib	Capsule	Inumin 1 cap tuwing umaga x 1 wk pagkatapos kumain	cap	capsule	count, local words
+Tobramycin	Eye Drops	Patakan 1 gt sa kanang mata q6h	gt	drop	eye, local words
+Fusidic Acid	Eye Drops	Ipatak OD BID x 7 araw	od	right eye	BID already given, local words
