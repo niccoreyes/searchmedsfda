@@ -32,6 +32,8 @@ for (const line of lines) {
 const HOUSES: [RegExp, string][] = [[/\btgp pharma\b|^the generics pharmacy\b/i, 'tgp'], [/^ritemed\b/i, 'ritemed'], [/^south ?star drug\b/i, 'southstar drug']];
 const houses: PricePack['houses'] = {};
 const makers = new Map<string, Set<string>>();
+/** How often each spelling of a maker is registered for a brand. */
+const spelled = new Map<string, Map<string, number>>();
 const register = parseCsv(readFileSync(join(root, '../Combined_All_CPR.csv'), 'utf8'));
 const head = register.findIndex((row) => row.includes('Registration Number'));
 const at = (title: string) => {
@@ -56,11 +58,26 @@ for (const row of register.slice(head + 1)) {
   if (name && maker && rows.some((price) => price[1] === name)) {
     const id = `${key}|${name}`;
     makers.set(id, (makers.get(id) ?? new Set()).add(maker));
+    const written = row[manufacturer]!.replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    const spellings = spelled.get(id) ?? new Map<string, number>();
+    spelled.set(id, spellings.set(written, (spellings.get(written) ?? 0) + 1));
   }
 }
 const manyMakers = [...makers].filter(([, of]) => of.size > 1).map(([id]) => id);
 
-const pack: PricePack = { sources, medicines, houses, manyMakers, priced: [] };
+/** Without the kind of company, its punctuation and capitals, so that one maker is one row. */
+const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/ (incorporated|inc|corporation|corp|company|co|limited|ltd|pvt|private|llc|gmbh|s a|sa|ag|phils?|philippines)(?= |$)/g, '').trim();
+const written = new Map<string, Map<string, number>>();
+for (const spellings of spelled.values()) {
+  for (const [name, count] of spellings) {
+    const same = written.get(plain(name)) ?? new Map<string, number>();
+    written.set(plain(name), same.set(name, (same.get(name) ?? 0) + count));
+  }
+}
+const commonest = (counts: Map<string, number>) => [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]![0];
+const maker = Object.fromEntries([...spelled].filter(([id]) => makers.get(id)!.size === 1).map(([id, spellings]) => [id, commonest(written.get(plain(commonest(spellings)))!)]));
+
+const pack: PricePack = { sources, medicines, houses, manyMakers, makers: maker, priced: [] };
 const own = register.slice(head + 1).flatMap((row) => {
   const [number, ...entry] = [reg, generic, brand, strength, form].map((column) => (row[column] ?? '').trim());
   const prices = pricesFor(pack, { reg: number!, generic: entry[0]!, brand: entry[1]!, strength: entry[2]!, form: entry[3]! });
