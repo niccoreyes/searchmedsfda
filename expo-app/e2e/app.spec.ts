@@ -330,8 +330,8 @@ for (const slow of [false, true]) test(`replaces today’s app and gives way to 
   await page.reload();
   await ready(page);
   await expect.poll(() => cacheNames(page), { timeout: 30_000 }).toMatch(/^rx-expo-\w+$/);
-  // Leaving today's app breaks off the fonts it was still reading, which it reports.
-  watched.splice(0, watched.length, ...watched.filter((text) => !text.startsWith('Export fonts failed to load')));
+  // Leaving today's app breaks off the fonts it was still reading, which it reports. So it does when GitHub, which it asks for a date, turns it away.
+  watched.splice(0, watched.length, ...watched.filter((text) => !/^(Export fonts failed to load|Failed to fetch GitHub last updated date)/.test(text)));
   server.close();
 });
 
