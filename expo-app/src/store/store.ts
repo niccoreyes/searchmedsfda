@@ -91,7 +91,13 @@ export const store: FhirStore = {
   },
   async requests() {
     const rows = await (await database()).getAllAsync<{ resource: string }>('SELECT resource FROM medication_request');
-    return rows.map((row) => JSON.parse(row.resource) as Request);
+    return rows.flatMap((row) => {
+      try {
+        return [JSON.parse(row.resource) as Request];
+      } catch {
+        return [];
+      }
+    });
   },
   async lastSaved(id) {
     const row = await (await database()).getFirstAsync<{ resource: string }>(

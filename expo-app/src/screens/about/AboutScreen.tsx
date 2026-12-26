@@ -90,8 +90,8 @@ export function AboutScreen() {
       <Section title="Privacy">
         <Text>Patients, prescriptions and lab requests stay on this device until you print, send or save a page, or send them to a health record you connected to.</Text>
         <Text>
-          To spell out shorthand such as “bid”, the words you type in Sig and the medicine’s generic name are looked up on the
-          terminology server. No patient details go with them, so do not type any in Sig.
+          To spell out shorthand such as “bid”, the words you type in Sig, or repeat there from an earlier prescription, and the
+          medicine’s generic name are looked up on the terminology server. No patient details go with them, so do not type any in Sig.
         </Text>
         <Text>
           Adding by voice uses your browser’s speech service, which gets the sound: Google in Chrome, Apple in Safari, Microsoft in

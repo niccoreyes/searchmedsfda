@@ -55,7 +55,7 @@ function kitFor({ generic, strength, form }: Medicine): Kit {
 
 function kitOfForm(form: string, generic: string): Kit {
   const group = groupOf(form);
-  if (/\binsulin\b/.test(generic) && (!group || group === 'injection')) {
+  if (/\binsulin\b/.test(generic) && (!group || group === 'injection' || group === 'liquid')) {
     return { ...NO_KIT, units: ['unit'], often: ['once a day', 'twice a day', 'at bedtime', 'before each meal'], meals: false, note: 'Type the number of units first.' };
   }
   switch (group) {
@@ -103,7 +103,11 @@ function kitOfForm(form: string, generic: string): Kit {
 }
 
 /** Whether the dose depends on the patient so much that one written for another must not be offered. */
-export const dosedByPatient = (medicine: Medicine) => kitFor(medicine).note !== undefined;
+export const dosedByPatient = (medicine: Medicine) => /\binsulin\b/i.test(medicine.generic) || kitFor(medicine).note !== undefined;
+
+/** Whether a sig written before may be offered again: for a medicine taken once a week, only one that says so. */
+export const mayRepeat = (sig: string, medicine: Medicine) =>
+  !kitFor(medicine).only || (/\b(?:once a week|once weekly|weekly|every week)\b/i.test(sig) && !/\b(?:twice|thrice|daily|\w+ times|(?:a|per|every|each) day|every other|every \d+|(?:every|each) (?:morning|night)|[obqt]\.?i?\.?d\.?)(?=$|\W)/i.test(sig));
 
 const NUMBER = '(?:\\d+ )?\\d+\\/\\d+|\\d+(?:\\.\\d+)?|(?:\\d+ ?)?[¼½¾]';
 const VERB = '(?:(?:take|give|apply|use|insert|inhale|inject|instill?|place|put|chew|dissolve) )?';

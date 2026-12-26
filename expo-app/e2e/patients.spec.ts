@@ -473,6 +473,26 @@ test('two tabs asleep over midnight bring one form back, not two', async ({ page
   await expect(page.getByText(/locked away/).filter({ hasNotText: 'After 15 minutes' })).toHaveCount(0);
 });
 
+test('two tabs open at midnight save one prescription of the new day, not two', async ({ page, context }) => {
+  await context.clock.install({ time: december(1, 23) });
+  await context.clock.fastForward(50 * MINUTE);
+  await saveFirst(page);
+  const other = await context.newPage();
+  await toForm(other);
+  await expect(field(other, 'Patient name')).toHaveValue('Maria Santos');
+  await context.clock.fastForward(12 * MINUTE);
+  // A form left in view moves on when it is saved.
+  await button(page, 'Save').click();
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  await button(other, 'Save').click();
+  await unlock(other);
+  await expect(other.getByText(/^Saved on this device/)).toBeVisible();
+  await button(other, 'Saved patients').click();
+  await button(other, 'Earlier (1) prescriptions of Maria Santos').click();
+  await expect(button(other, 'Open Maria Santos, 2026-12-02')).toHaveCount(1);
+  await expect(button(other, 'Repeat Maria Santos, 2026-12-01')).toHaveCount(1);
+});
+
 test('a tab that wakes up after the other leaves nothing to settle there', async ({ page, context }) => {
   await context.clock.install({ time: december(1) });
   await saveFirst(page);
