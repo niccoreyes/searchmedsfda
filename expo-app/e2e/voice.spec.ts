@@ -5,7 +5,7 @@ test.use({ serviceWorkers: 'block' });
 
 const cors = { 'Access-Control-Allow-Origin': '*' };
 const KNOWN: Record<string, string[]> = {
-  Amoxicillin: ['amoxicillin'], Metformin: ['metformin'], Losartan: ['losartan', 'examplartan'], Hydralazine: ['hydralazine'], Hydroxyzine: ['hydroxyzine'], Acetaminophen: ['acetaminophen', 'paracetamol'],
+  Amoxicillin: ['amoxicillin'], Metformin: ['metformin'], Losartan: ['losartan'], Hydralazine: ['hydralazine'], Hydroxyzine: ['hydroxyzine'], Acetaminophen: ['acetaminophen', 'paracetamol'],
 };
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
 const heard = (page: Page) => page.getByRole('dialog', { name: 'Add by voice' }).getByRole('listitem');
@@ -201,12 +201,17 @@ test('many medicines in one breath, misheard and corrected, are all kept', async
   await expect(page.getByText(/^Not used/)).toHaveCount(0);
 });
 
-test('another name that the app does not know is found through SNOMED CT', async ({ page }) => {
-  await start(page);
+test('words that are not in the list of medicines are never sent, as they can be the name of a patient', async ({ page }) => {
+  const asked = await start(page);
   await button(page, 'Use the microphone').click();
+  await say(page, 'next maria santos 500 mg tablet');
+  await say(page, 'Juan dela Cruz 50 mg once a day');
   await say(page, 'examplartan 50 mg one tablet once a day');
-  await expect(heard(page).first()).toContainText('Losartan');
-  await expect(heard(page).first()).toContainText('“examplartan” is the same medicine');
+  await button(page, /^Keep “examplartan”/).click();
+  await say(page, 'losartan 50 mg tablet once a day');
+  await expect.poll(() => asked.join()).toContain('losartan');
+  await expect(heard(page).filter({ hasText: 'Losartan' }).last()).toContainText('In SNOMED CT');
+  expect(asked.join()).not.toMatch(/maria|santos|juan|cruz|examplartan/i);
 });
 
 test('a name used in other countries is taken for the one in the list, and it says so', async ({ page }) => {

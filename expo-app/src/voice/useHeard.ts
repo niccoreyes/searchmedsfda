@@ -25,8 +25,6 @@ export function useHeard(said: string) {
   const [picks, setPicks] = useState<Picks>({});
   const [checked, setChecked] = useState<Checked>({});
   const [offline, setOffline] = useState(false);
-  /** Names that SNOMED CT knows as another one, by medicine. */
-  const [also, setAlso] = useState<Record<number, string>>({});
   const [trouble, setTrouble] = useState(false);
   const asked = useRef(new Set<string>());
   const allowed = useNameCheck() === 'yes';
@@ -58,11 +56,11 @@ export function useHeard(said: string) {
   }, [said, picks]);
 
   const { medicines } = speech;
-  // One question for all new names. A name that was not understood is asked about too, since SNOMED CT
-  // knows acetaminophen as paracetamol.
+  // One question for all new names. They are as the FDA list writes them. What was said is never sent: words that
+  // were not understood can be the name of a patient.
   useEffect(() => {
     if (!allowed) return;
-    const wanted = medicines.flatMap(({ options, asks, inexact, heard }) => [...options.flatMap((option) => option.ingredients), ...(asks === 'name' && inexact ? [heard] : [])]).map(plain);
+    const wanted = medicines.flatMap(({ options }) => options.flatMap((option) => option.ingredients)).map(plain);
     const fresh = [...new Set(wanted)].filter((name) => name.length > 2 && !asked.current.has(name));
     if (!fresh.length) return;
     fresh.forEach((name) => asked.current.add(name));
@@ -84,23 +82,13 @@ export function useHeard(said: string) {
   }, [medicines, allowed]);
 
   useEffect(() => {
-    for (const { id, asks, inexact, heard, options } of medicines) {
+    for (const { id, asks, inexact, options } of medicines) {
       if (asks !== 'name' || picks[id]?.name !== undefined) continue;
       const labels = options.map((option) => option.ingredients.length === 1 && !option.brand && checked[plain(option.ingredients[0]!)]?.label);
       // Two spellings of one substance need no question.
       if (!inexact && options.length > 1 && labels[0] && labels.every((label) => label === labels[0])) pick(id, { name: options[0]!.name });
-      const other = inexact && also[id] === undefined && checked[plain(heard)];
-      if (!other) continue;
-      setAlso((before) => ({ ...before, [id]: '' }));
-      const names = [...new Set(other.names.filter((name) => /^[a-z -]+$/.test(name)))];
-      drugClient.hear(names.join('\nnext ')).then(({ medicines: known }) => {
-        const same = known.find((medicine) => !medicine.inexact && medicine.options[0] && !medicine.options[0].brand)?.options[0];
-        if (!same) return;
-        setAlso((before) => ({ ...before, [id]: same.name }));
-        pick(id, { name: same.name });
-      }, () => {});
     }
-  }, [medicines, checked, also, picks]);
+  }, [medicines, checked, picks]);
 
   const checkOf = ({ options }: HeardMedicine): SnomedCheck | undefined => {
     if (options.length !== 1) return undefined;
@@ -112,5 +100,5 @@ export function useHeard(said: string) {
       missing: answers.flatMap(({ name, concept }) => (concept ? [] : [name])),
     };
   };
-  return { ...speech, pick, checkOf, also, trouble };
+  return { ...speech, pick, checkOf, trouble };
 }

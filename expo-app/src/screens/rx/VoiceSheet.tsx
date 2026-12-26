@@ -33,7 +33,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
   const [typed, setTyped] = useState('');
   const [stopped, setStopped] = useState<string>();
   const microphone = useRef<Microphone>(undefined);
-  const { medicines, left, pick, checkOf, also, trouble } = useHeard(said);
+  const { medicines, left, pick, checkOf, trouble } = useHeard(said);
   const ready = medicines.filter((medicine) => !medicine.asks);
   const open = medicines.length - ready.length;
 
@@ -159,7 +159,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
             <View role="list" aria-label="Heard">
               <FieldGroup>
                 {medicines.map((medicine) => (
-                  <HeardRow key={medicine.id} medicine={medicine} check={checkOf(medicine)} alias={also[medicine.id]} onPick={(choice) => pick(medicine.id, choice)} />
+                  <HeardRow key={medicine.id} medicine={medicine} check={checkOf(medicine)} onPick={(choice) => pick(medicine.id, choice)} />
                 ))}
               </FieldGroup>
             </View>

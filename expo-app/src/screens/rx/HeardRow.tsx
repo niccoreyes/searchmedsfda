@@ -13,8 +13,6 @@ import { space, themed, useColors } from '../../ui/tokens';
 interface HeardRowProps {
   medicine: HeardMedicine;
   check: SnomedCheck | undefined;
-  /** The name in the FDA list that SNOMED CT gave for the one that was said. */
-  alias: string | undefined;
   onPick: (choice: Pick) => void;
 }
 
@@ -24,7 +22,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const titleOf = ({ name, brand, ingredients }: NameOption) => capital(name) + (brand && ingredients.length && ingredients.length < 3 ? ` (${ingredients.join(' + ')})` : '');
 
 /** One medicine that was heard: what will be added, how sure that is, and the question if there is one. */
-export function HeardRow({ medicine, check, alias, onPick }: HeardRowProps) {
+export function HeardRow({ medicine, check, onPick }: HeardRowProps) {
   const styles = useStyles();
   const { asks, options, heard, generic, brand, strength, form, quantity, sig } = medicine;
   const name = asks === 'name' ? capital(heard) : generic;
@@ -47,7 +45,7 @@ export function HeardRow({ medicine, check, alias, onPick }: HeardRowProps) {
             </Text>
           ) : null}
           {directions ? <Text variant="small">{directions}</Text> : null}
-          {asks !== 'name' && <Checked check={check} heard={alias || spokenName(heard.toLowerCase()) !== heard.toLowerCase() ? `“${heard}” is the same medicine` : medicine.inexact ? `heard “${heard}”` : undefined} />}
+          {asks !== 'name' && <Checked check={check} heard={spokenName(heard.toLowerCase()) !== heard.toLowerCase() ? `“${heard}” is the same medicine` : medicine.inexact ? `heard “${heard}”` : undefined} />}
         </View>
         <IconButton plain kind="ghost" size="small" icon="close" label={`Leave out ${name}`} onPress={() => onPick({ removed: true })} />
       </View>
