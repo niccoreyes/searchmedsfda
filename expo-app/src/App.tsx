@@ -26,6 +26,7 @@ import { KeyboardSpace, useKeyboardHeight } from './ui/keyboard';
 import { leaveMessage, SnackbarHost } from './ui/Snackbar';
 import { Text } from './ui/Text';
 import { breakpoint, elevation, radius, space, themed, TOUCH } from './ui/tokens';
+import { countVisit } from './visits';
 
 const loadRx = () => import('./screens/rx/RxScreen');
 const loadLabsScreen = () => import('./screens/labs/LabsScreen');
@@ -61,6 +62,7 @@ function Shell() {
   const expanded = width >= breakpoint.expanded;
 
   useLayoutEffect(onShellPainted, []);
+  useEffect(countVisit, []);
   // A message, and a medicine looked at, belong to the screen they came up on.
   useEffect(() => {
     leaveMessage();
