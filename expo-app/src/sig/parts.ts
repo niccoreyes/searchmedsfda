@@ -105,10 +105,6 @@ function kitOfForm(form: string, generic: string): Kit {
 /** Whether the dose depends on the patient so much that one written for another must not be offered. */
 export const dosedByPatient = (medicine: Medicine) => /\binsulin\b/i.test(medicine.generic) || kitFor(medicine).note !== undefined;
 
-/** Whether a sig written before may be offered again: for a medicine taken once a week, only one that says so. */
-export const mayRepeat = (sig: string, medicine: Medicine) =>
-  !kitFor(medicine).only || (/\b(?:once a week|once weekly|weekly|every week)\b/i.test(sig) && !/\b(?:twice|thrice|daily|\w+ times|(?:a|per|every|each) day|every other|every \d+|(?:every|each) (?:morning|night)|[obqt]\.?i?\.?d\.?)(?=$|\W)/i.test(sig));
-
 const NUMBER = '(?:\\d+ )?\\d+\\/\\d+|\\d+(?:\\.\\d+)?|(?:\\d+ ?)?[¼½¾]';
 const VERB = '(?:(?:take|give|apply|use|insert|inhale|inject|instill?|place|put|chew|dissolve) )?';
 const UNIT = 'tablets?|caplets?|capsules?|softgels?|lozenges?|suppository|suppositories|pessary|pessaries|sachets?|nebules?|patch|patches|vials?|ampoules?|drops?|puffs?|inhalations?|sprays?|units?|ml|mg|mcg|g';
@@ -124,6 +120,12 @@ const READ: Record<Kind, RegExp> = {
   needed: oneOf(['as needed']),
   length: oneOf(['for \\d+ (?:days?|weeks?|months?)']),
 };
+/** An amount and once a week, with at most where, the weekday and how long. Anything else could be about another moment. */
+const WEEKLY = new RegExp(`${AMOUNT.source}(?:[ ,]*(?:${[...PLACES, 'orally'].join('|')}))?[ ,]*(?:once a week|once weekly|weekly|every week)(?:[ ,]*(?:on|every) (?:mon|tues|wednes|thurs|fri|satur|sun)days?)?(?:[ ,]*for \\d+ (?:weeks?|months?))?\\.?$`, 'i');
+
+/** Whether a sig written before may be offered again: for a medicine taken once a week, only one that says no more than that. */
+export const mayRepeat = (sig: string, medicine: Medicine) => !kitFor(medicine).only || WEEKLY.test(sig.trim());
+
 const ABOUT: Record<Kind, string> = { place: 'Where', often: 'How often', when: 'When', needed: 'When', length: 'How long' };
 
 const lengths = (often = '') => (/week/.test(often) ? ['for 4 weeks', 'for 12 weeks'] : /month/.test(often) ? ['for 3 months', 'for 6 months'] : /days|other/.test(often) ? ['for 14 days', 'for 30 days'] : [3, 5, 7, 14, 30].map((days) => `for ${days} days`));

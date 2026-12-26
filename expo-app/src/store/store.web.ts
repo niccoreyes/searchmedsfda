@@ -11,7 +11,14 @@ import { checkedKeys, checkSame, savedBefore, vaultState } from './vault.web';
 const DRAFT = 'rx-expo-draft';
 
 const written = observable(0);
-const noteWritten = () => written.set(written.get() + 1);
+const bump = () => written.set(written.get() + 1);
+/** Tells the other open tabs that something was saved or deleted, and not what. */
+const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('rx-expo-saved') : undefined;
+channel?.addEventListener('message', bump);
+const noteWritten = () => {
+  bump();
+  channel?.postMessage('written');
+};
 
 const DAMAGED = 'A saved prescription is damaged and cannot be read.';
 
