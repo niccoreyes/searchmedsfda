@@ -212,8 +212,8 @@ test('has the manifest, icons, colours and link preview in place', async ({ page
   const html = await response.text();
   for (const tag of [
     '<meta property="og:title" content="Rx Builder + FDA Drug Search" />',
-    'property="og:description" content="Local prescription builder',
-    'property="og:image" content="https://rxbuilder.vercel.app/images/opengraphurl.png"',
+    'property="og:description" content="Find FDA-registered medicines',
+    'property="og:image" content="https://rxbuilder.vercel.app/images/opengraphurl.png?v=2"',
     'name="twitter:card" content="summary_large_image"',
     'content="#134e4a" media="(prefers-color-scheme: dark)"',
   ]) expect(html).toContain(tag);

@@ -22,13 +22,17 @@ export interface KeptForm {
  * message for the doctor. It never answers with an empty list instead.
  */
 export interface FhirStore {
-  readonly state: Pick<ReturnType<typeof observable<StoreState>>, 'get' | 'use'>;
+  readonly state: Pick<ReturnType<typeof observable<StoreState>>, 'get' | 'use' | 'subscribe'>;
+  /** Goes up when a patient or prescription was saved or deleted, also in another tab. */
+  readonly written: Pick<ReturnType<typeof observable<number>>, 'subscribe'>;
   /** Writes one patient and one prescription together, replacing that prescription's old lines. */
   save(resources: PrescriptionResources): Promise<void>;
   /** Most recently saved first. `damaged` counts those that are there but cannot be read. */
   patients(): Promise<{ patients: Patient[]; damaged: number }>;
   /** Medicines and lab tests. */
   requestsFor(patientId: string): Promise<Request[]>;
+  /** Those of every patient, without the ones that cannot be read. */
+  requests(): Promise<Request[]>;
   /** When the prescription with this id was saved last. Empty if it is there but cannot be read. */
   lastSaved(id: string): Promise<string | undefined>;
   countPatients(): Promise<number>;

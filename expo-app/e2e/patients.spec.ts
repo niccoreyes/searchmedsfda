@@ -473,6 +473,50 @@ test('two tabs asleep over midnight bring one form back, not two', async ({ page
   await expect(page.getByText(/locked away/).filter({ hasNotText: 'After 15 minutes' })).toHaveCount(0);
 });
 
+test('two tabs open at midnight save one prescription of the new day, not two', async ({ page, context }) => {
+  await context.clock.install({ time: december(1, 23) });
+  await context.clock.fastForward(50 * MINUTE);
+  await saveFirst(page);
+  const other = await context.newPage();
+  await toForm(other);
+  await expect(field(other, 'Patient name')).toHaveValue('Maria Santos');
+  await context.clock.fastForward(12 * MINUTE);
+  // A form left in view moves on when it is saved.
+  await button(page, 'Save').click();
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  await button(other, 'Save').click();
+  await unlock(other);
+  await expect(other.getByText(/^Saved on this device/)).toBeVisible();
+  await button(other, 'Saved patients').click();
+  await button(other, 'Earlier (1) prescriptions of Maria Santos').click();
+  await expect(button(other, 'Open Maria Santos, 2026-12-02')).toHaveCount(1);
+  await expect(button(other, 'Repeat Maria Santos, 2026-12-01')).toHaveCount(1);
+});
+
+test('a tab that wakes up after the other leaves nothing to settle there', async ({ page, context }) => {
+  await context.clock.install({ time: december(1) });
+  await saveFirst(page);
+  const other = await context.newPage();
+  // This one notices the new day a second later.
+  await other.addInitScript(() => {
+    const every = window.setInterval.bind(window);
+    window.setInterval = ((act: () => void, time?: number) => every(() => setTimeout(act, 1000), time)) as typeof window.setInterval;
+    const listen = BroadcastChannel.prototype.addEventListener;
+    BroadcastChannel.prototype.addEventListener = function (this: BroadcastChannel, type: string, act: (event: MessageEvent) => void) {
+      listen.call(this, type, (event) => setTimeout(() => act(event as MessageEvent), 1000));
+    } as typeof listen;
+  });
+  await toForm(other);
+  await expect(field(other, 'Patient name')).toHaveValue('Maria Santos');
+  await context.clock.fastForward(24 * 60 * MINUTE);
+  for (const tab of [page, other]) await expect(field(tab, 'Patient name')).toHaveValue('');
+  await button(page, 'Unlock').click();
+  await unlock(page);
+  await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
+  await expect(field(page, 'Date')).toHaveValue('2026-12-02');
+  await expect(page.getByText(/locked away/).filter({ hasNotText: 'After 15 minutes' })).toHaveCount(0);
+});
+
 test('without a passphrase, a page left open overnight prints the new date', async ({ page }) => {
   await page.clock.install({ time: december(1, 22) });
   await toForm(page);

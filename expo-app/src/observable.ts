@@ -13,6 +13,7 @@ export function observable<T>(value: T) {
       value = next;
       listeners.forEach((listener) => listener());
     },
+    subscribe,
     use<S>(select: (value: T) => S): S {
       const read = () => select(value);
       return useSyncExternalStore(subscribe, read, read);

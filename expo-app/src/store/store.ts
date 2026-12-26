@@ -45,8 +45,12 @@ const database = () => {
   return opening;
 };
 
+const written = observable(0);
+const noteWritten = () => written.set(written.get() + 1);
+
 export const store: FhirStore = {
   state: observable<StoreState>('unlocked'),
+  written,
   async save({ patient, requests }) {
     const db = await database();
     // Not the "exclusive" variant: that opens a second connection, which would lack the key.
@@ -70,6 +74,7 @@ export const store: FhirStore = {
         );
       }
     });
+    noteWritten();
   },
   async patients() {
     const rows = await (await database()).getAllAsync<{ resource: string }>(
@@ -83,6 +88,17 @@ export const store: FhirStore = {
       patientReference(patientId),
     );
     return rows.map((row) => JSON.parse(row.resource) as Request);
+  },
+  async requests() {
+    const rows = await (await database()).getAllAsync<{ resource: string }>('SELECT resource FROM medication_request');
+    return rows.flatMap((row) => {
+      try {
+        const request = JSON.parse(row.resource) as Request | null;
+        return request && typeof request === 'object' ? [request] : [];
+      } catch {
+        return [];
+      }
+    });
   },
   async lastSaved(id) {
     const row = await (await database()).getFirstAsync<{ resource: string }>(
@@ -99,6 +115,7 @@ export const store: FhirStore = {
   },
   async deletePrescription(id) {
     await (await database()).runAsync('DELETE FROM medication_request WHERE grouping = ?', id);
+    noteWritten();
   },
   async deletePatient(id) {
     const db = await database();
@@ -106,6 +123,7 @@ export const store: FhirStore = {
       await db.runAsync('DELETE FROM medication_request WHERE subject = ?', patientReference(id));
       await db.runAsync('DELETE FROM patient WHERE id = ?', id);
     });
+    noteWritten();
   },
   async deleteAll() {
     const db = await database();
@@ -113,6 +131,7 @@ export const store: FhirStore = {
       await db.runAsync('DELETE FROM medication_request');
       await db.runAsync('DELETE FROM patient');
     });
+    noteWritten();
   },
   async readDraft() {
     const row = await (await database()).getFirstAsync<{ body: string }>('SELECT body FROM draft');

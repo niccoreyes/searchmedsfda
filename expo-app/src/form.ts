@@ -5,7 +5,7 @@ import type { Drug } from './drugs/pack';
 import { newId } from './ids';
 import { sameTest } from './labs/catalogue';
 import { observable } from './observable';
-import { blankPrescription, editItem, editTest, hasPatient, type NotesName, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
+import { blankPrescription, editItem, editTest, type NotesName, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
 import { asNew, onToday, withDay } from './rxDate';
 import { store } from './store/store';
 import type { KeptForm } from './store/types';
@@ -105,12 +105,9 @@ export async function restoreDraft(): Promise<boolean> {
 
 /** Moves the form on to today when the app comes back, and before anything is saved or printed. */
 export function refreshDate() {
-  const next = onToday(current.get());
-  if (next === current.get()) return;
-  current.set(next);
-  // Kept at once, so that a reload finds this prescription and does not make another. Nobody
-  // changed the form, so `changed` stays.
-  if (hasPatient(next) && draftTrouble.get() !== 'other tab') write();
+  // Not written down: a reload or another tab moves the kept form on in the same way, to the same
+  // ids, and what is kept may by now be newer than this.
+  current.set(onToday(current.get()));
 }
 
 const insert = <T>(items: T[], at: number, item: T): T[] => [...items.slice(0, at), item, ...items.slice(at)];

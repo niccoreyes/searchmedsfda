@@ -39,6 +39,7 @@ A new colour pair needs a line in `tests/tokens.test.ts`: text 4.5:1, icons and 
 | A filter that is on or off | `Chip`, with a different icon for each state |
 | A titled part of a form | `Section`: the title stands on the page, the card below takes the full width. `bare` when the content is a card already. `Card` for one item in a list |
 | A suggestion for what is being typed | `SuggestionChip` in a `GroupLine` under the field, see `sigSuggestions.tsx`. Never change typed text without a tap or Enter, and offer the way back |
+| Something said in parts, such as a sig | `PartRows.tsx`: one row for each question, sideways on phones, wrapped from 600. A chip only adds to what was typed, never replaces it, and Undo takes off one part. Same chips in the same order for every medicine, with where they come from |
 | A short fact: Rx, OTC, GAMOT, Expiring soon | `Badge`. Always words, never only a colour. `title` says in full what an abbreviation means, for screen readers and under the pointer |
 | Something that stays true: not encrypted, offline | `Banner`: a surface with an `Emblem`, no coloured block |
 | Something that just happened | `showSnackbar`: the same surface and `Emblem`, floating above the bottom bar; add `action` Undo when it can be undone |
