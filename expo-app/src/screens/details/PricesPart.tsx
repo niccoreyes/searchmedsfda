@@ -24,12 +24,7 @@ export function PricesPart({ drug }: { drug: Drug }) {
       <View style={{ gap: 2 }}>
         <Heading level={3}>Prices</Heading>
         {failed ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
-            <Text variant="small" role="alert">
-              The prices could not be read.
-            </Text>
-            <Button title="Try again" size="small" onPress={() => void loadPrices()} />
-          </View>
+          <PricesFailed />
         ) : !pack ? (
           <Text variant="small" tone="inkMuted">
             Reading the prices…
@@ -56,6 +51,15 @@ export function PricesPart({ drug }: { drug: Drug }) {
     </View>
   );
 }
+
+export const PricesFailed = () => (
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
+    <Text variant="small" role="alert">
+      The prices could not be read.
+    </Text>
+    <Button title="Try again" size="small" onPress={() => void loadPrices()} />
+  </View>
+);
 
 const sellers = (pack: PricePack) =>
   Object.values(pack.sources)

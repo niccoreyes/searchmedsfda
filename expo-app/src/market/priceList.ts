@@ -7,6 +7,13 @@ import { readPricePack } from './readPrices';
 const state = observable<{ pack?: PricePack; failed: boolean }>({ failed: false });
 let loading: Promise<PricePack | undefined> | undefined;
 
+/** Tells when they have been read. */
+export const onPrices = (tell: (pack: PricePack) => void) =>
+  state.subscribe(() => {
+    const { pack } = state.get();
+    if (pack) tell(pack);
+  });
+
 /** Undefined when they cannot be read. */
 export function loadPrices(): Promise<PricePack | undefined> {
   state.set({ ...state.get(), failed: false });

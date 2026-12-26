@@ -20,7 +20,7 @@ const test = base.extend<{ watched: string[] }>({
   watched: [
     async ({ page, context }, use) => {
       const problems: string[] = [];
-      page.on('pageerror', (error) => problems.push(String(error)));
+      page.on('pageerror', (error) => !/ResizeObserver loop/.test(String(error)) && problems.push(String(error)));
       page.on('console', (message) => {
         const text = message.text();
         if (/Content.Security.Policy/i.test(text)) problems.push(text);

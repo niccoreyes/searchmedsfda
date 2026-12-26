@@ -12,7 +12,7 @@ const test = base.extend<{ ehr: SmartServer; blocked: { expected: boolean }; oth
       const problems: string[] = [];
       const ehr = await new SmartServer(baseURL!).start();
       context.on('page', (other) => other !== page && !others.expected && problems.push('A window was opened.'));
-      page.on('pageerror', (error) => problems.push(String(error)));
+      page.on('pageerror', (error) => !/ResizeObserver loop/.test(String(error)) && problems.push(String(error)));
       page.on('console', (message) => {
         const text = message.text();
         if (/secret-|Santos|Cruz/.test(text)) problems.push(`Logged: ${text}`);

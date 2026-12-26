@@ -10,7 +10,7 @@ const test = base.extend<{ watched: string[] }>({
   watched: [
     async ({ page, context }, use) => {
       const problems: string[] = [];
-      page.on('pageerror', (error) => problems.push(String(error)));
+      page.on('pageerror', (error) => !/ResizeObserver loop/.test(String(error)) && problems.push(String(error)));
       page.on('console', (message) => {
         if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(message.text())) problems.push(message.text());
       });

@@ -10,6 +10,7 @@ import { Button, IconButton } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { space, themed } from '../../ui/tokens';
+import { PricesFailed } from '../details/PricesPart';
 import { day, ownText, pesos } from '../details/priceText';
 import { ClassBadge, ExpiryBadge, GamotBadge } from '../search/DrugBadges';
 import { addLabel, drugClass, drugTitle, names } from '../search/drugText';
@@ -33,7 +34,7 @@ export function CompareHost() {
 function CompareSheet() {
   const styles = useStyles();
   const drugs = usePicked();
-  const { pack } = usePrices();
+  const { pack, failed } = usePrices();
   const { width } = useWindowDimensions();
   const priced = drugs.map((drug): Priced => {
     const prices = pack && pricesFor(pack, drug);
@@ -72,6 +73,7 @@ function CompareSheet() {
 
   return (
     <Sheet visible title="Compare medicines" icon="compare" onClose={hideComparison}>
+      {!pack && failed && <PricesFailed />}
       {/* As tall as its rows, so that the sheet scrolls down and this only sideways. */}
       <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
         <View role="table" aria-label="Medicines side by side" style={{ flexGrow: 1 }}>
