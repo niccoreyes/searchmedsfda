@@ -9,6 +9,7 @@ test('only the plain page of the live app is counted', () => {
   expect(at('https://rxbuilder.vercel.app/?code=abc&state=def')).toBe(false);
   expect(at('https://rxbuilder.vercel.app/?%63ode=abc')).toBe(false);
   expect(at('https://rxbuilder.vercel.app/?launch')).toBe(false);
+  expect(at('https://rxbuilder.vercel.app/?code')).toBe(false);
   expect(at('http://localhost:4220/')).toBe(false);
   expect(at('https://searchmedsfda-git-main-someone.vercel.app/')).toBe(false);
 });

@@ -278,7 +278,7 @@ const kept = (page: Page) =>
     drugCache: (await indexedDB.databases()).filter((db) => db.name === 'rxBuilderDB').map((db) => db.version),
   }));
 
-test('replaces today’s app and gives way to it again, keeping what it stored', async ({ page, watched }) => {
+for (const slow of [false, true]) test(`replaces today’s app and gives way to it again, keeping what it stored${slow ? ', on a slow start' : ''}`, async ({ page, watched }) => {
   const server = await site(earlier);
   const oldApp = page.locator('#dataSourceBadge');
   await page.goto(server.url);
@@ -303,6 +303,15 @@ test('replaces today’s app and gives way to it again, keeping what it stored',
   expect(await kept(page)).toEqual(before);
 
   server.state.root = earlier;
+  // The earlier app's worker then takes over once the files are there, and before the page on screen has started.
+  if (slow) await page.addInitScript(() => {
+    if (sessionStorage.getItem('slowed')) return;
+    sessionStorage.setItem('slowed', 'yes');
+    const wait = () => {
+      for (const end = performance.now() + 2500; performance.now() < end; );
+    };
+    document.addEventListener('readystatechange', wait, { once: true });
+  });
   await page.reload();
   await expect.poll(() => cacheNames(page), { timeout: 30_000 }).not.toContain('rx-expo-');
   // The new app may still be on screen: it offers the reload rather than doing it.

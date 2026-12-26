@@ -55,6 +55,12 @@ function register() {
     // Another tab updated, or the site went back to an earlier app. Reloading is left to the reader.
     void servesThisPage().then((same) => setReady(!same));
   });
+  // On a slow start the earlier app may have taken over before this page could hear of it.
+  if (controlled) {
+    void hasEarlierApp().then(async (there) => {
+      if (there && !(await servesThisPage())) setReady(true);
+    });
+  }
   navigator.serviceWorker.register('/sw.js').then(
     // Browsers that refuse the worker quietly answer with nothing.
     (result: ServiceWorkerRegistration | undefined) => {
