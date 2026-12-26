@@ -41,7 +41,9 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
     return () => void (fields.get(id) === own && fields.delete(id));
   }, [id]);
   useGrow(field, grow, input.value);
-  const submit = { ...input, ...(REAL_KEYBOARD && input.submitBehavior === 'blurAndSubmit' && { submitBehavior: 'submit' as const, blurOnSubmit: false }) };
+  // react-native-web only knows `blurOnSubmit`, and without it takes the focus away after Enter.
+  const stays = input.submitBehavior === 'submit' || (REAL_KEYBOARD && input.submitBehavior === 'blurAndSubmit');
+  const submit = { ...input, ...(stays && { submitBehavior: 'submit' as const, blurOnSubmit: false }) };
   return (
     <FieldShell {...{ id, label, shortLabel, hideLabel, hint, error, box, focused }}>
         {icon && (

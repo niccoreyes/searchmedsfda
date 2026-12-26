@@ -137,6 +137,9 @@ test('the first Save explains the passphrase, checks it and then finishes the sa
   await field(page, 'Passphrase').fill('short');
   await page.keyboard.press('Enter');
   await expect(setUp.getByText('Use at least 10 characters: 5 more.')).toBeVisible();
+  // What is typed next goes into the field, not nowhere.
+  await page.waitForTimeout(100);
+  await expect(field(page, 'Passphrase')).toBeFocused();
   await field(page, 'Passphrase').fill(PASSPHRASE);
   await field(page, 'Passphrase again').fill('something else');
   await button(page, 'Set passphrase and save').click();
