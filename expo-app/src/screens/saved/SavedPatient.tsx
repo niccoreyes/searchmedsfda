@@ -63,7 +63,8 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
     if (!(await confirm(question))) return;
     try {
       await work();
-      showSnackbar({ text: done });
+      // Locked meanwhile, no patient is named any more.
+      if (store.state.get() === 'unlocked') showSnackbar({ text: done });
     } catch (reason) {
       showSnackbar({ text: `Nothing was deleted. ${reason instanceof Error ? reason.message : ''}`, tone: 'danger' });
     }

@@ -58,3 +58,4 @@ yarn-error.*
 # SNOMED CT content: licensed, never in a public repository
 /snomed-local/
 /sig-shorthand/snomed.tsv
+modules/*/android/build/

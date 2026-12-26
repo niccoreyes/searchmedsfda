@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native';
 
 import { useForm } from '../../form';
 import { usePrintCommand } from '../../rx-page/printCommand';
+import { PUT_AWAY } from '../../ui/keyboard';
 import { screenContent } from '../../ui/tokens';
 import { RecordBar } from '../record/record';
 import { FormsAway } from '../unlock/unlock';
@@ -25,7 +26,7 @@ export function RxScreen({ alone, onPreview, onSaved }: { alone: boolean; onPrev
   usePrintCommand('rx');
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView {...scroll} style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <ScrollView {...scroll} style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" {...PUT_AWAY} automaticallyAdjustKeyboardInsets>
         <RxHeader kind="rx" alone={alone} onSaved={onSaved} />
         <DraftNotice />
         <RecordBar />

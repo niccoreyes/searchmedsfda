@@ -1,96 +1,111 @@
-import { getRandomBytesAsync } from 'expo-crypto';
-import * as SecureStore from 'expo-secure-store';
-import * as SQLite from 'expo-sqlite';
+import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Patient } from 'fhir/r4';
 
 import { groupOf, type Request } from '../fhir/map';
+import { newId } from '../ids';
 import { observable } from '../observable';
-import { patientReference, type FhirStore, type KeptForm, type StoreState } from './types';
-
-const KEY_NAME = 'rx-expo-database-key';
-
-/** SQLite encrypted with SQLCipher. The key is random and lives in the Keychain or Keystore. */
-async function open(): Promise<SQLite.SQLiteDatabase> {
-  let key = await SecureStore.getItemAsync(KEY_NAME);
-  if (!key) {
-    const bytes = await getRandomBytesAsync(32);
-    key = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-    await SecureStore.setItemAsync(KEY_NAME, key, {
-      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    });
-  }
-  const db = await SQLite.openDatabaseAsync('rx-expo-fhir.db');
-  // Without SQLCipher in the build, PRAGMA key is silently ignored and data would be readable.
-  if (!(await db.getFirstAsync('PRAGMA cipher_version'))) {
-    throw new Error('This build cannot encrypt saved patients, so nothing is saved.');
-  }
-  await db.execAsync(`PRAGMA key = "x'${key}'"`);
-  await db.execAsync(`
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS patient (id TEXT PRIMARY KEY, updated TEXT, resource TEXT NOT NULL);
-    -- Holds lab tests (ServiceRequest) too.
-    CREATE TABLE IF NOT EXISTS medication_request (
-      id TEXT PRIMARY KEY, subject TEXT, grouping TEXT, resource TEXT NOT NULL);
-    CREATE INDEX IF NOT EXISTS by_subject ON medication_request (subject);
-    CREATE INDEX IF NOT EXISTS by_group ON medication_request (grouping);
-    CREATE TABLE IF NOT EXISTS draft (id INTEGER PRIMARY KEY, body TEXT NOT NULL);
-  `);
-  return db;
-}
-
-let opening: Promise<SQLite.SQLiteDatabase> | undefined;
-const database = () => {
-  opening ??= open();
-  opening.catch(() => (opening = undefined));
-  return opening;
-};
+import { blankPrescription, hasPatient } from '../prescription';
+import { deviceFile } from './database';
+import { patientPart, type PatientPart } from './patientPart';
+import { shareSignatures } from './signatures';
+import { ChangedMeanwhile, patientReference, type FhirStore, type KeptForm } from './types';
+import { putSealedAway, sealed, unsealed, vaultState, withRecords } from './vault';
 
 const written = observable(0);
 const noteWritten = () => written.set(written.get() + 1);
 
-export const store: FhirStore = {
-  state: observable<StoreState>('unlocked'),
-  written,
-  async save({ patient, requests }) {
-    const db = await database();
-    // Not the "exclusive" variant: that opens a second connection, which would lack the key.
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(
-        'INSERT OR REPLACE INTO patient VALUES (?, ?, ?)',
-        patient.id!,
-        patient.meta?.lastUpdated ?? '',
-        JSON.stringify(patient),
-      );
-      const group = requests[0] && groupOf(requests[0]);
-      if (!group) return;
-      await db.runAsync('DELETE FROM medication_request WHERE grouping = ?', group);
-      for (const request of requests) {
-        await db.runAsync(
-          'INSERT OR REPLACE INTO medication_request VALUES (?, ?, ?, ?)',
-          request.id!,
-          request.subject.reference ?? '',
-          group,
-          JSON.stringify(request),
-        );
+/** The unfinished form as it lies on the phone. Once there is a lock, the part about the patient is sealed. */
+interface Draft extends KeptForm {
+  sealed?: string;
+}
+
+let last: Promise<unknown> = Promise.resolve();
+/** Sealing takes a moment: an earlier draft must not land on a later one, and what is read is the last one written. */
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const mine = last.then(work);
+  last = mine.catch(() => {});
+  return mine;
+}
+
+/** Thousands of rows one at a time would take a phone minutes: each statement takes many, as one list. */
+const columns = (n: number) => `SELECT ${Array.from({ length: n }, (_, i) => `json_extract(value, '$[${i}]')`).join(', ')} FROM json_each(?)`;
+async function inChunks<T>(all: T[], write: (list: string) => Promise<unknown>, rowOf: (one: T) => string | string[]) {
+  let [some, size]: [string[], number] = [[], 0];
+  for (const [i, one] of all.entries()) {
+    const row = JSON.stringify(rowOf(one));
+    some.push(row);
+    size += row.length;
+    // Each line can hold a photo of a signature.
+    if (some.length < 500 && size < 2e6 && i < all.length - 1) continue;
+    await write(`[${some.join(',')}]`);
+    [some, size] = [[], 0];
+  }
+}
+/** Some at a time, so that a phone never holds the text of all. Returns how many could not be read. */
+async function readAll<T>(db: SQLiteDatabase, table: 'patient' | 'medication_request', take: (one: T) => void): Promise<number> {
+  let damaged = 0;
+  for (let after = 0; ; ) {
+    const rows = await db.getAllAsync<{ at: number; resource: string }>(`SELECT rowid AS at, resource FROM ${table} WHERE rowid > ? ORDER BY rowid LIMIT 200`, after);
+    if (!rows.length) return damaged;
+    after = rows.at(-1)!.at;
+    for (const { resource } of rows) {
+      try {
+        take(JSON.parse(resource) as T);
+      } catch {
+        damaged++;
       }
-    });
+    }
+  }
+}
+/** Goes up with every row that this connection changes, and there is no other. */
+const changes = async (db: SQLiteDatabase) => (await db.getFirstAsync<{ n: number }>('SELECT total_changes() AS n'))!.n;
+interface At {
+  db: SQLiteDatabase;
+  changes: number;
+}
+
+export const store: FhirStore = {
+  state: vaultState,
+  written,
+  save: ({ patient, requests }) => store.putAll([patient], requests.length ? [requests] : []),
+  async putAll(patients, groups, seen) {
+    // Not the "exclusive" variant: that opens a second connection, which would lack the key.
+    await withRecords((db) => db.withTransactionAsync(async () => {
+      const then = seen?.at as At | undefined;
+      if (then && (then.db !== db || then.changes !== (await changes(db)))) throw new ChangedMeanwhile();
+      await inChunks(patients, (list) => db.runAsync(`INSERT OR REPLACE INTO patient ${columns(3)}`, list), (patient) =>
+        [patient.id!, patient.meta?.lastUpdated ?? '', JSON.stringify(patient)]);
+      const grouped = groups.filter((requests) => groupOf(requests[0]!));
+      await inChunks(grouped, (list) => db.runAsync('DELETE FROM medication_request WHERE grouping IN (SELECT value FROM json_each(?))', list), (requests) =>
+        groupOf(requests[0]!));
+      await inChunks(grouped.flat(), (list) => db.runAsync(`INSERT OR REPLACE INTO medication_request ${columns(4)}`, list), (request) =>
+        [request.id!, request.subject.reference ?? '', groupOf(request), JSON.stringify(request)]);
+    }));
     noteWritten();
   },
+  everything: () =>
+    withRecords(async (db) => {
+      const [patients, requests, share]: [Patient[], Request[], (request: Request) => Request] = [[], [], shareSignatures()];
+      const damaged =
+        (await readAll<Patient>(db, 'patient', (patient) => patients.push(patient))) +
+        (await readAll<Request>(db, 'medication_request', (request) => requests.push(share(request))));
+      return { patients, requests, damaged, seen: { at: { db, changes: await changes(db) } satisfies At } };
+    }),
   async patients() {
-    const rows = await (await database()).getAllAsync<{ resource: string }>(
+    const rows = await withRecords((db) => db.getAllAsync<{ resource: string }>(
       'SELECT resource FROM patient ORDER BY updated DESC',
-    );
+    ));
     return { patients: rows.map((row) => JSON.parse(row.resource) as Patient), damaged: 0 };
   },
   async requestsFor(patientId) {
-    const rows = await (await database()).getAllAsync<{ resource: string }>(
+    const rows = await withRecords((db) => db.getAllAsync<{ resource: string }>(
       'SELECT resource FROM medication_request WHERE subject = ?',
       patientReference(patientId),
-    );
+    ));
     return rows.map((row) => JSON.parse(row.resource) as Request);
   },
   async requests() {
-    const rows = await (await database()).getAllAsync<{ resource: string }>('SELECT resource FROM medication_request');
+    const rows = await withRecords((db) => db.getAllAsync<{ resource: string }>('SELECT resource FROM medication_request'));
     return rows.flatMap((row) => {
       try {
         const request = JSON.parse(row.resource) as Request | null;
@@ -101,46 +116,64 @@ export const store: FhirStore = {
     });
   },
   async lastSaved(id) {
-    const row = await (await database()).getFirstAsync<{ resource: string }>(
+    const row = await withRecords((db) => db.getFirstAsync<{ resource: string }>(
       'SELECT resource FROM medication_request WHERE grouping = ?',
       id,
-    );
+    ));
     return row ? ((JSON.parse(row.resource) as Request).meta?.lastUpdated ?? '') : undefined;
   },
   async countPatients() {
-    const row = await (await database()).getFirstAsync<{ n: number }>(
+    const row = await withRecords((db) => db.getFirstAsync<{ n: number }>(
       'SELECT count(*) AS n FROM patient',
-    );
+    ));
     return row?.n ?? 0;
   },
   async deletePrescription(id) {
-    await (await database()).runAsync('DELETE FROM medication_request WHERE grouping = ?', id);
+    await withRecords((db) => db.runAsync('DELETE FROM medication_request WHERE grouping = ?', id));
     noteWritten();
   },
   async deletePatient(id) {
-    const db = await database();
-    await db.withTransactionAsync(async () => {
+    await withRecords((db) => db.withTransactionAsync(async () => {
       await db.runAsync('DELETE FROM medication_request WHERE subject = ?', patientReference(id));
       await db.runAsync('DELETE FROM patient WHERE id = ?', id);
-    });
+    }));
     noteWritten();
   },
   async deleteAll() {
-    const db = await database();
-    await db.withTransactionAsync(async () => {
+    await withRecords((db) => db.withTransactionAsync(async () => {
       await db.runAsync('DELETE FROM medication_request');
       await db.runAsync('DELETE FROM patient');
-    });
+    }));
     noteWritten();
   },
-  async readDraft() {
-    const row = await (await database()).getFirstAsync<{ body: string }>('SELECT body FROM draft');
-    return row ? (JSON.parse(row.body) as KeptForm) : undefined;
-  },
-  async writeDraft(form) {
-    await (await database()).runAsync(
-      'INSERT OR REPLACE INTO draft VALUES (1, ?)',
-      JSON.stringify(form),
-    );
-  },
+  readDraft: () =>
+    inTurn(async () => {
+      const row = await (await deviceFile()).getFirstAsync<{ body: string }>('SELECT body FROM draft');
+      if (!row) return undefined;
+      const { rx, changed, sealed: away } = JSON.parse(row.body) as Draft;
+      return { rx: { ...rx, ...(away && (await unsealed<PatientPart>(away))) }, changed };
+    }),
+  writeDraft: ({ rx, changed }) =>
+    inTurn(async () => {
+      const away = hasPatient(rx) ? await sealed(patientPart(rx)) : undefined;
+      const draft: Draft = away ? { rx: blankPrescription(newId, rx), changed, sealed: away } : { rx, changed };
+      await (await deviceFile()).runAsync('INSERT OR REPLACE INTO draft VALUES (1, ?)', JSON.stringify(draft));
+    }),
 };
+
+/**
+ * At the start with a lock: puts the patient of the unfinished form away, still sealed, and leaves only the
+ * prescriber's own details. Stopped halfway, it is put away twice, which `bringFormsBack` notices.
+ */
+export const putDraftAway = () =>
+  inTurn(async () => {
+    const db = await deviceFile();
+    const row = await db.getFirstAsync<{ body: string }>('SELECT body FROM draft');
+    if (!row) return;
+    const { rx, changed, sealed: away } = JSON.parse(row.body) as Draft;
+    // Not sealed yet when it was written just before the lock was set up.
+    const body = away ?? (hasPatient(rx) ? await sealed(patientPart({ ...rx, day: rx.day ?? rx.date })) : undefined);
+    if (!body) return;
+    await putSealedAway([body]);
+    await db.runAsync('INSERT OR REPLACE INTO draft VALUES (1, ?)', JSON.stringify({ rx: blankPrescription(newId, rx), changed } satisfies Draft));
+  });

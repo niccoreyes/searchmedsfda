@@ -1,3 +1,4 @@
+import { ChangedMeanwhile } from './types';
 import type { Envelope, Sealed, SealedForm, Bytes } from './keys.web';
 
 /** One encrypted record. `name` stands for its id, `patient` for the patient a prescription belongs to. */
@@ -21,8 +22,8 @@ const ENVELOPE = 'keys';
 /** Something about storage the doctor should read. The message says what to do. */
 export class StorageTrouble extends Error {}
 
-function explain(reason: unknown): StorageTrouble {
-  if (reason instanceof StorageTrouble) return reason;
+function explain(reason: unknown): Error {
+  if (reason instanceof StorageTrouble || reason instanceof ChangedMeanwhile) return reason;
   const name = (reason as Error | null)?.name;
   if (name === 'QuotaExceededError') return new StorageTrouble('This browser’s storage is full. Free some space on this device and try again.');
   if (name === 'SecurityError' || name === 'NotAllowedError') {
@@ -64,7 +65,7 @@ export interface Access {
   envelope: Envelope | undefined;
   store: (name: StoreName) => IDBObjectStore;
   /** Undoes everything done in this transaction and rejects with `reason`. */
-  refuse: (reason: StorageTrouble) => void;
+  refuse: (reason: Error) => void;
 }
 
 /**

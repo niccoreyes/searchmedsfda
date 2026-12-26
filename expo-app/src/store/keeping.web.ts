@@ -1,15 +1,17 @@
 import { today } from '../dates';
-import { draftTrouble, form, noticeOtherWrite, readKept, refreshDate, restoreDraft, useForm } from '../form';
+import { draftTrouble, form, noticeOtherWrite, readKept, refreshDate, restoreDraft } from '../form';
 import { newId } from '../ids';
 import { describeImport, newWebDraft } from '../legacy/importWebDraft.web';
-import { observable } from '../observable';
-import { blankPrescription, hasPatient, type Prescription } from '../prescription';
-import { withDay } from '../rxDate';
-import { leaveRecord, startRecord } from '../smart/connection.web';
+import { blankPrescription, hasPatient } from '../prescription';
+import { leaveRecord, startRecord } from '../smart/connection';
 import { dismissQuestion } from '../ui/ConfirmSheet.web';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
+import { patientPart, same } from './patientPart';
 import { store } from './store.web';
 import * as vault from './vault.web';
+import { waitingForms } from './waiting';
+
+export * from './waiting';
 
 /** Without use for this long, the app locks. */
 const IDLE = 15 * 60_000;
@@ -42,36 +44,12 @@ function onUse() {
   }
 }
 
-/** The part of a form that is about a patient. The rest is the prescriber's own. */
-type PatientPart = Pick<
-  Prescription,
-  'id' | 'patientId' | 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress' | 'items' | 'notes' | 'tests' | 'testNotes' | 'printPreparation' | 'date' | 'datePicked' | 'notesFrom'
-> & {
-  /** The day the form is of. An earlier version wrote the day it was put away, and no `datePicked`. */
-  day: string;
-};
-
-function patientPart(rx: Prescription): PatientPart {
-  const { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, date, day = today(), datePicked = false, notesFrom } = rx;
-  // A form kept by an earlier version has no lab request.
-  const { tests = [], testNotes = '', printPreparation = false } = rx as Partial<Prescription>;
-  return { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, tests, testNotes, printPreparation, date, day, datePicked, ...(notesFrom && { notesFrom }) };
-}
-
 /** Messages, their Undo and open questions can name a patient too. */
 function clearMessages() {
   hideSnackbar();
   dismissQuestion();
   waitingForms.set([]);
   leaveRecord();
-}
-
-/** Two tabs showing the same form put it away twice, and each may have moved it on to a later day, which gives it a new id and date. */
-const same = (a: Prescription | PatientPart, b: Prescription | PatientPart) => content(a) === content(b);
-function content(rx: Prescription | PatientPart): string {
-  const { id, date, day, datePicked, notesFrom, items, tests, ...rest } = patientPart(rx as Prescription);
-  const bare = (lines: { key: string }[]) => lines.map((line) => ({ ...line, key: '' }));
-  return JSON.stringify({ ...rest, items: bare(items), tests: bare(tests) });
 }
 
 /**
@@ -147,49 +125,6 @@ export async function lockNow() {
   await putAway(true);
 }
 
-interface WaitingForm {
-  keys: IDBValidKey[];
-  part: PatientPart;
-}
-/** Forms unlocked again that found another patient on screen. The doctor decides about them. */
-export const waitingForms = observable<WaitingForm[]>([]);
-
-/** After unlocking: shows the form that was put away, unless another patient is on screen. */
-export async function bringFormsBack() {
-  const found: WaitingForm[] = [];
-  for (const { key, form: part } of await vault.formsPutAway<PatientPart>()) {
-    const twin = found.find((other) => same(other.part, part));
-    if (twin) twin.keys.push(key);
-    else found.push({ keys: [key], part });
-  }
-  const newest = found.at(-1);
-  if (newest && !hasPatient(form.own()) && draftTrouble.get() !== 'other tab') await showAgain(newest);
-  // What is on screen now is not waiting any more.
-  waitingForms.set(found.filter(({ part }) => !same(part, form.own())));
-}
-
-async function showAgain({ keys, part }: WaitingForm) {
-  const { notesFrom, ...rest } = form.own();
-  form.replace({ ...rest, ...withDay(part, part.day) });
-  // The encrypted copy goes only once the form is kept again.
-  const kept = await readKept().catch(() => undefined);
-  if (kept && same(kept.rx, form.own())) await vault.forgetForms(keys);
-}
-
-/** Trades the form on screen for one that is waiting, so that neither is lost. */
-export async function showWaiting(waiting: WaitingForm) {
-  if (draftTrouble.get() === 'other tab') return showSnackbar({ text: 'First choose which version to keep.', tone: 'danger' });
-  const shown = form.own();
-  if (hasPatient(shown)) await vault.putFormsAway([patientPart(shown)]);
-  await showAgain(waiting);
-  await bringFormsBack();
-}
-
-export async function discardWaiting({ keys }: WaitingForm) {
-  await vault.forgetForms(keys);
-  await bringFormsBack();
-}
-
 /** Brings the unfinished form back when the app opens, and watches over it from then on. */
 export async function openForm() {
   // Left open or closed for a while: nobody should find a patient on screen.
@@ -245,15 +180,6 @@ function offerEarlier() {
     },
     onClose: seen,
   });
-}
-
-/** Nothing is left on screen because the form was locked away. What is printed then would be a signed, empty page. */
-export const isLockedAway = () => vault.vaultState.get() === 'locked' && vault.vaultInfo.get().forms > 0 && !hasPatient(form.get()) && !form.get().demo;
-export function useLockedAway(): boolean {
-  const locked = vault.vaultState.use((state) => state === 'locked');
-  const away = vault.vaultInfo.use(({ forms }) => forms > 0);
-  const empty = useForm((rx) => !rx.demo && !hasPatient(rx));
-  return locked && away && empty;
 }
 
 /** One short line saying how long the form is kept. */

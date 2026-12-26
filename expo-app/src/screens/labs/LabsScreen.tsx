@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native';
 
 import { useForm } from '../../form';
 import { usePrintCommand } from '../../rx-page/printCommand';
+import { PUT_AWAY } from '../../ui/keyboard';
 import { screenContent } from '../../ui/tokens';
 import { CopiedNotes } from '../rx/CopiedNotes';
 import { DraftNotice } from '../rx/DraftNotice';
@@ -31,7 +32,7 @@ export function LabsScreen({ alone, onPreview, onSaved }: LabsScreenProps) {
   usePrintCommand('labs');
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView {...scroll} style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <ScrollView {...scroll} style={{ flex: 1 }} contentContainerStyle={screenContent} keyboardShouldPersistTaps="handled" {...PUT_AWAY} automaticallyAdjustKeyboardInsets>
         <RxHeader kind="labs" alone={alone} onSaved={onSaved} />
         <DraftNotice />
         <RecordBar />

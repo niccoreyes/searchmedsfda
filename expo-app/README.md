@@ -33,8 +33,9 @@ To go back to the earlier app, remove `../vercel.json`: Vercel then serves the r
 
 ## Connecting to a health record
 
-Browsers only, and optional: the entry is in About. It follows [SMART App Launch 2.2](https://hl7.org/fhir/smart-app-launch/)
-in the same window, without pop-ups. Whoever runs the record system registers Rx Builder with these details:
+Optional: the entry is in About. It follows [SMART App Launch 2.2](https://hl7.org/fhir/smart-app-launch/),
+in browsers in the same window without pop-ups, and on phones in the system's own sign-in browser. Being launched from
+inside a record system works in browsers only. On phones the redirect address is `app.vercel.rxbuilder:/ehr`. Whoever runs the record system registers Rx Builder with these details:
 
 | | |
 | --- | --- |
@@ -93,7 +94,9 @@ record systems are known one day, list them in place of `https:`.
 - `src/smart`, `src/screens/record` – signing in to a health record, reading its patient and sending orders.
 - `src/store` – the only code that saves patients. For browsers: `keys.web.ts` encrypts, `database.web.ts` stores,
   `vault.web.ts` locks and unlocks, `keeping.web.ts` looks after the unfinished form.
-- `src/screens/unlock` – asks for the passphrase or passkey. On phones it does nothing.
+  The same files without `.web` do it on phones, with `modules/local-only` for the Keychain or Keystore, Face ID and fingerprint.
+- `src/screens/unlock` – asks for the face, fingerprint, passkey or passphrase.
+- `src/backup`, `src/screens/backup` – backup, restore and export, see below.
 - `src/rx-page` – the prescription page. `page.ts` and `layout.ts` decide its look for the preview, print, PDF and
   picture on every platform. After changing this folder, run `npm run data` so the phone apps get the change.
 - Files ending in `.web.ts` are used in browsers; the file without it is used on phones.
@@ -113,8 +116,16 @@ is now. The rule is in `src/rxDate.ts`.
 
 ## What is encrypted
 
-Android and iOS: saved patients, prescriptions and the unfinished form, with SQLCipher. The key is
-random and kept in the Keystore or Keychain. If the build lacks SQLCipher the app refuses to save.
+Android and iOS: everything, with SQLCipher. If the build lacks SQLCipher the app refuses to save.
+
+- Saved patients are in a file of their own. Its random key is given out only after a face or fingerprint was
+  recognised (Keychain or Keystore), or is unwrapped with the passphrase, as in browsers. The code of the phone does not open them.
+- Without a passphrase, a face or fingerprint added to the phone later opens them too: otherwise adding one would
+  destroy the only copy. With a passphrase, a new one asks for the passphrase once. On Android, removing the screen lock
+  destroys the key, so then only the passphrase or a backup helps.
+- The app locks with the Lock button, after 15 minutes without use, in the background too, and when it is closed. The
+  patient of the unfinished form is sealed so that only the unlocked app can read it. The list of open apps shows no patient.
+- Answers of record servers are never cached on the phone. Android and iCloud backups of the phone leave the files out.
 
 Browsers: saved patients and prescriptions, always. Writing, printing and exporting need no
 passphrase; the first Save asks for one.
@@ -147,6 +158,25 @@ What is not protected in browsers:
 - Pictures and pages that were saved, shared or printed.
 
 A forgotten passphrase cannot be recovered. Browsers may also delete a site's data when space is short or
-the site is not used for long, so this is not a backup. The app asks the browser to keep it.
+the site is not used for long. The app asks the browser to keep it. A backup file is the only second copy.
+
+## Backup and export
+
+Under Saved, once unlocked. The app never sends a file anywhere: it asks where to save it.
+
+- **Backup**: one `.rxbackup` file with everything, also signatures. It is a compact JWE ([RFC 7516](https://www.rfc-editor.org/rfc/rfc7516)),
+  so any JOSE tool opens it with the passphrase: `PBES2-HS256+A128KW` with 600,000 rounds and `A256GCM`. The settings and the version
+  are in its header. The passphrase is normalised to NFKC. Inside is the ZIP described next. Phones and browsers read each other's.
+- **Export for another system**: the same ZIP, not encrypted, without signatures unless chosen. The app cannot restore from it.
+
+The ZIP uses the *file format* of the [FHIR Bulk Data Access guide 4.0.0](https://hl7.org/fhir/uv/bulkdata/): NDJSON, one type per file, and
+`manifest.json`. It does not implement the guide's export operation. The one difference: `url` in the manifest is a file name beside it, because
+no server is involved. The app's own extensions are described in `public/fhir`, written by `scripts/build-fhir-definitions.mts` and served at their addresses.
+
+Restoring reads and checks the whole file first, shows what it would do, and then writes all or nothing. It adds, and never deletes. Where a
+record differs, the one saved last stays, and the clinician sees which. Each record is read as a form and written again, so nothing the app would
+not write itself comes in. Records of the demo are never saved, so they are in no backup.
+
+What a backup does not protect: a weak passphrase, and the copies in whatever place the clinician chose.
 
 The drug list is public and not encrypted anywhere.

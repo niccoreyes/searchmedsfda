@@ -69,6 +69,9 @@ export async function refresh(): Promise<StoreState> {
   return vaultState.get();
 }
 
+/** Only the first trial versions on phones kept patients without a lock. */
+export const mustSetUp = async () => false;
+
 /** Why patients that were here are not any more. */
 export const gone = () =>
   new StorageTrouble(

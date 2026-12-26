@@ -104,9 +104,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     <Sheet visible title="Add by voice" icon="mic" onClose={() => void close()} footer={footer}>
       {asking ? (
         <>
-          {dictation && <Text tone="inkMuted">
-            {`Your browser turns speech into text with ${dictation.service}’s speech service, so the sound goes to ${dictation.service}. Say medicines and directions only, never the patient’s name.`}
-          </Text>}
+          {dictation && <Text tone="inkMuted">{dictation.note}</Text>}
           <Text tone="inkMuted">
             The names of the medicines can also be checked with SNOMED CT on the server of FHIRLab. Only the names go there, not the doses or
             directions. Without the check, names are still found in the list inside the app.

@@ -2,7 +2,7 @@ import type { Bundle, MedicationRequest, OperationOutcome, ServiceRequest } from
 
 import { blankPrescription, type Prescription } from '../src/prescription';
 import { DEMO, isDemo, serverAddress } from '../src/smart/address';
-import { sendOrders } from '../src/smart/client.web';
+import { sendOrders } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
 import { found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds } from '../src/smart/orders';
 import { ageOn, readPatient, sameName } from '../src/smart/patient';
@@ -137,13 +137,12 @@ describe('what may be sent where', () => {
   let calls: [string, RequestInit | undefined][];
   beforeEach(() => {
     calls = [];
-    AbortSignal.timeout ??= () => new AbortController().signal;
     globalThis.fetch = (async (url: string, init?: RequestInit) => {
       calls.push([url, init]);
-      return { ok: true, status: 200, json: async () => ({ resourceType: 'Bundle', entry: init?.method === 'POST' ? [{ response: { status: '201' } }] : [] }) };
+      return { ok: true, status: 200, text: async () => JSON.stringify({ resourceType: 'Bundle', entry: init?.method === 'POST' ? [{ response: { status: '201' } }] : [] }) };
     }) as unknown as typeof fetch;
   });
-  const send = (to: typeof demo, rx: Prescription) => sendOrders(to, rx, ordersFor(rx, to.patientId));
+  const send = (to: typeof demo, rx: Prescription) => sendOrders(to, rx, ordersFor(rx, to.patientId), () => true);
 
   test('a public test server is known by its address, however it is written', () => {
     const addresses = ['https://launch.smarthealthit.org/v/r4/fhir', 'https://r4.smarthealthit.org', serverAddress('LAUNCH.SMARTHEALTHIT.ORG/v/r4/fhir')!, 'https://launch.smarthealthit.org./fhir'];
@@ -167,8 +166,17 @@ describe('what may be sent where', () => {
     expect(calls).toEqual([]);
   });
 
+  test('nothing is written once the app was locked or disconnected, also halfway', async () => {
+    const { demo: __, ...mine } = form();
+    let on = true;
+    const sending = sendOrders(real, mine, ordersFor(mine, 'ana'), () => on);
+    on = false;
+    await expect(sending).rejects.toThrow(/has ended/);
+    expect(calls.map(([, init]) => init?.method)).not.toContain('POST');
+  });
+
   test('orders of one form cannot go with another', async () => {
-    await expect(sendOrders(demo, form({ items: [] }), ordersFor(own, 'ana'))).rejects.toThrow(/^Not sent\./);
+    await expect(sendOrders(demo, form({ items: [] }), ordersFor(own, 'ana'), () => true)).rejects.toThrow(/^Not sent\./);
     expect(calls).toEqual([]);
   });
 

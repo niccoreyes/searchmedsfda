@@ -25,7 +25,7 @@ export function Banner({ tone = 'info', text, action }: BannerProps) {
   return (
     <View role={tone === 'danger' ? 'alert' : 'status'} style={styles.banner}>
       <Emblem {...LOOK[tone]} size={28} />
-      <Text variant="small" style={styles.text}>
+      <Text variant="small" style={[styles.text, text.length > 90 && styles.long]}>
         {text}
       </Text>
       {action}
@@ -47,4 +47,6 @@ const useStyles = themed((c) => ({
     backgroundColor: c.surface,
   },
   text: { flex: 1, minWidth: 150 },
+  // On a phone the button then goes below, not beside a narrow column of words.
+  long: { minWidth: 230 },
 }));

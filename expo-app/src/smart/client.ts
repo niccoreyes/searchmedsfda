@@ -1,22 +1,20 @@
 import type { Bundle, OperationOutcome, Patient } from 'fhir/r4';
 
 import type { Server } from './address';
-import { isOver, PAGE, serverName } from './address';
+import { isOver, serverName } from './address';
 import type { Prescription } from '../prescription';
-import type { Connection } from './connection.web';
+import type { Connection } from './held';
 import { whyNotToSend } from './guard';
 import { found, lookFor, orderBundle, readOutcomes, reasonOf, refusal, type Order, type Outcome } from './orders';
+import { randomBytes, redirectAddress, sha256, SILENT } from './platform';
 import { wantedScopes } from './scopes';
 
-/** SMART App Launch 2.2 as a public client: authorization code with PKCE, in the same window. */
+/** SMART App Launch 2.2 as a public client: authorization code with PKCE. */
 
-export const redirectAddress = () => location.origin + PAGE;
-
-const TRIP = 'rx-smart-trip';
 const TIMEOUT = 20_000;
 
 /** What has to survive the visit to the sign-in page. Used once. */
-interface Trip extends Server {
+export interface Trip extends Server {
   state: string;
   verifier: string;
   tokenUrl: string;
@@ -41,15 +39,34 @@ export class RecordError extends Error {
   }
 }
 
+interface Answer {
+  ok: boolean;
+  status: number;
+  text: string;
+}
+
 /** Never follows a redirect: codes, tokens and patients go to the address they were meant for, or nowhere. */
-async function ask(url: string, name: string, init: RequestInit = {}): Promise<Response> {
+async function ask(url: string, name: string, init: RequestInit = {}): Promise<Answer> {
+  const late = new AbortController();
+  const timer = setTimeout(() => late.abort(), TIMEOUT);
   try {
-    return await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error', ...init, signal: AbortSignal.timeout(TIMEOUT) });
+    const response = await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error', ...init, signal: late.signal });
+    // Read here, so that an answer that stops halfway counts as none.
+    const text = await response.text();
+    return { ok: response.ok, status: response.status, text };
   } catch {
-    throw new RecordError(`${name} did not answer. Check the address and the connection. The server must also allow this app (CORS).`, 'silent');
+    throw new RecordError(`${name} did not answer. ${SILENT}`, 'silent');
+  } finally {
+    clearTimeout(timer);
   }
 }
-const json = <T,>(response: Response): Promise<T | undefined> => response.json().catch(() => undefined);
+function json<T>({ text }: Answer): T | undefined {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return undefined;
+  }
+}
 
 interface Discovered {
   authorization_endpoint?: string;
@@ -62,8 +79,7 @@ interface Discovered {
 const secure = (address: unknown): address is string => typeof address === 'string' && URL.canParse(address) && new URL(address).protocol === 'https:';
 
 const base64Url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const random = () => base64Url(crypto.getRandomValues(new Uint8Array(32)));
-const sha256 = async (text: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+const random = () => base64Url(randomBytes(32));
 
 export interface Way {
   /** From a record system that opened the app, with `aud` as it wrote its own address. */
@@ -73,19 +89,19 @@ export interface Way {
 }
 
 /**
- * Goes to the server's sign-in page. A false server could send the doctor to the real one's page and
+ * Finds the server's sign-in page. A false server could send the doctor to the real one's page and
  * have the access handed to itself, so a page on another host is given back to ask about first.
  */
-export async function signIn({ iss, clientId }: Server, { launch, signInAt }: Way, trusted: boolean, stillWanted: () => boolean): Promise<string | undefined> {
+export async function prepareSignIn({ iss, clientId }: Server, { launch, signInAt }: Way, trusted: boolean): Promise<{ other: string } | { page: string; trip: Trip }> {
   const name = serverName(iss);
   const response = await ask(`${iss}/.well-known/smart-configuration`, name, { headers: { Accept: 'application/json' } });
-  const says = response.ok ? await json<Discovered>(response) : undefined;
+  const says = response.ok ? json<Discovered>(response) : undefined;
   if (!secure(says?.authorization_endpoint) || !secure(says.token_endpoint)) {
     throw new RecordError(`${name} does not say how to sign in with SMART on FHIR. Check the address.`);
   }
   const page = new URL(says.authorization_endpoint);
   if (page.origin !== new URL(says.token_endpoint).origin) throw new RecordError(`${name} splits its sign-in over two addresses, which is not safe to follow.`);
-  if (!trusted && page.origin !== new URL(iss).origin && page.host !== signInAt) return page.host;
+  if (!trusted && page.origin !== new URL(iss).origin && page.host !== signInAt) return { other: page.host };
   const methods = says.code_challenge_methods_supported;
   if (methods && !methods.includes('S256')) throw new RecordError(`${name} does not offer the safe sign-in this app needs (PKCE with S256).`);
 
@@ -102,18 +118,13 @@ export async function signIn({ iss, clientId }: Server, { launch, signInAt }: Wa
     ...(launch && { launch: launch.code }),
   };
   for (const [key, value] of Object.entries(wanted)) page.searchParams.set(key, value);
-  if (!stillWanted()) return;
-  sessionStorage.setItem(TRIP, JSON.stringify(trip));
-  location.replace(page);
+  return { page: page.toString(), trip };
 }
 
-/** Takes the answer of the sign-in page, if it belongs to a sign-in that began in this tab. */
-export function takeTrip(answer: URLSearchParams): Trip | undefined {
-  const kept = sessionStorage.getItem(TRIP);
-  sessionStorage.removeItem(TRIP);
-  const trip = kept ? (JSON.parse(kept) as Trip) : undefined;
+/** Whether the answer of the sign-in page belongs to the sign-in that began here. */
+export function isAnswerTo(trip: Trip, answer: URLSearchParams): boolean {
   const from = answer.get('iss');
-  return trip && trip.state === answer.get('state') && (!from || !trip.issuer || from === trip.issuer) ? trip : undefined;
+  return trip.state === answer.get('state') && (!from || !trip.issuer || from === trip.issuer);
 }
 
 interface TokenAnswer {
@@ -141,7 +152,7 @@ export async function finishSignIn(trip: Trip, answer: URLSearchParams): Promise
     headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectAddress(), client_id: clientId, code_verifier: trip.verifier }).toString(),
   });
-  const given = response.ok ? await json<TokenAnswer>(response) : undefined;
+  const given = response.ok ? json<TokenAnswer>(response) : undefined;
   if (!given?.access_token || given.token_type?.toLowerCase() !== 'bearer') throw new RecordError(`${name} did not finish the sign-in. Connect again.`);
   if (!isId(given.patient)) throw new RecordError(`${name} did not say which patient this is for. ${trip.fromRecord ? 'Open Rx Builder from a patient’s record.' : 'Connect again and choose a patient there.'}`);
   const seconds = Number(given.expires_in);
@@ -166,7 +177,7 @@ function call(access: Access, path: string, init?: RequestInit) {
 
 export async function fetchPatient(access: Access): Promise<Patient> {
   const response = await call(access, `/Patient/${access.patientId}`);
-  const patient = await json<Patient>(response);
+  const patient = json<Patient>(response);
   if (!response.ok) throw new RecordError(`${access.name} did not give the patient’s details. ${refusal(response.status)}`);
   if (patient?.resourceType !== 'Patient' || patient.id !== access.patientId) throw new RecordError(`${access.name} answered with another record than the patient’s.`);
   return patient;
@@ -178,14 +189,14 @@ async function there(access: Access, orders: Order[]): Promise<Set<string>> {
     lookFor(orders, access.patientId).map(async (path) => {
       const response = await call(access, path);
       if (response.status === 401) throw ended(access.name);
-      return response.ok ? found(await json<Bundle>(response), orders, access.patientId) : [];
+      return response.ok ? found(json<Bundle>(response), orders, access.patientId) : [];
     }),
   );
   return new Set(answers.flat());
 }
 
-/** One outcome for each order, in the same order. Throws only when the connection has ended before anything was taken. */
-export async function sendOrders(access: Connection, rx: Prescription, orders: Order[]): Promise<Outcome[]> {
+/** One outcome for each order, in the same order. `still` says whether the connection is the one on screen. Throws only when the connection has ended before anything was taken. */
+export async function sendOrders(access: Connection, rx: Prescription, orders: Order[], still: () => boolean): Promise<Outcome[]> {
   const why = whyNotToSend(access, rx, orders);
   if (why) throw new RecordError(why);
   let known: Set<string>;
@@ -196,13 +207,15 @@ export async function sendOrders(access: Connection, rx: Prescription, orders: O
     throw error;
   }
   const missing = orders.filter(({ key }) => !known.has(key));
+  // Locked or disconnected while the server was asked.
+  if (missing.length && !still()) throw ended(access.name);
   const written = missing.length ? await write(access, missing) : [];
   return orders.map((order) => (known.has(order.key) ? { state: 'there' } : written[missing.indexOf(order)]!));
 }
 
 async function write(access: Access, orders: Order[]): Promise<Outcome[]> {
   const all = (outcome: Outcome) => orders.map(() => outcome);
-  let response: Response;
+  let response: Answer;
   try {
     response = await call(access, '', { method: 'POST', headers: { 'Content-Type': 'application/fhir+json' }, body: JSON.stringify(orderBundle(orders)) });
   } catch (error) {
@@ -210,7 +223,7 @@ async function write(access: Access, orders: Order[]): Promise<Outcome[]> {
     throw error;
   }
   if (response.status === 401) throw ended(access.name);
-  const answer = await json<Bundle | OperationOutcome>(response);
+  const answer = json<Bundle | OperationOutcome>(response);
   if (response.ok) return readOutcomes(orders.length, answer as Bundle | undefined);
   const reason = answer?.resourceType === 'OperationOutcome' ? reasonOf(answer) : '';
   return all(response.status < 500 ? { state: 'refused', reason: reason || refusal(response.status) } : { state: 'unknown', reason: reason || refusal(response.status) });

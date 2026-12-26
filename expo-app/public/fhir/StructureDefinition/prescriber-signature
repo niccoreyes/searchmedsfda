@@ -1,0 +1,60 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "prescriber-signature",
+  "url": "https://rxbuilder.vercel.app/fhir/StructureDefinition/prescriber-signature",
+  "name": "PrescriberSignature",
+  "title": "Signature of the prescriber",
+  "version": "1.0.0",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-12-26",
+  "publisher": "Rx Builder",
+  "description": "The signature as drawn or added by the prescriber, for the printed page. It is an image, not a digital signature that can be verified.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "MedicationRequest"
+    },
+    {
+      "type": "element",
+      "expression": "ServiceRequest"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Signature of the prescriber",
+        "definition": "The signature as drawn or added by the prescriber, for the printed page. It is an image, not a digital signature that can be verified.",
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://rxbuilder.vercel.app/fhir/StructureDefinition/prescriber-signature"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "Signature"
+          }
+        ]
+      }
+    ]
+  }
+}

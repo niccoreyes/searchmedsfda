@@ -5,8 +5,7 @@ import type { observable } from '../observable';
 import type { Prescription } from '../prescription';
 
 /**
- * `none`: nobody has set a passphrase, so nothing is saved yet. Phones are always `unlocked`: the
- * system keeps their key.
+ * `none`: nobody has set up a lock, so nothing is saved yet.
  */
 export type StoreState = 'none' | 'locked' | 'unlocked';
 
@@ -15,6 +14,10 @@ export interface KeptForm {
   rx: Prescription;
   changed: number;
 }
+
+/** What was saved at one moment. Only the store that gave it can read it. */
+export type Seen = { readonly at: unknown };
+export class ChangedMeanwhile extends Error {}
 
 /**
  * The only door to saved patients, which are always encrypted. Everything but the unfinished form
@@ -33,6 +36,13 @@ export interface FhirStore {
   requestsFor(patientId: string): Promise<Request[]>;
   /** Those of every patient, without the ones that cannot be read. */
   requests(): Promise<Request[]>;
+  /** All of it, for a backup. `damaged` counts the patients and prescriptions that cannot be read. */
+  everything(): Promise<{ patients: Patient[]; requests: Request[]; damaged: number; seen: Seen }>;
+  /**
+   * Writes all of them or, when stopped at any moment, none. Each entry of `groups` replaces that prescription.
+   * With `seen`, rejects with `ChangedMeanwhile` if anything was saved or deleted since then.
+   */
+  putAll(patients: Patient[], groups: Request[][], seen?: Seen): Promise<void>;
   /** When the prescription with this id was saved last. Empty if it is there but cannot be read. */
   lastSaved(id: string): Promise<string | undefined>;
   countPatients(): Promise<number>;

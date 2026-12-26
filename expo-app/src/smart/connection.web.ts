@@ -1,32 +1,17 @@
 import { today } from '../dates';
 import { draftTrouble, flushDraft, form } from '../form';
 import { observable } from '../observable';
-import type { Prescription } from '../prescription';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
-import { isDemo, isOver, KNOWN, PAGE, serverAddress, serverName, type Server } from './address';
-import type { Access, Way } from './client.web';
-import { isPatientOf } from './guard';
-import { readPatient, sameName, type RecordPatient } from './patient';
+import { DEMO_OVER, isDemo, isOver, KNOWN, PAGE, serverAddress, serverName, type Server } from './address';
+import type { Trip, Way } from './client';
+import { connection, isForPatient, lasting, messageOf, patientOf, recordSheet, sent, type Connection } from './held';
+import { readPatient } from './patient';
 
-/** A health record this tab is connected to, for the one patient that was open there. */
-export interface Connection extends Access {
-  patient: RecordPatient;
-  /** What the patient is called on this device. The form is for this patient while it has this id. */
-  localId: string;
-}
-
-/** What is on screen about it. `connect` with `launch` was asked for by a page outside this app. */
-export type RecordSheet =
-  | ({ kind: 'connect'; iss: string; clientId: string; error?: string } & Way)
-  | { kind: 'patient' }
-  /** As they were when the question was asked, so that what is confirmed is what goes. */
-  | { kind: 'send'; record: Connection; rx: Prescription };
-
-export const connection = observable<Connection | undefined>(undefined);
-export const recordSheet = observable<RecordSheet | undefined>(undefined);
+export * from './held';
 
 /** Of this tab only, and gone with it: another tab may be open for another patient. */
 const KEPT = 'rx-smart-connection';
+const TRIP = 'rx-smart-trip';
 const PENDING = 'rx-smart-pending';
 /** Addresses and public client ids that worked before. Nothing about patients or sign-ins. */
 const SERVERS = 'rx-smart-servers';
@@ -35,7 +20,7 @@ const onPage = location.pathname === PAGE;
 
 /** Fetched only by those who use it. */
 const loadClient = () =>
-  import('./client.web').catch(() => {
+  import('./client').catch(() => {
     throw new Error('A part of the app could not be loaded. Check the connection and try again.');
   });
 
@@ -63,9 +48,6 @@ function remember({ iss, clientId }: Server) {
     // Then it is typed again next time.
   }
 }
-
-const lasting = (text: string) => showSnackbar({ text, tone: 'danger', stays: true, action: { title: 'OK', onPress: () => {} } });
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'The health record could not be opened.');
 
 /** Runs once, after the unfinished form is back. */
 export const startRecord = () => start().catch((error) => lasting(messageOf(error)));
@@ -153,10 +135,14 @@ export async function connect({ iss, clientId }: Server, { launch, signInAt }: W
   forget();
   showWaiting(iss);
   try {
-    const other = await (await loadClient()).signIn(server, { launch, signInAt }, knownServer(iss) !== undefined, () => mine === attempt);
-    if (!other || mine !== attempt) return;
+    const found = await (await loadClient()).prepareSignIn(server, { launch, signInAt }, knownServer(iss) !== undefined);
+    if (mine !== attempt) return;
+    if ('trip' in found) {
+      sessionStorage.setItem(TRIP, JSON.stringify(found.trip));
+      return location.replace(found.page);
+    }
     hideWaiting();
-    recordSheet.set({ kind: 'connect', ...server, ...(launch && { launch }), signInAt: other });
+    recordSheet.set({ kind: 'connect', ...server, ...(launch && { launch }), signInAt: found.other });
   } catch (error) {
     if (mine !== attempt) return;
     hideWaiting();
@@ -166,9 +152,11 @@ export async function connect({ iss, clientId }: Server, { launch, signInAt }: W
 
 async function finish() {
   forget();
-  const { takeTrip, finishSignIn, fetchPatient, localPatientId } = await loadClient();
-  const trip = takeTrip(arrived);
-  if (!trip) return lasting('This sign-in did not begin in this tab, so it was ignored. Connect again.');
+  const { isAnswerTo, finishSignIn, fetchPatient, localPatientId } = await loadClient();
+  // Used once.
+  const trip = readJson<Trip>(sessionStorage, TRIP);
+  sessionStorage.removeItem(TRIP);
+  if (!trip || !isAnswerTo(trip, arrived)) return lasting('This sign-in did not begin in this tab, so it was ignored. Connect again.');
   reachOnly(trip.iss, trip.tokenUrl);
   showWaiting(trip.iss);
   const mine = ++attempt;
@@ -219,7 +207,7 @@ function forget() {
 export function connectionEnded({ iss, name, token }: Connection) {
   if (connection.get()?.token !== token) return;
   forget();
-  if (isDemo({ iss })) return lasting('The demo has ended. Your own form is back, as you left it.');
+  if (isDemo({ iss })) return lasting(DEMO_OVER);
   lasting(`The connection to ${name} has ended. The form is still here. To send it, connect again.`);
 }
 
@@ -229,6 +217,7 @@ export function leaveRecord() {
   hideWaiting();
   recordSheet.set(undefined);
   forget();
+  sent.clear();
 }
 
 /** The doctor's own Disconnect. */
@@ -243,25 +232,4 @@ function keepsForm(): boolean {
   if (trouble) lasting(trouble === 'other tab' ? 'First choose which version of the form to keep.' : 'This form could not be kept. Finish it before going to another page.');
   else flushDraft();
   return !trouble;
-}
-
-/** Whether what is written now is for the patient who is open in the record. */
-export const isForPatient = (rx: Prescription, record: Connection | undefined) =>
-  record !== undefined &&
-  rx.patientId === record.localId &&
-  (isDemo(record) ? isPatientOf(rx, record.patient) : sameName(rx.patientName, record.patient.patientName));
-
-const patientOf = ({ patient: { patientName, patientAge, patientSex, patientAddress }, localId }: Connection) => ({ patientId: localId, patientName, patientAge, patientSex, patientAddress });
-
-/** Puts the patient on the form that is there, or on a new one with the prescriber's details. */
-export function putOnForm(record: Connection, startNew: boolean) {
-  const { patient, localId } = record;
-  if (isDemo(record)) return form.update(patientOf(record));
-  const earlier = form.get();
-  const { patientName, patientAge, patientSex, patientAddress } = patient;
-  if (startNew) form.startFor({ ...earlier, patientId: localId, patientName, patientAge, patientSex, patientAddress });
-  // What the record does not know, such as the age, stays as it was typed for the same patient.
-  else form.update({ patientId: localId, patientName, patientAge: patientAge || earlier.patientAge, patientSex: patientSex || earlier.patientSex, patientAddress: patientAddress || earlier.patientAddress });
-  recordSheet.set(undefined);
-  showSnackbar({ text: `The form is for ${patientName}.`, tone: 'success', action: { title: 'Undo', onPress: () => form.replace(earlier) } });
 }

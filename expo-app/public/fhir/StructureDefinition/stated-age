@@ -1,0 +1,59 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "stated-age",
+  "url": "https://rxbuilder.vercel.app/fhir/StructureDefinition/stated-age",
+  "name": "StatedAge",
+  "title": "Age as stated",
+  "version": "1.0.0",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-12-26",
+  "publisher": "Rx Builder",
+  "description": "The age as the prescriber wrote it, such as 34 or \"6 months\". FHIR R4 has only a birth date, which must not be guessed from an age.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "Patient"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Age as stated",
+        "definition": "The age as the prescriber wrote it, such as 34 or \"6 months\". FHIR R4 has only a birth date, which must not be guessed from an age.",
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://rxbuilder.vercel.app/fhir/StructureDefinition/stated-age"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "Age"
+          },
+          {
+            "code": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

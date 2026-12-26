@@ -16,11 +16,11 @@ export const PATIENTS: Record<string, Json> = {
 };
 
 /** A certificate for this run only. */
-function certificate() {
+export function certificate() {
   const folder = mkdtempSync(join(tmpdir(), 'smart-'));
   try {
     const [key, cert] = [join(folder, 'key.pem'), join(folder, 'cert.pem')];
-    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
     return { key: readFileSync(key), cert: readFileSync(cert) };
   } finally {
     rmSync(folder, { recursive: true });
@@ -64,17 +64,21 @@ export class SmartServer {
   private tokens = new Set<string>();
   private launches = new Map<string, string>();
   private server!: Server;
+  cert?: Buffer;
 
-  constructor(private app: string) {}
+  /** `back` is where answers go: the page for health records, or the address of the app on a phone. */
+  constructor(private app: string, private back = `${app}/ehr.html`, private port = 0) {}
 
   async start() {
-    this.server = createServer(certificate(), (request, response) => {
+    const own = certificate();
+    this.cert = own.cert;
+    this.server = createServer(own, (request, response) => {
       this.answer(request, response).catch((error) => {
         this.mistakes.push(String(error));
         response.writeHead(500).end();
       });
     });
-    await new Promise<void>((resolve) => this.server.listen(0, resolve));
+    await new Promise<void>((resolve) => this.server.listen(this.port, resolve));
     this.origin = `https://localhost:${(this.server.address() as AddressInfo).port}`;
     return this;
   }
@@ -131,7 +135,7 @@ export class SmartServer {
     const launch = asked.get('launch');
     if (asked.get('response_type') !== 'code') return this.refuse(response, 'response_type');
     if (asked.get('client_id') !== this.clientId) return this.refuse(response, 'client_id');
-    if (asked.get('redirect_uri') !== `${this.app}/ehr.html`) return this.refuse(response, 'redirect_uri');
+    if (asked.get('redirect_uri') !== this.back) return this.refuse(response, 'redirect_uri');
     if (asked.get('aud') !== this.iss) return this.refuse(response, 'aud');
     if (asked.get('code_challenge_method') !== 'S256' || !asked.get('code_challenge')) return this.refuse(response, 'PKCE');
     if ((asked.get('state') ?? '').length < 22) return this.refuse(response, 'state');
@@ -141,7 +145,7 @@ export class SmartServer {
     if (launch) this.launches.delete(launch);
     const code = randomUUID();
     this.codes.set(code, { asked, patient });
-    const back = (values: Record<string, string>) => `${this.app}/ehr.html?${new URLSearchParams({ ...values, state: asked.get('state')! }).toString().replaceAll('&', '&amp;')}`;
+    const back = (values: Record<string, string>) => `${this.back}?${new URLSearchParams({ ...values, state: asked.get('state')! }).toString().replaceAll('&', '&amp;')}`;
     response.writeHead(200, { 'Content-Type': 'text/html' }).end(
       `<!doctype html><title>Sample record</title><h1>Sample record</h1><a href="${back({ code, iss: this.origin })}">Allow</a> <a href="${back({ error: 'access_denied' })}">Deny</a> <a href="${back({ code }).replace(/state=[^&"]+/, 'state=other')}">Forge</a>`,
     );

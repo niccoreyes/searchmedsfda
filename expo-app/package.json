@@ -15,7 +15,10 @@
     "expo-print": "58.0.9",
     "expo-secure-store": "58.0.4",
     "expo-sharing": "58.0.25",
+    "expo-speech-recognition": "^58.2.0",
     "expo-sqlite": "58.0.20",
+    "expo-web-browser": "~58.1.0",
+    "fflate": "0.8.4",
     "qrcode-generator": "2.0.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -54,10 +57,22 @@
     "node": ">=24"
   },
   "jest": {
-    "preset": "jest-expo/web",
     "globalSetup": "<rootDir>/tests/timezone.js",
-    "testMatch": [
-      "<rootDir>/tests/**/*.test.ts"
+    "projects": [
+      {
+        "displayName": "web",
+        "preset": "jest-expo/web",
+        "testMatch": [
+          "<rootDir>/tests/*.test.ts"
+        ]
+      },
+      {
+        "displayName": "phone",
+        "preset": "jest-expo/ios",
+        "testMatch": [
+          "<rootDir>/tests/phone/*.test.ts"
+        ]
+      }
     ]
   }
 }

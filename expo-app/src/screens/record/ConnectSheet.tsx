@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Platform } from 'react-native';
 
 import { serverAddress, serverName, USUAL_CLIENT_ID } from '../../smart/address';
-import { redirectAddress } from '../../smart/client.web';
-import { connect, recordSheet, type RecordSheet } from '../../smart/connection.web';
+import { redirectAddress, REGISTER } from '../../smart/platform';
+import { connect, recordSheet, type RecordSheet } from '../../smart/connection';
 import { Banner } from '../../ui/Banner';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
@@ -44,6 +45,7 @@ export function ConnectSheet({ request }: { request: Extract<RecordSheet, { kind
       ) : (
         <>
           <Text>You sign in on the server’s own page and choose a patient there. Rx Builder never sees your password.</Text>
+          {Platform.OS === 'android' && <Text>Your browser can stay signed in there. If others use this phone, sign out in the browser when you are done.</Text>}
           <TextField
             id="record-address"
             label="FHIR server address"
@@ -78,7 +80,7 @@ export function ConnectSheet({ request }: { request: Extract<RecordSheet, { kind
         onSubmitEditing={go}
       />
       <Text variant="small" tone="inkMuted" selectable>
-        The record system must know Rx Builder first: a public client with PKCE, opened at and sent back to {redirectAddress()}
+        The record system must know Rx Builder first: a public client with PKCE, {REGISTER} {redirectAddress()}
       </Text>
     </Sheet>
   );

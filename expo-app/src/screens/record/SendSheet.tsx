@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { connectionEnded, recordSheet, type Connection, type RecordSheet } from '../../smart/connection.web';
-import { RecordError, sendOrders } from '../../smart/client.web';
+import { connection, connectionEnded, recordSheet, sent, type Connection, type RecordSheet } from '../../smart/connection';
+import { RecordError, sendOrders } from '../../smart/client';
 import { DEMO_WARNING, isDemo } from '../../smart/address';
 import { contentsOfAll, contentsOfOrder } from '../../smart/contents';
 import { ordersFor, refusedKinds, type Order, type Outcome } from '../../smart/orders';
@@ -11,10 +11,8 @@ import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
-import { PatientFacts } from './PatientSheet.web';
+import { PatientFacts } from './PatientSheet';
 
-/** What this page has sent, and what it was then. The server recognises the rest by its identifier. */
-const sent = new Map<string, string>();
 const idOf = ({ iss, patientId }: Connection, order: Order) => `${iss} ${patientId} ${order.key}`;
 const contentOf = ({ resource: { meta, ...resource } }: Order) => JSON.stringify(resource);
 
@@ -43,15 +41,16 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   });
   const close = () => !busy && recordSheet.set(undefined);
 
+  const still = () => connection.get()?.token === record.token;
   const send = async () => {
     setBusy(true);
     try {
-      const answers = await sendOrders(record, rx, open);
+      const answers = await sendOrders(record, rx, open, still);
       const next = new Map<string, Shown>(outcomes);
       open.forEach((order, at) => {
         const outcome = answers[at]!;
         next.set(order.key, outcome);
-        if (outcome.state === 'sent') sent.set(idOf(record, order), contentOf(order));
+        if (outcome.state === 'sent' && still()) sent.set(idOf(record, order), contentOf(order));
       });
       setOutcomes(next);
     } catch (error) {

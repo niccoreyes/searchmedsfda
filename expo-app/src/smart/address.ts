@@ -33,6 +33,8 @@ export const isDemo = ({ iss }: { iss: string }) => /(^|\.)smarthealthit\.org\.?
 /** Shown wherever something of the demo could be typed or sent. */
 export const DEMO_WARNING = 'This is a public test server. Anyone can read what you send. Do not enter real patient details.';
 
+export const DEMO_OVER = 'The demo has ended. Your own form is back, as you left it.';
+
 /** A FHIR address in one form, or nothing when it cannot be one. Only encrypted connections count. */
 export function serverAddress(text: string): string | undefined {
   let address = text.trim();

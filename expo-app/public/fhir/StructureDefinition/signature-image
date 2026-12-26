@@ -1,0 +1,59 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "signature-image",
+  "url": "https://rxbuilder.vercel.app/fhir/StructureDefinition/signature-image",
+  "name": "SignatureImage",
+  "title": "Picture of a signature",
+  "version": "1.0.0",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-12-26",
+  "publisher": "Rx Builder",
+  "description": "In files that hold many requests: where the picture of the signature is, in place of the data of the signature itself. It is the same in many requests and so is written once.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "Signature"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Picture of a signature",
+        "definition": "In files that hold many requests: where the picture of the signature is, in place of the data of the signature itself. It is the same in many requests and so is written once.",
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://rxbuilder.vercel.app/fhir/StructureDefinition/signature-image"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "Reference",
+            "targetProfile": [
+              "http://hl7.org/fhir/StructureDefinition/Binary"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

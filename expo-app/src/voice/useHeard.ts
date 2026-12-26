@@ -6,6 +6,7 @@ import { useNameCheck } from './nameCheck';
 import type { HeardMedicine, HeardSpeech, Pick, Picks } from './ear';
 
 const SUBSTANCE = '105590001';
+const LIMIT = 10_000;
 
 /** The concept of each name asked about, `null` when SNOMED CT has none. */
 type Checked = Record<string, Concept | null>;
@@ -65,7 +66,10 @@ export function useHeard(said: string) {
     const fresh = [...new Set(wanted)].filter((name) => name.length > 2 && !asked.current.has(name));
     if (!fresh.length) return;
     fresh.forEach((name) => asked.current.add(name));
-    askServer(new AbortController().signal)(`<<${SUBSTANCE} {{ term = (${fresh.map((name) => `wild:"${name}"`).join(' ')}) }}`).then(
+    // A slow server must not leave the names waiting.
+    const late = new AbortController();
+    const timer = setTimeout(() => late.abort(), LIMIT);
+    askServer(late.signal)(`<<${SUBSTANCE} {{ term = (${fresh.map((name) => `wild:"${name}"`).join(' ')}) }}`).then(
       (concepts) => {
         setOffline(false);
         setChecked((before) => ({ ...before, ...Object.fromEntries(fresh.map((name) => [name, concepts.find((concept) => isOf(concept, name)) ?? null])) }));
@@ -76,7 +80,7 @@ export function useHeard(said: string) {
         setOffline(true);
         console.warn(`${new Date().toISOString()} Medicine check: ${error instanceof Error ? error.message : 'failed'}`);
       },
-    );
+    ).finally(() => clearTimeout(timer));
   }, [medicines, allowed]);
 
   useEffect(() => {

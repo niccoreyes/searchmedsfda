@@ -3,6 +3,7 @@ import { Platform, Pressable, StatusBar, useWindowDimensions, View } from 'react
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLifecycle } from './lifecycle';
+import { noteUse } from './inUse';
 import { onShellPainted } from './marks';
 import { useRoute } from './route';
 import { crossing } from './crossing';
@@ -109,7 +110,7 @@ function Shell() {
   const labsTogether = expanded && (route === 'labs' || route === 'tests');
 
   return (
-    <View style={styles.app}>
+    <View style={styles.app} {...(Platform.OS !== 'web' && { onTouchStart: noteUse })}>
       <Header route={route} turn={turn} wide={expanded} />
       <View style={[styles.body, { paddingLeft: insets.left, paddingRight: insets.right }]}>
         {expanded && <Navigation shape="rail" {...{ active, route, targets, go }} />}

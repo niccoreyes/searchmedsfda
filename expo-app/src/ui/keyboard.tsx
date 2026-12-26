@@ -31,3 +31,5 @@ export function useKeyboardHeight(): number {
 
 /** For a list: dragging it puts the keyboard away. */
 export const DISMISS_ON_DRAG = { keyboardDismissMode: 'on-drag' } as const;
+/** For a form, whose buttons at the bottom are under the keyboard of a phone. In browsers the page shrinks above it. */
+export const PUT_AWAY = DISMISS_ON_DRAG;

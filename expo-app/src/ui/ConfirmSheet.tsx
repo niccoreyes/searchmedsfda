@@ -1,5 +1,6 @@
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
+import { device } from '../store/device';
 import type { Question } from './confirm.types';
 
 /**
@@ -25,6 +26,13 @@ export function confirm({ title, message, confirm: action }: Question): Promise<
       );
     }
   });
+}
+
+/** Takes an open question off the screen, as Cancel does. */
+export function dismissQuestion() {
+  if (Platform.OS === 'ios') ActionSheetIOS.dismissActionSheet();
+  // Also the system's question where a backup should go.
+  device.closeQuestions().catch(() => {});
 }
 
 /** Only browsers need a place in the page for the question. */
