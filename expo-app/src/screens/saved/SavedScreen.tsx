@@ -2,6 +2,7 @@ import type { Patient } from 'fhir/r4';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 
+import { useForm } from '../../form';
 import type { PageKind } from '../../prescription';
 import { store } from '../../store/store';
 import { BackHeader } from '../../ui/BackHeader';
@@ -19,7 +20,24 @@ import { SavedPatient } from './SavedPatient';
 
 type Loaded = Awaited<ReturnType<typeof store.patients>>;
 
-export function SavedScreen({ onBack, onOpen }: { onBack: () => void; onOpen: (page: PageKind) => void }) {
+interface SavedScreenProps {
+  onBack: () => void;
+  onOpen: (page: PageKind) => void;
+}
+
+/** During the demo nothing is unlocked or read. */
+export function SavedScreen(props: SavedScreenProps) {
+  const demo = useForm((rx) => rx.demo);
+  if (!demo) return <SavedPatients {...props} />;
+  return (
+    <View style={screenContent}>
+      <BackHeader title="Saved patients" back="the form" onBack={props.onBack} />
+      <EmptyState icon="lock-closed" title="Not open during the demo" text="Your saved patients stay out of the demo. Leave it to open them." />
+    </View>
+  );
+}
+
+function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
   const state = store.state.use((value) => value);
   const [loaded, setLoaded] = useState<Loaded>();
   const [error, setError] = useState('');

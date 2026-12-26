@@ -3,8 +3,9 @@ import { draftTrouble, flushDraft, form } from '../form';
 import { observable } from '../observable';
 import type { Prescription } from '../prescription';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
-import { isOver, KNOWN, PAGE, serverAddress, serverName, type Server } from './address';
+import { isDemo, isOver, KNOWN, PAGE, serverAddress, serverName, type Server } from './address';
 import type { Access, Way } from './client.web';
+import { isPatientOf } from './guard';
 import { readPatient, sameName, type RecordPatient } from './patient';
 
 /** A health record this tab is connected to, for the one patient that was open there. */
@@ -54,6 +55,8 @@ const knownServer = (iss: string) => [...servers(), ...KNOWN].find((server) => s
 export const lastServer = () => servers()[0];
 
 function remember({ iss, clientId }: Server) {
+  // The next one is asked for a real record again.
+  if (isDemo({ iss })) return;
   try {
     localStorage.setItem(SERVERS, JSON.stringify([{ iss, clientId }, ...servers().filter((other) => other.iss !== iss)].slice(0, 5)));
   } catch {
@@ -177,7 +180,7 @@ async function finish() {
     remember(trip);
     hideWaiting();
     hold({ ...access, patient, localId });
-    if (!isForPatient(form.get(), connection.get())) recordSheet.set({ kind: 'patient' });
+    if (!isDemo(trip) && !isForPatient(form.get(), connection.get())) recordSheet.set({ kind: 'patient' });
   } catch (error) {
     if (mine !== attempt) return;
     hideWaiting();
@@ -190,6 +193,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 function hold(next: Connection) {
   connection.set(next);
+  if (isDemo(next)) form.startDemo(patientOf(next));
   try {
     sessionStorage.setItem(KEPT, JSON.stringify(next));
   } catch {
@@ -208,12 +212,14 @@ function forget() {
     // Nothing can be kept in this browser, so nothing is.
   }
   connection.set(undefined);
+  form.endDemo();
 }
 
 /** The server does not take the access any more. The form stays. */
-export function connectionEnded({ name, token }: Connection) {
+export function connectionEnded({ iss, name, token }: Connection) {
   if (connection.get()?.token !== token) return;
   forget();
+  if (isDemo({ iss })) return lasting('The demo has ended. Your own form is back, as you left it.');
   lasting(`The connection to ${name} has ended. The form is still here. To send it, connect again.`);
 }
 
@@ -241,10 +247,16 @@ function keepsForm(): boolean {
 
 /** Whether what is written now is for the patient who is open in the record. */
 export const isForPatient = (rx: Prescription, record: Connection | undefined) =>
-  record !== undefined && rx.patientId === record.localId && sameName(rx.patientName, record.patient.patientName);
+  record !== undefined &&
+  rx.patientId === record.localId &&
+  (isDemo(record) ? isPatientOf(rx, record.patient) : sameName(rx.patientName, record.patient.patientName));
+
+const patientOf = ({ patient: { patientName, patientAge, patientSex, patientAddress }, localId }: Connection) => ({ patientId: localId, patientName, patientAge, patientSex, patientAddress });
 
 /** Puts the patient on the form that is there, or on a new one with the prescriber's details. */
-export function putOnForm({ patient, localId }: Connection, startNew: boolean) {
+export function putOnForm(record: Connection, startNew: boolean) {
+  const { patient, localId } = record;
+  if (isDemo(record)) return form.update(patientOf(record));
   const earlier = form.get();
   const { patientName, patientAge, patientSex, patientAddress } = patient;
   if (startNew) form.startFor({ ...earlier, patientId: localId, patientName, patientAge, patientSex, patientAddress });

@@ -4,10 +4,14 @@ import { form, refreshDate } from './form';
 import type { Prescription } from './prescription';
 import { store } from './store/store';
 
-export const savePrescription = (rx: Prescription) => store.save(toFhir(rx));
+export const savePrescription = async (rx: Prescription) => {
+  if (rx.demo) throw new Error('A demo form is never saved.');
+  return store.save(toFhir(rx));
+};
 
 /** Saves the form and returns what was saved. It replaces a record of today, never one of an earlier day. */
 export async function saveForm(): Promise<Prescription> {
+  if (form.get().demo) throw new Error('A demo form is never saved.');
   refreshDate();
   const { id } = form.get();
   const saved = await store.lastSaved(id);

@@ -1,0 +1,35 @@
+import type { Prescription } from '../prescription';
+import { isDemo } from './address';
+import type { Order } from './orders';
+import type { RecordPatient } from './patient';
+
+interface Target {
+  iss: string;
+  name: string;
+  patientId: string;
+  localId: string;
+  patient: RecordPatient;
+}
+
+const DETAILS = ['patientName', 'patientAge', 'patientSex', 'patientAddress'] as const;
+/** Whether every detail is as the record gave it. */
+export const isPatientOf = (rx: Prescription, patient: RecordPatient) => DETAILS.every((name) => rx[name] === patient[name]);
+
+/**
+ * Why these orders of this form must not go to this server, if there is a reason. Asked by the code that sends, right
+ * before it does, so that no screen can go around it. What is written about a real patient never goes to a public test
+ * server, and the demo never writes into a real record.
+ */
+export function whyNotToSend(record: Target, rx: Prescription, orders: Order[]): string | undefined {
+  const own = new Set([...rx.items, ...rx.tests].map(({ key }) => key));
+  if (isDemo(record)) {
+    if (!rx.demo) return 'Not sent. This is a public test server, and this form was not started in the demo.';
+    if (rx.patientId !== record.localId || !isPatientOf(rx, record.patient))
+      return `Not sent. The patient was changed. The demo only sends for its made-up patient, ${record.patient.patientName}, exactly as given.`;
+  } else {
+    if (rx.demo) return 'Not sent. This form belongs to the demo.';
+    if (rx.patientId !== record.localId) return `Not sent. This form is not for ${record.patient.patientName}.`;
+  }
+  if (orders.some(({ key, resource }) => !own.has(key) || resource.subject.reference !== `Patient/${record.patientId}`)) return 'Not sent. The form has changed since. Close this and try again.';
+  return undefined;
+}

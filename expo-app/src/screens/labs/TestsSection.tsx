@@ -4,7 +4,7 @@ import { Platform, View } from 'react-native';
 import { form, useForm } from '../../form';
 import { useLabs } from '../../labs/list';
 import { renamed, setFullNames, usePrefs } from '../../labs/prefs';
-import { testLine } from '../../prescription';
+import { DEMO_MARK, testLine } from '../../prescription';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
@@ -37,7 +37,7 @@ export function TestsSection({ alone }: { alone: boolean }) {
 
   const copy = () =>
     // Called straight from the press: WebKit refuses a copy that comes later.
-    copyText(['Request for', ...form.get().tests.map(testLine)].join('\n')).then(
+    copyText([...(form.get().demo ? [DEMO_MARK] : []), 'Request for', ...form.get().tests.map(testLine)].join('\n')).then(
       () => showSnackbar({ text: 'Copied to clipboard.', tone: 'success' }),
       () => showSnackbar({ text: 'Copy failed. Nothing was copied.', tone: 'danger' }),
     );

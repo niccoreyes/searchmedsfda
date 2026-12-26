@@ -82,6 +82,8 @@ export interface Prescription extends PrescriptionFields {
   day?: string;
   /** The doctor picked a date other than today's, so it stays on a later day. */
   datePicked?: boolean;
+  /** Written in the demo, for a made-up patient of a public test server. Never saved, and marked on paper. */
+  demo?: boolean;
   /** The date of the record that notes were copied from, until they are edited. */
   notesFrom?: Partial<Record<NotesName, string>>;
 }
@@ -93,6 +95,9 @@ export const hasPatient = (rx: Prescription) =>
   Boolean(rx.patientName.trim() || rx.patientAge.trim() || rx.patientSex || rx.patientAddress.trim() || rx.notes.trim() || rx.items.length || rx.testNotes?.trim() || rx.tests?.length);
 
 export type PageKind = 'rx' | 'labs';
+/** On everything of the demo that leaves the app. */
+export const DEMO_MARK = 'DEMO: NOT A PRESCRIPTION OR LAB REQUEST';
+
 /** What goes on paper. It is the prescription unless `kind` says otherwise. */
 export type Sheet = Prescription & { kind?: PageKind };
 

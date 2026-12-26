@@ -1,7 +1,9 @@
 import type { Bundle, MedicationRequest, OperationOutcome, ServiceRequest } from 'fhir/r4';
 
-import { blankPrescription } from '../src/prescription';
-import { serverAddress } from '../src/smart/address';
+import { blankPrescription, type Prescription } from '../src/prescription';
+import { DEMO, isDemo, serverAddress } from '../src/smart/address';
+import { sendOrders } from '../src/smart/client.web';
+import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
 import { found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds } from '../src/smart/orders';
 import { ageOn, readPatient, sameName } from '../src/smart/patient';
 import { mayWrite, wantedScopes } from '../src/smart/scopes';
@@ -120,4 +122,80 @@ test('recognises only the same order of the same patient', () => {
   // A server that leaves out the condition answers with everything it has.
   expect(found(answer({ ...resource, identifier: [{ value: 'urn:uuid:other' }] }, { ...resource, subject: { reference: 'Patient/pt-2' } }), orders, 'pt-1')).toEqual([]);
   expect(found(undefined, orders, 'pt-1')).toEqual([]);
+});
+
+describe('what may be sent where', () => {
+  const patient = { patientName: 'Ana Santos', patientAge: '46', patientSex: 'female' as const, patientAddress: '12 Example Street' };
+  const record = (iss: string) => ({ iss, clientId: 'x', name: 'It', token: 't', scope: '', patientId: 'ana', localId: 'local-ana', patient: { ...patient, birthDate: '1980-03-04', deceased: false } });
+  const demo = record(DEMO.iss);
+  const real = record('https://ehr.example/fhir');
+  const form = (changes: Partial<Prescription> = {}): Prescription => ({
+    ...blankPrescription(() => 'id'), ...patient, patientId: 'local-ana', doctorName: 'Juan Dela Cruz, MD', doctorLicence: '0012345', notes: 'Known to us', demo: true,
+    items: [{ key: 'k1', reg: 'DR-1', generic: 'Zinc oxide', brand: '', strength: '10%', form: 'Cream', quantity: '1 tube', sig: 'Apply twice a day' }], ...changes,
+  });
+  const { demo: _, ...own } = form();
+  let calls: [string, RequestInit | undefined][];
+  beforeEach(() => {
+    calls = [];
+    AbortSignal.timeout ??= () => new AbortController().signal;
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      return { ok: true, status: 200, json: async () => ({ resourceType: 'Bundle', entry: init?.method === 'POST' ? [{ response: { status: '201' } }] : [] }) };
+    }) as unknown as typeof fetch;
+  });
+  const send = (to: typeof demo, rx: Prescription) => sendOrders(to, rx, ordersFor(rx, to.patientId));
+
+  test('a public test server is known by its address, however it is written', () => {
+    const addresses = ['https://launch.smarthealthit.org/v/r4/fhir', 'https://r4.smarthealthit.org', serverAddress('LAUNCH.SMARTHEALTHIT.ORG/v/r4/fhir')!, 'https://launch.smarthealthit.org./fhir'];
+    expect(addresses.map((iss) => isDemo({ iss }))).toEqual([true, true, true, true]);
+    expect(isDemo({ iss: 'https://smarthealthit.org.example/fhir' })).toBe(false);
+  });
+
+  test.each<[string, typeof demo, Prescription]>([
+    ['a form of a saved patient', demo, own],
+    ['an unfinished form of the same name and id', demo, { ...own, items: form().items }],
+    ['a demo form with another name', demo, form({ patientName: 'Maria Reyes' })],
+    ['a demo form with a space more', demo, form({ patientName: 'Ana Santos ' })],
+    ['a demo form with another age', demo, form({ patientAge: '47' })],
+    ['a demo form with another sex', demo, form({ patientSex: 'male' })],
+    ['a demo form with another address', demo, form({ patientAddress: 'Elsewhere' })],
+    ['a demo form of another patient', demo, form({ patientId: 'other' })],
+    ['a demo form to a real record', real, form()],
+    ['a form of another patient to a real record', real, { ...own, patientId: 'other' }],
+  ])('nothing leaves for %s', async (_name, to, rx) => {
+    await expect(send(to, rx)).rejects.toThrow(/^Not sent\./);
+    expect(calls).toEqual([]);
+  });
+
+  test('orders of one form cannot go with another', async () => {
+    await expect(sendOrders(demo, form({ items: [] }), ordersFor(own, 'ana'))).rejects.toThrow(/^Not sent\./);
+    expect(calls).toEqual([]);
+  });
+
+  test('from the demo go the made-up patient and the medicine, without the notes and the prescriber', async () => {
+    expect(await send(demo, form())).toEqual([{ state: 'sent' }]);
+    const written = JSON.stringify(calls.map(([url, init]) => [url, init?.body]));
+    expect(written).toContain('Zinc oxide');
+    expect(written).not.toMatch(/Dela Cruz|0012345|Known to us/);
+    expect(await send(real, own)).toEqual([{ state: 'sent' }]);
+    expect(JSON.stringify(calls.map(([, init]) => init?.body))).toMatch(/Dela Cruz.*Known to us/);
+  });
+
+  test('the question shows every text that is sent', () => {
+    const rx: Prescription = {
+      ...own, doctorSpecialty: 'Family medicine', clinicName: 'Sample Clinic', clinicAddress: '1 Sample Road', doctorEmail: 'doctor@example.com', doctorPhone: '0900 000 0000', doctorPtr: '77', doctorS2: '88', testNotes: 'Bring results',
+      tests: [{ key: 't1', test: 'fbs', name: 'FBS', codes: [{ code: '1558-6', name: 'Fasting glucose' }, { code: '4548-4', name: 'Hemoglobin A1c' }], preparation: 'Fast for 8 hours', optional: true }],
+    };
+    const orders = ordersFor(rx, 'ana');
+    const shown = [...orders.flatMap((order) => [order.title, ...contentsOfOrder(order)]), ...contentsOfAll(orders), ...Object.values(patient)].join('\n').toLowerCase();
+    const texts: string[] = [];
+    // Everything a person wrote: names, numbers and free text. Codes and links of the standard are left out.
+    const walk = (value: unknown, name = '') => {
+      if (value && typeof value === 'object') return Object.entries(value).forEach(([key, inner]) => walk(inner, Array.isArray(value) ? name : key));
+      if (/^(text|value|name|patientInstruction|valueString|authoredOn|unit|display)$/.test(name) && !/^urn:|^http/.test(String(value))) texts.push(String(value));
+    };
+    orders.forEach(({ resource }) => walk(resource));
+    expect(texts.length).toBeGreaterThan(20);
+    expect(texts.filter((text) => !shown.includes(text.toLowerCase()))).toEqual([]);
+  });
 });

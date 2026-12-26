@@ -18,6 +18,21 @@ export const KNOWN: (Server & { name: string })[] = [
   { iss: 'https://aidbox.fhirlab.net/fhir', name: 'FHIRLab (Beda EMR)', clientId: 'rx-builder-dev' },
 ];
 
+/**
+ * A public test server with made-up patients, for trying it without a record system: SMART App Launcher of
+ * SMART Health IT, as a doctor who signs in and picks a patient. The options are in the address.
+ */
+export const DEMO: Server & { name: string } = {
+  iss: 'https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLDAsMV0/fhir',
+  name: 'SMART Health IT demo',
+  clientId: 'rx-builder',
+};
+/** By where it goes, so that an address typed by hand is protected in the same way. */
+export const isDemo = ({ iss }: { iss: string }) => /(^|\.)smarthealthit\.org\.?$/i.test(new URL(iss).hostname);
+
+/** Shown wherever something of the demo could be typed or sent. */
+export const DEMO_WARNING = 'This is a public test server. Anyone can read what you send. Do not enter real patient details.';
+
 /** A FHIR address in one form, or nothing when it cannot be one. Only encrypted connections count. */
 export function serverAddress(text: string): string | undefined {
   let address = text.trim();
@@ -33,4 +48,4 @@ export function serverAddress(text: string): string | undefined {
   }
 }
 
-export const serverName = (iss: string) => KNOWN.find((server) => server.iss === iss)?.name ?? new URL(iss).host;
+export const serverName = (iss: string) => [...KNOWN, DEMO].find((server) => server.iss === iss)?.name ?? new URL(iss).host;

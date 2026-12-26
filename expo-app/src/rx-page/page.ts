@@ -13,7 +13,7 @@ export type Font = (typeof FONT)[keyof typeof FONT];
 
 /** One line of text. `x` is its start, middle or end, and `baseline` the line it stands on. */
 export interface TextMark {
-  part: 'label' | 'header' | 'patient' | 'line' | 'quantity' | 'licence' | 'signer' | 'number';
+  part: 'demo' | 'label' | 'header' | 'patient' | 'line' | 'quantity' | 'licence' | 'signer' | 'number';
   text: string;
   x: number;
   baseline: number;

@@ -1,5 +1,5 @@
 import { today } from '../dates';
-import { testLine, type PrescriptionItem, type RequestedTest, type Sheet } from '../prescription';
+import { DEMO_MARK, testLine, type PrescriptionItem, type RequestedTest, type Sheet } from '../prescription';
 import { FONT, SIGNATURE, type Box, type Font, type Page, type TextMark } from './page';
 
 /** Width of `text` in page pixels. */
@@ -39,6 +39,7 @@ export function layOut(rx: Sheet, signature: { width: number; height: number } |
   const bodies = data.kind === 'labs' ? labPages() : rxBodies();
   return bodies.map((body, index) => ({
     texts: [
+      ...(data.demo ? demoTexts() : []),
       ...headerTexts(),
       ...footerTexts(),
       ...body,
@@ -156,6 +157,11 @@ export function layOut(rx: Sheet, signature: { width: number; height: number } |
       for (const text of wrap(`${names.join(', ')}: ${preparation}`, WIDTH, WIDTH, size)) lines.push({ text, size, above: pitch });
     }
     return lines;
+  }
+
+  /** Where neither a cut nor a fold takes it off. */
+  function demoTexts(): TextMark[] {
+    return [62, 1975].map((baseline) => ({ part: 'demo', text: DEMO_MARK, x: 772, baseline, align: 'middle', font: FONT.bold, size: 46 }));
   }
 
   function headerTexts(): TextMark[] {

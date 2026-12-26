@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { form } from '../../form';
 import { Banner } from '../../ui/Banner';
 import { Button, IconButton } from '../../ui/Button';
+import { Chip } from '../../ui/Chip';
 import { confirm } from '../../ui/ConfirmSheet';
 import { FieldGroup } from '../../ui/FieldShell';
 import { Sheet } from '../../ui/Sheet';
@@ -14,6 +15,7 @@ import { space } from '../../ui/tokens';
 import { dictation } from '../../voice/microphone';
 import type { Microphone } from '../../voice/microphone.types';
 import { Transcript } from '../../voice/transcript';
+import { nameCheck, setNameCheck, useNameCheck } from '../../voice/nameCheck';
 import { useHeard } from '../../voice/useHeard';
 import { HeardRow } from './HeardRow';
 
@@ -25,7 +27,8 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
   const [said, setSaid] = useState('');
   const [live, setLive] = useState('');
   const [listening, setListening] = useState(false);
-  const [asking, setAsking] = useState(() => dictation !== undefined && !dictation.agreed());
+  const [asking, setAsking] = useState(() => nameCheck() === undefined || (dictation !== undefined && !dictation.agreed()));
+  const names = useNameCheck() !== 'no';
   const [typing, setTyping] = useState(!dictation);
   const [typed, setTyped] = useState('');
   const [stopped, setStopped] = useState<string>();
@@ -54,7 +57,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     microphone.current.start();
   };
   useEffect(() => {
-    if (dictation?.agreed()) listen();
+    if (dictation && !asking) listen();
     return () => microphone.current?.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -78,6 +81,22 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     if (!open) onClose();
   };
 
+  const answer = () => {
+    setNameCheck(names ? 'yes' : 'no');
+    setAsking(false);
+  };
+  const check = (
+    <View style={{ flexDirection: 'row' }}>
+      <Chip
+        title="Check names online"
+        label="Check the names of medicines online, on the server of FHIRLab"
+        icons={['close', 'check']}
+        selected={names}
+        onChange={(on) => setNameCheck(on ? 'yes' : 'no')}
+      />
+    </View>
+  );
+
   const footer = medicines.length > 0 && !asking && (
     <Button kind="primary" size="large" icon="plus" title={ready.length ? `Add ${count(ready.length)}` : 'Answer the question first'} disabled={!ready.length} onPress={add} />
   );
@@ -85,25 +104,33 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     <Sheet visible title="Add by voice" icon="mic" onClose={() => void close()} footer={footer}>
       {asking ? (
         <>
+          {dictation && <Text tone="inkMuted">
+            {`Your browser turns speech into text with ${dictation.service}’s speech service, so the sound goes to ${dictation.service}. Say medicines and directions only, never the patient’s name.`}
+          </Text>}
           <Text tone="inkMuted">
-            {`Your browser turns speech into text with ${dictation!.service}’s speech service, so the sound goes to ${dictation!.service}. Say medicines and directions only, never the patient’s name.`}
+            The names of the medicines can also be checked with SNOMED CT on the server of FHIRLab. Only the names go there, not the doses or
+            directions. Without the check, names are still found in the list inside the app.
           </Text>
+          {check}
+          {dictation && (
+            <Button
+              kind="primary"
+              size="large"
+              icon="mic"
+              title="Use the microphone"
+              onPress={() => {
+                dictation!.agree();
+                answer();
+                listen();
+              }}
+            />
+          )}
           <Button
-            kind="primary"
             size="large"
-            icon="mic"
-            title="Use the microphone"
+            kind={dictation ? 'secondary' : 'primary'}
+            title={dictation ? 'Type instead' : 'Continue'}
             onPress={() => {
-              dictation!.agree();
-              setAsking(false);
-              listen();
-            }}
-          />
-          <Button
-            size="large"
-            title="Type instead"
-            onPress={() => {
-              setAsking(false);
+              answer();
               setTyping(true);
             }}
           />
@@ -160,6 +187,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
           ) : (
             <Button kind="quiet" title="Type instead" onPress={() => setTyping(true)} />
           )}
+          {check}
         </>
       )}
     </Sheet>

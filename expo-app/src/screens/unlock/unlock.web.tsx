@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { View } from 'react-native';
 
+import { useForm } from '../../form';
 import { observable } from '../../observable';
 import { discardWaiting, lockNow, showWaiting, waitingForms } from '../../store/keeping.web';
 import { gone, refresh, savedBefore, vaultInfo, vaultState } from '../../store/vault.web';
@@ -69,6 +70,9 @@ export function FormsAway() {
   const locked = vaultState.use((state) => state === 'locked');
   const count = vaultInfo.use(({ forms }) => forms);
   const waiting = waitingForms.use((forms) => forms.at(-1));
+  // They are about real patients, and stay away from the demo.
+  const demo = useForm((rx) => rx.demo);
+  if (demo) return null;
   if (locked && count) {
     return (
       <Banner

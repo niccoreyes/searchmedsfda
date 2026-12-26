@@ -109,6 +109,7 @@ function Checked({ check, heard }: { check: SnomedCheck | undefined; heard: stri
   const text =
     check?.state === 'waiting' ? 'Checking with SNOMED CT…'
     : check?.state === 'offline' ? 'In the FDA list. SNOMED CT could not be reached'
+    : check?.state === 'off' ? 'In the FDA list'
     : check?.state !== 'checked' ? 'As you said it. Not in the FDA list'
     : all ? 'In SNOMED CT'
     : `In the FDA list. SNOMED CT has no entry for ${check.missing.join(', ')}`;

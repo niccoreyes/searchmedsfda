@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { drugClient } from '../drugs/client';
 import { askServer, type Concept } from '../sig/terminology';
+import { useNameCheck } from './nameCheck';
 import type { HeardMedicine, HeardSpeech, Pick, Picks } from './ear';
 
 const SUBSTANCE = '105590001';
@@ -10,14 +11,14 @@ const SUBSTANCE = '105590001';
 type Checked = Record<string, Concept | null>;
 
 export type SnomedCheck =
-  | { state: 'waiting' | 'offline' }
+  | { state: 'waiting' | 'offline' | 'off' }
   /** `missing` names have no concept, as with some herbal and combined products. */
   | { state: 'checked'; found: string[]; missing: string[] };
 
 const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9 -]/g, ' ').replace(/\s+/g, ' ').trim();
 const isOf = (concept: Concept, name: string) => concept.names.includes(name);
 
-/** Reads what was said, and has every medicine in it confirmed by SNOMED CT on the terminology server. */
+/** Reads what was said, and has every medicine in it confirmed by SNOMED CT on the terminology server, if the doctor allows that. */
 export function useHeard(said: string) {
   const [speech, setSpeech] = useState<HeardSpeech>({ medicines: [], left: '' });
   const [picks, setPicks] = useState<Picks>({});
@@ -27,6 +28,7 @@ export function useHeard(said: string) {
   const [also, setAlso] = useState<Record<number, string>>({});
   const [trouble, setTrouble] = useState(false);
   const asked = useRef(new Set<string>());
+  const allowed = useNameCheck() === 'yes';
 
   const pick = (id: number, choice: Pick) => setPicks((picks) => ({ ...picks, [id]: { ...picks[id], ...choice } }));
 
@@ -58,6 +60,7 @@ export function useHeard(said: string) {
   // One question for all new names. A name that was not understood is asked about too, since SNOMED CT
   // knows acetaminophen as paracetamol.
   useEffect(() => {
+    if (!allowed) return;
     const wanted = medicines.flatMap(({ options, asks, inexact, heard }) => [...options.flatMap((option) => option.ingredients), ...(asks === 'name' && inexact ? [heard] : [])]).map(plain);
     const fresh = [...new Set(wanted)].filter((name) => name.length > 2 && !asked.current.has(name));
     if (!fresh.length) return;
@@ -74,7 +77,7 @@ export function useHeard(said: string) {
         console.warn(`${new Date().toISOString()} Medicine check: ${error instanceof Error ? error.message : 'failed'}`);
       },
     );
-  }, [medicines]);
+  }, [medicines, allowed]);
 
   useEffect(() => {
     for (const { id, asks, inexact, heard, options } of medicines) {
@@ -98,7 +101,7 @@ export function useHeard(said: string) {
   const checkOf = ({ options }: HeardMedicine): SnomedCheck | undefined => {
     if (options.length !== 1) return undefined;
     const answers = options[0]!.ingredients.map((name) => ({ name, concept: checked[plain(name)] }));
-    if (answers.some(({ concept }) => concept === undefined)) return { state: offline ? 'offline' : 'waiting' };
+    if (answers.some(({ concept }) => concept === undefined)) return { state: !allowed ? 'off' : offline ? 'offline' : 'waiting' };
     return {
       state: 'checked',
       found: answers.flatMap(({ concept }) => (concept ? [concept.label] : [])),

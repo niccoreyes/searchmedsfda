@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
-import { draftTrouble, form } from '../../form';
+import { draftTrouble, form, useForm } from '../../form';
 import { missingForSave } from '../../gaps';
 import type { PageKind } from '../../prescription';
 import { contentsOf, saveForm } from '../../save';
 import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
+import { Text } from '../../ui/Text';
 import { showSnackbar } from '../../ui/Snackbar';
 import { SendButton } from '../record/record';
 import { askToUnlock } from '../unlock/unlock';
@@ -13,6 +14,7 @@ import { leadTo } from './lead';
 
 export function RxActions({ kind, onPreview }: { kind: PageKind; onPreview: () => void }) {
   const [saving, setSaving] = useState(false);
+  const demo = useForm((rx) => rx.demo);
   const save = async () => {
     if (draftTrouble.get() === 'other tab') {
       return showSnackbar({ text: 'Not saved. First choose which version to keep, at the top.', tone: 'danger' });
@@ -33,7 +35,12 @@ export function RxActions({ kind, onPreview }: { kind: PageKind; onPreview: () =
   };
   return (
     <ActionBar>
-      <Button title="Save" size="large" icon="save" disabled={saving} onPress={save} style={GROW} />
+      {demo && (
+        <Text variant="small" tone="warning" style={{ flexBasis: '100%', textAlign: 'center' }}>
+          Demo with a made-up patient. Anyone can read what you send.
+        </Text>
+      )}
+      {!demo && <Button title="Save" size="large" icon="save" disabled={saving} onPress={save} style={GROW} />}
       <Button title="View page" size="large" icon="page" kind="primary" onPress={onPreview} style={MAIN} />
       <SendButton kind={kind} />
     </ActionBar>

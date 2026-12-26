@@ -1,7 +1,7 @@
 import type { Bundle, BundleEntryResponse, MedicationRequest, OperationOutcome, ServiceRequest } from 'fhir/r4';
 
 import { toFhir, type Request } from '../fhir/map';
-import { medicineName, testLine, type Prescription } from '../prescription';
+import { medicineName, NO_PRESCRIBER, testLine, type Prescription } from '../prescription';
 import { mayWrite, type OrderType } from './scopes';
 
 const URI = 'urn:ietf:rfc:3986';
@@ -25,11 +25,12 @@ export type Outcome =
 /**
  * The orders of a form as the record gets them: about its own patient, each with an identifier that
  * never changes, so the same order is never written twice. The drawn signature stays here, because a
- * copy could be put under anything.
+ * copy could be put under anything. From the demo, neither the notes nor the prescriber go either.
  */
 export function ordersFor(rx: Prescription, patientId: string, encounterId?: string): Order[] {
   const titles = new Map([...rx.items.map((item) => [item.key, medicineName(item)] as const), ...rx.tests.map((test) => [test.key, testLine(test)] as const)]);
-  return toFhir({ ...rx, patientId, signature: null }).requests.map(({ id, meta, identifier, ...request }) => ({
+  const sent = rx.demo ? { ...rx, ...NO_PRESCRIBER, notes: '', testNotes: '' } : rx;
+  return toFhir({ ...sent, patientId, signature: null }).requests.map(({ id, meta, identifier, ...request }) => ({
     key: id!,
     type: request.resourceType,
     title: titles.get(id!) ?? '',

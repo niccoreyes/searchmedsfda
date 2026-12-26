@@ -12,6 +12,7 @@ import { LockButton } from '../unlock/unlock';
 /** Both forms start over together: they are for the same patient. */
 export function RxHeader({ kind, alone, onSaved }: { kind: PageKind; alone: boolean; onSaved: () => void }) {
   const patient = useForm((rx) => rx.patientName.trim());
+  const demo = useForm((rx) => rx.demo);
   const startNew = async () => {
     const rx = form.get();
     const contents = contentsOf(rx);
@@ -31,7 +32,7 @@ export function RxHeader({ kind, alone, onSaved }: { kind: PageKind; alone: bool
       </Heading>
       <View style={{ flexDirection: 'row', gap: space.s }}>
         <LockButton />
-        <Button title="Saved" label="Saved patients" kind="ghost" size="small" icon="person" onPress={onSaved} />
+        {!demo && <Button title="Saved" label="Saved patients" kind="ghost" size="small" icon="person" onPress={onSaved} />}
         <Button title="New" label={kind === 'rx' ? 'New prescription' : 'New lab request'} kind="ghost" size="small" icon="plus" onPress={startNew} />
       </View>
     </View>
