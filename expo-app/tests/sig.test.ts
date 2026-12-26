@@ -143,7 +143,16 @@ test('an abbreviation that is only looked up is written when it was picked', () 
   const list = '\nra\t\t1rrheumatoid arthritis\t1oroom air\t9rrare one\npain\tword\t9onociceptive\nfun\tword\t1rfunny one\n';
   expect(find(list, 'ra', 'why', true)).toEqual({ first: ['rheumatoid arthritis'], more: ['room air', 'rare one'] });
   expect(find(list, 'ra', 'caps', true)!.first).toEqual(['rheumatoid arthritis', 'room air']);
+  // An unlikely meaning is not offered first, but can be opened after "for".
+  expect(find('\ncrf\t\t9rchronic renal failure\n', 'crf', 'why', true)).toEqual({ first: [], more: ['chronic renal failure'] });
+  expect(find('\ncrf\t\t9rchronic renal failure\n', 'crf', 'caps', true)).toBeUndefined();
   expect([find(list, 'pain', 'why', false), find(list, 'fun', 'why', false), find(list, 'nothing', 'why', true)]).toEqual([undefined, undefined, undefined]);
+});
+
+test('meals are asked about when it goes through a feeding tube', () => {
+  const asked = (sig: string) => readSig(sig, readMedicine('Omeprazole', 'Suspension')).filter(({ ask }) => ask).map(({ typed }) => typed);
+  expect(['10 mL NGT ac', '10 mL via PEG 1h pc'].map(asked)).toEqual([['ac'], ['pc']]);
+  expect(asked('10 mL po 1h ac')).toEqual([]);
 });
 
 test('unfinished words get endings', () => {

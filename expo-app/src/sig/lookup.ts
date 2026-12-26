@@ -21,7 +21,8 @@ export function find(list: string, typed: string, look: 'why' | 'caps', capitals
   // After "for" an illness or a symptom is meant.
   if (look === 'why') likely.sort((a, b) => Number(b.reason) - Number(a.reason) || a.place - b.place);
   const first = likely.filter(({ reason }) => look !== 'why' || reason).slice(0, FIRST);
-  if (!first.length) return undefined;
+  // After "for", even the unlikely ones can be opened. Capitals alone are too often just capitals.
+  if (!first.length && look !== 'why') return undefined;
   return { first: first.map(({ words }) => words), more: [...likely, ...meanings.filter(({ place }) => place === 9)].filter((meaning) => !first.includes(meaning)).map(({ words }) => words) };
 }
 

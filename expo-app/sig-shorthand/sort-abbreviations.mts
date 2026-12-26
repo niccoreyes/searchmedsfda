@@ -38,6 +38,8 @@ const add = (name: string, short: string, long: string) => {
 };
 for (const [short, long] of pairs) for (const name of Object.keys(ask)) add(name, short, long);
 
+// The kept answers come first: they are not asked again, and new ones are added to them.
+if (!pilot && !existsSync(LOG)) writeFileSync(LOG, gunzipSync(readFileSync(`${LOG}.gz`)));
 const done = new Set<string>();
 if (existsSync(LOG)) for (const line of readFileSync(LOG, 'utf8').split('\n')) { const [name, short, long, control, answer] = line.split('\t'); if (answer && answer !== 'failed' && !control) done.add(`${name}\t${short}\t${long}`); }
 const todo = [...items].filter(([key]) => !done.has(key)).map(([, item]) => item).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

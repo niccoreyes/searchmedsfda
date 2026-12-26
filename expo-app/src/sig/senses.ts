@@ -218,7 +218,7 @@ export function score(shorthand: string, sense: Sense, place: Place): Score {
   const { kind, writes } = sense;
   const { counted, reason, taken, forms, before, after, among, ends } = place;
   if (RELEASE.test(shorthand)) return (STRENGTH.test(before[0] ?? '') && !reason) || PRODUCT.test(after[0] ?? '') ? 3 : 0;
-  if (CAREFUL.test(shorthand) && shorthand !== 'cap') return among || (ends && before[0] === 'the' && kind === 'timing') ? 3 : 0;
+  if (CAREFUL.test(shorthand) && shorthand !== 'cap' && !(place.tube && /^[ap]c$/.test(shorthand))) return among || (ends && before[0] === 'the' && kind === 'timing') ? 3 : 0;
   const own = OWN[shorthand]?.(writes, place);
   // A sentence says once where, how often and when.
   if ((kind === 'route' || kind === 'site' || kind === 'frequency') && taken.has(kind)) return 0;

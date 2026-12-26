@@ -41,6 +41,7 @@ const failed = (what: string) => (error: unknown) => {
 /** The dosage forms that a medicine is sold in, for when none was filled in. */
 async function soldAs(generic: string): Promise<string[]> {
   const name = generic.toLowerCase().trim();
+  await drugClient.ready();
   const { rows } = await drugClient.search(generic, { field: 'generic', perPage: 1000 });
   return [...new Set(rows.filter((drug) => drug.generic.toLowerCase().startsWith(name)).map((drug) => drug.form))];
 }
@@ -59,12 +60,16 @@ export function useSigReading(sig: string, generic: string, form: string, active
     if (!active || sig.trim().length < 2) return;
     let stale = false;
     const timer = setTimeout(async () => {
-      if (medicine.current?.about !== about) {
-        const forms = !form.trim() && generic.trim().length > 2 ? await soldAs(generic).catch(failed('Dosage forms')) : undefined;
+      let value = medicine.current?.about === about ? medicine.current.value : undefined;
+      if (!value) {
+        const ask = !form.trim() && generic.trim().length > 2;
+        const forms = ask ? await soldAs(generic).catch(failed('Dosage forms')) : undefined;
         if (stale) return;
-        medicine.current = { about, value: readMedicine(generic, form, forms) };
+        value = readMedicine(generic, form, forms);
+        // Asked again with the next change if there was no answer.
+        medicine.current = ask && !forms ? undefined : { about, value };
       }
-      const parts = readSig(sig, medicine.current.value);
+      const parts = readSig(sig, value);
       const key = `${sig}\n${parts.map(({ raw, look, options }) => [raw, look, ...options.map(({ writes }) => writes)].join('\t')).join('\n')}`;
       setResult({ sig, about, key, parts, endings: finish(sig, parts) });
       const lookups = await Promise.all(
