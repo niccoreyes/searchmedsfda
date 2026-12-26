@@ -17,6 +17,7 @@ public class LocalOnlyModule: Module {
     Name("LocalOnly")
 
     OnCreate {
+      TypedLetters.keep
       self.cover.watch()
       Self.keepNoAnswers()
       FileSaver.clear()
