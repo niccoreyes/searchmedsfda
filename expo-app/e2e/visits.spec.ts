@@ -66,3 +66,27 @@ for (const [what, given] of [
     expect(asked).toEqual([]);
   });
 }
+
+test('no name of an element holds anything of the patient, the medicine or the search', async ({ page }) => {
+  await page.goto('/');
+  const names = new Set<string>();
+  const look = async () => (await page.evaluate(() => [...document.querySelectorAll('*')].flatMap((element) => [element.id, ...element.classList]))).forEach((name) => names.add(name));
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('amlodipine');
+  const card = page.getByRole('listitem').filter({ hasText: /amlodipine/i }).first();
+  await expect(card).toBeVisible();
+  const number = /DRP?-?\s?[\w-]+/.exec(await card.innerText())![0];
+  await look();
+  await card.getByRole('button', { name: /^Add/ }).first().click();
+  await look();
+  if (test.info().project.name.endsWith('phone')) await page.getByRole('tab', { name: /^Prescription/ }).click();
+  await page.getByLabel('Patient name', { exact: true }).fill('Maria Santos');
+  await page.getByLabel('Patient address', { exact: true }).fill('12 Example Street');
+  await page.getByLabel('Sig 1', { exact: true }).fill('1 tab od');
+  await look();
+  await page.getByRole('combobox', { name: 'Find by name' }).fill('losartan');
+  await expect(page.getByRole('option', { name: /losartan/i }).first()).toBeVisible();
+  await look();
+  expect(names.size).toBeGreaterThan(50);
+  const words = ['maria', 'santos', 'example', 'amlodipine', 'losartan', 'tab od', number.toLowerCase(), number.replace(/\D/g, '')];
+  expect([...names].filter((name) => words.some((word) => name.toLowerCase().includes(word)))).toEqual([]);
+});

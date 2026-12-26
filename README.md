@@ -297,7 +297,7 @@ No build configuration needed. Vercel auto-detects it as a static site.
 ## Privacy & Security
 
 - **What you type stays on the device**: The Privacy section in About names the exceptions, such as looking up shorthand
-- **Visits are counted without cookies**: Vercel Web Analytics and Speed Insights get the plain address and the referring site, never what is typed. See `expo-app/src/visits.web.ts`
+- **Visits are counted without cookies**: Vercel Web Analytics and Speed Insights get the plain address, the referring site and the `id` or classes of the element a speed was measured on, never what is typed. See `expo-app/src/visits.web.ts`
 - **IndexedDB**: Caches public FDA drug database locally for offline use
 - **LocalStorage**: Stores your prescription drafts only
 - **FHIR server**: Read-only access to public terminology server
