@@ -53,6 +53,9 @@ test('a dose that belongs to one patient is typed, and only its unit is offered'
   expect(texts('10', insulin)).toEqual(['10 units']);
   expect(titles('10 units', insulin)).toEqual([['once a day', 'twice a day', 'at bedtime', 'before each meal']]);
   expect([syrup, insulin, drug('Solution for Injection (IM)')].every(dosedByPatient)).toBe(true);
+  // The register does not always say that it is injected.
+  for (const form of ['Solution', 'Suspension', 'Powder', '']) expect(dosedByPatient(drug(form, '100 IU/mL', 'Insulin glargine'))).toBe(true);
+  expect(nextParts('', drug('Suspension', '100 IU/mL', 'Insulin isophane')).note).toBe('Type the number of units first.');
   expect(dosedByPatient(TABLET)).toBe(false);
 });
 
@@ -143,4 +146,13 @@ test('earlier sigs are for the same medicine, strength and form, most used first
     ['amlodipine\n5 mg\ntablet', ['1 tablet  Once a day', '2 tablets once a day', 'Half a tablet once a day']],
     ['amlodipine\n10 mg\ntablet', ['1 tablet twice a day']],
   ]);
+});
+
+test('of earlier methotrexate sigs only the weekly ones are offered', () => {
+  const written = ['4 tablets once a week', '4 tablets weekly for 4 weeks', '1 tablet once a day', '1 tablet daily', '4 tablets', '1 tablet twice weekly', '1 tablet three times weekly', '1 tab OD, review weekly', '1 tablet bid weekly', 'as directed'];
+  for (const name of [{ generic: 'Methotrexate' }, { generic: '', brand: 'Methotrexate Example' }]) {
+    const sigs = sigsIn(written.flatMap((sig) => saved(1, line(sig, { ...name, strength: '2.5 mg' }))));
+    const [own] = [...sigs.values()];
+    expect(own!.toSorted()).toEqual(written.slice(0, 2));
+  }
 });

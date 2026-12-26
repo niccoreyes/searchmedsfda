@@ -24,14 +24,14 @@ AppState.addEventListener('change', (state) => state === 'active' && forget());
 export function useEarlierSigs(item: Named, wanted: boolean): string[] {
   const unlocked = store.state.use((state) => state === 'unlocked');
   const now = age.use((value) => value);
-  const [found, setFound] = useState<{ key: string; sigs: string[] }>();
+  const [found, setFound] = useState<{ key: string; age: number; sigs: string[] }>();
   const key = wanted && unlocked ? keyOf(item) : undefined;
   useEffect(() => {
     if (!key) return setFound(undefined);
     let left = false;
     const mine = (reading ??= store.requests().then(sigsIn));
     mine.then(
-      (all) => !left && setFound({ key, sigs: all.get(key) ?? [] }),
+      (all) => !left && setFound({ key, age: now, sigs: all.get(key) ?? [] }),
       (error: unknown) => {
         if (reading === mine) reading = undefined;
         console.warn(`${new Date().toISOString()} Earlier sigs: ${error instanceof Error ? error.message : 'failed'}`);
@@ -39,5 +39,6 @@ export function useEarlierSigs(item: Named, wanted: boolean): string[] {
     );
     return () => void (left = true);
   }, [key, now]);
-  return key && found?.key === key ? found.sigs : [];
+  // Until they are read again, one that may have been deleted is not shown.
+  return key && found?.key === key && found.age === now ? found.sigs : [];
 }

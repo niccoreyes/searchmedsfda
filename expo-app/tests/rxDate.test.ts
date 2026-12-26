@@ -66,6 +66,24 @@ test('coming back after midnight makes it a prescription of the new day, once', 
   expect((await openApp()).form.get()).toEqual(moved);
 });
 
+test('two tabs that notice the new day by themselves have one prescription, not two', async () => {
+  const first = await openApp();
+  first.form.update({ patientName: 'Maria Santos' });
+  first.form.addItems([zinc]);
+  const second = await openApp();
+  const kept = mockDraft;
+  at('2026-12-25T00:01:00');
+  first.refreshDate();
+  second.refreshDate();
+  expect(second.form.get()).toEqual(first.form.get());
+  expect(first.form.get().id).toMatch(/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/);
+  // Nobody wrote, so nothing newer can have been replaced.
+  expect(mockDraft).toBe(kept);
+  at('2026-12-26T00:01:00');
+  first.refreshDate();
+  expect((await openApp()).form.get()).toEqual(first.form.get());
+});
+
 test('a date the doctor picked stays on a later day, until it has come', async () => {
   const { form, refreshDate } = await openApp();
   form.update({ patientName: 'Maria Santos' });

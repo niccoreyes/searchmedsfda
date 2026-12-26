@@ -51,7 +51,7 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
   const here = writing.use((last) => last === id) && own === sig;
   const { strength } = quantity;
   const { rows, note } = !sig.trim() || here ? nextParts(sig, { generic, strength, form }) : { rows: [], note: undefined };
-  const earlier = useEarlierSigs({ generic, brand, strength, form }, !sig.trim() || here).filter((text) => text.length > sig.length && text.toLowerCase().startsWith(sig.trimStart().toLowerCase()));
+  const earlier = useEarlierSigs({ generic, brand, strength, form }, !sig.trim() || here).filter((text) => text.length > sig.trimStart().length && text.toLowerCase().startsWith(sig.trimStart().toLowerCase()));
   const lineBox = useRef<ComponentRef<typeof View>>(null);
   const box = useRef<ComponentRef<typeof View>>(null);
   const tapped = useRef(false);
@@ -97,7 +97,7 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
   /** Shorthand in an earlier sig is spelled out like typed shorthand. */
   const repeat = (text: string) => {
     // What was typed stays as typed.
-    const whole = sig + text.slice(sig.length);
+    const whole = sig + text.slice(sig.trimStart().length);
     build(whole);
     setTyped(whole);
   };

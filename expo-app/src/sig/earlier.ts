@@ -1,7 +1,7 @@
 /** The doctor's own sigs in saved prescriptions, by medicine and without the patient. */
 import { medicineOf, type Request } from '../fhir/map';
 import type { PrescriptionItem } from '../prescription';
-import { dosedByPatient } from './parts';
+import { dosedByPatient, mayRepeat } from './parts';
 
 export type Named = Pick<PrescriptionItem, 'generic' | 'brand' | 'strength' | 'form'>;
 export type Sigs = Map<string, string[]>;
@@ -14,7 +14,7 @@ const plain = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').trim();
 /** The same medicine, strength and form. `undefined` when that is not certain, or the dose is worked out for each patient. */
 export function keyOf({ generic, brand, strength, form }: Named): string | undefined {
   const name = plain(generic || brand);
-  if (!name || !strength.trim() || !form.trim() || dosedByPatient({ generic, strength, form })) return undefined;
+  if (!name || !strength.trim() || !form.trim() || dosedByPatient({ generic: name, strength, form })) return undefined;
   return [name, strength, form].map(plain).join('\n');
 }
 
@@ -26,7 +26,7 @@ export function sigsIn(requests: Request[]): Sigs {
     const item = medicineOf(request);
     const sig = item.sig.trim();
     const key = keyOf(item);
-    if (!key || !sig || sig.length > LONGEST) continue;
+    if (!key || !sig || sig.length > LONGEST || !mayRepeat(sig, { ...item, generic: item.generic || item.brand })) continue;
     const saved = request.meta?.lastUpdated ?? '';
     const own = found.get(key) ?? new Map();
     const before = own.get(plain(sig));
