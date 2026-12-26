@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib';
 
 import { parseCsv } from '../src/drugs/csv.ts';
 import { brandOf, entryIdentity, keyOf } from '../src/market/identify.ts';
+import { ownPrice, pricesFor } from '../src/market/prices.ts';
 import type { PricePack, PriceRow } from '../src/market/pricePack.ts';
 
 const root = join(import.meta.dirname, '..');
@@ -59,10 +60,20 @@ for (const row of register.slice(head + 1)) {
 }
 const manyMakers = [...makers].filter(([, of]) => of.size > 1).map(([id]) => id);
 
-const text = JSON.stringify({ sources, medicines, houses, manyMakers } satisfies PricePack);
+const pack: PricePack = { sources, medicines, houses, manyMakers, priced: [] };
+const own = register.slice(head + 1).flatMap((row) => {
+  const [number, ...entry] = [reg, generic, brand, strength, form].map((column) => (row[column] ?? '').trim());
+  const prices = pricesFor(pack, { reg: number!, generic: entry[0]!, brand: entry[1]!, strength: entry[2]!, form: entry[3]! });
+  const price = prices && ownPrice(prices);
+  return price ? [{ number: number!, kind: ['mL', 'g', ''].indexOf(price.unit) + 1, low: price.low }] : [];
+});
+own.sort((a, b) => a.low - b.low);
+pack.priced = [0, 1, 2, 3].map((kind) => own.filter((one) => one.kind === kind).map(({ number }) => number));
+
+const text = JSON.stringify(pack);
 const compressed = gzipSync(text, { level: 9 });
 const output = join(root, 'assets/data');
 mkdirSync(output, { recursive: true });
 writeFileSync(join(output, 'prices.pack'), text);
 writeFileSync(join(output, 'prices.packgz'), compressed);
-console.log(`${lines.length} prices of ${Object.keys(medicines).length} medicines, ${Object.keys(houses).length} entries of house brands, ${manyMakers.length} of ${makers.size} brands with several makers: ${compressed.length} bytes gzipped`);
+console.log(`${lines.length} prices of ${Object.keys(medicines).length} medicines, ${Object.keys(houses).length} entries of house brands, ${own.length} entries with a price of their own, ${manyMakers.length} of ${makers.size} brands with several makers: ${compressed.length} bytes gzipped`);

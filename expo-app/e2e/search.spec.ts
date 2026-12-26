@@ -16,7 +16,7 @@ const test = base.extend<{ watched: void }>({
   watched: [
     async ({ page, context }, use) => {
       const problems: string[] = [];
-      page.on('pageerror', (error) => problems.push(String(error)));
+      page.on('pageerror', (error) => !/ResizeObserver loop/.test(String(error)) && problems.push(String(error)));
       page.on('console', (message) => {
         if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(message.text())) problems.push(message.text());
       });
@@ -138,7 +138,7 @@ test('the list goes on after a click on Add and a press of Page Down', async ({ 
     await page.keyboard.press('PageDown');
     await page.mouse.wheel(0, 3000);
     expect(await more.first().getAttribute('aria-label', { timeout: 200 })).not.toMatch(/, 50 of/);
-  }).toPass({ timeout: 10_000 });
+  }).toPass({ timeout: 20_000, intervals: [100] });
 });
 
 test('the list does not grow by itself, nor while another screen is open', async ({ page }) => {

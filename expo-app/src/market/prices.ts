@@ -101,3 +101,12 @@ export function ownPrice({ unit, brand, house, sameBrand, anyMaker }: Prices): O
   const amounts = each.length ? each : sameBrand.map(({ price }) => price);
   return amounts.length ? { unit: each.length ? unit : '', low: Math.min(...amounts), high: Math.max(...amounts), anyMaker, house: house ? brand : '' } : undefined;
 }
+
+/** Which have the lowest price. Nothing unless at least two can be compared, by the same unit. */
+export function lowestOf(prices: (Pick<OwnPrice, 'unit' | 'low'> | undefined)[]): Set<number> {
+  const known = prices.flatMap((price, at) => (price ? [{ at, ...price }] : []));
+  if (known.length < 2 || known.some(({ unit }) => !unit || unit !== known[0]!.unit)) return new Set();
+  const low = Math.min(...known.map((price) => price.low));
+  const those = known.filter((price) => price.low.toFixed(2) === low.toFixed(2));
+  return those.length < known.length ? new Set(those.map(({ at }) => at)) : new Set();
+}

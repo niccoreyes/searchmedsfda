@@ -4,6 +4,7 @@ import { COLUMN_TITLES, SEARCHED, SORTABLE, type SearchField } from '../../drugs
 import { Button } from '../../ui/Button';
 import { Segmented } from '../../ui/Segmented';
 import { Select } from '../../ui/Select';
+import { Text } from '../../ui/Text';
 import { breakpoint, space } from '../../ui/tokens';
 import { Filters } from './Filters';
 import { ListStatus } from './ListStatus';
@@ -14,7 +15,7 @@ const FIELDS: { value: SearchField; title: string }[] = [
   { value: 'all', title: 'Search all fields' },
   ...SEARCHED.map((value) => ({ value, title: `Search ${COLUMN_TITLES[value].toLowerCase()}` })),
 ];
-const SORTS = [{ value: 'best' as const, title: 'Best match' }, ...SORTABLE.map((value) => ({ value, title: `Sort by ${COLUMN_TITLES[value].toLowerCase()}` }))];
+const SORTS = [{ value: 'best' as const, title: 'Best match' }, { value: 'price' as const, title: 'Sort by price' }, ...SORTABLE.map((value) => ({ value, title: `Sort by ${COLUMN_TITLES[value].toLowerCase()}` }))];
 
 /** Filters, choices and the count. Scrolls away with the results. */
 export function SearchPanel({ found, table }: { found: Found | undefined; table: boolean }) {
@@ -62,6 +63,11 @@ export function SearchPanel({ found, table }: { found: Found | undefined; table:
         </View>
       )}
       <ListStatus found={found} />
+      {sort === 'price' && (
+        <Text variant="meta" tone="inkMuted">
+          Tablets and other single pieces first, then prices per mL, per g and per pack. Medicines without a known price come last.
+        </Text>
+      )}
     </View>
   );
 }

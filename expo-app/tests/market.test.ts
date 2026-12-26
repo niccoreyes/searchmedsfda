@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { brandOf, entryIdentity, keyOf, type Entry } from '../src/market/identify';
 import type { PricePack, PriceRow } from '../src/market/pricePack';
-import { ownPrice, pricesFor } from '../src/market/prices';
+import { lowestOf, ownPrice, pricesFor } from '../src/market/prices';
 import { brandName, day, ownText, packText, pesos } from '../src/screens/details/priceText';
 import { known, readListing } from '../scripts/prices/listing';
 
@@ -138,6 +138,7 @@ test('prices: ceilings apart, the same brand apart, per unit only with a sure pa
   const pack: PricePack = {
     sources: { eo: ['Ceiling', 'government'], shop: ['Shop', 'shop'] },
     medicines: { 'amlodipine|5mg|tablet||': [row('shop', 'norvasc', 30, 600), row('shop', '', 1, 3), row('shop', 'other', 0, 1), row('eo', '', 1, 40)] },
+    priced: [],
     houses: {},
     manyMakers: [],
   };
@@ -182,6 +183,7 @@ test('a card says what this very product costs, and never what another brand doe
   const pack: PricePack = {
     sources: { shop: ['Shop', 'shop'], law: ['Law', 'government'] },
     medicines: { [key]: [row('law', '', 1, 40), row('shop', 'norvasc', 10, 200), row('shop', 'norvasc', 1, 21.5), row('shop', 'tgp', 1, 3), row('shop', 'odd', 0, 350)] },
+    priced: [],
     houses: { 'DR-1': 'tgp' },
     manyMakers: ['amlodipine|5mg|tablet|||norvasc'],
   };
@@ -196,4 +198,11 @@ test('a card says what this very product costs, and never what another brand doe
   expect(say('Odd')).toBe('₱350.00 a pack');
   expect(say('None', 'DR-2')).toBeUndefined();
   expect(say('Amvasc')).toBeUndefined();
+});
+
+test('the lowest price is named only among prices of the same unit', () => {
+  const tablet = (low: number) => ({ unit: 'tablet', low });
+  expect([...lowestOf([tablet(5), tablet(4), undefined])]).toEqual([1]);
+  expect([...lowestOf([tablet(4), tablet(4.001), tablet(9)])]).toEqual([0, 1]);
+  for (const prices of [[tablet(4)], [tablet(4), tablet(4)], [tablet(4), { unit: 'mL', low: 1 }], [{ unit: '', low: 4 }, { unit: '', low: 5 }]]) expect(lowestOf(prices).size).toBe(0);
 });

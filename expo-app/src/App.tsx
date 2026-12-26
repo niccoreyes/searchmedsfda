@@ -8,6 +8,8 @@ import { useRoute } from './route';
 import { crossing } from './crossing';
 import { docOf, parentOf, tabOf, type Doc, type Route, type Tab } from './route.types';
 import { RecordHost } from './screens/record/record';
+import { hideComparison } from './screens/compare/compared';
+import { CompareHost } from './screens/compare/CompareSheet';
 import { hideDetails } from './screens/details/details';
 import { DetailsHost } from './screens/details/DetailsSheet';
 import { SearchScreen } from './screens/search/SearchScreen';
@@ -63,6 +65,7 @@ function Shell() {
   useEffect(() => {
     leaveMessage();
     hideDetails();
+    hideComparison();
   }, [route]);
   useEffect(() => {
     openForm().catch((error) => console.warn('The draft could not be read.', error));
@@ -156,6 +159,7 @@ function Shell() {
         </View>
       </View>
       {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} {...{ active, route, targets, go }} hideCount={doc !== undefined} />}
+      <CompareHost />
       <DetailsHost />
       <UnlockHost />
       <RecordHost />

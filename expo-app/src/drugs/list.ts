@@ -1,4 +1,7 @@
 import { loadGamot } from '../market/list';
+import type { GamotPack } from '../market/pack';
+import { loadPrices, onPrices } from '../market/priceList';
+import type { PricePack } from '../market/pricePack';
 import { observable } from '../observable';
 import { drugClient } from './client';
 import type { DrugListInfo, RefreshState } from './client.types';
@@ -15,25 +18,42 @@ const state = observable<DrugListState>({ failed: false, refresh: 'idle' });
 /** The state of the drug list, for the header, the search and the About screen. */
 export const useDrugList = () => state.use((value) => value);
 
+/** How long the first search waits for the GAMOT lists and prices, in milliseconds. They are small, and load beside the drug list. */
+const PATIENCE = 2000;
+
 export async function loadDrugList(): Promise<void> {
   state.set({ ...state.get(), failed: false });
+  const marks = [loadGamot().then((lists) => ({ lists })), loadPrices().then((prices) => ({ prices }))];
+  let info;
   try {
-    state.set({ ...state.get(), info: await drugClient.ready() });
+    info = await drugClient.ready();
   } catch {
     return state.set({ ...state.get(), failed: true });
   }
-  void markGamot();
+  // Each as it comes, so that one that hangs does not keep the other away.
+  const marked = Promise.all(marks.map((mark) => mark.then(markProducts)));
+  // A price puts a product before its equals. Known before the first answer, it moves nothing that is about to be tapped.
+  await Promise.race([marked, new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
+  // A newer list may have come during the wait.
+  state.set({ ...state.get(), info: state.get().info ?? info });
 }
 
-/** Comes after the list, so that searching never waits for it. */
-async function markGamot() {
-  const lists = await loadGamot();
-  if (!lists) return;
-  await drugClient.mark(lists);
+const known: { lists?: GamotPack | undefined; prices?: PricePack | undefined } = {};
+
+async function markProducts(next: typeof known) {
+  const news = { ...known, ...next };
+  if (news.lists === known.lists && news.prices === known.prices) return;
+  Object.assign(known, news);
+  await drugClient.mark(known.lists, known.prices?.priced ?? []);
   const { info } = state.get();
-  // What is on the screen is looked up again, now with its marks.
+  // When they came late, what is on the screen is looked up again, now with its marks.
   if (info) state.set({ ...state.get(), info: { ...info } });
 }
+
+// Prices that were read after all, when someone tried again.
+onPrices((prices) => {
+  if (state.get().info) void markProducts({ prices });
+});
 
 /** `force` downloads the server's list again, replacing even a loaded file. */
 export async function checkForNewerList(force = false): Promise<RefreshState> {

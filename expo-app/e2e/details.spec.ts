@@ -180,9 +180,20 @@ test.describe('without the offline copy', () => {
     await find(page, 'norvasc');
     await page.getByRole('button', { name: /^Details and prices/ }).first().click();
     await expect(sheet(page).getByText('The prices could not be read.')).toBeVisible();
+    await settle(page);
+    await sheet(page).getByRole('button', { name: 'Close' }).click();
+    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /^Compare: / }).first().click();
+    await page.getByRole('button', { name: 'Compare 2 medicines' }).click();
+    const side = page.getByRole('dialog', { name: 'Compare medicines' });
+    await expect(side.getByText('The prices could not be read.')).toBeVisible();
     await page.unroute(/prices[^/]*\.packgz/);
-    await sheet(page).getByRole('button', { name: 'Try again' }).click();
-    await expect(sheet(page).getByText('Prices change. Ask the pharmacy.')).toBeVisible();
+    await side.getByRole('button', { name: 'Try again' }).click();
+    await expect(side.getByRole('row').filter({ hasText: 'Price of this product' })).toContainText('₱');
+    await side.getByRole('button', { name: 'Close' }).click();
+    // The search knows them too.
+    await page.getByRole('searchbox', { name: 'Search drugs' }).fill('amlodipine');
+    await page.getByRole('checkbox', { name: /price/i }).check();
+    await expect(cards(page).first()).toContainText('₱');
   });
 });
 
@@ -213,3 +224,71 @@ for (const width of [320, 390, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
+
+const each = async (page: Page) => (await cards(page).allInnerTexts()).map((text) => Number(/₱([\d,]+\.\d\d)[^\n]* per tablet/.exec(text)?.[1]?.replaceAll(',', '') ?? NaN));
+
+test('lowest price first, on cards, in the list and in the table', async ({ page }) => {
+  await find(page, 'amlodipine 5 mg');
+  const chip = page.getByRole('checkbox', { name: 'Lowest price first' });
+  await chip.click();
+  await expect(page.getByText(/Medicines without a known price come last/)).toBeVisible();
+  await expect.poll(async () => {
+    const prices = (await each(page)).slice(0, 5);
+    return prices.length === 5 && prices.every((price, at) => price > 0 && (!at || prices[at - 1]! <= price));
+  }).toBe(true);
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-lowest.png` });
+  await page.getByRole('radio', { name: wide(page) ? 'Table' : 'List' }).click();
+  if (page.viewportSize()!.width >= 600) {
+    const header = page.getByRole('columnheader', { name: 'Price' });
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    await header.getByRole('button').click();
+    await expect(header).toHaveAttribute('aria-sort', 'descending');
+  } else await expect(page.getByLabel('Sort by')).toHaveValue('price');
+});
+
+test('medicines from different searches stand side by side, with the lowest price marked', async ({ page }) => {
+  await find(page, 'norvasc 5 mg');
+  const compare = page.getByRole('button', { name: /^Compare: / });
+  const tray = page.getByRole('group', { name: 'Medicines to compare' });
+  await expect(tray).toHaveCount(0);
+  await compare.first().click();
+  await expect(tray).toContainText('1 picked. Pick another to compare.');
+  await expect(tray.getByRole('button', { name: 'Compare 1 medicines' })).toBeDisabled();
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('amlodipine 5 mg');
+  await expect(cards(page).first()).not.toContainText('Norvasc');
+  await expect(page.getByText(/^[\d,]+ found$/)).toBeVisible();
+  await compare.first().click();
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-compare-tray.png` });
+  await tray.getByRole('button', { name: 'Compare 2 medicines' }).click();
+  const side = page.getByRole('dialog', { name: 'Compare medicines' });
+  await expect(side.getByRole('columnheader')).toHaveCount(2);
+  const price = side.getByRole('row').filter({ hasText: 'Price of this product' }).getByRole('cell');
+  await expect(price).toHaveText([/₱.*per tablet/, /₱.*per tablet.*Lowest/]);
+  await settle(page);
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-compare.png` });
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  expect(await fits()).toBe(true);
+  // The rows are not cut off: all of them can be scrolled to.
+  expect(await side.getByRole('table').evaluate((table) => table.parentElement!.parentElement!.clientHeight >= table.clientHeight)).toBe(true);
+  await side.getByRole('button', { name: /^Add to Rx/ }).last().click();
+  await expect(side.getByRole('button', { name: /^Added/ })).toHaveCount(1);
+  await side.getByRole('button', { name: /^Take out/ }).first().click();
+  await expect(side).toHaveCount(0);
+  await tray.getByRole('button', { name: /^Clear/ }).click();
+  await expect(tray).toHaveCount(0);
+});
+
+test('four at most are compared, and the details pick one too', async ({ page }) => {
+  await find(page, 'losartan 50');
+  await cards(page).first().getByRole('button', { name: /^Details and prices/ }).click();
+  await sheet(page).getByRole('button', { name: /^Compare: / }).click();
+  await expect(sheet(page).getByRole('button', { name: /^Comparing/ })).toBeVisible();
+  await settle(page);
+  await sheet(page).getByRole('button', { name: 'Close' }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: /^Compare: / }).first().click();
+  await expect(page.getByText('4 medicines can be compared at a time. Take one out first.')).toBeVisible();
+  await page.getByRole('button', { name: 'Compare 4 medicines' }).click();
+  await expect(page.getByRole('dialog', { name: 'Compare medicines' }).getByRole('columnheader')).toHaveCount(4);
+  await settle(page);
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-compare-four.png` });
+});

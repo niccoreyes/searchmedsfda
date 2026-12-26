@@ -34,6 +34,31 @@ async function find(page: Page, words: string) {
   await expect(page.getByRole('button', { name: new RegExp(`^Add to Rx:.*${words}`, 'i') }).first()).toBeVisible();
 }
 
+test('prices that load slowly do not move the medicines on the screen', async ({ page }) => {
+  await page.route(/prices[^/]*\.packgz/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await page.goto('/');
+  await find(page, 'cetirizine');
+  const names = () => page.getByRole('button', { name: /^Add to Rx/ }).evaluateAll((all) => all.slice(0, 5).map((button) => button.getAttribute('aria-label')));
+  const first = await names();
+  await page.waitForTimeout(1500);
+  expect(await names()).toEqual(first);
+});
+
+test.describe('without the offline copy', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('the GAMOT filter does not wait for prices that never come', async ({ page }) => {
+    await page.route(/prices[^/]*\.packgz/, () => new Promise(() => {}));
+    await page.goto('/');
+    await find(page, 'losartan');
+    await page.getByRole('checkbox', { name: /GAMOT/ }).check();
+    await expect(page.getByRole('button', { name: /^Add to Rx:.*losartan/i }).first()).toBeVisible();
+    await expect(page.getByText(/^[1-9][\d,]* found$/)).toBeVisible();
+  });
+});
+
 test('an added medicine says so on its button, and a second tap takes it off', async ({ page }) => {
   await page.goto('/');
   await find(page, 'cetirizine');

@@ -1,3 +1,4 @@
+import { otherNamesOf } from '../drugs/synonyms';
 import { termsOf, wholeNumbers } from '../drugs/units';
 
 export interface Part {
@@ -15,7 +16,8 @@ export function highlightParts(text: string, query: string): Part[] {
   // Some letters change length in lower case, which would shift every later position.
   if (lower.length !== text.length) return [{ text, match: false }];
   const hit = new Uint8Array(text.length);
-  for (const word of termsOf(query)) {
+  const terms = termsOf(query);
+  for (const word of [...terms, ...otherNamesOf(terms).flat()]) {
     if (/^\d/.test(word)) {
       for (const { index, 0: found } of lower.matchAll(amount(word))) if (wholeNumbers(lower, index, found)) hit.fill(1, index, index + found.length);
       continue;

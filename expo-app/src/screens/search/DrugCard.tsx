@@ -1,10 +1,11 @@
 import { memo } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import type { Drug } from '../../drugs/pack';
-import { Button } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { Card } from '../../ui/Card';
-import { space, themed } from '../../ui/tokens';
+import { breakpoint, space, themed } from '../../ui/tokens';
+import { CompareButton } from '../compare/CompareButton';
 import { showDetails, tapDetails } from '../details/details';
 import { DrugBadges } from './DrugBadges';
 import { MainFacts, SmallFacts } from './DrugFacts';
@@ -22,6 +23,7 @@ export interface DrugCardProps {
 export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardProps) {
   const styles = useStyles();
   const added = useAdded(drug);
+  const narrow = useWindowDimensions().width < breakpoint.medium;
   return (
     <View role="listitem">
       <Pressable accessible={false} focusable={false} tabIndex={-1} onPress={() => tapDetails(drug)} style={({ pressed }) => pressed && styles.pressed}>
@@ -41,7 +43,12 @@ export const DrugCard = memo(function DrugCard({ drug, query, onAdd }: DrugCardP
               <SmallFacts drug={drug} />
             </View>
             <View style={styles.buttons}>
-              <Button title="Details" label={detailsLabel(drug)} kind="ghost" size="small" onPress={() => showDetails(drug)} />
+              {narrow ? (
+                <IconButton icon="info" label={detailsLabel(drug)} kind="ghost" size="small" onPress={() => showDetails(drug)} />
+              ) : (
+                <Button title="Details" label={detailsLabel(drug)} kind="ghost" size="small" onPress={() => showDetails(drug)} />
+              )}
+              <CompareButton drug={drug} />
               <Button title={added ? 'Added' : 'Add to Rx'} label={addLabel(drug, added)} kind={added ? 'added' : 'primary'} size="small" {...(added && { icon: 'check' as const })} onPress={() => (added ? void takeOff(drug) : onAdd(drug))} />
             </View>
           </View>

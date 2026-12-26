@@ -4,6 +4,7 @@
  * could be meant, or a strength is not registered, the doctor is asked; nothing is guessed.
  */
 import type { Drug } from '../drugs/pack';
+import { spokenName } from '../drugs/synonyms';
 import { apart, codesOf, difference, sounds, CONSONANTS, GROUPS, tallyOf } from './sound';
 import { isUnit, isWeight, listedStrength, matchesStart, saidStrength, soundsLikeAmount, strengthKey, type Amount } from './strength';
 import { SMALL, wordsOf, type Word } from './words';
@@ -142,8 +143,6 @@ interface Draft {
 const SALT_SOUNDS = [...SALTS].filter((salt) => salt.length > 5).map(sounds);
 /** The list has salts misspelled in many ways. */
 const isSalt = (word: string) => SALTS.has(word) || (word.length > 5 && SALT_SOUNDS.some((salt) => difference(sounds(word), salt, 0.09) <= 0.09));
-/** Names doctors shorten. */
-const SHORT: Record<string, string> = { hctz: 'hydrochlorothiazide' };
 
 const lettersOf = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 const digitsOf = (text: string) => text.replace(/\D/g, '');
@@ -284,7 +283,7 @@ export class Ear {
     let matches = this.found.get(said);
     if (matches) return matches;
     this.found.set(said, (matches = []));
-    const text = SHORT[said] ?? said;
+    const text = spokenName(said);
     const codes = codesOf(sounds(text));
     if (codes.length < 3) return matches;
     const letters = lettersOf(text);

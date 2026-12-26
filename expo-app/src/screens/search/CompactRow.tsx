@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { IconButton } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { space } from '../../ui/tokens';
+import { CompareButton } from '../compare/CompareButton';
 import { showDetails, tapDetails } from '../details/details';
 import { DrugBadges } from './DrugBadges';
 import { MainFacts, SmallFacts } from './DrugFacts';
@@ -18,7 +19,7 @@ export const CompactRow = memo(function CompactRow({ drug, query, onAdd }: DrugC
   return (
     <View role="listitem">
       <Pressable accessible={false} focusable={false} tabIndex={-1} onPress={() => tapDetails(drug)}>
-        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.m }}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, padding: space.m }}>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <MainFacts drug={drug} query={query} />
             <DrugPrice drug={drug} />
@@ -26,6 +27,7 @@ export const CompactRow = memo(function CompactRow({ drug, query, onAdd }: DrugC
             <DrugBadges drug={drug} />
           </View>
           <IconButton kind="ghost" size="small" icon="info" label={detailsLabel(drug)} onPress={() => showDetails(drug)} />
+          <CompareButton drug={drug} />
           <IconButton kind={added ? 'added' : 'primary'} size="small" icon={added ? 'check' : 'plus'} label={addLabel(drug, added)} onPress={() => (added ? void takeOff(drug) : onAdd(drug))} />
         </Card>
       </Pressable>

@@ -2,6 +2,7 @@ import { Asset } from 'expo-asset';
 import { File, Paths } from 'expo-file-system';
 
 import type { GamotPack } from '../market/pack';
+import type { Priced } from '../market/pricePack';
 import type { DrugClient, DrugListInfo } from './client.types';
 import { DrugEngine } from './engine';
 import { compareVersions, Pack } from './pack';
@@ -12,6 +13,7 @@ import shipped from './shipped.json';
 let engine: DrugEngine | undefined;
 let details: Pick<DrugListInfo, 'source' | 'name' | 'lostFile'> = { source: 'shipped' };
 let lists: GamotPack | undefined;
+let priced: Priced = [];
 let loading: Promise<DrugListInfo> | undefined;
 /** Counts changes of list, so that a slow download cannot undo a later choice. */
 let generation = 0;
@@ -77,10 +79,11 @@ export const drugClient: DrugClient = {
     await this.ready();
     return engine!.hear(said, picks);
   },
-  async mark(next) {
+  async mark(next, pricedNext) {
     await this.ready();
     lists = next;
-    engine!.mark(lists);
+    priced = pricedNext;
+    engine!.mark(lists, priced);
   },
   async refresh(force = false, onDownload) {
     const before = await this.ready();
@@ -93,7 +96,7 @@ export const drugClient: DrugClient = {
         const next = new DrugEngine(new Pack(outcome.packText));
         keep(outcome.packText);
         engine = next;
-        engine.mark(lists);
+        engine.mark(lists, priced);
         details = { source: 'server' };
       }
       return { state: outcome.status, info: info() };
@@ -106,7 +109,7 @@ export const drugClient: DrugClient = {
     const { listFromCsv } = await import('./csvFile');
     const { packText } = listFromCsv(text);
     engine = new DrugEngine(new Pack(packText));
-    engine.mark(lists);
+    engine.mark(lists, priced);
     generation++;
     details = { source: 'file', name };
     let kept = true;
@@ -120,7 +123,7 @@ export const drugClient: DrugClient = {
   async restoreShipped() {
     await this.ready();
     engine = await shippedEngine();
-    engine.mark(lists);
+    engine.mark(lists, priced);
     generation++;
     details = { source: 'shipped' };
     for (const file of [downloaded(), loadedName()]) if (file.exists) file.delete();

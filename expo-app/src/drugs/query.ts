@@ -45,8 +45,8 @@ export const NO_FILTERS: Filters = { ...DEFAULT_FILTERS, showVet: true, showSupp
 
 export interface SearchOptions extends Filters {
   field: SearchField;
-  /** `best` puts what fits the typed words best first, and is by generic name when nothing is typed. `null` keeps the order of the list. */
-  sort: Column | 'best' | null;
+  /** `best` puts what fits the typed words best first, and is by generic name when nothing is typed. `price` is that of the product itself, with those that have none at the end. `null` keeps the order of the list. */
+  sort: Column | 'best' | 'price' | null;
   descending: boolean;
   page: number;
   perPage: number;
