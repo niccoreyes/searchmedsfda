@@ -1,6 +1,7 @@
 {
   "name": "searchmeds",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "harvest": "bun run fda_harvester.ts start",
     "harvest:start": "bun run fda_harvester.ts start",

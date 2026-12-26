@@ -336,7 +336,11 @@ git log -1 --format="%cd" --date=format:"%Y.%m.%d"
 
 ## License
 
-MIT (or specify your preferred license)
+Copyright © 2025-2026 Thomas Reyes. Licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`): see [LICENSE](LICENSE). You may use, study, change and share this app. If you share it, or let others use a changed version over a network, you must offer them its source code under the same licence.
+
+The licence does not cover the work of others. FDA Philippines, PhilHealth and price data, laboratory names, LOINC, SNOMED CT, the fonts and the bundled packages keep their own terms: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+There is no warranty. The app helps with writing, and the prescriber stays responsible for every prescription and request.
 
 ---
 

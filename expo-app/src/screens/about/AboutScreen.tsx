@@ -108,6 +108,7 @@ export function AboutScreen() {
       <InstallSection />
       <Section title="This app">
         <Text>Version {app.expo.version}. Developed by Thomas Reyes.</Text>
+        <Text>Open source under the GNU Affero General Public License, version 3. Medicine, price and laboratory data keep the terms of their sources.</Text>
         <TextLink title="Source code" url="https://github.com/niccoreyes/searchmedsfda" />
         {checkForUpdate && <UpdateCheckRow />}
       </Section>
