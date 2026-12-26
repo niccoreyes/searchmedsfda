@@ -149,10 +149,10 @@ test('earlier sigs are for the same medicine, strength and form, most used first
 });
 
 test('of earlier methotrexate sigs only the weekly ones are offered', () => {
-  const written = ['4 tablets once a week', '4 tablets weekly for 4 weeks', '1 tablet once a day', '1 tablet daily', '4 tablets', '1 tablet twice weekly', '1 tablet three times weekly', '1 tab OD, review weekly', '1 tablet bid weekly', 'as directed'];
+  const weekly = ['4 tablets once a week', '4 tablets weekly for 4 weeks', 'Take 4 tablets by mouth once a week on Monday'];
+  const written = [...weekly, '1 tablet at bedtime, review weekly', '1 tablet, review weekly', '1 tablet once a week and at bedtime', '1 tablet once a day', '1 tablet daily', '4 tablets', '1 tablet twice weekly', '1 tablet three times weekly', '1 tab OD, review weekly', '1 tablet bid weekly', 'as directed'];
   for (const name of [{ generic: 'Methotrexate' }, { generic: '', brand: 'Methotrexate Example' }]) {
     const sigs = sigsIn(written.flatMap((sig) => saved(1, line(sig, { ...name, strength: '2.5 mg' }))));
-    const [own] = [...sigs.values()];
-    expect(own!.toSorted()).toEqual(written.slice(0, 2));
+    expect([...sigs.values()].flat().toSorted()).toEqual(weekly);
   }
 });

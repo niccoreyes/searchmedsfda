@@ -50,7 +50,7 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
   const id = useId();
   const here = writing.use((last) => last === id) && own === sig;
   const { strength } = quantity;
-  const { rows, note } = !sig.trim() || here ? nextParts(sig, { generic, strength, form }) : { rows: [], note: undefined };
+  const { rows, note } = !sig.trim() || here ? nextParts(sig, { generic: generic || brand, strength, form }) : { rows: [], note: undefined };
   const earlier = useEarlierSigs({ generic, brand, strength, form }, !sig.trim() || here).filter((text) => text.length > sig.trimStart().length && text.toLowerCase().startsWith(sig.trimStart().toLowerCase()));
   const lineBox = useRef<ComponentRef<typeof View>>(null);
   const box = useRef<ComponentRef<typeof View>>(null);

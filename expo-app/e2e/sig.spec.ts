@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { setPassphrase } from './passphrase';
+import { setPassphrase, unlock } from './passphrase';
 
 // In WebKit, requests from a page with an offline worker cannot be answered by the test.
 test.use({ serviceWorkers: 'block' });
@@ -403,4 +403,34 @@ test('own earlier sigs come first while unlocked, and nothing of them stays read
   await expect(part(page, '1 tablet')).toBeVisible();
   await page.waitForTimeout(500);
   await expect(own).toHaveCount(0);
+});
+
+test('a sig deleted in another tab is not offered here any more', async ({ page, context }) => {
+  await start(page, 'down');
+  await describe(page, 'Tablet', '5 mg');
+  await sig(page).fill('1 tablet every morning');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device/)).toBeVisible();
+  await sig(page).fill('');
+  const own = parts(page).getByRole('group', { name: 'From your saved prescriptions' });
+  await expect(own.getByRole('button')).toHaveText(['1 tablet every morning']);
+
+  const other = await context.newPage();
+  await other.goto('/#rx');
+  await other.getByRole('button', { name: 'Saved patients' }).click();
+  await unlock(other);
+  await other.getByRole('button', { name: 'Delete all saved patients' }).click();
+  await other.getByRole('alertdialog').getByRole('button', { name: 'Delete everything' }).click();
+  await expect(own).toHaveCount(0);
+});
+
+test('methotrexate named only by its brand is offered once a week alone', async ({ page }) => {
+  await start(page, 'down');
+  await page.getByLabel('Generic name 1', { exact: true }).fill('');
+  await page.getByLabel('Brand name 1', { exact: true }).fill('Methotrexate Example');
+  await describe(page, 'Tablet', '2.5 mg');
+  await part(page, '1 tablet').click();
+  await expect(part(page, 'once a week')).toBeVisible();
+  await expect(part(page, 'once a day')).toHaveCount(0);
 });

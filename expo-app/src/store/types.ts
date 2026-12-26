@@ -23,7 +23,7 @@ export interface KeptForm {
  */
 export interface FhirStore {
   readonly state: Pick<ReturnType<typeof observable<StoreState>>, 'get' | 'use' | 'subscribe'>;
-  /** Goes up when a patient or prescription was saved or deleted here. */
+  /** Goes up when a patient or prescription was saved or deleted, also in another tab. */
   readonly written: Pick<ReturnType<typeof observable<number>>, 'subscribe'>;
   /** Writes one patient and one prescription together, replacing that prescription's old lines. */
   save(resources: PrescriptionResources): Promise<void>;

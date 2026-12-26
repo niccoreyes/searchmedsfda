@@ -93,7 +93,8 @@ export const store: FhirStore = {
     const rows = await (await database()).getAllAsync<{ resource: string }>('SELECT resource FROM medication_request');
     return rows.flatMap((row) => {
       try {
-        return [JSON.parse(row.resource) as Request];
+        const request = JSON.parse(row.resource) as Request | null;
+        return request && typeof request === 'object' ? [request] : [];
       } catch {
         return [];
       }
