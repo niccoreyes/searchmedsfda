@@ -55,12 +55,17 @@ onPrices((prices) => {
   if (state.get().info) void markProducts({ prices });
 });
 
+/** Counts the lists someone chose, so that the answer to an earlier check cannot name another list than the one in use. */
+let choices = 0;
+
 /** `force` downloads the server's list again, replacing even a loaded file. */
 export async function checkForNewerList(force = false): Promise<RefreshState> {
+  const before = choices;
   state.set({ ...state.get(), refresh: 'checking' });
-  const { info, state: refresh } = await drugClient.refresh(force, () =>
-    state.set({ ...state.get(), refresh: 'updating' }),
-  );
+  const { info, state: refresh } = await drugClient.refresh(force, () => {
+    if (choices === before) state.set({ ...state.get(), refresh: 'updating' });
+  });
+  if (choices !== before) return 'idle';
   state.set({ info, failed: false, refresh });
   return refresh;
 }
@@ -68,10 +73,13 @@ export async function checkForNewerList(force = false): Promise<RefreshState> {
 /** Rejects with a sentence that can be shown. The list in use stays when it does. */
 export async function loadListFile(name: string, text: string): Promise<boolean> {
   const { info, kept } = await drugClient.loadFile(name, text);
+  choices++;
   state.set({ info, failed: false, refresh: 'idle' });
   return kept;
 }
 
 export async function restoreShippedList(): Promise<void> {
-  state.set({ info: await drugClient.restoreShipped(), failed: false, refresh: 'idle' });
+  const info = await drugClient.restoreShipped();
+  choices++;
+  state.set({ info, failed: false, refresh: 'idle' });
 }
