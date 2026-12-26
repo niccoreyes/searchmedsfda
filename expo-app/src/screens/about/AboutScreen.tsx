@@ -98,6 +98,11 @@ export function AboutScreen() {
           Edge. The names of the medicines you say are checked on the terminology server. Say no patient details.
         </Text>
         <Text>Saved patients are encrypted. The form you have not finished yet is not, until you lock the app. Clearing the browser’s data deletes everything.</Text>
+        <Text>
+          Visits to the web app are counted by Vercel, which hosts it. It is told the site you came from, your country, region and city,
+          the kind of device and browser, and how fast the page came up. It uses no cookies, and gets nothing you type: no patients,
+          medicines, searches or signatures. Opening the app from a record system is not counted.
+        </Text>
       </Section>
       <RecordSection />
       <InstallSection />
