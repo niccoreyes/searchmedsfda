@@ -74,7 +74,10 @@ public class LocalOnlyModule: Module {
     // Once the app has decided whether to lock, what is on screen may be seen again.
     AsyncFunction("uncover") { self.cover.lift() }.runOnQueue(.main)
     // A question that is still open can name a patient, or hold one.
-    AsyncFunction("closeQuestions") { await MainActor.run { self.saver.close() } }
+    AsyncFunction("closeQuestions") { () async in
+      await self.saver.drop()
+      await SystemSheets.close()
+    }
   }
 }
 

@@ -30,12 +30,13 @@ function noteUse() {
 }
 
 /** Messages, their Undo, open questions and pages made to be shared can name a patient too. */
-function clearTraces() {
+function clearTraces(): Promise<void> {
   hideSnackbar();
-  dismissQuestion();
+  const closed = dismissQuestion();
   waitingForms.set([]);
   leaveRecord();
   clearExports();
+  return closed;
 }
 
 /** Takes the patient off the screen and into a sealed form. Without a lock, or if that fails, all stays. */
@@ -65,7 +66,8 @@ function putAway(): Promise<void> {
 
 /** The Lock button, and 15 minutes without use. */
 export async function lockNow() {
-  clearTraces();
+  // The app's own sheet can only go once nothing of the system lies on it. Locking does not depend on that.
+  await Promise.race([clearTraces(), new Promise((resolve) => setTimeout(resolve, 500))]);
   await Promise.all([vault.lock(), putAway()]);
 }
 

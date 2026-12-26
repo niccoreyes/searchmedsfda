@@ -249,7 +249,7 @@ test('closing the page, the clock and the lock end the demo and keep the real fo
   ehr.expiresIn = 5;
   await openDemo(again);
   await addZinc(again);
-  await expect(again.getByText('The demo has ended. Your own form is back, as you left it.')).toBeVisible();
+  await expect(again.getByText('The demo has ended. Your own form is back, as you left it.')).toBeVisible({ timeout: 15_000 });
   await sees(again);
   await expect(bar(again)).toHaveCount(0);
   await again.reload();
