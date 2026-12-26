@@ -7,6 +7,7 @@ import { Select } from '../../ui/Select';
 import { Text } from '../../ui/Text';
 import { breakpoint, space } from '../../ui/tokens';
 import { Filters } from './Filters';
+import { GenericPrices } from './GenericPrices';
 import { ListStatus } from './ListStatus';
 import { setSearchOptions, useSearchOptions } from './options';
 import type { Found } from './useDrugSearch';
@@ -63,6 +64,7 @@ export function SearchPanel({ found, table }: { found: Found | undefined; table:
         </View>
       )}
       <ListStatus found={found} />
+      <GenericPrices found={found} />
       {sort === 'price' && (
         <Text variant="meta" tone="inkMuted">
           Tablets and other single pieces first, then prices per mL, per g and per pack. Medicines without a known price come last.

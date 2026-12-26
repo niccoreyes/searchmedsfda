@@ -38,14 +38,14 @@ export interface Prices {
 /** Forms sold by what the container holds. */
 export const BY_SIZE = /liquid|drops|cream|ointment|\bgel\b|lotion|shampoo|solution|nasal/;
 
-function unitOf({ form }: Identity): string | undefined {
+function unitOf({ form }: Pick<Identity, 'form'>): string | undefined {
   if (BY_SIZE.test(form)) return /cream|ointment|gel|lotion/.test(form) ? 'g' : 'mL';
   // Inhalers differ in how many doses they hold.
   if (form.startsWith('inhaler')) return undefined;
   return form.replace(/^.*\b(tablet|capsule)$/, '$1').replace('injection', 'vial or ampoule').replace('softgel', 'capsule');
 }
 
-function offer(identity: Identity, [source, brand, title, pack, size, price, promo, read]: PriceRow): Offer {
+function offer(identity: Pick<Identity, 'form'>, [source, brand, title, pack, size, price, promo, read]: PriceRow): Offer {
   const unit = unitOf(identity);
   const count = BY_SIZE.test(identity.form) ? pack * size : pack;
   return {
@@ -64,17 +64,22 @@ function offer(identity: Identity, [source, brand, title, pack, size, price, pro
 /** Cheapest by the unit first; those without a certain pack come after. */
 const byPrice = (a: Offer, b: Offer) => (a.perUnit ?? Infinity) - (b.perUnit ?? Infinity) || a.price - b.price || a.source.localeCompare(b.source);
 
+/** Every price of one medicine, with what a `perUnit` is of. */
+export const pricesOf = (pack: PricePack, key: string, form: string): { unit: string; offers: Offer[] } => ({
+  unit: unitOf({ form }) ?? '',
+  offers: (pack.medicines[key] ?? []).map((row) => offer({ form }, row)).sort(byPrice),
+});
+
 export function pricesFor(pack: PricePack, entry: Entry & { reg?: string }): Prices | undefined {
   const identity = entryIdentity(entry);
   const key = identity && keyOf(identity);
-  const rows = key && pack.medicines[key];
-  if (!identity || !rows) return undefined;
+  if (!identity || !key || !pack.medicines[key]) return undefined;
   const named = brandOf(entry.brand, identity.parts.map((part) => part.name));
   const brand = named || (pack.houses[entry.reg ?? ''] ?? '');
-  const offers = rows.map((row) => offer(identity, row)).sort(byPrice);
+  const { unit, offers } = pricesOf(pack, key, identity.form);
   const sold = offers.filter((one) => pack.sources[one.source]![1] !== 'government');
   return {
-    unit: unitOf(identity) ?? '',
+    unit,
     brand,
     house: !named && brand !== '',
     anyMaker: pack.manyMakers.includes(`${key}|${brand}`),
