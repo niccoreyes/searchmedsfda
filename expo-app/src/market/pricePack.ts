@@ -13,6 +13,8 @@ export interface PricePack {
   priced: Priced;
   /** Medicines with a brand, as `key|brand`, that the register lists from several makers. A shop does not say which it sells. */
   manyMakers: string[];
+  /** The maker of the other brands with a price, by `key|brand`, as the register writes it. */
+  makers: Record<string, string>;
 }
 
 export type PriceRow = [string, string, string, number, number, number, number, string];

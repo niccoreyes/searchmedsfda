@@ -141,6 +141,7 @@ test('prices: ceilings apart, the same brand apart, per unit only with a sure pa
     priced: [],
     houses: {},
     manyMakers: [],
+    makers: {},
   };
   const found = pricesFor(pack, entry('Amlodipine (as besilate)', '5 mg', 'Tablet', 'Norvasc 5'))!;
   expect(found.unit).toBe('tablet');
@@ -186,6 +187,7 @@ test('a card says what this very product costs, and never what another brand doe
     priced: [],
     houses: { 'DR-1': 'tgp' },
     manyMakers: ['amlodipine|5mg|tablet|||norvasc'],
+    makers: {},
   };
   const say = (brand: string, reg = '') => {
     const prices = pricesFor(pack, { ...entry('Amlodipine', '5 mg', 'Tablet', brand), reg });

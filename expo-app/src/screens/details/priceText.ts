@@ -29,8 +29,15 @@ export function packText({ price, pack, size }: Offer, unit: string): string {
 /** A brand is kept in small letters to compare it. */
 export const brandName = (brand: string) => brand.replace(/\btgp\b/, 'TGP').replace(/\britemed\b/, 'RiteMED').replace(/\bsouthstar drug\b/, 'South Star').replace(/(^| )[a-z]/g, (letter) => letter.toUpperCase());
 
-/** "₱18.90", or "₱17.50–₱21.50" when shops differ, and what that is for. */
-export function ownText({ unit, low, high, anyMaker, house }: OwnPrice): { amount: string; per: string } {
+export const unitText = (unit: string) => (unit ? `per ${unit}` : 'a pack');
+
+/** "₱18.90", or "₱17.50–₱21.50". Given a unit, says what that is for: "₱18.90 per tablet". */
+export function rangeText({ low, high }: { low: number; high: number }, unit?: string): string {
   const amount = pesos(low) === pesos(high) ? pesos(low) : `${pesos(low)}–${pesos(high)}`;
-  return { amount, per: `${unit ? `per ${unit}` : 'a pack'}${house ? `, ${brandName(house)}` : anyMaker ? ', any maker' : ''}` };
+  return unit === undefined ? amount : `${amount} ${unitText(unit)}`;
+}
+
+/** What a product costs, and what that is for. */
+export function ownText({ unit, low, high, anyMaker, house }: OwnPrice): { amount: string; per: string } {
+  return { amount: rangeText({ low, high }), per: `${unitText(unit)}${house ? `, ${brandName(house)}` : anyMaker ? ', any maker' : ''}` };
 }

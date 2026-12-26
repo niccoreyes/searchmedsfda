@@ -281,3 +281,40 @@ test('four at most are compared, and the details pick one too', async ({ page })
   await settle(page);
   await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-compare-four.png` });
 });
+
+test('the price range of a generic, by strength and form and by manufacturer', async ({ page }) => {
+  await find(page, 'amlodipine');
+  const line = page.getByRole('button', { name: /^Price range of Amlodipine: ₱[\d.]+–₱[\d.]+ per tablet/ });
+  await expect(line).toBeVisible();
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-range-line.png` });
+  await line.click();
+  const range = page.getByRole('dialog', { name: 'Amlodipine prices' });
+  const five = range.getByRole('list', { name: 'Tablet' }).getByRole('button', { name: /^5 mg Tablet, ₱/ });
+  await expect(five).toBeVisible();
+  await settle(page);
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-range-forms.png` });
+  await five.click();
+  const makers = range.getByRole('list', { name: /^Manufacturers/ }).getByRole('listitem');
+  await expect(makers.filter({ hasText: 'Norvasc' })).toContainText(/₱[\d.]+/);
+  const lows = (await makers.allInnerTexts()).map((text) => Number(/₱([\d.]+)/.exec(text)![1]));
+  expect(lows.length).toBeGreaterThan(5);
+  expect(lows).toEqual([...lows].sort((a, b) => a - b));
+  await settle(page);
+  await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-range-makers.png` });
+  expect(await range.evaluate((dialog) => [...dialog.querySelectorAll('*')].every((element) => element.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
+  await range.getByRole('button', { name: 'Close' }).click();
+  await expect(range).toHaveCount(0);
+  await expect(line).toBeVisible();
+
+  // A typed strength is what the line and the sheet are about.
+  await page.getByRole('searchbox', { name: 'Search drugs' }).fill('amlodipine 10 mg');
+  await page.getByRole('button', { name: /^Price range of Amlodipine 10 mg: / }).click();
+  await expect(range.getByLabel('Strength and form').last()).toBeVisible();
+  await expect(makers.first()).toBeVisible();
+});
+
+test('a search about no one generic has no price range', async ({ page }) => {
+  await find(page, 'vitamin');
+  await expect(cards(page).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Price range of/ })).toHaveCount(0);
+});
