@@ -99,7 +99,7 @@ The Android and iPhone apps also contain:
 | libwebp (Android) | BSD 3-Clause License, © Google LLC |
 | giflib (Android) | MIT License |
 
-To review before a store release: the full licence texts of these parts must be shown in, or delivered with, the store app.
+The full texts of these licences are in `expo-app/licences/`, and in the app under About, Licences.
 
 ## Licence texts
 

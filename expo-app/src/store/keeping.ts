@@ -5,6 +5,7 @@ import { onUse } from '../inUse';
 import { newId } from '../ids';
 import { blankPrescription, hasPatient } from '../prescription';
 import { clearExports } from '../rx-page/output';
+import { clearPhotos } from '../signature/photos';
 import { leaveRecord, startRecord } from '../smart/connection';
 import { dismissQuestion } from '../ui/ConfirmSheet';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
@@ -36,6 +37,7 @@ function clearTraces(): Promise<void> {
   waitingForms.set([]);
   leaveRecord();
   clearExports();
+  clearPhotos();
   return closed;
 }
 
@@ -81,6 +83,7 @@ function checkIdle(): Promise<void> | undefined {
 /** With a lock, the app starts locked, and the patient of the unfinished form waits behind it. */
 export async function openForm(): Promise<void> {
   clearExports();
+  clearPhotos();
   // First of all: whatever goes wrong here, the app must keep its place and be seen again.
   onUse(noteUse);
   AppState.addEventListener('change', (state) => {
