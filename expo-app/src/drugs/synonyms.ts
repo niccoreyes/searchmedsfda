@@ -80,7 +80,7 @@ export const OTHER_NAMES: Record<string, readonly string[]> = {
 /** Two ingredients that the list writes as one name. */
 const PAIRS: [RegExp, RegExp, readonly string[]][] = [
   [/^amox/, /^clav/, ['co-amoxiclav']],
-  [/^(tmp|trimet)/, /^(smx|sulfam|sulpham)/, ['cotrimoxazole', 'co-trimoxazole']],
+  [/^(tmp|trimeth)/, /^(smx|sul(f|ph)ameth)/, ['cotrimoxazole', 'co-trimoxazole']],
 ];
 
 /** Said with clavulanic acid and potassium clavulanate, and not in the one name. */
@@ -93,7 +93,10 @@ const LONG_ENOUGH = 6;
 export function otherNamesOf(terms: readonly string[]): (readonly string[])[] {
   const has = (name: RegExp) => terms.some((term) => name.test(term));
   const pair = PAIRS.find(([one, two]) => has(one) && has(two));
+  // Each word of "glyceryl trinitrate" is found by the one name for both.
+  const phrase = Object.keys(OTHER_NAMES).find((name) => name.includes(' ') && name.split(' ').every((word) => terms.includes(word)));
   return terms.map((term) => {
+    if (phrase?.split(' ').includes(term)) return OTHER_NAMES[phrase]!;
     const other = Object.hasOwn(OTHER_NAMES, term) ? OTHER_NAMES[term]! : begun(term);
     return pair && [pair[0], pair[1], WITH_PAIR].some((name) => name.test(term)) ? [...other, ...pair[2]] : other;
   });

@@ -180,9 +180,20 @@ test.describe('without the offline copy', () => {
     await find(page, 'norvasc');
     await page.getByRole('button', { name: /^Details and prices/ }).first().click();
     await expect(sheet(page).getByText('The prices could not be read.')).toBeVisible();
+    await settle(page);
+    await sheet(page).getByRole('button', { name: 'Close' }).click();
+    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: /^Compare: / }).first().click();
+    await page.getByRole('button', { name: 'Compare 2 medicines' }).click();
+    const side = page.getByRole('dialog', { name: 'Compare medicines' });
+    await expect(side.getByText('The prices could not be read.')).toBeVisible();
     await page.unroute(/prices[^/]*\.packgz/);
-    await sheet(page).getByRole('button', { name: 'Try again' }).click();
-    await expect(sheet(page).getByText('Prices change. Ask the pharmacy.')).toBeVisible();
+    await side.getByRole('button', { name: 'Try again' }).click();
+    await expect(side.getByRole('row').filter({ hasText: 'Price of this product' })).toContainText('₱');
+    await side.getByRole('button', { name: 'Close' }).click();
+    // The search knows them too.
+    await page.getByRole('searchbox', { name: 'Search drugs' }).fill('amlodipine');
+    await page.getByRole('checkbox', { name: /price/i }).check();
+    await expect(cards(page).first()).toContainText('₱');
   });
 });
 

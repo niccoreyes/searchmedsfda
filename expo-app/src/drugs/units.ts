@@ -16,7 +16,7 @@ const MARKS = /^[,;:"'“”‘’]+(?=.)|(?<=.)[.,;:"'“”‘’]+$/g;
 /** The number in "MgSO4" is not a strength. */
 const SALT_OR_STRENGTH = /\b(mgso4|nahco3|caco3|feso4)\b|([a-z]{4})-?(?=\d)/gi;
 /** "Losartan/HCTZ" is two names. The list may have them in the other order. */
-const BETWEEN_NAMES = /(?<=[a-z]{3})[+/&](?=[a-z]{3})/gi;
+const BETWEEN_NAMES = /(?<=[a-z]{3})\s*[+/&]\s*(?=[a-z]{3})/gi;
 
 /** The words that are searched for. "losartan50" and "losartan-50" are a name and its strength. */
 export function termsOf(query: string): string[] {
