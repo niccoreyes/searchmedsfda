@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import { draftTrouble, form, useForm } from '../../form';
 import { missingForSave } from '../../gaps';
 import type { PageKind } from '../../prescription';
-import { connection, disconnect, isForPatient, lastServer, recordSheet } from '../../smart/connection.web';
-import { USUAL_CLIENT_ID } from '../../smart/address';
+import { connect, connection, disconnect, isForPatient, lastServer, putOnForm, recordSheet } from '../../smart/connection.web';
+import { DEMO, DEMO_WARNING, isDemo, USUAL_CLIENT_ID } from '../../smart/address';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
@@ -39,6 +39,20 @@ export function RecordBar() {
   const matches = useForm((rx) => isForPatient(rx, record));
   if (!record) return null;
   const { patientName } = record.patient;
+  if (isDemo(record)) {
+    return (
+      <Banner
+        tone="warning"
+        text={`Demo, with the made-up patient ${patientName}. ${DEMO_WARNING} Your own form is set aside and comes back when you leave.`}
+        action={
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+            {!matches && <Button size="small" title="Use the demo patient" onPress={() => putOnForm(record, false)} />}
+            <Button size="small" title="Leave the demo" onPress={disconnect} />
+          </View>
+        }
+      />
+    );
+  }
   return (
     <Banner
       tone={matches ? 'success' : 'warning'}
@@ -64,6 +78,7 @@ export function SendButton({ kind }: { kind: PageKind }) {
     const missing = missingForSave(rx, kind);
     if (missing?.on === kind) return leadTo(missing.field, missing.save?.replace(/\bsave$/, 'send'));
     if (missing) return refuse(`Not sent. A ${missing.on === 'rx' ? 'medicine' : 'lab test'} has no name yet.`);
+    if (isDemo(record) && !isForPatient(rx, record)) return refuse('Not sent. The demo only sends for its made-up patient, exactly as given. Choose “Use the demo patient” at the top first.');
     if (!isForPatient(rx, record)) return refuse(`Not sent. This form is not for ${record.patient.patientName}, the patient open in ${record.name}. Choose “Use this patient” at the top first.`);
     recordSheet.set({ kind: 'send', record, rx });
   };
@@ -83,11 +98,19 @@ export function RecordSection() {
       </Text>
       {record ? (
         <>
-          <Text>Connected to {record.name}.</Text>
-          <DisconnectButton />
+          <Text>{isDemo(record) ? 'The demo is open.' : `Connected to ${record.name}.`}</Text>
+          {isDemo(record) ? <Button title="Leave the demo" onPress={disconnect} /> : <DisconnectButton />}
         </>
       ) : (
-        <Button title="Connect to a health record" onPress={open} />
+        <>
+          <Button title="Connect to a health record" onPress={open} />
+          <Text>
+            To see how it works, try a demo record with a made-up patient. It is on the public SMART App Launcher, a test server that is not ours
+            and can be down. Pick a patient there, sign in with what is already filled in, and approve. The demo has a form of its own: your form
+            and your saved patients stay out of it. {DEMO_WARNING}
+          </Text>
+          <Button title="Try with a demo record" onPress={() => void connect(DEMO)} />
+        </>
       )}
     </Section>
   );

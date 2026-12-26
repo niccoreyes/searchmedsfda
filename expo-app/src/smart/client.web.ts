@@ -2,6 +2,9 @@ import type { Bundle, OperationOutcome, Patient } from 'fhir/r4';
 
 import type { Server } from './address';
 import { isOver, PAGE, serverName } from './address';
+import type { Prescription } from '../prescription';
+import type { Connection } from './connection.web';
+import { whyNotToSend } from './guard';
 import { found, lookFor, orderBundle, readOutcomes, reasonOf, refusal, type Order, type Outcome } from './orders';
 import { wantedScopes } from './scopes';
 
@@ -182,7 +185,9 @@ async function there(access: Access, orders: Order[]): Promise<Set<string>> {
 }
 
 /** One outcome for each order, in the same order. Throws only when the connection has ended before anything was taken. */
-export async function sendOrders(access: Access, orders: Order[]): Promise<Outcome[]> {
+export async function sendOrders(access: Connection, rx: Prescription, orders: Order[]): Promise<Outcome[]> {
+  const why = whyNotToSend(access, rx, orders);
+  if (why) throw new RecordError(why);
   let known: Set<string>;
   try {
     known = await there(access, orders);

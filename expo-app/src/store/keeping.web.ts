@@ -82,7 +82,7 @@ function content(rx: Prescription | PatientPart): string {
 async function putPatientAway(alsoKept: boolean) {
   // A form left on screen overnight moves on first: a change halfway would look like typing.
   refreshDate();
-  const shown = form.get();
+  const shown = form.own();
   const kept = await readKept().catch(() => undefined);
   const found = [...(kept && alsoKept ? [kept] : []), { rx: shown, changed: form.lastChange() }].filter(({ rx }) => hasPatient(rx));
   if (!found.length) return;
@@ -108,7 +108,7 @@ async function putPatientAway(alsoKept: boolean) {
     await store.writeDraft({ rx: prescriber, changed: Date.now() });
   }
   // Someone started typing meanwhile: that stays, and is put away next time.
-  if (form.get() !== shown) return;
+  if (form.own() !== shown) return;
   form.clearPatient(prescriber);
   document.getElementById('rx-print')?.remove();
   clearMessages();
@@ -163,23 +163,23 @@ export async function bringFormsBack() {
     else found.push({ keys: [key], part });
   }
   const newest = found.at(-1);
-  if (newest && !hasPatient(form.get()) && draftTrouble.get() !== 'other tab') await showAgain(newest);
+  if (newest && !hasPatient(form.own()) && draftTrouble.get() !== 'other tab') await showAgain(newest);
   // What is on screen now is not waiting any more.
-  waitingForms.set(found.filter(({ part }) => !same(part, form.get())));
+  waitingForms.set(found.filter(({ part }) => !same(part, form.own())));
 }
 
 async function showAgain({ keys, part }: WaitingForm) {
-  const { notesFrom, ...rest } = form.get();
+  const { notesFrom, ...rest } = form.own();
   form.replace({ ...rest, ...withDay(part, part.day) });
   // The encrypted copy goes only once the form is kept again.
   const kept = await readKept().catch(() => undefined);
-  if (kept && same(kept.rx, form.get())) await vault.forgetForms(keys);
+  if (kept && same(kept.rx, form.own())) await vault.forgetForms(keys);
 }
 
 /** Trades the form on screen for one that is waiting, so that neither is lost. */
 export async function showWaiting(waiting: WaitingForm) {
   if (draftTrouble.get() === 'other tab') return showSnackbar({ text: 'First choose which version to keep.', tone: 'danger' });
-  const shown = form.get();
+  const shown = form.own();
   if (hasPatient(shown)) await vault.putFormsAway([patientPart(shown)]);
   await showAgain(waiting);
   await bringFormsBack();
@@ -227,7 +227,7 @@ function offerEarlier() {
   const earlier = newWebDraft();
   if (!earlier) return;
   const { rx, seen, unsure } = earlier;
-  const shown = form.get();
+  const shown = form.own();
   // Most likely the draft that came over before.
   if (unsure && (!hasPatient(rx) || rx.patientName.trim() === shown.patientName.trim())) return seen();
   // No name: the message can stand on a screen that someone else sees.
@@ -237,7 +237,7 @@ function offerEarlier() {
     action: {
       title: 'Bring over',
       onPress: () => {
-        const mine = form.get();
+        const mine = form.own();
         form.replace({ ...rx, signature: rx.signature ?? mine.signature });
         seen();
         showSnackbar({ text: describeImport(rx), tone: 'success', action: { title: 'Undo', onPress: () => form.replace(mine) } });
@@ -248,11 +248,11 @@ function offerEarlier() {
 }
 
 /** Nothing is left on screen because the form was locked away. What is printed then would be a signed, empty page. */
-export const isLockedAway = () => vault.vaultState.get() === 'locked' && vault.vaultInfo.get().forms > 0 && !hasPatient(form.get());
+export const isLockedAway = () => vault.vaultState.get() === 'locked' && vault.vaultInfo.get().forms > 0 && !hasPatient(form.get()) && !form.get().demo;
 export function useLockedAway(): boolean {
   const locked = vault.vaultState.use((state) => state === 'locked');
   const away = vault.vaultInfo.use(({ forms }) => forms > 0);
-  const empty = useForm((rx) => !hasPatient(rx));
+  const empty = useForm((rx) => !rx.demo && !hasPatient(rx));
   return locked && away && empty;
 }
 

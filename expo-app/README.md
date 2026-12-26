@@ -53,6 +53,13 @@ in the same window, without pop-ups. Whoever runs the record system registers Rx
 - **Sending.** One question, then a FHIR batch. Every order carries an identifier that never changes. The record is searched
   for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that
   supports neither could. The drawn signature is not sent. Later changes here do not change what was sent.
+- **What is shown before sending.** Where it goes, for whom, and every text in the orders, read from what is sent
+  (`src/smart/contents.ts`). It is asked each time.
+- **The demo.** About opens the public SMART App Launcher, which anyone can read. A server under `smarthealthit.org` is the
+  demo, also when its address was typed. It gets a form of its own (`startDemo` in `src/form.ts`), and the doctor's own form
+  waits untouched. `src/smart/guard.ts` is asked right before anything is sent: only a form that was started in the demo, for its
+  made-up patient exactly as given, can go there, and it can go nowhere else. Notes, prescriber and signature stay here. Demo
+  forms are never kept or saved, saved patients cannot be opened meanwhile, and pages and copied text are marked.
 - **What is kept.** The access and the patient are in `sessionStorage` of that tab, and go with Disconnect, Lock, 15 minutes
   without use, or the end of the access. There is no refresh token. `localStorage` holds only the addresses and
   client ids that worked. The one-time code is taken out of the address before anything is drawn. A browser's

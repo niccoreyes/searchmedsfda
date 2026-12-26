@@ -217,6 +217,32 @@ test('a name used in other countries is taken for the one in the list, and it sa
   await expect(heard(page).first()).toContainText('“acetaminophen” is the same medicine');
 });
 
+test('names go nowhere before that was said, nor when it is declined', async ({ page }) => {
+  const asked = await start(page);
+  await expect(page.getByText(/^The names of the medicines can also be checked with SNOMED CT on the server of FHIRLab/)).toBeVisible();
+  const names = page.getByRole('checkbox', { name: /^Check the names of medicines online/ });
+  await expect(names).toBeChecked();
+  await names.click();
+  await button(page, 'Use the microphone').click();
+  await say(page, 'losartan 50 mg tablet once a day');
+  await expect(heard(page).first()).toContainText('Losartan');
+  await expect(heard(page).first()).toContainText('In the FDA list');
+  await button(page, 'Add 1 medicine').click();
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).toContainText('Losartan');
+  // It is remembered, also after the page is loaded again.
+  await page.reload();
+  await button(page, 'Add medicines by voice').click();
+  await expect(button(page, 'Stop listening')).toBeVisible();
+  await say(page, 'metformin 500 mg tablet twice a day');
+  await expect(heard(page).first()).toContainText('Metformin');
+  await expect(names).not.toBeChecked();
+  expect(asked).toEqual([]);
+  // Allowed later, in the same place.
+  await names.click();
+  await expect(heard(page).first()).toContainText('In SNOMED CT');
+  expect(asked.length).toBeGreaterThan(0);
+});
+
 test('without the terminology server it says so, and goes on with the FDA list', async ({ page }) => {
   await start(page, { server: false });
   await button(page, 'Use the microphone').click();
@@ -228,6 +254,8 @@ test('without the terminology server it says so, and goes on with the FDA list',
 
 test('typing works where the browser cannot listen, and closing asks before anything is lost', async ({ page }) => {
   await start(page, { speech: false });
+  await expect(page.getByText(/^The names of the medicines can also be checked/)).toBeVisible();
+  await button(page, 'Continue').click();
   await expect(button(page, 'Start listening')).toHaveCount(0);
   await page.getByLabel(/^Type, or use the microphone/).fill('losartan 50 mg 1 tablet once a day');
   await page.keyboard.press('Enter');

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
+import { DEMO_MARK } from '../../prescription';
 import { form, useForm } from '../../form';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
@@ -17,10 +18,10 @@ export function LivePreviewSection() {
   const open = chosen ?? width >= breakpoint.medium;
 
   const copy = () => {
-    const { items } = form.get();
+    const { items, demo } = form.get();
     if (!items.length) return showSnackbar({ text: 'No items to copy.', tone: 'danger' });
     // Called straight from the press: WebKit refuses a copy that comes later.
-    copyText(rxText(items)).then(
+    copyText([...(demo ? [DEMO_MARK] : []), rxText(items)].join('\n\n')).then(
       () => showSnackbar({ text: 'Copied to clipboard.', tone: 'success' }),
       () => showSnackbar({ text: 'Copy failed. Nothing was copied.', tone: 'danger' }),
     );

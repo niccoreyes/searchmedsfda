@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useForm } from '../form';
 import { observable } from '../observable';
 import { store } from '../store/store';
 import { keyOf, sigsIn, type Named, type Sigs } from './earlier';
@@ -25,7 +26,9 @@ export function useEarlierSigs(item: Named, wanted: boolean): string[] {
   const unlocked = store.state.use((state) => state === 'unlocked');
   const now = age.use((value) => value);
   const [found, setFound] = useState<{ key: string; age: number; sigs: string[] }>();
-  const key = wanted && unlocked ? keyOf(item) : undefined;
+  // Nothing of a saved patient's reaches the demo.
+  const demo = useForm((rx) => rx.demo);
+  const key = wanted && unlocked && !demo ? keyOf(item) : undefined;
   useEffect(() => {
     if (!key) return setFound(undefined);
     let left = false;

@@ -3,6 +3,8 @@ import { View } from 'react-native';
 
 import { connectionEnded, recordSheet, type Connection, type RecordSheet } from '../../smart/connection.web';
 import { RecordError, sendOrders } from '../../smart/client.web';
+import { DEMO_WARNING, isDemo } from '../../smart/address';
+import { contentsOfAll, contentsOfOrder } from '../../smart/contents';
 import { ordersFor, refusedKinds, type Order, type Outcome } from '../../smart/orders';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
@@ -44,7 +46,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   const send = async () => {
     setBusy(true);
     try {
-      const answers = await sendOrders(record, open);
+      const answers = await sendOrders(record, rx, open);
       const next = new Map<string, Shown>(outcomes);
       open.forEach((order, at) => {
         const outcome = answers[at]!;
@@ -65,6 +67,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
     }
   };
 
+  const demo = isDemo(record);
   const count = (n: number) => `${n} ${n === 1 ? 'order' : 'orders'}`;
   const all = orders.map(({ key }) => outcomes.get(key));
   const uncertain = all.some((outcome) => outcome?.state === 'unknown');
@@ -97,6 +100,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       }
     >
       {summary && <Banner {...summary} />}
+      {demo && !tried && <Banner tone="warning" text={DEMO_WARNING} />}
       <View>
         <Text variant="strong">To {record.name}</Text>
         <Text variant="small" tone="inkMuted" selectable>
@@ -105,17 +109,33 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       </View>
       <PatientFacts patient={record.patient} />
       <View role="list" style={{ gap: space.s }}>
-        {orders.map(({ key, title, type }) => (
+        {orders.map((order) => {
+          const { key, title, type } = order;
+          return (
           <View role="listitem" key={key}>
             <Text>{type === 'ServiceRequest' ? `Lab test: ${title}` : title}</Text>
+            {!tried &&
+              contentsOfOrder(order).map((line) => (
+                <Text key={line} variant="small" tone="inkMuted">
+                  {line}
+                </Text>
+              ))}
             <Result outcome={outcomes.get(key)} name={record.name} />
           </View>
-        ))}
+          );
+        })}
       </View>
       {!tried && (
-        <Text variant="small" tone="inkMuted">
-          They are written as active orders{rx.doctorName.trim() ? ` by ${rx.doctorName.trim()}` : ''}. Your drawn signature is not sent. Rx Builder cannot change or take them back afterwards.
-        </Text>
+        <View>
+          {contentsOfAll(orders).map((line) => (
+            <Text key={line} variant="small">
+              {line}
+            </Text>
+          ))}
+          <Text variant="small" tone="inkMuted">
+            They are written as active orders. {demo ? 'Your notes, your name and your signature are not sent.' : 'Your drawn signature is not sent.'} Rx Builder cannot change or take them back afterwards.
+          </Text>
+        </View>
       )}
     </Sheet>
   );

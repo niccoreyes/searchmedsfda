@@ -29,8 +29,10 @@ function certificate() {
 
 export class SmartServer {
   origin = '';
+  /** Another address that leads here, as when a test stands in for a public server. */
+  as = '';
   get iss() {
-    return `${this.origin}/fhir`;
+    return this.as || `${this.origin}/fhir`;
   }
 
   // What a test may change.
