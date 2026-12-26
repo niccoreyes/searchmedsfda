@@ -1,0 +1,1241 @@
+subject	about	question	answer	model	date
+unit:tablet	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of tablets?	0.970	jev-1.16.0	2026-12-26
+unit:capsule	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of capsules?	0.250	jev-1.16.0	2026-12-26
+unit:drop	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of drops?	0.060	jev-1.16.0	2026-12-26
+unit:puff	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of puffs?	0.040	jev-1.16.0	2026-12-26
+unit:spray	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of sprays?	0.040	jev-1.16.0	2026-12-26
+unit:nebule	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of nebules?	0.040	jev-1.16.0	2026-12-26
+unit:ampoule	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of ampoules?	0.040	jev-1.16.0	2026-12-26
+unit:vial	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of vials?	0.050	jev-1.16.0	2026-12-26
+unit:mL	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of mL?	0.100	jev-1.16.0	2026-12-26
+unit:teaspoon	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of teaspoons?	0.090	jev-1.16.0	2026-12-26
+unit:tablespoon	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of tablespoons?	0.080	jev-1.16.0	2026-12-26
+unit:suppository	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of suppositorys?	0.060	jev-1.16.0	2026-12-26
+unit:pessary	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of pessarys?	0.050	jev-1.16.0	2026-12-26
+unit:sachet	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of sachets?	0.090	jev-1.16.0	2026-12-26
+unit:lozenge	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of lozenges?	0.100	jev-1.16.0	2026-12-26
+unit:patch	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of patchs?	0.060	jev-1.16.0	2026-12-26
+unit:unit	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of units?	0.930	jev-1.16.0	2026-12-26
+unit:softgel	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of softgels?	0.350	jev-1.16.0	2026-12-26
+unit:prefilled syringe	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of prefilled syringes?	0.030	jev-1.16.0	2026-12-26
+unit:cream	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of creams?	0.040	jev-1.16.0	2026-12-26
+unit:liter	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of liters?	0.030	jev-1.16.0	2026-12-26
+unit:piece	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of pieces?	0.870	jev-1.16.0	2026-12-26
+unit:unit dose	tablet	When a doctor writes how much to use of a tablet that is swallowed, could the amount be a number of unit doses?	0.920	jev-1.16.0	2026-12-26
+route:between the cheek and gum	tablet	Is a tablet that is swallowed given between the cheek and gum?	0.030	jev-1.16.0	2026-12-26
+route:by inhalation	tablet	Is a tablet that is swallowed given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	tablet	Is a tablet that is swallowed given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	tablet	Is a tablet that is swallowed given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	tablet	Is a tablet that is swallowed given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	tablet	Is a tablet that is swallowed given by mouth?	0.980	jev-1.16.0	2026-12-26
+route:by nebulizer	tablet	Is a tablet that is swallowed given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	tablet	Is a tablet that is swallowed given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	tablet	Is a tablet that is swallowed given by swish and spit?	0.020	jev-1.16.0	2026-12-26
+route:by swish and swallow	tablet	Is a tablet that is swallowed given by swish and swallow?	0.100	jev-1.16.0	2026-12-26
+route:into the ear	tablet	Is a tablet that is swallowed given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	tablet	Is a tablet that is swallowed given into the eye?	0.010	jev-1.16.0	2026-12-26
+route:into the joint	tablet	Is a tablet that is swallowed given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	tablet	Is a tablet that is swallowed given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	tablet	Is a tablet that is swallowed given into the nose?	0.020	jev-1.16.0	2026-12-26
+route:into the rectum	tablet	Is a tablet that is swallowed given into the rectum?	0.020	jev-1.16.0	2026-12-26
+route:into the spinal fluid	tablet	Is a tablet that is swallowed given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	tablet	Is a tablet that is swallowed given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	tablet	Is a tablet that is swallowed given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	tablet	Is a tablet that is swallowed given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	tablet	Is a tablet that is swallowed given on the skin?	0.020	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	tablet	Is a tablet that is swallowed given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	tablet	Is a tablet that is swallowed given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	tablet	Is a tablet that is swallowed given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	tablet	Is a tablet that is swallowed given through the feeding tube?	0.050	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	tablet	Is a tablet that is swallowed given through the gastrostomy tube?	0.060	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	tablet	Is a tablet that is swallowed given through the jejunostomy tube?	0.050	jev-1.16.0	2026-12-26
+route:through the orogastric tube	tablet	Is a tablet that is swallowed given through the orogastric tube?	0.090	jev-1.16.0	2026-12-26
+route:under the skin	tablet	Is a tablet that is swallowed given under the skin?	0.010	jev-1.16.0	2026-12-26
+route:under the tongue	tablet	Is a tablet that is swallowed given under the tongue?	0.020	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	tablet	Is a tablet that is swallowed given into the abdominal cavity?	0.090	jev-1.16.0	2026-12-26
+route:into the skin	tablet	Is a tablet that is swallowed given into the skin?	0.020	jev-1.16.0	2026-12-26
+route:into the heart	tablet	Is a tablet that is swallowed given into the heart?	0.020	jev-1.16.0	2026-12-26
+site:affected area	tablet	Is a tablet that is swallowed put in, into or on the affected area?	0.050	jev-1.16.0	2026-12-26
+site:both ears	tablet	Is a tablet that is swallowed put in, into or on the both ears?	0.020	jev-1.16.0	2026-12-26
+site:both eyes	tablet	Is a tablet that is swallowed put in, into or on the both eyes?	0.010	jev-1.16.0	2026-12-26
+site:each nostril	tablet	Is a tablet that is swallowed put in, into or on the each nostril?	0.020	jev-1.16.0	2026-12-26
+site:right eye	tablet	Is a tablet that is swallowed put in, into or on the right eye?	0.010	jev-1.16.0	2026-12-26
+site:left eye	tablet	Is a tablet that is swallowed put in, into or on the left eye?	0.010	jev-1.16.0	2026-12-26
+site:right ear	tablet	Is a tablet that is swallowed put in, into or on the right ear?	0.010	jev-1.16.0	2026-12-26
+site:left ear	tablet	Is a tablet that is swallowed put in, into or on the left ear?	0.010	jev-1.16.0	2026-12-26
+site:left arm	tablet	Is a tablet that is swallowed put in, into or on the left arm?	0.020	jev-1.16.0	2026-12-26
+site:both nostrils	tablet	Is a tablet that is swallowed put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	tablet	Is a tablet that is swallowed put in, into or on the skin?	0.020	jev-1.16.0	2026-12-26
+meals	tablet	Is a tablet that is swallowed swallowed, so that it matters whether it is taken before, with or after food?	0.790	jev-1.16.0	2026-12-26
+unit:tablet	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of tablets?	0.200	jev-1.16.0	2026-12-26
+unit:capsule	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of capsules?	0.970	jev-1.16.0	2026-12-26
+unit:drop	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of drops?	0.050	jev-1.16.0	2026-12-26
+unit:puff	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of puffs?	0.040	jev-1.16.0	2026-12-26
+unit:spray	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of sprays?	0.040	jev-1.16.0	2026-12-26
+unit:nebule	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of nebules?	0.040	jev-1.16.0	2026-12-26
+unit:ampoule	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of ampoules?	0.050	jev-1.16.0	2026-12-26
+unit:vial	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of vials?	0.080	jev-1.16.0	2026-12-26
+unit:mL	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of mL?	0.100	jev-1.16.0	2026-12-26
+unit:teaspoon	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of teaspoons?	0.060	jev-1.16.0	2026-12-26
+unit:tablespoon	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of tablespoons?	0.070	jev-1.16.0	2026-12-26
+unit:suppository	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of suppositorys?	0.070	jev-1.16.0	2026-12-26
+unit:pessary	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of pessarys?	0.050	jev-1.16.0	2026-12-26
+unit:sachet	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of sachets?	0.100	jev-1.16.0	2026-12-26
+unit:lozenge	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of lozenges?	0.070	jev-1.16.0	2026-12-26
+unit:patch	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of patchs?	0.050	jev-1.16.0	2026-12-26
+unit:unit	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of units?	0.890	jev-1.16.0	2026-12-26
+unit:softgel	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of softgels?	0.790	jev-1.16.0	2026-12-26
+unit:prefilled syringe	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of prefilled syringes?	0.040	jev-1.16.0	2026-12-26
+unit:cream	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of creams?	0.050	jev-1.16.0	2026-12-26
+unit:liter	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of liters?	0.030	jev-1.16.0	2026-12-26
+unit:piece	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of pieces?	0.880	jev-1.16.0	2026-12-26
+unit:unit dose	capsule	When a doctor writes how much to use of a capsule that is swallowed, could the amount be a number of unit doses?	0.920	jev-1.16.0	2026-12-26
+route:between the cheek and gum	capsule	Is a capsule that is swallowed given between the cheek and gum?	0.020	jev-1.16.0	2026-12-26
+route:by inhalation	capsule	Is a capsule that is swallowed given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	capsule	Is a capsule that is swallowed given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	capsule	Is a capsule that is swallowed given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	capsule	Is a capsule that is swallowed given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	capsule	Is a capsule that is swallowed given by mouth?	0.980	jev-1.16.0	2026-12-26
+route:by nebulizer	capsule	Is a capsule that is swallowed given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	capsule	Is a capsule that is swallowed given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	capsule	Is a capsule that is swallowed given by swish and spit?	0.020	jev-1.16.0	2026-12-26
+route:by swish and swallow	capsule	Is a capsule that is swallowed given by swish and swallow?	0.070	jev-1.16.0	2026-12-26
+route:into the ear	capsule	Is a capsule that is swallowed given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	capsule	Is a capsule that is swallowed given into the eye?	0.010	jev-1.16.0	2026-12-26
+route:into the joint	capsule	Is a capsule that is swallowed given into the joint?	0.020	jev-1.16.0	2026-12-26
+route:into the muscle	capsule	Is a capsule that is swallowed given into the muscle?	0.020	jev-1.16.0	2026-12-26
+route:into the nose	capsule	Is a capsule that is swallowed given into the nose?	0.020	jev-1.16.0	2026-12-26
+route:into the rectum	capsule	Is a capsule that is swallowed given into the rectum?	0.020	jev-1.16.0	2026-12-26
+route:into the spinal fluid	capsule	Is a capsule that is swallowed given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	capsule	Is a capsule that is swallowed given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	capsule	Is a capsule that is swallowed given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	capsule	Is a capsule that is swallowed given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	capsule	Is a capsule that is swallowed given on the skin?	0.020	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	capsule	Is a capsule that is swallowed given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	capsule	Is a capsule that is swallowed given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	capsule	Is a capsule that is swallowed given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	capsule	Is a capsule that is swallowed given through the feeding tube?	0.060	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	capsule	Is a capsule that is swallowed given through the gastrostomy tube?	0.060	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	capsule	Is a capsule that is swallowed given through the jejunostomy tube?	0.060	jev-1.16.0	2026-12-26
+route:through the orogastric tube	capsule	Is a capsule that is swallowed given through the orogastric tube?	0.180	jev-1.16.0	2026-12-26
+route:under the skin	capsule	Is a capsule that is swallowed given under the skin?	0.010	jev-1.16.0	2026-12-26
+route:under the tongue	capsule	Is a capsule that is swallowed given under the tongue?	0.020	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	capsule	Is a capsule that is swallowed given into the abdominal cavity?	0.120	jev-1.16.0	2026-12-26
+route:into the skin	capsule	Is a capsule that is swallowed given into the skin?	0.020	jev-1.16.0	2026-12-26
+route:into the heart	capsule	Is a capsule that is swallowed given into the heart?	0.020	jev-1.16.0	2026-12-26
+site:affected area	capsule	Is a capsule that is swallowed put in, into or on the affected area?	0.050	jev-1.16.0	2026-12-26
+site:both ears	capsule	Is a capsule that is swallowed put in, into or on the both ears?	0.010	jev-1.16.0	2026-12-26
+site:both eyes	capsule	Is a capsule that is swallowed put in, into or on the both eyes?	0.010	jev-1.16.0	2026-12-26
+site:each nostril	capsule	Is a capsule that is swallowed put in, into or on the each nostril?	0.020	jev-1.16.0	2026-12-26
+site:right eye	capsule	Is a capsule that is swallowed put in, into or on the right eye?	0.010	jev-1.16.0	2026-12-26
+site:left eye	capsule	Is a capsule that is swallowed put in, into or on the left eye?	0.010	jev-1.16.0	2026-12-26
+site:right ear	capsule	Is a capsule that is swallowed put in, into or on the right ear?	0.010	jev-1.16.0	2026-12-26
+site:left ear	capsule	Is a capsule that is swallowed put in, into or on the left ear?	0.010	jev-1.16.0	2026-12-26
+site:left arm	capsule	Is a capsule that is swallowed put in, into or on the left arm?	0.020	jev-1.16.0	2026-12-26
+site:both nostrils	capsule	Is a capsule that is swallowed put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	capsule	Is a capsule that is swallowed put in, into or on the skin?	0.020	jev-1.16.0	2026-12-26
+meals	capsule	Is a capsule that is swallowed swallowed, so that it matters whether it is taken before, with or after food?	0.770	jev-1.16.0	2026-12-26
+unit:tablet	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of tablets?	0.950	jev-1.16.0	2026-12-26
+unit:capsule	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of capsules?	0.120	jev-1.16.0	2026-12-26
+unit:drop	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of drops?	0.240	jev-1.16.0	2026-12-26
+unit:puff	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of puffs?	0.140	jev-1.16.0	2026-12-26
+unit:spray	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of sprays?	0.120	jev-1.16.0	2026-12-26
+unit:nebule	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of nebules?	0.050	jev-1.16.0	2026-12-26
+unit:ampoule	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of ampoules?	0.040	jev-1.16.0	2026-12-26
+unit:vial	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of vials?	0.050	jev-1.16.0	2026-12-26
+unit:mL	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of mL?	0.260	jev-1.16.0	2026-12-26
+unit:teaspoon	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of teaspoons?	0.150	jev-1.16.0	2026-12-26
+unit:tablespoon	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of tablespoons?	0.100	jev-1.16.0	2026-12-26
+unit:suppository	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of suppositorys?	0.090	jev-1.16.0	2026-12-26
+unit:pessary	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of pessarys?	0.070	jev-1.16.0	2026-12-26
+unit:sachet	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of sachets?	0.200	jev-1.16.0	2026-12-26
+unit:lozenge	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of lozenges?	0.950	jev-1.16.0	2026-12-26
+unit:patch	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of patchs?	0.090	jev-1.16.0	2026-12-26
+unit:unit	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of units?	0.920	jev-1.16.0	2026-12-26
+unit:softgel	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of softgels?	0.170	jev-1.16.0	2026-12-26
+unit:prefilled syringe	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of prefilled syringes?	0.030	jev-1.16.0	2026-12-26
+unit:cream	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of creams?	0.060	jev-1.16.0	2026-12-26
+unit:liter	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of liters?	0.030	jev-1.16.0	2026-12-26
+unit:piece	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of pieces?	0.930	jev-1.16.0	2026-12-26
+unit:unit dose	lozenge	When a doctor writes how much to use of a lozenge or a tablet that dissolves in the mouth, could the amount be a number of unit doses?	0.920	jev-1.16.0	2026-12-26
+route:between the cheek and gum	lozenge	Is a lozenge or a tablet that dissolves in the mouth given between the cheek and gum?	0.330	jev-1.16.0	2026-12-26
+route:by inhalation	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by inhalation?	0.020	jev-1.16.0	2026-12-26
+route:by intravenous infusion	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by mouth?	0.960	jev-1.16.0	2026-12-26
+route:by nebulizer	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by swish and spit?	0.110	jev-1.16.0	2026-12-26
+route:by swish and swallow	lozenge	Is a lozenge or a tablet that dissolves in the mouth given by swish and swallow?	0.320	jev-1.16.0	2026-12-26
+route:into the ear	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the eye?	0.020	jev-1.16.0	2026-12-26
+route:into the joint	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the nose?	0.020	jev-1.16.0	2026-12-26
+route:into the rectum	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the rectum?	0.020	jev-1.16.0	2026-12-26
+route:into the spinal fluid	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	lozenge	Is a lozenge or a tablet that dissolves in the mouth given on the skin?	0.020	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	lozenge	Is a lozenge or a tablet that dissolves in the mouth given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	lozenge	Is a lozenge or a tablet that dissolves in the mouth given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	lozenge	Is a lozenge or a tablet that dissolves in the mouth given through a skin patch?	0.020	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	lozenge	Is a lozenge or a tablet that dissolves in the mouth given through the feeding tube?	0.030	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	lozenge	Is a lozenge or a tablet that dissolves in the mouth given through the gastrostomy tube?	0.070	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	lozenge	Is a lozenge or a tablet that dissolves in the mouth given through the jejunostomy tube?	0.040	jev-1.16.0	2026-12-26
+route:through the orogastric tube	lozenge	Is a lozenge or a tablet that dissolves in the mouth given through the orogastric tube?	0.040	jev-1.16.0	2026-12-26
+route:under the skin	lozenge	Is a lozenge or a tablet that dissolves in the mouth given under the skin?	0.020	jev-1.16.0	2026-12-26
+route:under the tongue	lozenge	Is a lozenge or a tablet that dissolves in the mouth given under the tongue?	0.240	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the abdominal cavity?	0.020	jev-1.16.0	2026-12-26
+route:into the skin	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the skin?	0.020	jev-1.16.0	2026-12-26
+route:into the heart	lozenge	Is a lozenge or a tablet that dissolves in the mouth given into the heart?	0.020	jev-1.16.0	2026-12-26
+site:affected area	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the affected area?	0.370	jev-1.16.0	2026-12-26
+site:both ears	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the both ears?	0.010	jev-1.16.0	2026-12-26
+site:both eyes	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the both eyes?	0.020	jev-1.16.0	2026-12-26
+site:each nostril	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the each nostril?	0.020	jev-1.16.0	2026-12-26
+site:right eye	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the right eye?	0.020	jev-1.16.0	2026-12-26
+site:left eye	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the left eye?	0.010	jev-1.16.0	2026-12-26
+site:right ear	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the right ear?	0.020	jev-1.16.0	2026-12-26
+site:left ear	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the left ear?	0.010	jev-1.16.0	2026-12-26
+site:left arm	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the left arm?	0.020	jev-1.16.0	2026-12-26
+site:both nostrils	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	lozenge	Is a lozenge or a tablet that dissolves in the mouth put in, into or on the skin?	0.030	jev-1.16.0	2026-12-26
+meals	lozenge	Is a lozenge or a tablet that dissolves in the mouth swallowed, so that it matters whether it is taken before, with or after food?	0.170	jev-1.16.0	2026-12-26
+unit:tablet	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of tablets?	0.090	jev-1.16.0	2026-12-26
+unit:capsule	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of capsules?	0.070	jev-1.16.0	2026-12-26
+unit:drop	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of drops?	0.830	jev-1.16.0	2026-12-26
+unit:puff	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of puffs?	0.090	jev-1.16.0	2026-12-26
+unit:spray	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of sprays?	0.170	jev-1.16.0	2026-12-26
+unit:nebule	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of nebules?	0.070	jev-1.16.0	2026-12-26
+unit:ampoule	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of ampoules?	0.110	jev-1.16.0	2026-12-26
+unit:vial	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of vials?	0.510	jev-1.16.0	2026-12-26
+unit:mL	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of mL?	0.970	jev-1.16.0	2026-12-26
+unit:teaspoon	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of teaspoons?	0.960	jev-1.16.0	2026-12-26
+unit:tablespoon	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of tablespoons?	0.940	jev-1.16.0	2026-12-26
+unit:suppository	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of suppositorys?	0.050	jev-1.16.0	2026-12-26
+unit:pessary	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of pessarys?	0.030	jev-1.16.0	2026-12-26
+unit:sachet	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of sachets?	0.630	jev-1.16.0	2026-12-26
+unit:lozenge	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of lozenges?	0.060	jev-1.16.0	2026-12-26
+unit:patch	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of patchs?	0.030	jev-1.16.0	2026-12-26
+unit:unit	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of units?	0.750	jev-1.16.0	2026-12-26
+unit:softgel	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of softgels?	0.050	jev-1.16.0	2026-12-26
+unit:prefilled syringe	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of prefilled syringes?	0.380	jev-1.16.0	2026-12-26
+unit:cream	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of creams?	0.110	jev-1.16.0	2026-12-26
+unit:liter	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of liters?	0.220	jev-1.16.0	2026-12-26
+unit:piece	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of pieces?	0.160	jev-1.16.0	2026-12-26
+unit:unit dose	liquid	When a doctor writes how much to use of an oral syrup, suspension or solution, could the amount be a number of unit doses?	0.850	jev-1.16.0	2026-12-26
+route:between the cheek and gum	liquid	Is an oral syrup, suspension or solution given between the cheek and gum?	0.240	jev-1.16.0	2026-12-26
+route:by inhalation	liquid	Is an oral syrup, suspension or solution given by inhalation?	0.020	jev-1.16.0	2026-12-26
+route:by intravenous infusion	liquid	Is an oral syrup, suspension or solution given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	liquid	Is an oral syrup, suspension or solution given by intravenous piggyback?	0.020	jev-1.16.0	2026-12-26
+route:by intravenous push	liquid	Is an oral syrup, suspension or solution given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	liquid	Is an oral syrup, suspension or solution given by mouth?	0.980	jev-1.16.0	2026-12-26
+route:by nebulizer	liquid	Is an oral syrup, suspension or solution given by nebulizer?	0.040	jev-1.16.0	2026-12-26
+route:by slow intravenous push	liquid	Is an oral syrup, suspension or solution given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	liquid	Is an oral syrup, suspension or solution given by swish and spit?	0.060	jev-1.16.0	2026-12-26
+route:by swish and swallow	liquid	Is an oral syrup, suspension or solution given by swish and swallow?	0.400	jev-1.16.0	2026-12-26
+route:into the ear	liquid	Is an oral syrup, suspension or solution given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	liquid	Is an oral syrup, suspension or solution given into the eye?	0.020	jev-1.16.0	2026-12-26
+route:into the joint	liquid	Is an oral syrup, suspension or solution given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	liquid	Is an oral syrup, suspension or solution given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	liquid	Is an oral syrup, suspension or solution given into the nose?	0.020	jev-1.16.0	2026-12-26
+route:into the rectum	liquid	Is an oral syrup, suspension or solution given into the rectum?	0.030	jev-1.16.0	2026-12-26
+route:into the spinal fluid	liquid	Is an oral syrup, suspension or solution given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	liquid	Is an oral syrup, suspension or solution given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	liquid	Is an oral syrup, suspension or solution given into the vagina?	0.020	jev-1.16.0	2026-12-26
+route:into the vein	liquid	Is an oral syrup, suspension or solution given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	liquid	Is an oral syrup, suspension or solution given on the skin?	0.020	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	liquid	Is an oral syrup, suspension or solution given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	liquid	Is an oral syrup, suspension or solution given through a metered-dose inhaler?	0.020	jev-1.16.0	2026-12-26
+route:through a skin patch	liquid	Is an oral syrup, suspension or solution given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	liquid	Is an oral syrup, suspension or solution given through the feeding tube?	0.340	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	liquid	Is an oral syrup, suspension or solution given through the gastrostomy tube?	0.400	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	liquid	Is an oral syrup, suspension or solution given through the jejunostomy tube?	0.350	jev-1.16.0	2026-12-26
+route:through the orogastric tube	liquid	Is an oral syrup, suspension or solution given through the orogastric tube?	0.340	jev-1.16.0	2026-12-26
+route:under the skin	liquid	Is an oral syrup, suspension or solution given under the skin?	0.010	jev-1.16.0	2026-12-26
+route:under the tongue	liquid	Is an oral syrup, suspension or solution given under the tongue?	0.110	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	liquid	Is an oral syrup, suspension or solution given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	liquid	Is an oral syrup, suspension or solution given into the skin?	0.020	jev-1.16.0	2026-12-26
+route:into the heart	liquid	Is an oral syrup, suspension or solution given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	liquid	Is an oral syrup, suspension or solution put in, into or on the affected area?	0.070	jev-1.16.0	2026-12-26
+site:both ears	liquid	Is an oral syrup, suspension or solution put in, into or on the both ears?	0.010	jev-1.16.0	2026-12-26
+site:both eyes	liquid	Is an oral syrup, suspension or solution put in, into or on the both eyes?	0.020	jev-1.16.0	2026-12-26
+site:each nostril	liquid	Is an oral syrup, suspension or solution put in, into or on the each nostril?	0.030	jev-1.16.0	2026-12-26
+site:right eye	liquid	Is an oral syrup, suspension or solution put in, into or on the right eye?	0.020	jev-1.16.0	2026-12-26
+site:left eye	liquid	Is an oral syrup, suspension or solution put in, into or on the left eye?	0.010	jev-1.16.0	2026-12-26
+site:right ear	liquid	Is an oral syrup, suspension or solution put in, into or on the right ear?	0.010	jev-1.16.0	2026-12-26
+site:left ear	liquid	Is an oral syrup, suspension or solution put in, into or on the left ear?	0.010	jev-1.16.0	2026-12-26
+site:left arm	liquid	Is an oral syrup, suspension or solution put in, into or on the left arm?	0.020	jev-1.16.0	2026-12-26
+site:both nostrils	liquid	Is an oral syrup, suspension or solution put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	liquid	Is an oral syrup, suspension or solution put in, into or on the skin?	0.040	jev-1.16.0	2026-12-26
+meals	liquid	Is an oral syrup, suspension or solution swallowed, so that it matters whether it is taken before, with or after food?	0.840	jev-1.16.0	2026-12-26
+unit:tablet	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of tablets?	0.050	jev-1.16.0	2026-12-26
+unit:capsule	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of capsules?	0.050	jev-1.16.0	2026-12-26
+unit:drop	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of drops?	0.970	jev-1.16.0	2026-12-26
+unit:puff	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of puffs?	0.110	jev-1.16.0	2026-12-26
+unit:spray	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of sprays?	0.130	jev-1.16.0	2026-12-26
+unit:nebule	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of nebules?	0.040	jev-1.16.0	2026-12-26
+unit:ampoule	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of ampoules?	0.100	jev-1.16.0	2026-12-26
+unit:vial	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of vials?	0.180	jev-1.16.0	2026-12-26
+unit:mL	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of mL?	0.810	jev-1.16.0	2026-12-26
+unit:teaspoon	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of teaspoons?	0.470	jev-1.16.0	2026-12-26
+unit:tablespoon	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of tablespoons?	0.230	jev-1.16.0	2026-12-26
+unit:suppository	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of suppositorys?	0.060	jev-1.16.0	2026-12-26
+unit:pessary	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of pessarys?	0.030	jev-1.16.0	2026-12-26
+unit:sachet	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of sachets?	0.140	jev-1.16.0	2026-12-26
+unit:lozenge	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of lozenges?	0.030	jev-1.16.0	2026-12-26
+unit:patch	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of patchs?	0.030	jev-1.16.0	2026-12-26
+unit:unit	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of units?	0.810	jev-1.16.0	2026-12-26
+unit:softgel	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of softgels?	0.050	jev-1.16.0	2026-12-26
+unit:prefilled syringe	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of prefilled syringes?	0.370	jev-1.16.0	2026-12-26
+unit:cream	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of creams?	0.080	jev-1.16.0	2026-12-26
+unit:liter	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of liters?	0.060	jev-1.16.0	2026-12-26
+unit:piece	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of pieces?	0.430	jev-1.16.0	2026-12-26
+unit:unit dose	oral drops	When a doctor writes how much to use of oral drops for babies, could the amount be a number of unit doses?	0.870	jev-1.16.0	2026-12-26
+route:between the cheek and gum	oral drops	Is oral drops for babies given between the cheek and gum?	0.750	jev-1.16.0	2026-12-26
+route:by inhalation	oral drops	Is oral drops for babies given by inhalation?	0.020	jev-1.16.0	2026-12-26
+route:by intravenous infusion	oral drops	Is oral drops for babies given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	oral drops	Is oral drops for babies given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	oral drops	Is oral drops for babies given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	oral drops	Is oral drops for babies given by mouth?	0.970	jev-1.16.0	2026-12-26
+route:by nebulizer	oral drops	Is oral drops for babies given by nebulizer?	0.020	jev-1.16.0	2026-12-26
+route:by slow intravenous push	oral drops	Is oral drops for babies given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	oral drops	Is oral drops for babies given by swish and spit?	0.020	jev-1.16.0	2026-12-26
+route:by swish and swallow	oral drops	Is oral drops for babies given by swish and swallow?	0.040	jev-1.16.0	2026-12-26
+route:into the ear	oral drops	Is oral drops for babies given into the ear?	0.020	jev-1.16.0	2026-12-26
+route:into the eye	oral drops	Is oral drops for babies given into the eye?	0.020	jev-1.16.0	2026-12-26
+route:into the joint	oral drops	Is oral drops for babies given into the joint?	0.020	jev-1.16.0	2026-12-26
+route:into the muscle	oral drops	Is oral drops for babies given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	oral drops	Is oral drops for babies given into the nose?	0.030	jev-1.16.0	2026-12-26
+route:into the rectum	oral drops	Is oral drops for babies given into the rectum?	0.030	jev-1.16.0	2026-12-26
+route:into the spinal fluid	oral drops	Is oral drops for babies given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	oral drops	Is oral drops for babies given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	oral drops	Is oral drops for babies given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	oral drops	Is oral drops for babies given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	oral drops	Is oral drops for babies given on the skin?	0.040	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	oral drops	Is oral drops for babies given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	oral drops	Is oral drops for babies given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	oral drops	Is oral drops for babies given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	oral drops	Is oral drops for babies given through the feeding tube?	0.070	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	oral drops	Is oral drops for babies given through the gastrostomy tube?	0.060	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	oral drops	Is oral drops for babies given through the jejunostomy tube?	0.050	jev-1.16.0	2026-12-26
+route:through the orogastric tube	oral drops	Is oral drops for babies given through the orogastric tube?	0.080	jev-1.16.0	2026-12-26
+route:under the skin	oral drops	Is oral drops for babies given under the skin?	0.020	jev-1.16.0	2026-12-26
+route:under the tongue	oral drops	Is oral drops for babies given under the tongue?	0.540	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	oral drops	Is oral drops for babies given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	oral drops	Is oral drops for babies given into the skin?	0.020	jev-1.16.0	2026-12-26
+route:into the heart	oral drops	Is oral drops for babies given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	oral drops	Is oral drops for babies put in, into or on the affected area?	0.330	jev-1.16.0	2026-12-26
+site:both ears	oral drops	Is oral drops for babies put in, into or on the both ears?	0.030	jev-1.16.0	2026-12-26
+site:both eyes	oral drops	Is oral drops for babies put in, into or on the both eyes?	0.040	jev-1.16.0	2026-12-26
+site:each nostril	oral drops	Is oral drops for babies put in, into or on the each nostril?	0.080	jev-1.16.0	2026-12-26
+site:right eye	oral drops	Is oral drops for babies put in, into or on the right eye?	0.050	jev-1.16.0	2026-12-26
+site:left eye	oral drops	Is oral drops for babies put in, into or on the left eye?	0.030	jev-1.16.0	2026-12-26
+site:right ear	oral drops	Is oral drops for babies put in, into or on the right ear?	0.030	jev-1.16.0	2026-12-26
+site:left ear	oral drops	Is oral drops for babies put in, into or on the left ear?	0.040	jev-1.16.0	2026-12-26
+site:left arm	oral drops	Is oral drops for babies put in, into or on the left arm?	0.090	jev-1.16.0	2026-12-26
+site:both nostrils	oral drops	Is oral drops for babies put in, into or on the both nostrils?	0.050	jev-1.16.0	2026-12-26
+site:skin	oral drops	Is oral drops for babies put in, into or on the skin?	0.380	jev-1.16.0	2026-12-26
+meals	oral drops	Is oral drops for babies swallowed, so that it matters whether it is taken before, with or after food?	0.620	jev-1.16.0	2026-12-26
+unit:tablet	eye	When a doctor writes how much to use of eye drops, could the amount be a number of tablets?	0.030	jev-1.16.0	2026-12-26
+unit:capsule	eye	When a doctor writes how much to use of eye drops, could the amount be a number of capsules?	0.040	jev-1.16.0	2026-12-26
+unit:drop	eye	When a doctor writes how much to use of eye drops, could the amount be a number of drops?	0.970	jev-1.16.0	2026-12-26
+unit:puff	eye	When a doctor writes how much to use of eye drops, could the amount be a number of puffs?	0.310	jev-1.16.0	2026-12-26
+unit:spray	eye	When a doctor writes how much to use of eye drops, could the amount be a number of sprays?	0.410	jev-1.16.0	2026-12-26
+unit:nebule	eye	When a doctor writes how much to use of eye drops, could the amount be a number of nebules?	0.070	jev-1.16.0	2026-12-26
+unit:ampoule	eye	When a doctor writes how much to use of eye drops, could the amount be a number of ampoules?	0.140	jev-1.16.0	2026-12-26
+unit:vial	eye	When a doctor writes how much to use of eye drops, could the amount be a number of vials?	0.220	jev-1.16.0	2026-12-26
+unit:mL	eye	When a doctor writes how much to use of eye drops, could the amount be a number of mL?	0.550	jev-1.16.0	2026-12-26
+unit:teaspoon	eye	When a doctor writes how much to use of eye drops, could the amount be a number of teaspoons?	0.100	jev-1.16.0	2026-12-26
+unit:tablespoon	eye	When a doctor writes how much to use of eye drops, could the amount be a number of tablespoons?	0.050	jev-1.16.0	2026-12-26
+unit:suppository	eye	When a doctor writes how much to use of eye drops, could the amount be a number of suppositorys?	0.040	jev-1.16.0	2026-12-26
+unit:pessary	eye	When a doctor writes how much to use of eye drops, could the amount be a number of pessarys?	0.040	jev-1.16.0	2026-12-26
+unit:sachet	eye	When a doctor writes how much to use of eye drops, could the amount be a number of sachets?	0.080	jev-1.16.0	2026-12-26
+unit:lozenge	eye	When a doctor writes how much to use of eye drops, could the amount be a number of lozenges?	0.040	jev-1.16.0	2026-12-26
+unit:patch	eye	When a doctor writes how much to use of eye drops, could the amount be a number of patchs?	0.090	jev-1.16.0	2026-12-26
+unit:unit	eye	When a doctor writes how much to use of eye drops, could the amount be a number of units?	0.870	jev-1.16.0	2026-12-26
+unit:softgel	eye	When a doctor writes how much to use of eye drops, could the amount be a number of softgels?	0.030	jev-1.16.0	2026-12-26
+unit:prefilled syringe	eye	When a doctor writes how much to use of eye drops, could the amount be a number of prefilled syringes?	0.070	jev-1.16.0	2026-12-26
+unit:cream	eye	When a doctor writes how much to use of eye drops, could the amount be a number of creams?	0.070	jev-1.16.0	2026-12-26
+unit:liter	eye	When a doctor writes how much to use of eye drops, could the amount be a number of liters?	0.060	jev-1.16.0	2026-12-26
+unit:piece	eye	When a doctor writes how much to use of eye drops, could the amount be a number of pieces?	0.330	jev-1.16.0	2026-12-26
+unit:unit dose	eye	When a doctor writes how much to use of eye drops, could the amount be a number of unit doses?	0.920	jev-1.16.0	2026-12-26
+route:between the cheek and gum	eye	Is eye drops given between the cheek and gum?	0.020	jev-1.16.0	2026-12-26
+route:by inhalation	eye	Is eye drops given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	eye	Is eye drops given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	eye	Is eye drops given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	eye	Is eye drops given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	eye	Is eye drops given by mouth?	0.010	jev-1.16.0	2026-12-26
+route:by nebulizer	eye	Is eye drops given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	eye	Is eye drops given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	eye	Is eye drops given by swish and spit?	0.020	jev-1.16.0	2026-12-26
+route:by swish and swallow	eye	Is eye drops given by swish and swallow?	0.010	jev-1.16.0	2026-12-26
+route:into the ear	eye	Is eye drops given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	eye	Is eye drops given into the eye?	0.970	jev-1.16.0	2026-12-26
+route:into the joint	eye	Is eye drops given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	eye	Is eye drops given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	eye	Is eye drops given into the nose?	0.020	jev-1.16.0	2026-12-26
+route:into the rectum	eye	Is eye drops given into the rectum?	0.010	jev-1.16.0	2026-12-26
+route:into the spinal fluid	eye	Is eye drops given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	eye	Is eye drops given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	eye	Is eye drops given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	eye	Is eye drops given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	eye	Is eye drops given on the skin?	0.050	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	eye	Is eye drops given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	eye	Is eye drops given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	eye	Is eye drops given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	eye	Is eye drops given through the feeding tube?	0.010	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	eye	Is eye drops given through the gastrostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	eye	Is eye drops given through the jejunostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the orogastric tube	eye	Is eye drops given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	eye	Is eye drops given under the skin?	0.020	jev-1.16.0	2026-12-26
+route:under the tongue	eye	Is eye drops given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	eye	Is eye drops given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	eye	Is eye drops given into the skin?	0.030	jev-1.16.0	2026-12-26
+route:into the heart	eye	Is eye drops given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	eye	Is eye drops put in, into or on the affected area?	0.870	jev-1.16.0	2026-12-26
+site:both ears	eye	Is eye drops put in, into or on the both ears?	0.020	jev-1.16.0	2026-12-26
+site:both eyes	eye	Is eye drops put in, into or on the both eyes?	0.590	jev-1.16.0	2026-12-26
+site:each nostril	eye	Is eye drops put in, into or on the each nostril?	0.030	jev-1.16.0	2026-12-26
+site:right eye	eye	Is eye drops put in, into or on the right eye?	0.630	jev-1.16.0	2026-12-26
+site:left eye	eye	Is eye drops put in, into or on the left eye?	0.550	jev-1.16.0	2026-12-26
+site:right ear	eye	Is eye drops put in, into or on the right ear?	0.020	jev-1.16.0	2026-12-26
+site:left ear	eye	Is eye drops put in, into or on the left ear?	0.020	jev-1.16.0	2026-12-26
+site:left arm	eye	Is eye drops put in, into or on the left arm?	0.020	jev-1.16.0	2026-12-26
+site:both nostrils	eye	Is eye drops put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	eye	Is eye drops put in, into or on the skin?	0.710	jev-1.16.0	2026-12-26
+meals	eye	Is eye drops swallowed, so that it matters whether it is taken before, with or after food?	0.020	jev-1.16.0	2026-12-26
+unit:tablet	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of tablets?	0.040	jev-1.16.0	2026-12-26
+unit:capsule	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of capsules?	0.050	jev-1.16.0	2026-12-26
+unit:drop	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of drops?	0.320	jev-1.16.0	2026-12-26
+unit:puff	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of puffs?	0.100	jev-1.16.0	2026-12-26
+unit:spray	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of sprays?	0.070	jev-1.16.0	2026-12-26
+unit:nebule	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of nebules?	0.050	jev-1.16.0	2026-12-26
+unit:ampoule	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of ampoules?	0.070	jev-1.16.0	2026-12-26
+unit:vial	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of vials?	0.190	jev-1.16.0	2026-12-26
+unit:mL	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of mL?	0.340	jev-1.16.0	2026-12-26
+unit:teaspoon	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of teaspoons?	0.080	jev-1.16.0	2026-12-26
+unit:tablespoon	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of tablespoons?	0.040	jev-1.16.0	2026-12-26
+unit:suppository	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of suppositorys?	0.040	jev-1.16.0	2026-12-26
+unit:pessary	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of pessarys?	0.040	jev-1.16.0	2026-12-26
+unit:sachet	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of sachets?	0.130	jev-1.16.0	2026-12-26
+unit:lozenge	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of lozenges?	0.030	jev-1.16.0	2026-12-26
+unit:patch	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of patchs?	0.100	jev-1.16.0	2026-12-26
+unit:unit	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of units?	0.820	jev-1.16.0	2026-12-26
+unit:softgel	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of softgels?	0.030	jev-1.16.0	2026-12-26
+unit:prefilled syringe	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of prefilled syringes?	0.090	jev-1.16.0	2026-12-26
+unit:cream	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of creams?	0.220	jev-1.16.0	2026-12-26
+unit:liter	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of liters?	0.040	jev-1.16.0	2026-12-26
+unit:piece	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of pieces?	0.560	jev-1.16.0	2026-12-26
+unit:unit dose	eye ointment	When a doctor writes how much to use of an eye ointment, could the amount be a number of unit doses?	0.850	jev-1.16.0	2026-12-26
+route:between the cheek and gum	eye ointment	Is an eye ointment given between the cheek and gum?	0.020	jev-1.16.0	2026-12-26
+route:by inhalation	eye ointment	Is an eye ointment given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	eye ointment	Is an eye ointment given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	eye ointment	Is an eye ointment given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	eye ointment	Is an eye ointment given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	eye ointment	Is an eye ointment given by mouth?	0.010	jev-1.16.0	2026-12-26
+route:by nebulizer	eye ointment	Is an eye ointment given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	eye ointment	Is an eye ointment given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	eye ointment	Is an eye ointment given by swish and spit?	0.010	jev-1.16.0	2026-12-26
+route:by swish and swallow	eye ointment	Is an eye ointment given by swish and swallow?	0.010	jev-1.16.0	2026-12-26
+route:into the ear	eye ointment	Is an eye ointment given into the ear?	0.020	jev-1.16.0	2026-12-26
+route:into the eye	eye ointment	Is an eye ointment given into the eye?	0.960	jev-1.16.0	2026-12-26
+route:into the joint	eye ointment	Is an eye ointment given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	eye ointment	Is an eye ointment given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	eye ointment	Is an eye ointment given into the nose?	0.020	jev-1.16.0	2026-12-26
+route:into the rectum	eye ointment	Is an eye ointment given into the rectum?	0.010	jev-1.16.0	2026-12-26
+route:into the spinal fluid	eye ointment	Is an eye ointment given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	eye ointment	Is an eye ointment given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	eye ointment	Is an eye ointment given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	eye ointment	Is an eye ointment given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	eye ointment	Is an eye ointment given on the skin?	0.140	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	eye ointment	Is an eye ointment given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	eye ointment	Is an eye ointment given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	eye ointment	Is an eye ointment given through a skin patch?	0.020	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	eye ointment	Is an eye ointment given through the feeding tube?	0.010	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	eye ointment	Is an eye ointment given through the gastrostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	eye ointment	Is an eye ointment given through the jejunostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the orogastric tube	eye ointment	Is an eye ointment given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	eye ointment	Is an eye ointment given under the skin?	0.020	jev-1.16.0	2026-12-26
+route:under the tongue	eye ointment	Is an eye ointment given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	eye ointment	Is an eye ointment given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	eye ointment	Is an eye ointment given into the skin?	0.060	jev-1.16.0	2026-12-26
+route:into the heart	eye ointment	Is an eye ointment given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	eye ointment	Is an eye ointment put in, into or on the affected area?	0.900	jev-1.16.0	2026-12-26
+site:both ears	eye ointment	Is an eye ointment put in, into or on the both ears?	0.020	jev-1.16.0	2026-12-26
+site:both eyes	eye ointment	Is an eye ointment put in, into or on the both eyes?	0.360	jev-1.16.0	2026-12-26
+site:each nostril	eye ointment	Is an eye ointment put in, into or on the each nostril?	0.020	jev-1.16.0	2026-12-26
+site:right eye	eye ointment	Is an eye ointment put in, into or on the right eye?	0.680	jev-1.16.0	2026-12-26
+site:left eye	eye ointment	Is an eye ointment put in, into or on the left eye?	0.420	jev-1.16.0	2026-12-26
+site:right ear	eye ointment	Is an eye ointment put in, into or on the right ear?	0.020	jev-1.16.0	2026-12-26
+site:left ear	eye ointment	Is an eye ointment put in, into or on the left ear?	0.020	jev-1.16.0	2026-12-26
+site:left arm	eye ointment	Is an eye ointment put in, into or on the left arm?	0.020	jev-1.16.0	2026-12-26
+site:both nostrils	eye ointment	Is an eye ointment put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	eye ointment	Is an eye ointment put in, into or on the skin?	0.830	jev-1.16.0	2026-12-26
+meals	eye ointment	Is an eye ointment swallowed, so that it matters whether it is taken before, with or after food?	0.010	jev-1.16.0	2026-12-26
+unit:tablet	ear	When a doctor writes how much to use of ear drops, could the amount be a number of tablets?	0.030	jev-1.16.0	2026-12-26
+unit:capsule	ear	When a doctor writes how much to use of ear drops, could the amount be a number of capsules?	0.040	jev-1.16.0	2026-12-26
+unit:drop	ear	When a doctor writes how much to use of ear drops, could the amount be a number of drops?	0.970	jev-1.16.0	2026-12-26
+unit:puff	ear	When a doctor writes how much to use of ear drops, could the amount be a number of puffs?	0.330	jev-1.16.0	2026-12-26
+unit:spray	ear	When a doctor writes how much to use of ear drops, could the amount be a number of sprays?	0.340	jev-1.16.0	2026-12-26
+unit:nebule	ear	When a doctor writes how much to use of ear drops, could the amount be a number of nebules?	0.060	jev-1.16.0	2026-12-26
+unit:ampoule	ear	When a doctor writes how much to use of ear drops, could the amount be a number of ampoules?	0.300	jev-1.16.0	2026-12-26
+unit:vial	ear	When a doctor writes how much to use of ear drops, could the amount be a number of vials?	0.220	jev-1.16.0	2026-12-26
+unit:mL	ear	When a doctor writes how much to use of ear drops, could the amount be a number of mL?	0.770	jev-1.16.0	2026-12-26
+unit:teaspoon	ear	When a doctor writes how much to use of ear drops, could the amount be a number of teaspoons?	0.330	jev-1.16.0	2026-12-26
+unit:tablespoon	ear	When a doctor writes how much to use of ear drops, could the amount be a number of tablespoons?	0.150	jev-1.16.0	2026-12-26
+unit:suppository	ear	When a doctor writes how much to use of ear drops, could the amount be a number of suppositorys?	0.050	jev-1.16.0	2026-12-26
+unit:pessary	ear	When a doctor writes how much to use of ear drops, could the amount be a number of pessarys?	0.040	jev-1.16.0	2026-12-26
+unit:sachet	ear	When a doctor writes how much to use of ear drops, could the amount be a number of sachets?	0.180	jev-1.16.0	2026-12-26
+unit:lozenge	ear	When a doctor writes how much to use of ear drops, could the amount be a number of lozenges?	0.030	jev-1.16.0	2026-12-26
+unit:patch	ear	When a doctor writes how much to use of ear drops, could the amount be a number of patchs?	0.050	jev-1.16.0	2026-12-26
+unit:unit	ear	When a doctor writes how much to use of ear drops, could the amount be a number of units?	0.870	jev-1.16.0	2026-12-26
+unit:softgel	ear	When a doctor writes how much to use of ear drops, could the amount be a number of softgels?	0.040	jev-1.16.0	2026-12-26
+unit:prefilled syringe	ear	When a doctor writes how much to use of ear drops, could the amount be a number of prefilled syringes?	0.340	jev-1.16.0	2026-12-26
+unit:cream	ear	When a doctor writes how much to use of ear drops, could the amount be a number of creams?	0.070	jev-1.16.0	2026-12-26
+unit:liter	ear	When a doctor writes how much to use of ear drops, could the amount be a number of liters?	0.070	jev-1.16.0	2026-12-26
+unit:piece	ear	When a doctor writes how much to use of ear drops, could the amount be a number of pieces?	0.310	jev-1.16.0	2026-12-26
+unit:unit dose	ear	When a doctor writes how much to use of ear drops, could the amount be a number of unit doses?	0.860	jev-1.16.0	2026-12-26
+route:between the cheek and gum	ear	Is ear drops given between the cheek and gum?	0.020	jev-1.16.0	2026-12-26
+route:by inhalation	ear	Is ear drops given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	ear	Is ear drops given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	ear	Is ear drops given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	ear	Is ear drops given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	ear	Is ear drops given by mouth?	0.020	jev-1.16.0	2026-12-26
+route:by nebulizer	ear	Is ear drops given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	ear	Is ear drops given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	ear	Is ear drops given by swish and spit?	0.020	jev-1.16.0	2026-12-26
+route:by swish and swallow	ear	Is ear drops given by swish and swallow?	0.010	jev-1.16.0	2026-12-26
+route:into the ear	ear	Is ear drops given into the ear?	0.970	jev-1.16.0	2026-12-26
+route:into the eye	ear	Is ear drops given into the eye?	0.020	jev-1.16.0	2026-12-26
+route:into the joint	ear	Is ear drops given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	ear	Is ear drops given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	ear	Is ear drops given into the nose?	0.010	jev-1.16.0	2026-12-26
+route:into the rectum	ear	Is ear drops given into the rectum?	0.010	jev-1.16.0	2026-12-26
+route:into the spinal fluid	ear	Is ear drops given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	ear	Is ear drops given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	ear	Is ear drops given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	ear	Is ear drops given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	ear	Is ear drops given on the skin?	0.110	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	ear	Is ear drops given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	ear	Is ear drops given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	ear	Is ear drops given through a skin patch?	0.020	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	ear	Is ear drops given through the feeding tube?	0.010	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	ear	Is ear drops given through the gastrostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	ear	Is ear drops given through the jejunostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the orogastric tube	ear	Is ear drops given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	ear	Is ear drops given under the skin?	0.010	jev-1.16.0	2026-12-26
+route:under the tongue	ear	Is ear drops given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	ear	Is ear drops given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	ear	Is ear drops given into the skin?	0.070	jev-1.16.0	2026-12-26
+route:into the heart	ear	Is ear drops given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	ear	Is ear drops put in, into or on the affected area?	0.860	jev-1.16.0	2026-12-26
+site:both ears	ear	Is ear drops put in, into or on the both ears?	0.350	jev-1.16.0	2026-12-26
+site:both eyes	ear	Is ear drops put in, into or on the both eyes?	0.030	jev-1.16.0	2026-12-26
+site:each nostril	ear	Is ear drops put in, into or on the each nostril?	0.030	jev-1.16.0	2026-12-26
+site:right eye	ear	Is ear drops put in, into or on the right eye?	0.020	jev-1.16.0	2026-12-26
+site:left eye	ear	Is ear drops put in, into or on the left eye?	0.020	jev-1.16.0	2026-12-26
+site:right ear	ear	Is ear drops put in, into or on the right ear?	0.720	jev-1.16.0	2026-12-26
+site:left ear	ear	Is ear drops put in, into or on the left ear?	0.440	jev-1.16.0	2026-12-26
+site:left arm	ear	Is ear drops put in, into or on the left arm?	0.020	jev-1.16.0	2026-12-26
+site:both nostrils	ear	Is ear drops put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	ear	Is ear drops put in, into or on the skin?	0.860	jev-1.16.0	2026-12-26
+meals	ear	Is ear drops swallowed, so that it matters whether it is taken before, with or after food?	0.020	jev-1.16.0	2026-12-26
+unit:tablet	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of tablets?	0.040	jev-1.16.0	2026-12-26
+unit:capsule	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of capsules?	0.060	jev-1.16.0	2026-12-26
+unit:drop	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of drops?	0.950	jev-1.16.0	2026-12-26
+unit:puff	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of puffs?	0.960	jev-1.16.0	2026-12-26
+unit:spray	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of sprays?	0.960	jev-1.16.0	2026-12-26
+unit:nebule	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of nebules?	0.330	jev-1.16.0	2026-12-26
+unit:ampoule	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of ampoules?	0.180	jev-1.16.0	2026-12-26
+unit:vial	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of vials?	0.370	jev-1.16.0	2026-12-26
+unit:mL	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of mL?	0.800	jev-1.16.0	2026-12-26
+unit:teaspoon	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of teaspoons?	0.250	jev-1.16.0	2026-12-26
+unit:tablespoon	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of tablespoons?	0.100	jev-1.16.0	2026-12-26
+unit:suppository	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of suppositorys?	0.050	jev-1.16.0	2026-12-26
+unit:pessary	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of pessarys?	0.050	jev-1.16.0	2026-12-26
+unit:sachet	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of sachets?	0.190	jev-1.16.0	2026-12-26
+unit:lozenge	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of lozenges?	0.030	jev-1.16.0	2026-12-26
+unit:patch	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of patchs?	0.050	jev-1.16.0	2026-12-26
+unit:unit	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of units?	0.880	jev-1.16.0	2026-12-26
+unit:softgel	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of softgels?	0.030	jev-1.16.0	2026-12-26
+unit:prefilled syringe	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of prefilled syringes?	0.130	jev-1.16.0	2026-12-26
+unit:cream	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of creams?	0.180	jev-1.16.0	2026-12-26
+unit:liter	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of liters?	0.050	jev-1.16.0	2026-12-26
+unit:piece	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of pieces?	0.430	jev-1.16.0	2026-12-26
+unit:unit dose	nose	When a doctor writes how much to use of a nasal spray or nasal drops, could the amount be a number of unit doses?	0.930	jev-1.16.0	2026-12-26
+route:between the cheek and gum	nose	Is a nasal spray or nasal drops given between the cheek and gum?	0.020	jev-1.16.0	2026-12-26
+route:by inhalation	nose	Is a nasal spray or nasal drops given by inhalation?	0.210	jev-1.16.0	2026-12-26
+route:by intravenous infusion	nose	Is a nasal spray or nasal drops given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	nose	Is a nasal spray or nasal drops given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	nose	Is a nasal spray or nasal drops given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	nose	Is a nasal spray or nasal drops given by mouth?	0.020	jev-1.16.0	2026-12-26
+route:by nebulizer	nose	Is a nasal spray or nasal drops given by nebulizer?	0.030	jev-1.16.0	2026-12-26
+route:by slow intravenous push	nose	Is a nasal spray or nasal drops given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	nose	Is a nasal spray or nasal drops given by swish and spit?	0.010	jev-1.16.0	2026-12-26
+route:by swish and swallow	nose	Is a nasal spray or nasal drops given by swish and swallow?	0.020	jev-1.16.0	2026-12-26
+route:into the ear	nose	Is a nasal spray or nasal drops given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	nose	Is a nasal spray or nasal drops given into the eye?	0.020	jev-1.16.0	2026-12-26
+route:into the joint	nose	Is a nasal spray or nasal drops given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	nose	Is a nasal spray or nasal drops given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	nose	Is a nasal spray or nasal drops given into the nose?	0.980	jev-1.16.0	2026-12-26
+route:into the rectum	nose	Is a nasal spray or nasal drops given into the rectum?	0.010	jev-1.16.0	2026-12-26
+route:into the spinal fluid	nose	Is a nasal spray or nasal drops given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	nose	Is a nasal spray or nasal drops given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	nose	Is a nasal spray or nasal drops given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	nose	Is a nasal spray or nasal drops given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	nose	Is a nasal spray or nasal drops given on the skin?	0.020	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	nose	Is a nasal spray or nasal drops given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	nose	Is a nasal spray or nasal drops given through a metered-dose inhaler?	0.020	jev-1.16.0	2026-12-26
+route:through a skin patch	nose	Is a nasal spray or nasal drops given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	nose	Is a nasal spray or nasal drops given through the feeding tube?	0.010	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	nose	Is a nasal spray or nasal drops given through the gastrostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	nose	Is a nasal spray or nasal drops given through the jejunostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the orogastric tube	nose	Is a nasal spray or nasal drops given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	nose	Is a nasal spray or nasal drops given under the skin?	0.010	jev-1.16.0	2026-12-26
+route:under the tongue	nose	Is a nasal spray or nasal drops given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	nose	Is a nasal spray or nasal drops given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	nose	Is a nasal spray or nasal drops given into the skin?	0.020	jev-1.16.0	2026-12-26
+route:into the heart	nose	Is a nasal spray or nasal drops given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	nose	Is a nasal spray or nasal drops put in, into or on the affected area?	0.880	jev-1.16.0	2026-12-26
+site:both ears	nose	Is a nasal spray or nasal drops put in, into or on the both ears?	0.020	jev-1.16.0	2026-12-26
+site:both eyes	nose	Is a nasal spray or nasal drops put in, into or on the both eyes?	0.020	jev-1.16.0	2026-12-26
+site:each nostril	nose	Is a nasal spray or nasal drops put in, into or on the each nostril?	0.790	jev-1.16.0	2026-12-26
+site:right eye	nose	Is a nasal spray or nasal drops put in, into or on the right eye?	0.020	jev-1.16.0	2026-12-26
+site:left eye	nose	Is a nasal spray or nasal drops put in, into or on the left eye?	0.020	jev-1.16.0	2026-12-26
+site:right ear	nose	Is a nasal spray or nasal drops put in, into or on the right ear?	0.010	jev-1.16.0	2026-12-26
+site:left ear	nose	Is a nasal spray or nasal drops put in, into or on the left ear?	0.010	jev-1.16.0	2026-12-26
+site:left arm	nose	Is a nasal spray or nasal drops put in, into or on the left arm?	0.010	jev-1.16.0	2026-12-26
+site:both nostrils	nose	Is a nasal spray or nasal drops put in, into or on the both nostrils?	0.470	jev-1.16.0	2026-12-26
+site:skin	nose	Is a nasal spray or nasal drops put in, into or on the skin?	0.550	jev-1.16.0	2026-12-26
+meals	nose	Is a nasal spray or nasal drops swallowed, so that it matters whether it is taken before, with or after food?	0.050	jev-1.16.0	2026-12-26
+unit:tablet	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of tablets?	0.070	jev-1.16.0	2026-12-26
+unit:capsule	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of capsules?	0.270	jev-1.16.0	2026-12-26
+unit:drop	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of drops?	0.750	jev-1.16.0	2026-12-26
+unit:puff	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of puffs?	0.400	jev-1.16.0	2026-12-26
+unit:spray	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of sprays?	0.650	jev-1.16.0	2026-12-26
+unit:nebule	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of nebules?	0.650	jev-1.16.0	2026-12-26
+unit:ampoule	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of ampoules?	0.840	jev-1.16.0	2026-12-26
+unit:vial	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of vials?	0.810	jev-1.16.0	2026-12-26
+unit:mL	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of mL?	0.970	jev-1.16.0	2026-12-26
+unit:teaspoon	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of teaspoons?	0.740	jev-1.16.0	2026-12-26
+unit:tablespoon	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of tablespoons?	0.420	jev-1.16.0	2026-12-26
+unit:suppository	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of suppositorys?	0.030	jev-1.16.0	2026-12-26
+unit:pessary	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of pessarys?	0.030	jev-1.16.0	2026-12-26
+unit:sachet	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of sachets?	0.640	jev-1.16.0	2026-12-26
+unit:lozenge	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of lozenges?	0.030	jev-1.16.0	2026-12-26
+unit:patch	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of patchs?	0.030	jev-1.16.0	2026-12-26
+unit:unit	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of units?	0.870	jev-1.16.0	2026-12-26
+unit:softgel	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of softgels?	0.030	jev-1.16.0	2026-12-26
+unit:prefilled syringe	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of prefilled syringes?	0.570	jev-1.16.0	2026-12-26
+unit:cream	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of creams?	0.050	jev-1.16.0	2026-12-26
+unit:liter	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of liters?	0.110	jev-1.16.0	2026-12-26
+unit:piece	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of pieces?	0.140	jev-1.16.0	2026-12-26
+unit:unit dose	nebule	When a doctor writes how much to use of a solution for a nebulizer, could the amount be a number of unit doses?	0.850	jev-1.16.0	2026-12-26
+route:between the cheek and gum	nebule	Is a solution for a nebulizer given between the cheek and gum?	0.020	jev-1.16.0	2026-12-26
+route:by inhalation	nebule	Is a solution for a nebulizer given by inhalation?	0.980	jev-1.16.0	2026-12-26
+route:by intravenous infusion	nebule	Is a solution for a nebulizer given by intravenous infusion?	0.020	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	nebule	Is a solution for a nebulizer given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	nebule	Is a solution for a nebulizer given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	nebule	Is a solution for a nebulizer given by mouth?	0.040	jev-1.16.0	2026-12-26
+route:by nebulizer	nebule	Is a solution for a nebulizer given by nebulizer?	0.930	jev-1.16.0	2026-12-26
+route:by slow intravenous push	nebule	Is a solution for a nebulizer given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	nebule	Is a solution for a nebulizer given by swish and spit?	0.020	jev-1.16.0	2026-12-26
+route:by swish and swallow	nebule	Is a solution for a nebulizer given by swish and swallow?	0.020	jev-1.16.0	2026-12-26
+route:into the ear	nebule	Is a solution for a nebulizer given into the ear?	0.020	jev-1.16.0	2026-12-26
+route:into the eye	nebule	Is a solution for a nebulizer given into the eye?	0.020	jev-1.16.0	2026-12-26
+route:into the joint	nebule	Is a solution for a nebulizer given into the joint?	0.020	jev-1.16.0	2026-12-26
+route:into the muscle	nebule	Is a solution for a nebulizer given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	nebule	Is a solution for a nebulizer given into the nose?	0.130	jev-1.16.0	2026-12-26
+route:into the rectum	nebule	Is a solution for a nebulizer given into the rectum?	0.010	jev-1.16.0	2026-12-26
+route:into the spinal fluid	nebule	Is a solution for a nebulizer given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	nebule	Is a solution for a nebulizer given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	nebule	Is a solution for a nebulizer given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	nebule	Is a solution for a nebulizer given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	nebule	Is a solution for a nebulizer given on the skin?	0.020	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	nebule	Is a solution for a nebulizer given through a dry powder inhaler?	0.020	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	nebule	Is a solution for a nebulizer given through a metered-dose inhaler?	0.030	jev-1.16.0	2026-12-26
+route:through a skin patch	nebule	Is a solution for a nebulizer given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	nebule	Is a solution for a nebulizer given through the feeding tube?	0.020	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	nebule	Is a solution for a nebulizer given through the gastrostomy tube?	0.020	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	nebule	Is a solution for a nebulizer given through the jejunostomy tube?	0.020	jev-1.16.0	2026-12-26
+route:through the orogastric tube	nebule	Is a solution for a nebulizer given through the orogastric tube?	0.020	jev-1.16.0	2026-12-26
+route:under the skin	nebule	Is a solution for a nebulizer given under the skin?	0.010	jev-1.16.0	2026-12-26
+route:under the tongue	nebule	Is a solution for a nebulizer given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	nebule	Is a solution for a nebulizer given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	nebule	Is a solution for a nebulizer given into the skin?	0.020	jev-1.16.0	2026-12-26
+route:into the heart	nebule	Is a solution for a nebulizer given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	nebule	Is a solution for a nebulizer put in, into or on the affected area?	0.410	jev-1.16.0	2026-12-26
+site:both ears	nebule	Is a solution for a nebulizer put in, into or on the both ears?	0.020	jev-1.16.0	2026-12-26
+site:both eyes	nebule	Is a solution for a nebulizer put in, into or on the both eyes?	0.020	jev-1.16.0	2026-12-26
+site:each nostril	nebule	Is a solution for a nebulizer put in, into or on the each nostril?	0.070	jev-1.16.0	2026-12-26
+site:right eye	nebule	Is a solution for a nebulizer put in, into or on the right eye?	0.030	jev-1.16.0	2026-12-26
+site:left eye	nebule	Is a solution for a nebulizer put in, into or on the left eye?	0.020	jev-1.16.0	2026-12-26
+site:right ear	nebule	Is a solution for a nebulizer put in, into or on the right ear?	0.020	jev-1.16.0	2026-12-26
+site:left ear	nebule	Is a solution for a nebulizer put in, into or on the left ear?	0.020	jev-1.16.0	2026-12-26
+site:left arm	nebule	Is a solution for a nebulizer put in, into or on the left arm?	0.050	jev-1.16.0	2026-12-26
+site:both nostrils	nebule	Is a solution for a nebulizer put in, into or on the both nostrils?	0.060	jev-1.16.0	2026-12-26
+site:skin	nebule	Is a solution for a nebulizer put in, into or on the skin?	0.330	jev-1.16.0	2026-12-26
+meals	nebule	Is a solution for a nebulizer swallowed, so that it matters whether it is taken before, with or after food?	0.020	jev-1.16.0	2026-12-26
+unit:tablet	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of tablets?	0.040	jev-1.16.0	2026-12-26
+unit:capsule	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of capsules?	0.090	jev-1.16.0	2026-12-26
+unit:drop	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of drops?	0.080	jev-1.16.0	2026-12-26
+unit:puff	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of puffs?	0.970	jev-1.16.0	2026-12-26
+unit:spray	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of sprays?	0.940	jev-1.16.0	2026-12-26
+unit:nebule	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of nebules?	0.130	jev-1.16.0	2026-12-26
+unit:ampoule	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of ampoules?	0.060	jev-1.16.0	2026-12-26
+unit:vial	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of vials?	0.130	jev-1.16.0	2026-12-26
+unit:mL	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of mL?	0.240	jev-1.16.0	2026-12-26
+unit:teaspoon	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of teaspoons?	0.050	jev-1.16.0	2026-12-26
+unit:tablespoon	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of tablespoons?	0.040	jev-1.16.0	2026-12-26
+unit:suppository	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of suppositorys?	0.030	jev-1.16.0	2026-12-26
+unit:pessary	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of pessarys?	0.040	jev-1.16.0	2026-12-26
+unit:sachet	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of sachets?	0.070	jev-1.16.0	2026-12-26
+unit:lozenge	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of lozenges?	0.030	jev-1.16.0	2026-12-26
+unit:patch	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of patchs?	0.040	jev-1.16.0	2026-12-26
+unit:unit	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of units?	0.810	jev-1.16.0	2026-12-26
+unit:softgel	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of softgels?	0.030	jev-1.16.0	2026-12-26
+unit:prefilled syringe	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of prefilled syringes?	0.050	jev-1.16.0	2026-12-26
+unit:cream	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of creams?	0.040	jev-1.16.0	2026-12-26
+unit:liter	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of liters?	0.050	jev-1.16.0	2026-12-26
+unit:piece	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of pieces?	0.490	jev-1.16.0	2026-12-26
+unit:unit dose	inhaler	When a doctor writes how much to use of an inhaler that sprays puffs, could the amount be a number of unit doses?	0.910	jev-1.16.0	2026-12-26
+route:between the cheek and gum	inhaler	Is an inhaler that sprays puffs given between the cheek and gum?	0.030	jev-1.16.0	2026-12-26
+route:by inhalation	inhaler	Is an inhaler that sprays puffs given by inhalation?	0.980	jev-1.16.0	2026-12-26
+route:by intravenous infusion	inhaler	Is an inhaler that sprays puffs given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	inhaler	Is an inhaler that sprays puffs given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	inhaler	Is an inhaler that sprays puffs given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	inhaler	Is an inhaler that sprays puffs given by mouth?	0.570	jev-1.16.0	2026-12-26
+route:by nebulizer	inhaler	Is an inhaler that sprays puffs given by nebulizer?	0.080	jev-1.16.0	2026-12-26
+route:by slow intravenous push	inhaler	Is an inhaler that sprays puffs given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	inhaler	Is an inhaler that sprays puffs given by swish and spit?	0.020	jev-1.16.0	2026-12-26
+route:by swish and swallow	inhaler	Is an inhaler that sprays puffs given by swish and swallow?	0.020	jev-1.16.0	2026-12-26
+route:into the ear	inhaler	Is an inhaler that sprays puffs given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	inhaler	Is an inhaler that sprays puffs given into the eye?	0.020	jev-1.16.0	2026-12-26
+route:into the joint	inhaler	Is an inhaler that sprays puffs given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	inhaler	Is an inhaler that sprays puffs given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	inhaler	Is an inhaler that sprays puffs given into the nose?	0.070	jev-1.16.0	2026-12-26
+route:into the rectum	inhaler	Is an inhaler that sprays puffs given into the rectum?	0.010	jev-1.16.0	2026-12-26
+route:into the spinal fluid	inhaler	Is an inhaler that sprays puffs given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	inhaler	Is an inhaler that sprays puffs given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	inhaler	Is an inhaler that sprays puffs given into the vagina?	0.010	jev-1.16.0	2026-12-26
+route:into the vein	inhaler	Is an inhaler that sprays puffs given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	inhaler	Is an inhaler that sprays puffs given on the skin?	0.020	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	inhaler	Is an inhaler that sprays puffs given through a dry powder inhaler?	0.150	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	inhaler	Is an inhaler that sprays puffs given through a metered-dose inhaler?	0.890	jev-1.16.0	2026-12-26
+route:through a skin patch	inhaler	Is an inhaler that sprays puffs given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	inhaler	Is an inhaler that sprays puffs given through the feeding tube?	0.010	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	inhaler	Is an inhaler that sprays puffs given through the gastrostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	inhaler	Is an inhaler that sprays puffs given through the jejunostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the orogastric tube	inhaler	Is an inhaler that sprays puffs given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	inhaler	Is an inhaler that sprays puffs given under the skin?	0.010	jev-1.16.0	2026-12-26
+route:under the tongue	inhaler	Is an inhaler that sprays puffs given under the tongue?	0.020	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	inhaler	Is an inhaler that sprays puffs given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	inhaler	Is an inhaler that sprays puffs given into the skin?	0.020	jev-1.16.0	2026-12-26
+route:into the heart	inhaler	Is an inhaler that sprays puffs given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	inhaler	Is an inhaler that sprays puffs put in, into or on the affected area?	0.610	jev-1.16.0	2026-12-26
+site:both ears	inhaler	Is an inhaler that sprays puffs put in, into or on the both ears?	0.010	jev-1.16.0	2026-12-26
+site:both eyes	inhaler	Is an inhaler that sprays puffs put in, into or on the both eyes?	0.010	jev-1.16.0	2026-12-26
+site:each nostril	inhaler	Is an inhaler that sprays puffs put in, into or on the each nostril?	0.070	jev-1.16.0	2026-12-26
+site:right eye	inhaler	Is an inhaler that sprays puffs put in, into or on the right eye?	0.010	jev-1.16.0	2026-12-26
+site:left eye	inhaler	Is an inhaler that sprays puffs put in, into or on the left eye?	0.010	jev-1.16.0	2026-12-26
+site:right ear	inhaler	Is an inhaler that sprays puffs put in, into or on the right ear?	0.010	jev-1.16.0	2026-12-26
+site:left ear	inhaler	Is an inhaler that sprays puffs put in, into or on the left ear?	0.010	jev-1.16.0	2026-12-26
+site:left arm	inhaler	Is an inhaler that sprays puffs put in, into or on the left arm?	0.020	jev-1.16.0	2026-12-26
+site:both nostrils	inhaler	Is an inhaler that sprays puffs put in, into or on the both nostrils?	0.030	jev-1.16.0	2026-12-26
+site:skin	inhaler	Is an inhaler that sprays puffs put in, into or on the skin?	0.120	jev-1.16.0	2026-12-26
+meals	inhaler	Is an inhaler that sprays puffs swallowed, so that it matters whether it is taken before, with or after food?	0.020	jev-1.16.0	2026-12-26
+unit:tablet	injection	When a doctor writes how much to use of an injection, could the amount be a number of tablets?	0.060	jev-1.16.0	2026-12-26
+unit:capsule	injection	When a doctor writes how much to use of an injection, could the amount be a number of capsules?	0.060	jev-1.16.0	2026-12-26
+unit:drop	injection	When a doctor writes how much to use of an injection, could the amount be a number of drops?	0.300	jev-1.16.0	2026-12-26
+unit:puff	injection	When a doctor writes how much to use of an injection, could the amount be a number of puffs?	0.100	jev-1.16.0	2026-12-26
+unit:spray	injection	When a doctor writes how much to use of an injection, could the amount be a number of sprays?	0.140	jev-1.16.0	2026-12-26
+unit:nebule	injection	When a doctor writes how much to use of an injection, could the amount be a number of nebules?	0.130	jev-1.16.0	2026-12-26
+unit:ampoule	injection	When a doctor writes how much to use of an injection, could the amount be a number of ampoules?	0.840	jev-1.16.0	2026-12-26
+unit:vial	injection	When a doctor writes how much to use of an injection, could the amount be a number of vials?	0.610	jev-1.16.0	2026-12-26
+unit:mL	injection	When a doctor writes how much to use of an injection, could the amount be a number of mL?	0.970	jev-1.16.0	2026-12-26
+unit:teaspoon	injection	When a doctor writes how much to use of an injection, could the amount be a number of teaspoons?	0.270	jev-1.16.0	2026-12-26
+unit:tablespoon	injection	When a doctor writes how much to use of an injection, could the amount be a number of tablespoons?	0.150	jev-1.16.0	2026-12-26
+unit:suppository	injection	When a doctor writes how much to use of an injection, could the amount be a number of suppositorys?	0.060	jev-1.16.0	2026-12-26
+unit:pessary	injection	When a doctor writes how much to use of an injection, could the amount be a number of pessarys?	0.060	jev-1.16.0	2026-12-26
+unit:sachet	injection	When a doctor writes how much to use of an injection, could the amount be a number of sachets?	0.170	jev-1.16.0	2026-12-26
+unit:lozenge	injection	When a doctor writes how much to use of an injection, could the amount be a number of lozenges?	0.040	jev-1.16.0	2026-12-26
+unit:patch	injection	When a doctor writes how much to use of an injection, could the amount be a number of patchs?	0.080	jev-1.16.0	2026-12-26
+unit:unit	injection	When a doctor writes how much to use of an injection, could the amount be a number of units?	0.940	jev-1.16.0	2026-12-26
+unit:softgel	injection	When a doctor writes how much to use of an injection, could the amount be a number of softgels?	0.040	jev-1.16.0	2026-12-26
+unit:prefilled syringe	injection	When a doctor writes how much to use of an injection, could the amount be a number of prefilled syringes?	0.810	jev-1.16.0	2026-12-26
+unit:cream	injection	When a doctor writes how much to use of an injection, could the amount be a number of creams?	0.090	jev-1.16.0	2026-12-26
+unit:liter	injection	When a doctor writes how much to use of an injection, could the amount be a number of liters?	0.180	jev-1.16.0	2026-12-26
+unit:piece	injection	When a doctor writes how much to use of an injection, could the amount be a number of pieces?	0.350	jev-1.16.0	2026-12-26
+unit:unit dose	injection	When a doctor writes how much to use of an injection, could the amount be a number of unit doses?	0.910	jev-1.16.0	2026-12-26
+route:between the cheek and gum	injection	Is an injection given between the cheek and gum?	0.160	jev-1.16.0	2026-12-26
+route:by inhalation	injection	Is an injection given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	injection	Is an injection given by intravenous infusion?	0.130	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	injection	Is an injection given by intravenous piggyback?	0.550	jev-1.16.0	2026-12-26
+route:by intravenous push	injection	Is an injection given by intravenous push?	0.420	jev-1.16.0	2026-12-26
+route:by mouth	injection	Is an injection given by mouth?	0.010	jev-1.16.0	2026-12-26
+route:by nebulizer	injection	Is an injection given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	injection	Is an injection given by slow intravenous push?	0.330	jev-1.16.0	2026-12-26
+route:by swish and spit	injection	Is an injection given by swish and spit?	0.010	jev-1.16.0	2026-12-26
+route:by swish and swallow	injection	Is an injection given by swish and swallow?	0.010	jev-1.16.0	2026-12-26
+route:into the ear	injection	Is an injection given into the ear?	0.020	jev-1.16.0	2026-12-26
+route:into the eye	injection	Is an injection given into the eye?	0.110	jev-1.16.0	2026-12-26
+route:into the joint	injection	Is an injection given into the joint?	0.330	jev-1.16.0	2026-12-26
+route:into the muscle	injection	Is an injection given into the muscle?	0.540	jev-1.16.0	2026-12-26
+route:into the nose	injection	Is an injection given into the nose?	0.030	jev-1.16.0	2026-12-26
+route:into the rectum	injection	Is an injection given into the rectum?	0.030	jev-1.16.0	2026-12-26
+route:into the spinal fluid	injection	Is an injection given into the spinal fluid?	0.150	jev-1.16.0	2026-12-26
+route:into the urethra	injection	Is an injection given into the urethra?	0.020	jev-1.16.0	2026-12-26
+route:into the vagina	injection	Is an injection given into the vagina?	0.020	jev-1.16.0	2026-12-26
+route:into the vein	injection	Is an injection given into the vein?	0.380	jev-1.16.0	2026-12-26
+route:on the skin	injection	Is an injection given on the skin?	0.320	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	injection	Is an injection given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	injection	Is an injection given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	injection	Is an injection given through a skin patch?	0.020	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	injection	Is an injection given through the feeding tube?	0.010	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	injection	Is an injection given through the gastrostomy tube?	0.020	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	injection	Is an injection given through the jejunostomy tube?	0.020	jev-1.16.0	2026-12-26
+route:through the orogastric tube	injection	Is an injection given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	injection	Is an injection given under the skin?	0.460	jev-1.16.0	2026-12-26
+route:under the tongue	injection	Is an injection given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	injection	Is an injection given into the abdominal cavity?	0.110	jev-1.16.0	2026-12-26
+route:into the skin	injection	Is an injection given into the skin?	0.490	jev-1.16.0	2026-12-26
+route:into the heart	injection	Is an injection given into the heart?	0.040	jev-1.16.0	2026-12-26
+site:affected area	injection	Is an injection put in, into or on the affected area?	0.730	jev-1.16.0	2026-12-26
+site:both ears	injection	Is an injection put in, into or on the both ears?	0.020	jev-1.16.0	2026-12-26
+site:both eyes	injection	Is an injection put in, into or on the both eyes?	0.040	jev-1.16.0	2026-12-26
+site:each nostril	injection	Is an injection put in, into or on the each nostril?	0.040	jev-1.16.0	2026-12-26
+site:right eye	injection	Is an injection put in, into or on the right eye?	0.110	jev-1.16.0	2026-12-26
+site:left eye	injection	Is an injection put in, into or on the left eye?	0.120	jev-1.16.0	2026-12-26
+site:right ear	injection	Is an injection put in, into or on the right ear?	0.050	jev-1.16.0	2026-12-26
+site:left ear	injection	Is an injection put in, into or on the left ear?	0.050	jev-1.16.0	2026-12-26
+site:left arm	injection	Is an injection put in, into or on the left arm?	0.260	jev-1.16.0	2026-12-26
+site:both nostrils	injection	Is an injection put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	injection	Is an injection put in, into or on the skin?	0.860	jev-1.16.0	2026-12-26
+meals	injection	Is an injection swallowed, so that it matters whether it is taken before, with or after food?	0.010	jev-1.16.0	2026-12-26
+unit:tablet	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of tablets?	0.070	jev-1.16.0	2026-12-26
+unit:capsule	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of capsules?	0.060	jev-1.16.0	2026-12-26
+unit:drop	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of drops?	0.120	jev-1.16.0	2026-12-26
+unit:puff	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of puffs?	0.080	jev-1.16.0	2026-12-26
+unit:spray	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of sprays?	0.060	jev-1.16.0	2026-12-26
+unit:nebule	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of nebules?	0.040	jev-1.16.0	2026-12-26
+unit:ampoule	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of ampoules?	0.040	jev-1.16.0	2026-12-26
+unit:vial	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of vials?	0.060	jev-1.16.0	2026-12-26
+unit:mL	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of mL?	0.170	jev-1.16.0	2026-12-26
+unit:teaspoon	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of teaspoons?	0.050	jev-1.16.0	2026-12-26
+unit:tablespoon	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of tablespoons?	0.040	jev-1.16.0	2026-12-26
+unit:suppository	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of suppositorys?	0.050	jev-1.16.0	2026-12-26
+unit:pessary	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of pessarys?	0.040	jev-1.16.0	2026-12-26
+unit:sachet	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of sachets?	0.150	jev-1.16.0	2026-12-26
+unit:lozenge	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of lozenges?	0.050	jev-1.16.0	2026-12-26
+unit:patch	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of patchs?	0.920	jev-1.16.0	2026-12-26
+unit:unit	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of units?	0.800	jev-1.16.0	2026-12-26
+unit:softgel	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of softgels?	0.040	jev-1.16.0	2026-12-26
+unit:prefilled syringe	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of prefilled syringes?	0.050	jev-1.16.0	2026-12-26
+unit:cream	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of creams?	0.100	jev-1.16.0	2026-12-26
+unit:liter	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of liters?	0.030	jev-1.16.0	2026-12-26
+unit:piece	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of pieces?	0.820	jev-1.16.0	2026-12-26
+unit:unit dose	patch	When a doctor writes how much to use of a skin patch with medicine, could the amount be a number of unit doses?	0.820	jev-1.16.0	2026-12-26
+route:between the cheek and gum	patch	Is a skin patch with medicine given between the cheek and gum?	0.030	jev-1.16.0	2026-12-26
+route:by inhalation	patch	Is a skin patch with medicine given by inhalation?	0.020	jev-1.16.0	2026-12-26
+route:by intravenous infusion	patch	Is a skin patch with medicine given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	patch	Is a skin patch with medicine given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	patch	Is a skin patch with medicine given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	patch	Is a skin patch with medicine given by mouth?	0.020	jev-1.16.0	2026-12-26
+route:by nebulizer	patch	Is a skin patch with medicine given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	patch	Is a skin patch with medicine given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	patch	Is a skin patch with medicine given by swish and spit?	0.010	jev-1.16.0	2026-12-26
+route:by swish and swallow	patch	Is a skin patch with medicine given by swish and swallow?	0.010	jev-1.16.0	2026-12-26
+route:into the ear	patch	Is a skin patch with medicine given into the ear?	0.020	jev-1.16.0	2026-12-26
+route:into the eye	patch	Is a skin patch with medicine given into the eye?	0.020	jev-1.16.0	2026-12-26
+route:into the joint	patch	Is a skin patch with medicine given into the joint?	0.020	jev-1.16.0	2026-12-26
+route:into the muscle	patch	Is a skin patch with medicine given into the muscle?	0.020	jev-1.16.0	2026-12-26
+route:into the nose	patch	Is a skin patch with medicine given into the nose?	0.020	jev-1.16.0	2026-12-26
+route:into the rectum	patch	Is a skin patch with medicine given into the rectum?	0.020	jev-1.16.0	2026-12-26
+route:into the spinal fluid	patch	Is a skin patch with medicine given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	patch	Is a skin patch with medicine given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	patch	Is a skin patch with medicine given into the vagina?	0.030	jev-1.16.0	2026-12-26
+route:into the vein	patch	Is a skin patch with medicine given into the vein?	0.020	jev-1.16.0	2026-12-26
+route:on the skin	patch	Is a skin patch with medicine given on the skin?	0.970	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	patch	Is a skin patch with medicine given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	patch	Is a skin patch with medicine given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	patch	Is a skin patch with medicine given through a skin patch?	0.930	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	patch	Is a skin patch with medicine given through the feeding tube?	0.020	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	patch	Is a skin patch with medicine given through the gastrostomy tube?	0.020	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	patch	Is a skin patch with medicine given through the jejunostomy tube?	0.020	jev-1.16.0	2026-12-26
+route:through the orogastric tube	patch	Is a skin patch with medicine given through the orogastric tube?	0.020	jev-1.16.0	2026-12-26
+route:under the skin	patch	Is a skin patch with medicine given under the skin?	0.080	jev-1.16.0	2026-12-26
+route:under the tongue	patch	Is a skin patch with medicine given under the tongue?	0.020	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	patch	Is a skin patch with medicine given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	patch	Is a skin patch with medicine given into the skin?	0.400	jev-1.16.0	2026-12-26
+route:into the heart	patch	Is a skin patch with medicine given into the heart?	0.020	jev-1.16.0	2026-12-26
+site:affected area	patch	Is a skin patch with medicine put in, into or on the affected area?	0.830	jev-1.16.0	2026-12-26
+site:both ears	patch	Is a skin patch with medicine put in, into or on the both ears?	0.040	jev-1.16.0	2026-12-26
+site:both eyes	patch	Is a skin patch with medicine put in, into or on the both eyes?	0.030	jev-1.16.0	2026-12-26
+site:each nostril	patch	Is a skin patch with medicine put in, into or on the each nostril?	0.020	jev-1.16.0	2026-12-26
+site:right eye	patch	Is a skin patch with medicine put in, into or on the right eye?	0.040	jev-1.16.0	2026-12-26
+site:left eye	patch	Is a skin patch with medicine put in, into or on the left eye?	0.030	jev-1.16.0	2026-12-26
+site:right ear	patch	Is a skin patch with medicine put in, into or on the right ear?	0.060	jev-1.16.0	2026-12-26
+site:left ear	patch	Is a skin patch with medicine put in, into or on the left ear?	0.070	jev-1.16.0	2026-12-26
+site:left arm	patch	Is a skin patch with medicine put in, into or on the left arm?	0.270	jev-1.16.0	2026-12-26
+site:both nostrils	patch	Is a skin patch with medicine put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	patch	Is a skin patch with medicine put in, into or on the skin?	0.900	jev-1.16.0	2026-12-26
+meals	patch	Is a skin patch with medicine swallowed, so that it matters whether it is taken before, with or after food?	0.020	jev-1.16.0	2026-12-26
+unit:tablet	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of tablets?	0.050	jev-1.16.0	2026-12-26
+unit:capsule	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of capsules?	0.070	jev-1.16.0	2026-12-26
+unit:drop	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of drops?	0.610	jev-1.16.0	2026-12-26
+unit:puff	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of puffs?	0.460	jev-1.16.0	2026-12-26
+unit:spray	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of sprays?	0.410	jev-1.16.0	2026-12-26
+unit:nebule	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of nebules?	0.050	jev-1.16.0	2026-12-26
+unit:ampoule	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of ampoules?	0.060	jev-1.16.0	2026-12-26
+unit:vial	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of vials?	0.140	jev-1.16.0	2026-12-26
+unit:mL	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of mL?	0.680	jev-1.16.0	2026-12-26
+unit:teaspoon	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of teaspoons?	0.450	jev-1.16.0	2026-12-26
+unit:tablespoon	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of tablespoons?	0.490	jev-1.16.0	2026-12-26
+unit:suppository	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of suppositorys?	0.060	jev-1.16.0	2026-12-26
+unit:pessary	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of pessarys?	0.060	jev-1.16.0	2026-12-26
+unit:sachet	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of sachets?	0.540	jev-1.16.0	2026-12-26
+unit:lozenge	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of lozenges?	0.030	jev-1.16.0	2026-12-26
+unit:patch	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of patchs?	0.270	jev-1.16.0	2026-12-26
+unit:unit	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of units?	0.840	jev-1.16.0	2026-12-26
+unit:softgel	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of softgels?	0.040	jev-1.16.0	2026-12-26
+unit:prefilled syringe	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of prefilled syringes?	0.060	jev-1.16.0	2026-12-26
+unit:cream	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of creams?	0.310	jev-1.16.0	2026-12-26
+unit:liter	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of liters?	0.140	jev-1.16.0	2026-12-26
+unit:piece	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of pieces?	0.380	jev-1.16.0	2026-12-26
+unit:unit dose	skin	When a doctor writes how much to use of a cream, ointment or lotion for the skin, could the amount be a number of unit doses?	0.850	jev-1.16.0	2026-12-26
+route:between the cheek and gum	skin	Is a cream, ointment or lotion for the skin given between the cheek and gum?	0.020	jev-1.16.0	2026-12-26
+route:by inhalation	skin	Is a cream, ointment or lotion for the skin given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	skin	Is a cream, ointment or lotion for the skin given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	skin	Is a cream, ointment or lotion for the skin given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	skin	Is a cream, ointment or lotion for the skin given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	skin	Is a cream, ointment or lotion for the skin given by mouth?	0.020	jev-1.16.0	2026-12-26
+route:by nebulizer	skin	Is a cream, ointment or lotion for the skin given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	skin	Is a cream, ointment or lotion for the skin given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	skin	Is a cream, ointment or lotion for the skin given by swish and spit?	0.010	jev-1.16.0	2026-12-26
+route:by swish and swallow	skin	Is a cream, ointment or lotion for the skin given by swish and swallow?	0.010	jev-1.16.0	2026-12-26
+route:into the ear	skin	Is a cream, ointment or lotion for the skin given into the ear?	0.060	jev-1.16.0	2026-12-26
+route:into the eye	skin	Is a cream, ointment or lotion for the skin given into the eye?	0.060	jev-1.16.0	2026-12-26
+route:into the joint	skin	Is a cream, ointment or lotion for the skin given into the joint?	0.020	jev-1.16.0	2026-12-26
+route:into the muscle	skin	Is a cream, ointment or lotion for the skin given into the muscle?	0.020	jev-1.16.0	2026-12-26
+route:into the nose	skin	Is a cream, ointment or lotion for the skin given into the nose?	0.030	jev-1.16.0	2026-12-26
+route:into the rectum	skin	Is a cream, ointment or lotion for the skin given into the rectum?	0.090	jev-1.16.0	2026-12-26
+route:into the spinal fluid	skin	Is a cream, ointment or lotion for the skin given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	skin	Is a cream, ointment or lotion for the skin given into the urethra?	0.030	jev-1.16.0	2026-12-26
+route:into the vagina	skin	Is a cream, ointment or lotion for the skin given into the vagina?	0.150	jev-1.16.0	2026-12-26
+route:into the vein	skin	Is a cream, ointment or lotion for the skin given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	skin	Is a cream, ointment or lotion for the skin given on the skin?	0.970	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	skin	Is a cream, ointment or lotion for the skin given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	skin	Is a cream, ointment or lotion for the skin given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	skin	Is a cream, ointment or lotion for the skin given through a skin patch?	0.090	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	skin	Is a cream, ointment or lotion for the skin given through the feeding tube?	0.020	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	skin	Is a cream, ointment or lotion for the skin given through the gastrostomy tube?	0.020	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	skin	Is a cream, ointment or lotion for the skin given through the jejunostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the orogastric tube	skin	Is a cream, ointment or lotion for the skin given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	skin	Is a cream, ointment or lotion for the skin given under the skin?	0.030	jev-1.16.0	2026-12-26
+route:under the tongue	skin	Is a cream, ointment or lotion for the skin given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	skin	Is a cream, ointment or lotion for the skin given into the abdominal cavity?	0.010	jev-1.16.0	2026-12-26
+route:into the skin	skin	Is a cream, ointment or lotion for the skin given into the skin?	0.360	jev-1.16.0	2026-12-26
+route:into the heart	skin	Is a cream, ointment or lotion for the skin given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	skin	Is a cream, ointment or lotion for the skin put in, into or on the affected area?	0.930	jev-1.16.0	2026-12-26
+site:both ears	skin	Is a cream, ointment or lotion for the skin put in, into or on the both ears?	0.120	jev-1.16.0	2026-12-26
+site:both eyes	skin	Is a cream, ointment or lotion for the skin put in, into or on the both eyes?	0.080	jev-1.16.0	2026-12-26
+site:each nostril	skin	Is a cream, ointment or lotion for the skin put in, into or on the each nostril?	0.040	jev-1.16.0	2026-12-26
+site:right eye	skin	Is a cream, ointment or lotion for the skin put in, into or on the right eye?	0.130	jev-1.16.0	2026-12-26
+site:left eye	skin	Is a cream, ointment or lotion for the skin put in, into or on the left eye?	0.130	jev-1.16.0	2026-12-26
+site:right ear	skin	Is a cream, ointment or lotion for the skin put in, into or on the right ear?	0.190	jev-1.16.0	2026-12-26
+site:left ear	skin	Is a cream, ointment or lotion for the skin put in, into or on the left ear?	0.160	jev-1.16.0	2026-12-26
+site:left arm	skin	Is a cream, ointment or lotion for the skin put in, into or on the left arm?	0.280	jev-1.16.0	2026-12-26
+site:both nostrils	skin	Is a cream, ointment or lotion for the skin put in, into or on the both nostrils?	0.050	jev-1.16.0	2026-12-26
+site:skin	skin	Is a cream, ointment or lotion for the skin put in, into or on the skin?	0.940	jev-1.16.0	2026-12-26
+meals	skin	Is a cream, ointment or lotion for the skin swallowed, so that it matters whether it is taken before, with or after food?	0.020	jev-1.16.0	2026-12-26
+unit:tablet	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of tablets?	0.120	jev-1.16.0	2026-12-26
+unit:capsule	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of capsules?	0.120	jev-1.16.0	2026-12-26
+unit:drop	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of drops?	0.100	jev-1.16.0	2026-12-26
+unit:puff	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of puffs?	0.050	jev-1.16.0	2026-12-26
+unit:spray	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of sprays?	0.060	jev-1.16.0	2026-12-26
+unit:nebule	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of nebules?	0.030	jev-1.16.0	2026-12-26
+unit:ampoule	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of ampoules?	0.110	jev-1.16.0	2026-12-26
+unit:vial	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of vials?	0.070	jev-1.16.0	2026-12-26
+unit:mL	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of mL?	0.190	jev-1.16.0	2026-12-26
+unit:teaspoon	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of teaspoons?	0.070	jev-1.16.0	2026-12-26
+unit:tablespoon	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of tablespoons?	0.050	jev-1.16.0	2026-12-26
+unit:suppository	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of suppositorys?	0.920	jev-1.16.0	2026-12-26
+unit:pessary	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of pessarys?	0.280	jev-1.16.0	2026-12-26
+unit:sachet	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of sachets?	0.110	jev-1.16.0	2026-12-26
+unit:lozenge	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of lozenges?	0.050	jev-1.16.0	2026-12-26
+unit:patch	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of patchs?	0.040	jev-1.16.0	2026-12-26
+unit:unit	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of units?	0.850	jev-1.16.0	2026-12-26
+unit:softgel	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of softgels?	0.090	jev-1.16.0	2026-12-26
+unit:prefilled syringe	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of prefilled syringes?	0.070	jev-1.16.0	2026-12-26
+unit:cream	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of creams?	0.130	jev-1.16.0	2026-12-26
+unit:liter	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of liters?	0.030	jev-1.16.0	2026-12-26
+unit:piece	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of pieces?	0.790	jev-1.16.0	2026-12-26
+unit:unit dose	rectal	When a doctor writes how much to use of a rectal suppository, could the amount be a number of unit doses?	0.890	jev-1.16.0	2026-12-26
+route:between the cheek and gum	rectal	Is a rectal suppository given between the cheek and gum?	0.010	jev-1.16.0	2026-12-26
+route:by inhalation	rectal	Is a rectal suppository given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	rectal	Is a rectal suppository given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	rectal	Is a rectal suppository given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	rectal	Is a rectal suppository given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	rectal	Is a rectal suppository given by mouth?	0.010	jev-1.16.0	2026-12-26
+route:by nebulizer	rectal	Is a rectal suppository given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	rectal	Is a rectal suppository given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	rectal	Is a rectal suppository given by swish and spit?	0.010	jev-1.16.0	2026-12-26
+route:by swish and swallow	rectal	Is a rectal suppository given by swish and swallow?	0.010	jev-1.16.0	2026-12-26
+route:into the ear	rectal	Is a rectal suppository given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	rectal	Is a rectal suppository given into the eye?	0.010	jev-1.16.0	2026-12-26
+route:into the joint	rectal	Is a rectal suppository given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	rectal	Is a rectal suppository given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	rectal	Is a rectal suppository given into the nose?	0.010	jev-1.16.0	2026-12-26
+route:into the rectum	rectal	Is a rectal suppository given into the rectum?	0.990	jev-1.16.0	2026-12-26
+route:into the spinal fluid	rectal	Is a rectal suppository given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	rectal	Is a rectal suppository given into the urethra?	0.010	jev-1.16.0	2026-12-26
+route:into the vagina	rectal	Is a rectal suppository given into the vagina?	0.020	jev-1.16.0	2026-12-26
+route:into the vein	rectal	Is a rectal suppository given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	rectal	Is a rectal suppository given on the skin?	0.040	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	rectal	Is a rectal suppository given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	rectal	Is a rectal suppository given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	rectal	Is a rectal suppository given through a skin patch?	0.010	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	rectal	Is a rectal suppository given through the feeding tube?	0.010	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	rectal	Is a rectal suppository given through the gastrostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	rectal	Is a rectal suppository given through the jejunostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the orogastric tube	rectal	Is a rectal suppository given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	rectal	Is a rectal suppository given under the skin?	0.020	jev-1.16.0	2026-12-26
+route:under the tongue	rectal	Is a rectal suppository given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	rectal	Is a rectal suppository given into the abdominal cavity?	0.020	jev-1.16.0	2026-12-26
+route:into the skin	rectal	Is a rectal suppository given into the skin?	0.030	jev-1.16.0	2026-12-26
+route:into the heart	rectal	Is a rectal suppository given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	rectal	Is a rectal suppository put in, into or on the affected area?	0.820	jev-1.16.0	2026-12-26
+site:both ears	rectal	Is a rectal suppository put in, into or on the both ears?	0.010	jev-1.16.0	2026-12-26
+site:both eyes	rectal	Is a rectal suppository put in, into or on the both eyes?	0.010	jev-1.16.0	2026-12-26
+site:each nostril	rectal	Is a rectal suppository put in, into or on the each nostril?	0.020	jev-1.16.0	2026-12-26
+site:right eye	rectal	Is a rectal suppository put in, into or on the right eye?	0.010	jev-1.16.0	2026-12-26
+site:left eye	rectal	Is a rectal suppository put in, into or on the left eye?	0.010	jev-1.16.0	2026-12-26
+site:right ear	rectal	Is a rectal suppository put in, into or on the right ear?	0.010	jev-1.16.0	2026-12-26
+site:left ear	rectal	Is a rectal suppository put in, into or on the left ear?	0.010	jev-1.16.0	2026-12-26
+site:left arm	rectal	Is a rectal suppository put in, into or on the left arm?	0.010	jev-1.16.0	2026-12-26
+site:both nostrils	rectal	Is a rectal suppository put in, into or on the both nostrils?	0.010	jev-1.16.0	2026-12-26
+site:skin	rectal	Is a rectal suppository put in, into or on the skin?	0.850	jev-1.16.0	2026-12-26
+meals	rectal	Is a rectal suppository swallowed, so that it matters whether it is taken before, with or after food?	0.020	jev-1.16.0	2026-12-26
+unit:tablet	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of tablets?	0.920	jev-1.16.0	2026-12-26
+unit:capsule	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of capsules?	0.470	jev-1.16.0	2026-12-26
+unit:drop	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of drops?	0.440	jev-1.16.0	2026-12-26
+unit:puff	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of puffs?	0.320	jev-1.16.0	2026-12-26
+unit:spray	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of sprays?	0.250	jev-1.16.0	2026-12-26
+unit:nebule	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of nebules?	0.050	jev-1.16.0	2026-12-26
+unit:ampoule	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of ampoules?	0.210	jev-1.16.0	2026-12-26
+unit:vial	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of vials?	0.370	jev-1.16.0	2026-12-26
+unit:mL	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of mL?	0.710	jev-1.16.0	2026-12-26
+unit:teaspoon	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of teaspoons?	0.380	jev-1.16.0	2026-12-26
+unit:tablespoon	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of tablespoons?	0.480	jev-1.16.0	2026-12-26
+unit:suppository	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of suppositorys?	0.690	jev-1.16.0	2026-12-26
+unit:pessary	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of pessarys?	0.900	jev-1.16.0	2026-12-26
+unit:sachet	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of sachets?	0.660	jev-1.16.0	2026-12-26
+unit:lozenge	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of lozenges?	0.100	jev-1.16.0	2026-12-26
+unit:patch	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of patchs?	0.110	jev-1.16.0	2026-12-26
+unit:unit	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of units?	0.910	jev-1.16.0	2026-12-26
+unit:softgel	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of softgels?	0.210	jev-1.16.0	2026-12-26
+unit:prefilled syringe	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of prefilled syringes?	0.500	jev-1.16.0	2026-12-26
+unit:cream	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of creams?	0.420	jev-1.16.0	2026-12-26
+unit:liter	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of liters?	0.060	jev-1.16.0	2026-12-26
+unit:piece	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of pieces?	0.860	jev-1.16.0	2026-12-26
+unit:unit dose	vaginal	When a doctor writes how much to use of a vaginal tablet or cream, could the amount be a number of unit doses?	0.900	jev-1.16.0	2026-12-26
+route:between the cheek and gum	vaginal	Is a vaginal tablet or cream given between the cheek and gum?	0.020	jev-1.16.0	2026-12-26
+route:by inhalation	vaginal	Is a vaginal tablet or cream given by inhalation?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous infusion	vaginal	Is a vaginal tablet or cream given by intravenous infusion?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous piggyback	vaginal	Is a vaginal tablet or cream given by intravenous piggyback?	0.010	jev-1.16.0	2026-12-26
+route:by intravenous push	vaginal	Is a vaginal tablet or cream given by intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by mouth	vaginal	Is a vaginal tablet or cream given by mouth?	0.020	jev-1.16.0	2026-12-26
+route:by nebulizer	vaginal	Is a vaginal tablet or cream given by nebulizer?	0.010	jev-1.16.0	2026-12-26
+route:by slow intravenous push	vaginal	Is a vaginal tablet or cream given by slow intravenous push?	0.010	jev-1.16.0	2026-12-26
+route:by swish and spit	vaginal	Is a vaginal tablet or cream given by swish and spit?	0.010	jev-1.16.0	2026-12-26
+route:by swish and swallow	vaginal	Is a vaginal tablet or cream given by swish and swallow?	0.010	jev-1.16.0	2026-12-26
+route:into the ear	vaginal	Is a vaginal tablet or cream given into the ear?	0.010	jev-1.16.0	2026-12-26
+route:into the eye	vaginal	Is a vaginal tablet or cream given into the eye?	0.010	jev-1.16.0	2026-12-26
+route:into the joint	vaginal	Is a vaginal tablet or cream given into the joint?	0.010	jev-1.16.0	2026-12-26
+route:into the muscle	vaginal	Is a vaginal tablet or cream given into the muscle?	0.010	jev-1.16.0	2026-12-26
+route:into the nose	vaginal	Is a vaginal tablet or cream given into the nose?	0.010	jev-1.16.0	2026-12-26
+route:into the rectum	vaginal	Is a vaginal tablet or cream given into the rectum?	0.030	jev-1.16.0	2026-12-26
+route:into the spinal fluid	vaginal	Is a vaginal tablet or cream given into the spinal fluid?	0.010	jev-1.16.0	2026-12-26
+route:into the urethra	vaginal	Is a vaginal tablet or cream given into the urethra?	0.020	jev-1.16.0	2026-12-26
+route:into the vagina	vaginal	Is a vaginal tablet or cream given into the vagina?	0.980	jev-1.16.0	2026-12-26
+route:into the vein	vaginal	Is a vaginal tablet or cream given into the vein?	0.010	jev-1.16.0	2026-12-26
+route:on the skin	vaginal	Is a vaginal tablet or cream given on the skin?	0.100	jev-1.16.0	2026-12-26
+route:through a dry powder inhaler	vaginal	Is a vaginal tablet or cream given through a dry powder inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a metered-dose inhaler	vaginal	Is a vaginal tablet or cream given through a metered-dose inhaler?	0.010	jev-1.16.0	2026-12-26
+route:through a skin patch	vaginal	Is a vaginal tablet or cream given through a skin patch?	0.020	jev-1.16.0	2026-12-26
+route:through the nasogastric tube	vaginal	Is a vaginal tablet or cream given through the feeding tube?	0.010	jev-1.16.0	2026-12-26
+route:through the gastrostomy tube	vaginal	Is a vaginal tablet or cream given through the gastrostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the jejunostomy tube	vaginal	Is a vaginal tablet or cream given through the jejunostomy tube?	0.010	jev-1.16.0	2026-12-26
+route:through the orogastric tube	vaginal	Is a vaginal tablet or cream given through the orogastric tube?	0.010	jev-1.16.0	2026-12-26
+route:under the skin	vaginal	Is a vaginal tablet or cream given under the skin?	0.020	jev-1.16.0	2026-12-26
+route:under the tongue	vaginal	Is a vaginal tablet or cream given under the tongue?	0.010	jev-1.16.0	2026-12-26
+route:into the abdominal cavity	vaginal	Is a vaginal tablet or cream given into the abdominal cavity?	0.020	jev-1.16.0	2026-12-26
+route:into the skin	vaginal	Is a vaginal tablet or cream given into the skin?	0.100	jev-1.16.0	2026-12-26
+route:into the heart	vaginal	Is a vaginal tablet or cream given into the heart?	0.010	jev-1.16.0	2026-12-26
+site:affected area	vaginal	Is a vaginal tablet or cream put in, into or on the affected area?	0.930	jev-1.16.0	2026-12-26
+site:both ears	vaginal	Is a vaginal tablet or cream put in, into or on the both ears?	0.020	jev-1.16.0	2026-12-26
+site:both eyes	vaginal	Is a vaginal tablet or cream put in, into or on the both eyes?	0.010	jev-1.16.0	2026-12-26
+site:each nostril	vaginal	Is a vaginal tablet or cream put in, into or on the each nostril?	0.020	jev-1.16.0	2026-12-26
+site:right eye	vaginal	Is a vaginal tablet or cream put in, into or on the right eye?	0.010	jev-1.16.0	2026-12-26
+site:left eye	vaginal	Is a vaginal tablet or cream put in, into or on the left eye?	0.010	jev-1.16.0	2026-12-26
+site:right ear	vaginal	Is a vaginal tablet or cream put in, into or on the right ear?	0.010	jev-1.16.0	2026-12-26
+site:left ear	vaginal	Is a vaginal tablet or cream put in, into or on the left ear?	0.010	jev-1.16.0	2026-12-26
+site:left arm	vaginal	Is a vaginal tablet or cream put in, into or on the left arm?	0.010	jev-1.16.0	2026-12-26
+site:both nostrils	vaginal	Is a vaginal tablet or cream put in, into or on the both nostrils?	0.020	jev-1.16.0	2026-12-26
+site:skin	vaginal	Is a vaginal tablet or cream put in, into or on the skin?	0.880	jev-1.16.0	2026-12-26
+meals	vaginal	Is a vaginal tablet or cream swallowed, so that it matters whether it is taken before, with or after food?	0.020	jev-1.16.0	2026-12-26
+type:once a day	order a	In the directions on a prescription, what does "once a day" say?	frequency 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:right eye	order a	In the directions on a prescription, what does "right eye" say?	site 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:left eye	order a	In the directions on a prescription, what does "left eye" say?	site 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:by mouth	order a	In the directions on a prescription, what does "by mouth" say?	route 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:right ear	order a	In the directions on a prescription, what does "right ear" say?	site 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:left ear	order a	In the directions on a prescription, what does "left ear" say?	site 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:mL	order a	In the directions on a prescription, what does "mL" say?	unit 1.000, route 0.000	jev-1.16.0	2026-12-26
+type:with meals	order a	In the directions on a prescription, what does "with meals" say?	timing 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:drop	order a	In the directions on a prescription, what does "drop" say?	unit 0.830, route 0.160	jev-1.16.0	2026-12-26
+type:through the gastrostomy tube	order a	In the directions on a prescription, what does "through the gastrostomy tube" say?	route 0.960, site 0.040	jev-1.16.0	2026-12-26
+type:capsule	order a	In the directions on a prescription, what does "capsule" say?	unit 0.970, word 0.020	jev-1.16.0	2026-12-26
+type:community-acquired pneumonia	order a	In the directions on a prescription, what does "community-acquired pneumonia" say?	disorder 0.990, route 0.010	jev-1.16.0	2026-12-26
+type:nebule	order a	In the directions on a prescription, what does "nebule" say?	route 0.710, word 0.140	jev-1.16.0	2026-12-26
+type:by nebulizer	order a	In the directions on a prescription, what does "by nebulizer" say?	route 0.990, word 0.010	jev-1.16.0	2026-12-26
+type:between meals	order a	In the directions on a prescription, what does "between meals" say?	timing 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:bowel movement	order a	In the directions on a prescription, what does "bowel movement" say?	finding 0.940, route 0.020	jev-1.16.0	2026-12-26
+type:before food	order a	In the directions on a prescription, what does "before food" say?	timing 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:breakfast	order a	In the directions on a prescription, what does "breakfast" say?	timing 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:puff	order a	In the directions on a prescription, what does "puff" say?	unit 0.880, route 0.090	jev-1.16.0	2026-12-26
+type:prefilled syringe	order a	In the directions on a prescription, what does "prefilled syringe" say?	unit 0.820, word 0.110	jev-1.16.0	2026-12-26
+type:preservative-free	order a	In the directions on a prescription, what does "preservative-free" say?	word 0.980, route 0.010	jev-1.16.0	2026-12-26
+type:chest pain	order a	In the directions on a prescription, what does "chest pain" say?	finding 0.930, condition 0.050	jev-1.16.0	2026-12-26
+type:cream	order a	In the directions on a prescription, what does "cream" say?	word 0.420, unit 0.330	jev-1.16.0	2026-12-26
+type:controlled-release	order a	In the directions on a prescription, what does "controlled-release" say?	word 0.910, unit 0.060	jev-1.16.0	2026-12-26
+type:extended-release	order a	In the directions on a prescription, what does "extended-release" say?	word 0.860, unit 0.120	jev-1.16.0	2026-12-26
+type:left arm	order a	In the directions on a prescription, what does "left arm" say?	site 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:three times a day	order a	In the directions on a prescription, what does "three times a day" say?	frequency 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:through a skin patch	order a	In the directions on a prescription, what does "through a skin patch" say?	route 0.980, unit 0.010	jev-1.16.0	2026-12-26
+type:every morning	order a	In the directions on a prescription, what does "every morning" say?	timing 0.830, frequency 0.170	jev-1.16.0	2026-12-26
+type:otitis media	order a	In the directions on a prescription, what does "otitis media" say?	disorder 0.980, route 0.010	jev-1.16.0	2026-12-26
+type:twice a week	order a	In the directions on a prescription, what does "twice a week" say?	frequency 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:every 2 weeks	order a	In the directions on a prescription, what does "every 2 weeks" say?	frequency 0.990, timing 0.010	jev-1.16.0	2026-12-26
+type:as much as needed	order a	In the directions on a prescription, what does "as much as needed" say?	condition 0.920, frequency 0.070	jev-1.16.0	2026-12-26
+type:every shift	order a	In the directions on a prescription, what does "every shift" say?	frequency 0.970, timing 0.030	jev-1.16.0	2026-12-26
+type:half	order a	In the directions on a prescription, what does "half" say?	unit 0.900, word 0.080	jev-1.16.0	2026-12-26
+type:sliding scale	order a	In the directions on a prescription, what does "sliding scale" say?	condition 0.250, word 0.250	jev-1.16.0	2026-12-26
+type:left	order a	In the directions on a prescription, what does "left" say?	site 0.730, word 0.110	jev-1.16.0	2026-12-26
+type:liter	order a	In the directions on a prescription, what does "liter" say?	unit 0.940, route 0.050	jev-1.16.0	2026-12-26
+type:right	order a	In the directions on a prescription, what does "right" say?	route 0.630, site 0.150	jev-1.16.0	2026-12-26
+type:route	order a	In the directions on a prescription, what does "route" say?	route 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:headache	order a	In the directions on a prescription, what does "headache" say?	finding 0.890, condition 0.080	jev-1.16.0	2026-12-26
+type:hyaluronic acid	order a	In the directions on a prescription, what does "hyaluronic acid" say?	medicine 0.990, route 0.010	jev-1.16.0	2026-12-26
+type:by inhalation	order a	In the directions on a prescription, what does "by inhalation" say?	route 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:isoniazid	order a	In the directions on a prescription, what does "isoniazid" say?	medicine 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:by swish and swallow	order a	In the directions on a prescription, what does "by swish and swallow" say?	route 0.960, word 0.040	jev-1.16.0	2026-12-26
+type:signs and symptoms	order a	In the directions on a prescription, what does "signs and symptoms" say?	finding 0.860, route 0.090	jev-1.16.0	2026-12-26
+type:into the abdominal cavity	order a	In the directions on a prescription, what does "into the abdominal cavity" say?	site 0.900, route 0.100	jev-1.16.0	2026-12-26
+type:inpatient	order a	In the directions on a prescription, what does "inpatient" say?	word 0.470, route 0.230	jev-1.16.0	2026-12-26
+type:into the skin	order a	In the directions on a prescription, what does "into the skin" say?	route 0.820, site 0.180	jev-1.16.0	2026-12-26
+type:identification	order a	In the directions on a prescription, what does "identification" say?	medicine 0.770, route 0.190	jev-1.16.0	2026-12-26
+type:polyethylene glycol	order a	In the directions on a prescription, what does "polyethylene glycol" say?	medicine 0.990, route 0.010	jev-1.16.0	2026-12-26
+type:affected area	order a	In the directions on a prescription, what does "affected area" say?	site 0.960, route 0.040	jev-1.16.0	2026-12-26
+type:of each	order a	In the directions on a prescription, what does "of each" say?	unit 0.640, medicine 0.140	jev-1.16.0	2026-12-26
+type:after dinner	order a	In the directions on a prescription, what does "after dinner" say?	timing 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:piece	order a	In the directions on a prescription, what does "piece" say?	unit 0.950, route 0.030	jev-1.16.0	2026-12-26
+type:at night	order a	In the directions on a prescription, what does "at night" say?	timing 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:not to exceed	order a	In the directions on a prescription, what does "not to exceed" say?	frequency 0.630, word 0.220	jev-1.16.0	2026-12-26
+type:on an empty stomach	order a	In the directions on a prescription, what does "on an empty stomach" say?	timing 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:extra strength	order a	In the directions on a prescription, what does "extra strength" say?	word 0.850, unit 0.130	jev-1.16.0	2026-12-26
+type:into the heart	order a	In the directions on a prescription, what does "into the heart" say?	site 0.770, route 0.230	jev-1.16.0	2026-12-26
+type:at bedtime	order a	In the directions on a prescription, what does "at bedtime" say?	timing 1.000, unit 0.000	jev-1.16.0	2026-12-26
+type:discontinue	order a	In the directions on a prescription, what does "discontinue" say?	word 0.950, condition 0.040	jev-1.16.0	2026-12-26
+type:discharge	order a	In the directions on a prescription, what does "discharge" say?	route 0.350, finding 0.320	jev-1.16.0	2026-12-26
+type:insert	order a	In the directions on a prescription, what does "insert" say?	route 0.710, word 0.260	jev-1.16.0	2026-12-26
+type:insulin	order a	In the directions on a prescription, what does "insulin" say?	medicine 0.950, route 0.050	jev-1.16.0	2026-12-26
+type:shake well	order a	In the directions on a prescription, what does "shake well" say?	word 0.990, route 0.010	jev-1.16.0	2026-12-26
+type:sterile water	order a	In the directions on a prescription, what does "sterile water" say?	medicine 0.870, word 0.100	jev-1.16.0	2026-12-26
+type:as directed	order a	In the directions on a prescription, what does "as directed" say?	condition 0.710, word 0.210	jev-1.16.0	2026-12-26
+type:unit dose	order a	In the directions on a prescription, what does "unit dose" say?	unit 0.970, route 0.030	jev-1.16.0	2026-12-26
+type:as needed	order a	In the directions on a prescription, what does "as needed" say?	condition 0.990, frequency 0.010	jev-1.16.0	2026-12-26
+type:may repeat	order a	In the directions on a prescription, what does "may repeat" say?	condition 0.970, frequency 0.020	jev-1.16.0	2026-12-26
+type:modified-release	order a	In the directions on a prescription, what does "modified-release" say?	word 0.820, unit 0.140	jev-1.16.0	2026-12-26
+type:once a day	order b	In the directions on a prescription, what does "once a day" say?	frequency 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:right eye	order b	In the directions on a prescription, what does "right eye" say?	site 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:left eye	order b	In the directions on a prescription, what does "left eye" say?	site 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:by mouth	order b	In the directions on a prescription, what does "by mouth" say?	route 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:right ear	order b	In the directions on a prescription, what does "right ear" say?	site 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:left ear	order b	In the directions on a prescription, what does "left ear" say?	site 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:mL	order b	In the directions on a prescription, what does "mL" say?	unit 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:with meals	order b	In the directions on a prescription, what does "with meals" say?	timing 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:drop	order b	In the directions on a prescription, what does "drop" say?	unit 0.730, route 0.220	jev-1.16.0	2026-12-26
+type:through the gastrostomy tube	order b	In the directions on a prescription, what does "through the gastrostomy tube" say?	route 0.980, site 0.020	jev-1.16.0	2026-12-26
+type:capsule	order b	In the directions on a prescription, what does "capsule" say?	unit 0.990, word 0.010	jev-1.16.0	2026-12-26
+type:community-acquired pneumonia	order b	In the directions on a prescription, what does "community-acquired pneumonia" say?	disorder 0.990, route 0.010	jev-1.16.0	2026-12-26
+type:nebule	order b	In the directions on a prescription, what does "nebule" say?	route 0.640, word 0.210	jev-1.16.0	2026-12-26
+type:by nebulizer	order b	In the directions on a prescription, what does "by nebulizer" say?	route 0.990, word 0.010	jev-1.16.0	2026-12-26
+type:between meals	order b	In the directions on a prescription, what does "between meals" say?	timing 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:bowel movement	order b	In the directions on a prescription, what does "bowel movement" say?	finding 0.860, condition 0.060	jev-1.16.0	2026-12-26
+type:before food	order b	In the directions on a prescription, what does "before food" say?	timing 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:breakfast	order b	In the directions on a prescription, what does "breakfast" say?	timing 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:puff	order b	In the directions on a prescription, what does "puff" say?	unit 0.890, route 0.080	jev-1.16.0	2026-12-26
+type:prefilled syringe	order b	In the directions on a prescription, what does "prefilled syringe" say?	unit 0.760, word 0.210	jev-1.16.0	2026-12-26
+type:preservative-free	order b	In the directions on a prescription, what does "preservative-free" say?	word 0.990, medicine 0.010	jev-1.16.0	2026-12-26
+type:chest pain	order b	In the directions on a prescription, what does "chest pain" say?	finding 0.920, condition 0.060	jev-1.16.0	2026-12-26
+type:cream	order b	In the directions on a prescription, what does "cream" say?	word 0.410, unit 0.410	jev-1.16.0	2026-12-26
+type:controlled-release	order b	In the directions on a prescription, what does "controlled-release" say?	word 0.900, unit 0.060	jev-1.16.0	2026-12-26
+type:extended-release	order b	In the directions on a prescription, what does "extended-release" say?	word 0.880, unit 0.090	jev-1.16.0	2026-12-26
+type:left arm	order b	In the directions on a prescription, what does "left arm" say?	site 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:three times a day	order b	In the directions on a prescription, what does "three times a day" say?	frequency 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:through a skin patch	order b	In the directions on a prescription, what does "through a skin patch" say?	route 0.990, site 0.010	jev-1.16.0	2026-12-26
+type:every morning	order b	In the directions on a prescription, what does "every morning" say?	timing 0.810, frequency 0.190	jev-1.16.0	2026-12-26
+type:otitis media	order b	In the directions on a prescription, what does "otitis media" say?	disorder 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:twice a week	order b	In the directions on a prescription, what does "twice a week" say?	frequency 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:every 2 weeks	order b	In the directions on a prescription, what does "every 2 weeks" say?	frequency 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:as much as needed	order b	In the directions on a prescription, what does "as much as needed" say?	condition 0.970, frequency 0.030	jev-1.16.0	2026-12-26
+type:every shift	order b	In the directions on a prescription, what does "every shift" say?	frequency 0.990, timing 0.010	jev-1.16.0	2026-12-26
+type:half	order b	In the directions on a prescription, what does "half" say?	unit 0.820, word 0.170	jev-1.16.0	2026-12-26
+type:sliding scale	order b	In the directions on a prescription, what does "sliding scale" say?	condition 0.440, word 0.360	jev-1.16.0	2026-12-26
+type:left	order b	In the directions on a prescription, what does "left" say?	site 0.630, word 0.170	jev-1.16.0	2026-12-26
+type:liter	order b	In the directions on a prescription, what does "liter" say?	unit 0.990, route 0.010	jev-1.16.0	2026-12-26
+type:right	order b	In the directions on a prescription, what does "right" say?	route 0.460, site 0.220	jev-1.16.0	2026-12-26
+type:route	order b	In the directions on a prescription, what does "route" say?	route 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:headache	order b	In the directions on a prescription, what does "headache" say?	finding 0.930, condition 0.050	jev-1.16.0	2026-12-26
+type:hyaluronic acid	order b	In the directions on a prescription, what does "hyaluronic acid" say?	medicine 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:by inhalation	order b	In the directions on a prescription, what does "by inhalation" say?	route 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:isoniazid	order b	In the directions on a prescription, what does "isoniazid" say?	medicine 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:by swish and swallow	order b	In the directions on a prescription, what does "by swish and swallow" say?	route 0.900, word 0.100	jev-1.16.0	2026-12-26
+type:signs and symptoms	order b	In the directions on a prescription, what does "signs and symptoms" say?	finding 0.890, route 0.060	jev-1.16.0	2026-12-26
+type:into the abdominal cavity	order b	In the directions on a prescription, what does "into the abdominal cavity" say?	site 0.890, route 0.110	jev-1.16.0	2026-12-26
+type:inpatient	order b	In the directions on a prescription, what does "inpatient" say?	word 0.640, condition 0.180	jev-1.16.0	2026-12-26
+type:into the skin	order b	In the directions on a prescription, what does "into the skin" say?	route 0.920, site 0.080	jev-1.16.0	2026-12-26
+type:identification	order b	In the directions on a prescription, what does "identification" say?	medicine 0.830, route 0.110	jev-1.16.0	2026-12-26
+type:polyethylene glycol	order b	In the directions on a prescription, what does "polyethylene glycol" say?	medicine 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:affected area	order b	In the directions on a prescription, what does "affected area" say?	site 0.980, route 0.020	jev-1.16.0	2026-12-26
+type:of each	order b	In the directions on a prescription, what does "of each" say?	unit 0.700, medicine 0.200	jev-1.16.0	2026-12-26
+type:after dinner	order b	In the directions on a prescription, what does "after dinner" say?	timing 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:piece	order b	In the directions on a prescription, what does "piece" say?	unit 0.950, word 0.020	jev-1.16.0	2026-12-26
+type:at night	order b	In the directions on a prescription, what does "at night" say?	timing 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:not to exceed	order b	In the directions on a prescription, what does "not to exceed" say?	frequency 0.490, word 0.370	jev-1.16.0	2026-12-26
+type:on an empty stomach	order b	In the directions on a prescription, what does "on an empty stomach" say?	timing 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:extra strength	order b	In the directions on a prescription, what does "extra strength" say?	word 0.920, unit 0.070	jev-1.16.0	2026-12-26
+type:into the heart	order b	In the directions on a prescription, what does "into the heart" say?	site 0.590, route 0.410	jev-1.16.0	2026-12-26
+type:at bedtime	order b	In the directions on a prescription, what does "at bedtime" say?	timing 1.000, word 0.000	jev-1.16.0	2026-12-26
+type:discontinue	order b	In the directions on a prescription, what does "discontinue" say?	word 0.980, condition 0.020	jev-1.16.0	2026-12-26
+type:discharge	order b	In the directions on a prescription, what does "discharge" say?	finding 0.410, route 0.260	jev-1.16.0	2026-12-26
+type:insert	order b	In the directions on a prescription, what does "insert" say?	route 0.640, word 0.320	jev-1.16.0	2026-12-26
+type:insulin	order b	In the directions on a prescription, what does "insulin" say?	medicine 0.990, route 0.010	jev-1.16.0	2026-12-26
+type:shake well	order b	In the directions on a prescription, what does "shake well" say?	word 1.000, medicine 0.000	jev-1.16.0	2026-12-26
+type:sterile water	order b	In the directions on a prescription, what does "sterile water" say?	medicine 0.920, word 0.070	jev-1.16.0	2026-12-26
+type:as directed	order b	In the directions on a prescription, what does "as directed" say?	condition 0.680, word 0.240	jev-1.16.0	2026-12-26
+type:unit dose	order b	In the directions on a prescription, what does "unit dose" say?	unit 0.990, route 0.010	jev-1.16.0	2026-12-26
+type:as needed	order b	In the directions on a prescription, what does "as needed" say?	condition 0.990, frequency 0.010	jev-1.16.0	2026-12-26
+type:may repeat	order b	In the directions on a prescription, what does "may repeat" say?	condition 0.980, word 0.010	jev-1.16.0	2026-12-26
+type:modified-release	order b	In the directions on a prescription, what does "modified-release" say?	word 0.940, unit 0.030	jev-1.16.0	2026-12-26
+control:yes	a tablet that is swallowed by mouth	Is a tablet that is swallowed given by mouth?	0.980	jev-1.16.0	2026-12-26
+control:yes	eye drops into the eye	Is eye drops given into the eye?	0.970	jev-1.16.0	2026-12-26
+control:yes	an injection into the muscle	Is an injection given into the muscle?	0.520	jev-1.16.0	2026-12-26
+control:yes	a rectal suppository into the rectum	Is a rectal suppository given into the rectum?	0.990	jev-1.16.0	2026-12-26
+control:no	a tablet that is swallowed into the ear	Is a tablet that is swallowed given into the ear?	0.010	jev-1.16.0	2026-12-26
+control:no	eye drops by mouth	Is eye drops given by mouth?	0.010	jev-1.16.0	2026-12-26
+control:no	an injection into the nose	Is an injection given into the nose?	0.020	jev-1.16.0	2026-12-26
+control:no	a rectal suppository into the eye	Is a rectal suppository given into the eye?	0.010	jev-1.16.0	2026-12-26

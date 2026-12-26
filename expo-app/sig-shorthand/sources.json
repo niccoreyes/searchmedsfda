@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "LRABR": "a4db3f6fc2a871d0a27b49e6ef315c457ecd5edd35bd57a5681e18b94fe0179b",
+    "meta.csv": "35ebc2b7e40f43448ce47cb74f6195f32facb04a32bd42aeda33bed8280ba257"
+  },
+  "LRABR": {
+    "name": "SPECIALIST Lexicon, 2026 release, National Library of Medicine",
+    "url": "https://data.lhncbc.nlm.nih.gov/public/lsg/lexicon/2026/release/LEX_DOC/LRABR",
+    "terms": "https://lhncbc.nlm.nih.gov/LSG/Docs/termsAndConditions.html"
+  },
+  "meta.csv": {
+    "name": "Medical Abbreviation and Acronym Meta-Inventory 1.0.0, Columbia University",
+    "url": "https://raw.githubusercontent.com/lisavirginia/clinical-abbreviations/master/metainventory/Metainventory_Version1.0.0.csv",
+    "terms": "CC BY 4.0"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "tablet": "a tablet that is swallowed",
+  "capsule": "a capsule that is swallowed",
+  "lozenge": "a lozenge or a tablet that dissolves in the mouth",
+  "liquid": "an oral syrup, suspension or solution",
+  "oral drops": "oral drops for babies",
+  "eye": "eye drops",
+  "eye ointment": "an eye ointment",
+  "ear": "ear drops",
+  "nose": "a nasal spray or nasal drops",
+  "nebule": "a solution for a nebulizer",
+  "inhaler": "an inhaler that sprays puffs",
+  "injection": "an injection",
+  "patch": "a skin patch with medicine",
+  "skin": "a cream, ointment or lotion for the skin",
+  "rectal": "a rectal suppository",
+  "vaginal": "a vaginal tablet or cream"
+}

@@ -1,0 +1,148 @@
+medicine	form	sig	shorthand	expected
+Amlodipine	Tablet	1 tab od	od	once a day
+Tobramycin	Ophthalmic Solution	1 gtt od bid	od	right eye
+Tobramycin	Ophthalmic Solution	1 gtt ou od	od	once a day
+Tobramycin	Ophthalmic Solution	1 gtt od	od	ASK
+Amoxicillin	Capsule	1 cap tid	cap	capsule
+Levofloxacin	Tablet	1 tab od x 5 days for cap	cap	community-acquired pneumonia
+Levofloxacin	Tablet	1 tab od x 5 days for cap	od	once a day
+Amoxicillin	Capsule	2 cap tid for cap	cap	capsule
+Amoxicillin	Capsule	2 cap tid for cap	cap#2	community-acquired pneumonia
+Salbutamol	Solution for Inhalation	1 neb q6h	neb	nebule
+Salbutamol	Solution for Inhalation	1 nebule via neb q6h	neb	by nebulizer
+Paracetamol	Syrup	5 cc q4h	cc	mL
+Metformin	Tablet	1 tab bid cc	cc	with meals
+Aluminum Hydroxide + Magnesium Hydroxide	Suspension	10 mL tid bm	bm	ASK
+Lactulose	Syrup	15 mL od hold if with loose bm	bm	bowel movement
+Ofloxacin	Otic Solution	3 gtts as bid	as	ASK
+Paracetamol	Tablet	1 tab q4h as needed	as	TYPED
+Paracetamol	Tablet	1 tab as directed	as	TYPED
+Fluticasone + Salmeterol	Metered Dose Inhaler	2 pfs bid	pfs	puff
+Enoxaparin	Solution for Injection (SC)	1 pfs sc od	pfs	prefilled syringe
+Enoxaparin	Solution for Injection (SC)	1 pfs sc od	od	once a day
+Alendronate	Tablet	1 tab biw	biw	ASK
+Methotrexate	Tablet	2 tabs biw	biw	ASK
+Ofloxacin	Otic Solution	3 gtts ad bid	ad	right ear
+Ofloxacin	Otic Solution	3 gtts od	od	ASK
+Tobramycin		1 gtt od	od	ASK
+		1 tab od	od	once a day
+		1 cap od	od	once a day
+		1 gtt od	od	ASK
+		od	od	ASK
+Prednisolone	Ophthalmic Suspension	1 gtt od qid, 1 gtt os bid	od	right eye
+Prednisolone	Ophthalmic Suspension	1 gtt od qid, 1 gtt os bid	os	left eye
+Prednisolone	Ophthalmic Suspension	1 gtt od and os bid	od	right eye
+Prednisolone	Ophthalmic Suspension	1 gtt od and os bid	os	left eye
+Prednisolone	Ophthalmic Suspension	1 gtt os od	os	left eye
+Prednisolone	Ophthalmic Suspension	1 gtt os od	od	once a day
+Tobramycin	Ophthalmic Ointment	apply to od tid	od	right eye
+Tobramycin	Ophthalmic Solution	1 gtt od prn	od	ASK
+Cetirizine	Tablet	1 tab od prn	od	once a day
+Cetirizine	Tablet	1 tab od hs	od	once a day
+Cetirizine	Tablet	1 tab od hs	hs	at bedtime
+Cetirizine	Tablet	1 tab hs	hs	at bedtime
+Amoxicillin	Capsule	1 cap os tid	os	ASK
+Amoxicillin	Capsule	1 cap po tid	cap	capsule
+Prednisone	Tablet	1 tab os od	os	ASK
+Mefenamic Acid	Capsule	1 cap tid prn for ha	ha	headache
+Paracetamol	Tablet	1 tab prn ha	ha	headache
+Hyaluronic Acid	Serum	apply ha to face	ha	hyaluronic acid
+Paracetamol	Tablet	1 tab q6h for severe ha	ha	headache
+Isosorbide Dinitrate	Tablet	1 tab sl prn for cp	cp	chest pain
+Isosorbide Dinitrate	Tablet	1 tab sl prn cp	cp	chest pain
+Amoxicillin	Capsule	1 cp tid	cp	capsule
+Omeprazole	Capsule	1 cp od before breakfast	cp	capsule
+Co-amoxiclav	Tablet	1 tab bid x 7 days for om	om	ASK
+Losartan	Tablet	1 tab om	om	ASK
+Prednisone	Tablet	1 tab od bf	bf	ASK
+Prednisone	Tablet	1 tab after bf	bf	ASK
+Omeprazole	Capsule	1 cap before bf	bf	ASK
+Omeprazole	Capsule	1 cap 30 mins before bf	bf	ASK
+Fluticasone	Metered Dose Inhaler	1 pf bid	pf	puff
+Salbutamol	Metered Dose Inhaler	2 pf q4h prn	pf	puff
+Timolol	Ophthalmic Solution	1 gtt pf ou bid	pf	preservative-free
+Hydrocortisone	Cream	apply thin layer of cr bid	cr	cream
+Metoprolol	Tablet	1 tab cr od	cr	controlled-release
+Metoprolol	Tablet	1 tab 50 mg cr od	cr	controlled-release
+Methylphenidate	Tablet	1 tab la od	la	extended-release
+Tetanus Toxoid	Solution for Injection (IM)	0.5 mL im la	la	ASK
+Tetanus Toxoid	Solution for Injection (IM)	0.5 mL im to la	la	left arm
+Rotigotine	Transdermal Patch	1 patch td od	td	through a skin patch
+Rotigotine	Transdermal Patch	1 patch td od	od	once a day
+Mefenamic Acid	Capsule	1 cap td	td	ASK
+Aciclovir	Cream	apply qs to aa 5x/day	aa	affected area
+Betamethasone	Cream	apply to aa bid	aa	affected area
+Betamethasone	Cream	apply aa bid	aa	affected area
+Zinc oxide + Calamine	Lotion	zinc oxide, calamine aa 10 g	aa	of each
+Ferrous Sulfate	Capsule	1 cap qs	qs	ASK
+Paracetamol	Tablet	ss tab q4h	ss	ASK
+Paracetamol	Tablet	1 ss tab q4h	ss	ASK
+Insulin Regular	Solution for Injection	per ss tid ac	ss	sliding scale
+Insulin Regular	Solution for Injection	inject sc per ss	ss	sliding scale
+Ciprofloxacin	Otic Solution	3 gtts l ear bid	l	left
+Ciprofloxacin	Otic Solution	3 gtts r ear bid	r	right
+Tobramycin	Ophthalmic Solution	1 gtt r eye qid	r	right
+Oral Rehydration Salts	Powder for Oral Solution	1 l per day	l	ASK
+Oral Rehydration Salts	Powder for Oral Solution	dissolve 1 sachet in 1 l water	l	ASK
+Budesonide	Metered Dose Inhaler	1 puff inh bid	inh	by inhalation
+Budesonide	Metered Dose Inhaler	2 inh bid	inh	inhalation
+Pyridoxine	Tablet	1 tab od while on inh	inh	isoniazid
+Nystatin	Suspension	5 mL s/s qid	s/s	by swish and swallow
+Paracetamol	Tablet	return if with s/s of infection	s/s	signs and symptoms
+Tuberculin	Solution for Injection	0.1 mL id	id	into the skin
+Tuberculin	Solution for Injection	0.1 mL id once	id	into the skin
+Tramadol	Capsule	1 cap q8h, present id card	id	identification
+Dialysis Solution	Solution	2 L ip qid	ip	into the abdominal cavity
+Lactulose	Syrup	30 mL via peg q8h	peg	through the gastrostomy tube
+Macrogol	Powder	peg 3350 17 g od	peg	polyethylene glycol
+Omeprazole	Suspension	10 mL gt od	gt	ASK
+Omeprazole	Suspension	10 mL via gt od	gt	through the gastrostomy tube
+Tobramycin	Ophthalmic Solution	1 gt ou bid	gt	drop
+Vitamin C	Tablet	1 tab pcs	pcs	ASK
+Vitamin C	Tablet	2 pcs od	pcs	piece
+Paracetamol	Tablet	1 tab q4h nte 4 g/day	nte	not to exceed
+Montelukast	Tablet	1 tab nte	nte	ASK
+Paracetamol	Tablet	1 tab es q6h	es	ASK
+Levothyroxine	Tablet	1 tab od es	es	ASK
+Ranitidine	Tablet	1 tab bid ic	ic	ASK
+Epinephrine	Solution for Injection	1 mg ic stat	ic	ASK
+Amoxicillin	Capsule	1 cap tid, d/c if with rash	d/c	ASK
+Tramadol	Capsule	1 cap tid upon d/c	d/c	ASK
+Aspirin	Tablet	dc if with bleeding	dc	ASK
+Aspirin	Tablet	1 tab od dc	dc	ASK
+Bisacodyl	Rectal Suppository	ins 1 supp pr hs	ins	insert
+Clotrimazole	Vaginal Tablet	ins 1 tab pv hs	ins	insert
+Insulin Glargine	Solution for Injection	ins 10 units sc hs	ins	insulin
+Co-amoxiclav	Powder for Suspension	5 mL bid sw	sw	shake well
+Ceftriaxone	Powder for Injection	dilute with 10 mL sw	sw	ASK
+Ceftriaxone	Powder for Injection	reconstitute 1 g in sw	sw	sterile water
+Prednisone	Tablet	take ud	ud	as directed
+Prednisone	Tablet	use ud	ud	as directed
+Ipratropium	Solution for Inhalation	1 ud vial q6h	ud	unit dose
+Paracetamol	Tablet	1 tab q4h sos	sos	as needed
+Diazepam	Solution for Injection	5 mg iv, mr x1	mr	may repeat
+Gliclazide	Tablet	1 tab mr od	mr	modified-release
+Gliclazide	Tablet	60 mg mr od	mr	modified-release
+Diazepam	Solution for Injection	5 mg iv mr	mr	ASK
+Vitamin B	Tablet	1 tab od ad lib	ad	as desired
+Ofloxacin	Otic Solution	3 gtts ad and as bid	ad	right ear
+Ofloxacin	Otic Solution	3 gtts ad and as bid	as	ASK
+Ofloxacin	Otic Solution	3 gtts as as needed	as	ASK
+Salbutamol	Solution for Inhalation	2.5 mL neb q6h	neb	by nebulizer
+Salbutamol	Solution for Inhalation	neb q6h prn	neb	ASK
+Salbutamol	Solution for Inhalation	2 nebs q6h	nebs	nebule
+Salbutamol	Tablet	1 tab tid cc	cc	with meals
+Paracetamol	Syrup	10cc q6h	cc	mL
+Loperamide	Capsule	1 cap after each loose bm	bm	bowel movement
+Loperamide	Capsule	2 caps then 1 cap after every bm	bm	bowel movement
+Metformin	Tablet	1 tab od to bid	od	once a day
+Tobramycin	Ophthalmic Solution	1 gtt od od	od	right eye
+Tobramycin	Ophthalmic Solution	2 gtts both eyes od	od	once a day
+Tobramycin	Ophthalmic Solution	1 gtt od once daily	od	right eye
+Nystatin	Oral Drops	1 mL od	od	once a day
+Multivitamins	Syrup (Oral Drops)	1 mL od	od	once a day
+Multivitamins	Syrup	5 mL od	od	once a day
+Xylometazoline	Nasal Spray	2 sprays each nostril od	od	once a day
+Ceftriaxone	Powder for Injection (IM/IV)	1 g iv od	od	once a day
+Azithromycin	Tablet	1 tab od x 3 days for cap	cap	community-acquired pneumonia
+Paracetamol	Tablet	1 tab q4h for cap	cap	community-acquired pneumonia

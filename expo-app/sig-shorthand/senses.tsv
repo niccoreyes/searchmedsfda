@@ -1,0 +1,88 @@
+shorthand	type	writes
+od	frequency	once a day
+od	site	right eye
+os	site	left eye
+os	route	by mouth
+ad	site	right ear
+ad	word	=
+as	site	left ear
+as	word	=
+cc	unit	mL
+cc	timing	with meals
+gt	unit	drop
+gt	route	through the gastrostomy tube
+cap	unit	capsule
+cap	disorder	community-acquired pneumonia
+neb	unit	nebule
+neb	route	by nebulizer
+nebs	unit	nebule
+nebs	route	by nebulizer
+bm	timing	between meals
+bm	finding	bowel movement
+bf	timing	before food
+bf	timing	breakfast
+pfs	unit	puff
+pfs	unit	prefilled syringe
+pf	unit	puff
+pf	word	preservative-free
+cp	unit	capsule
+cp	finding	chest pain
+cr	unit	cream
+cr	word	controlled-release
+la	word	extended-release
+la	site	left arm
+td	frequency	three times a day
+td	route	through a skin patch
+om	timing	every morning
+om	disorder	otitis media
+biw	frequency	twice a week
+biw	frequency	every 2 weeks
+qs	word	as much as needed
+qs	frequency	every shift
+ss	word	half
+ss	word	sliding scale
+l	site	left
+l	unit	liter
+r	site	right
+r	word	route
+ha	finding	headache
+ha	medicine	hyaluronic acid
+inh	unit	inhalation
+inh	route	by inhalation
+inh	medicine	isoniazid
+s/s	route	by swish and swallow
+s/s	finding	signs and symptoms
+ip	route	into the abdominal cavity
+ip	word	inpatient
+id	route	into the skin
+id	word	identification
+peg	route	through the gastrostomy tube
+peg	medicine	polyethylene glycol
+aa	site	affected area
+aa	word	of each
+pcs	timing	after dinner
+pcs	unit	piece
+nte	timing	at night
+nte	word	not to exceed
+es	timing	on an empty stomach
+es	word	extra strength
+ic	timing	with meals
+ic	route	into the heart
+hs	timing	at bedtime
+d/c	word	discontinue
+d/c	word	discharge
+dc	word	discontinue
+dc	word	discharge
+ins	word	insert
+ins	medicine	insulin
+sw	word	shake well
+sw	medicine	sterile water
+ud	condition	as directed
+ud	unit	unit dose
+sos	condition	as needed
+mr	condition	may repeat
+mr	word	modified-release
+s/s	route	by swish and spit
+s&s	route	by swish and swallow
+s&s	route	by swish and spit
+s&s	finding	signs and symptoms

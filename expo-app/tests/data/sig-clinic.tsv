@@ -1,0 +1,301 @@
+medicine	form	sig	shorthand	expected	why
+losartan		50mg 1 tab OD AM, monitor BP	od	once a day	tablet, morning dose
+prednisolone acetate	Ophthalmic Suspension	1 gtt OD q4h while awake x 1 wk then taper	od	right eye	eye drop with its own interval
+olopatadine	Ophthalmic Solution	both eyes 1 drop OD, 5 mins before contact lens	od	once a day	site already given
+ofloxacin	Ophthalmic Solution	2 gtts OD QID, OD na lang after 3 days	od	right eye	first token, QID gives the frequency
+travoprost	Ophthalmic Solution	1 gtt OD	od	ASK	once daily drug, eye not stated
+latanoprost	Ophthalmic Solution	instill 1drop od, wag kalimutan	od	ASK	right eye or once daily both open
+paracetamol	Syrup	7.5ml q4h prn T>38. keep out of reach - risk of OD!!	od	TYPED	overdose
+tobramycin + dexamethasone	Ophthalmic Suspension	1 gtt OS qid x7d, no contact lens	os	left eye	eye drop
+acetazolamide	Tablet	250 mg per OS q6h for high IOP	os	by mouth	tablet, per os
+erythromycin	Ophthalmic Ointment	thin ribbon lower lid OS at bedtime	os	left eye	eyelid ointment
+prednisone		20mg OS pc breakfast x 5/7 then stop	os	by mouth	tablet
+ofloxacin		OS BID x 7 days, balik after 1 wk	os	ASK	tablet or eye drops, form unknown
+aciclovir		5x a day OS for 10 days, start today	os	ASK	tablet or eye ointment
+dexamethasone	Tablet	4 mg q8h per os x 3 doses, with food	os	by mouth	tablet, per os
+ofloxacin	Otic Solution	5 gtts AD bid, lie on side 5min	ad	right ear	ear drops
+neomycin + polymyxin b + fluocinolone	Otic Solution	clean ear first. 3 drops ad TID 1 week	ad	right ear	ear drops
+oral rehydration salts	Powder for Oral Solution	dissolve 1 sachet in 200ml water, give ad lib every loose stool	ad	=	ad lib
+petrolatum	Ointment	ad lib to dry hands, lalo na after hugas	ad	=	ad lib
+tobramycin	Ophthalmic Solution	2 gtts AD tid x 5d	ad	ASK	eye drops, but ear written
+docusate sodium + glycerin	Otic Drops	softener muna: AD 4 gtts nightly x 3 nights, then ear flushing	ad	right ear	ear wax softener
+mometasone	Cream	manipis lang OD on flexures, for AD flare	ad	TYPED	atopic dermatitis
+ciprofloxacin	Otic Solution	AS only! 4 gtts q12 for 7days	as	left ear	ear drops
+clotrimazole		fungal ear - 3 gtts AS BID, keep ear dry	as	left ear	ear drops
+prednisone	Tablet	taper as instructed, 4 tabs x 3d then 2 tabs x 3d	as	=	as instructed
+paracetamol	Tablet	500mg q6h as needed for fever	as	=	as needed
+moxifloxacin	Ophthalmic Solution	1 gtt AS q6h	as	ASK	eye drops, but ear written
+fluticasone	Nasal Spray	2 sprays as BID	as	ASK	nasal product with ear or incomplete phrase
+celecoxib	Capsule	200mg after bfast, for back stiffness of AS	as	TYPED	ankylosing spondylitis
+cefalexin	Powder for Oral Suspension	5 cc q6h x 7 days, finish the bottle	cc	mL	liquid amount
+metformin		500mg 1 tab BID cc	cc	with meals	count already given
+ambroxol	Syrup	kiddo: 2.5 cc tid; ate: 5ml tid	cc	mL	liquid amount
+pancreatin	Enteric-Coated Capsule	2 caps cc TID, swallow whole	cc	with meals	enzyme taken with food
+ferrous sulfate	Syrup (Oral Drops)	give cc OD, stool will turn dark	cc	ASK	volume missing or with meals
+ibuprofen	Oral Suspension	cc tid x 3d para sa lagnat	cc	ASK	missing volume or with meals
+carbocisteine	Capsule	CC: cough x 1 wk. 1 cap TID	cc	TYPED	chief complaint
+timolol	Ophthalmic Solution	1 gt each eye q12h	gt	drop	one drop per eye
+omeprazole	Powder for Oral Suspension	20mg per GT OD, flush 30ml water	gt	through the gastrostomy tube	flush after dose
+ciprofloxacin	Ophthalmic Solution	R eye: gt 1 every 2h today then QID	gt	drop	eye drop counted
+levetiracetam		5ml BID GT, stop feeding 30min prior	gt	through the gastrostomy tube	volume given, feeding
+simethicone	Suspension (Oral Drops)	gt qid after feeds, burp baby	gt	ASK	drop uncounted or tube
+vitamin d3	Oral Drops	OD gt, umaga	gt	ASK	drop uncounted or tube
+ibuprofen	Oral Suspension	5ml q6 if temp gt 38.5, wag sabay sa gutom	gt	TYPED	greater than
+amoxicillin	Capsule	1 cap q8h x7d, ubusin	cap	capsule	counted
+co-amoxiclav	Film-Coated Tablet	625mg TID x 7 days for CAP, repeat CXR	cap	community-acquired pneumonia	tablet, for CAP
+celecoxib	Capsule	take 200 mg cap BID pc 5 days only	cap	capsule	strength before capsule
+levofloxacin	Film-Coated Tablet	750mg OD x5d (CAP, low risk)	cap	community-acquired pneumonia	tablet with diagnosis in brackets
+clindamycin		300 mg q6h cap 7 days	cap	capsule	marketed as capsule at this strength
+azithromycin		500 OD cap x 3 days	cap	ASK	capsule or pneumonia, form unknown
+chlorhexidine	Mouthwash	fill bottle cap to line, gargle 30sec BID, spit	cap	TYPED	lid of the bottle
+salbutamol	Solution for Inhalation	1 neb q6h x 3 days then prn	neb	nebule	counted
+ipratropium + salbutamol	Solution for Inhalation	give neb q8h, chest tapping after	neb	by nebulizer	no count, route
+budesonide	Suspension for Nebulization	0.5mg/2ml neb BID rinse mouth after	neb	by nebulizer	dose given then route
+salbutamol	Solution for Inhalation	half neb + 2ml PNSS q4, for wheeze	neb	nebule	half of a nebule
+ambroxol	Tablet	1 tab neb TID	neb	ASK	tablet cannot be nebulized
+hypertonic saline	Solution for Inhalation	4ml neb BID, salbutamol 15 min before	neb	by nebulizer	volume given then route
+salbutamol	Solution for Inhalation	q6h prn hika. wash neb mask + cup daily, air dry	neb	TYPED	the device
+ipratropium + salbutamol	Solution for Inhalation	2 nebs now, then reassess at ER	nebs	nebule	counted
+salbutamol	Solution for Inhalation	nebs q20min x 3 doses, then q4h	nebs	by nebulizer	no count, dosing interval
+budesonide	Suspension for Nebulization	buy 10 nebs, use 1 BID	nebs	nebule	quantity to buy
+sodium chloride	Solution for Inhalation	3ml via nebs tid, loosen plema	nebs	by nebulizer	via, volume given
+salbutamol	Syrup	5ml nebs tid	nebs	ASK	syrup cannot be nebulized
+ipratropium	Solution for Inhalation	dispense #20 nebs. 1 every 8 hrs	nebs	nebule	quantity dispensed
+salbutamol	Solution for Inhalation	q6h nebs for 2 days, if ok na shift to inhaler	nebs	by nebulizer	follows frequency, no count
+aluminum hydroxide + magnesium hydroxide	Oral Suspension	15ml TID BM and at bedtime	bm	between meals	antacid timing
+loperamide	Capsule	2 caps now then 1 after every loose BM, max 8/day	bm	bowel movement	after loose stool
+lactulose	Syrup	30ml HS, hold if >3 BM a day	bm	bowel movement	count per day
+ferrous fumarate	Capsule	1 cap OD BM w/ calamansi juice	bm	between meals	iron, daily timing
+psyllium	Powder for Oral Suspension	1 sachet in water BM	bm	ASK	between meals or for bowel movement
+sucralfate	Tablet	1g QID: 3x BM, 1x hs	bm	between meals	separated from bedtime dose
+multivitamins	Syrup (Oral Drops)	0.3 ml OD, ok to mix w/ expressed BM	bm	TYPED	breast milk
+domperidone	Film-Coated Tablet	1 tab TID 15 mins BF	bf	before food	minutes before, three times
+levothyroxine	Tablet	50 mcg OD, 1 hr before BF	bf	breakfast	before breakfast
+prednisone	Tablet	2 tabs after BF x 5 days	bf	breakfast	after breakfast
+glipizide		5mg BID, 30min bf	bf	before food	twice daily, minutes before
+pantoprazole	Enteric-Coated Tablet	40mg OD BF x 2 weeks	bf	ASK	before food or breakfast
+gliclazide	Modified-Release Tablet	60 mg 1 tab BF	bf	ASK	before food or at breakfast
+cetirizine	Tablet	10mg hs prn itch, ok naman kahit BF si mommy	bf	TYPED	breastfeeding
+salbutamol		2 pfs q4-6h prn SOB, w/ spacer	pfs	puff	inhaler
+enoxaparin	Solution for Injection (SC)	1 PFS SC q12h, rotate site abdomen	pfs	prefilled syringe	subcutaneous injection
+fluticasone + salmeterol	Metered Dose Inhaler	BID 2 pfs then gargle	pfs	puff	inhaler
+influenza vaccine	Suspension for Injection (IM)	0.5ml PFS IM deltoid, yearly	pfs	prefilled syringe	vaccine
+sumatriptan		1 pfs at onset of migraine, max 2/day	pfs	ASK	nasal spray or prefilled syringe
+calcitonin salmon		1 pfs daily, alternate	pfs	ASK	nasal spray or injection
+cefuroxime	Granules for Suspension	PFS: add water up to line. 5ml BID 7d	pfs	TYPED	powder for suspension
+budesonide + formoterol	Metered Dose Inhaler	1 pf BID, rinse	pf	puff	inhaler, counted
+carboxymethylcellulose	Ophthalmic Solution	PF vials, 1 gtt OU q4h	pf	preservative-free	eye drops in vials
+sodium hyaluronate	Ophthalmic Solution	1-2 gtts both eyes QID, PF please, sensitive eyes	pf	preservative-free	eye drops
+ipratropium	Metered Dose Inhaler	take 2 pf qid for COPD	pf	puff	inhaler, counted
+sodium chloride	Nasal Spray	PF bid each nostril, para sa barado	pf	ASK	puff or preservative-free spray
+sodium cromoglicate		PF qid x 1 month	pf	ASK	eye drops or inhaler
+etoricoxib	Film-Coated Tablet	90 mg OD x 7d, PF R heel, ice + stretching	pf	TYPED	plantar fasciitis
+mefenamic acid	Capsule	1 cp q8h pc prn dysmenorrhea	cp	capsule	counted
+isosorbide dinitrate	Sublingual Tablet	5mg SL for CP, mr q5min x3	cp	chest pain	nitrate for chest pain
+doxycycline	Capsule	100mg cp BID w/ full glass water	cp	capsule	strength then unit
+nitroglycerin	Transdermal Patch	1 patch AM, off HS. if CP persists > 15min go to ER	cp	chest pain	symptom with persists
+tramadol	Capsule	cp prn q8h	cp	ASK	uncounted capsule or reason
+ibuprofen	Softgel Capsule	400mg q6h CP x 3d	cp	ASK	capsule or chest wall pain
+baclofen	Tablet	half tab TID, spasticity from CP, 7 y/o	cp	TYPED	cerebral palsy
+ketoconazole	Cream	cr bid sa singit x 2-4 wks	cr	cream	cream on groin
+nifedipine	Controlled-Release Tablet	30 mg CR 1 tab OD, do not crush	cr	controlled-release	tablet not crushed
+hydrocortisone	Cream	apply thin cr to face OD max 5d	cr	cream	applied to skin
+zolpidem	Tablet	CR 6.25mg HS, no driving after	cr	controlled-release	oral, strength follows
+diclofenac		CR BID x 5 days for knee	cr	ASK	cream or controlled-release tablet
+tretinoin	Cream	pea size cr gabi lang, sunblock sa umaga	cr	cream	pea-size skin amount
+metformin	Tablet	500 BID cc, recheck Cr after 3 mos	cr	TYPED	creatinine
+propranolol	Capsule	LA 80mg OD for migraine prophylaxis	la	extended-release	oral long-acting
+hepatitis b vaccine	Suspension for Injection (IM)	1ml IM LA today, next dose 1 month	la	left arm	vaccine site
+tolterodine	Capsule	4mg LA cap at night	la	extended-release	oral long-acting
+tetanus toxoid	Suspension for Injection (IM)	0.5ml IM - LA, ATS on right arm	la	left arm	contrasted with right arm
+benzathine benzylpenicillin	Powder for Injection (IM)	1.2M units IM LA q21 days	la	ASK	long-acting or left arm
+medroxyprogesterone acetate	Suspension for Injection (IM)	150mg IM LA every 3 mos	la	ASK	long-acting or left arm
+lidocaine	Solution for Injection	2ml infiltrate for LA before suturing	la	TYPED	local anesthesia
+amoxicillin	Capsule	500mg td x 1 week	td	three times a day	capsule
+fentanyl	Transdermal Patch	25mcg/h TD, change q72h	td	through a skin patch	patch
+hyoscine butylbromide	Film-Coated Tablet	10 mg TD prn cramps	td	three times a day	tablet
+rivastigmine	Transdermal Patch	4.6mg TD daily, new site each day	td	through a skin patch	patch
+diclofenac		TD x 5 days, sprain L ankle	td	ASK	patch or three times daily
+clonidine	Transdermal Patch	1 patch TD weekly, upper arm, keep on when bathing	td	through a skin patch	patch
+paracetamol	Tablet	500mg q6 prn sore arm after Td shot	td	TYPED	tetanus-diphtheria vaccine
+furosemide		40mg OM, wag gabi	om	every morning	diuretic, not at night
+co-amoxiclav	Powder for Oral Suspension	5ml BID x10d OM right	om	otitis media	frequency given, side given
+amlodipine	Tablet	5 mg 1 tab om	om	every morning	antihypertensive
+cefuroxime	Film-Coated Tablet	for OM: 500mg q12 x 7days	om	otitis media	reason, antibiotic
+cefixime	Powder for Oral Suspension	5 ml OM x 7 days	om	ASK	every morning or otitis media
+azithromycin	Powder for Oral Suspension	6ml OM 3 days, 1hr before food	om	ASK	every morning or otitis media
+terbinafine	Tablet	250mg OD x 12 wks, toenail OM	om	TYPED	onychomycosis
+alfacalcidol	Capsule	0.25mcg BIW, Mon + Thurs post HD	biw	twice a week	two weekdays named
+adalimumab	Solution for Injection (SC)	40mg SC BIW, next inj after 14 days	biw	every 2 weeks	next dose in 14 days
+ketoconazole	Shampoo	BIW (Wed, Sat) lather 5 min then rinse	biw	twice a week	two weekdays named
+testosterone enanthate	Solution for Injection (IM)	250mg IM biw ie every other Friday	biw	every 2 weeks	every other Friday
+methotrexate	Tablet	2.5mg 4 tabs BIW, folic on other days	biw	ASK	no days, high risk
+epoetin alfa	Solution for Injection (IV/SC)	4000 u SC biw after dialysis Tues & Fri	biw	twice a week	two weekdays named
+cholecalciferol	Capsule	50,000 IU biw x 8 weeks	biw	ASK	both schedules possible
+petrolatum	Ointment	apply QS sa dry skin after bath	qs	as much as needed	emollient quantity after bath
+amoxicillin	Powder for Oral Suspension	add water QS to 60ml, shake, 5ml TID	qs	as much as needed	make up to volume
+sodium chloride	Solution for Injection	flush heplock 3ml QS	qs	every shift	ward flush, volume given
+insulin regular	Solution for Injection	CBG qs, 4u SC if >180	qs	every shift	ward glucose check
+zinc oxide	Ointment	QS to buttocks, bedridden pt	qs	ASK	amount or every shift
+chlorhexidine	Mouthwash	oral care QS while intubated	qs	ASK	amount or every shift
+losartan	Tablet	50 mg OD. Any Qs text clinic	qs	TYPED	questions
+bisoprolol	Tablet	5mg tab, take ss tab OD in AM	ss	half	before tab
+insulin regular	Solution for Injection	SC per SS TID ac, CBG first	ss	sliding scale	insulin by glucose
+prednisolone	Tablet	1 tab AM and ss tab PM x3d	ss	half	part of a tablet
+insulin aspart	Solution for Injection (SC)	follow SS: 180-220 2u, 221-260 4u	ss	sliding scale	scale written out
+insulin regular	Solution for Injection	5 u ss before meals	ss	ASK	5.5 units or sliding scale
+insulin lispro	Solution for Injection (SC)	10 units SS TID	ss	ASK	fixed dose with half or a scale
+sertraline	Tablet	50 mg OD, no tramadol pls - baka mag SS	ss	TYPED	serotonin syndrome
+diclofenac	Gel	rub on L knee TID	l	left	body part
+oral rehydration salts	Powder for Oral Solution	4 sachets in 1 L clean water, sip the whole day	l	liter	water volume
+tobramycin	Ophthalmic Solution	1 gtt q4h, L only	l	left	eye side
+sodium chloride	Solution for Infusion (IV)	PNSS 1 L x 8 hrs	l	liter	IV volume
+macrogol + electrolytes	Powder for Oral Solution	drink 2 L from 6pm, 1 glass q10min, NPO midnight	l	liter	bowel prep
+lactated ringer's	Solution for Infusion (IV)	IV L x 30gtts/min	l	ASK	liter uncounted or left arm
+mupirocin		nasal, L nostril only BID x5d	l	left	body part
+erythromycin	Ophthalmic Ointment	R eye HS x 5 nights	r	right	body part
+ceftriaxone	Powder for Injection (IM/IV)	dose 1g, R: IV, freq: OD	r	route	labelled field
+mupirocin	Ointment	sugat sa R foot, tid after wash	r	right	body part
+ketorolac	Solution for Injection (IM/IV)	30mg / r = IM / stat	r	route	field equals IM
+ofloxacin	Otic Solution	ear R 5 gtts BID	r	right	ear side
+hepatitis b vaccine	Suspension for Injection (IM)	0.5 ml R IM now	r	ASK	route label or right side
+insulin human	Solution for Injection	Humulin R 6u SC TID ac	r	TYPED	regular insulin
+paracetamol		1-2 tabs q6h prn HA	ha	headache	analgesic
+sumatriptan	Film-Coated Tablet	50mg at start of HA, mr after 2h	ha	headache	migraine medicine
+sodium hyaluronate	Solution for Injection (Intra-articular)	HA 2ml into R knee weekly x 3	ha	hyaluronic acid	knee injection
+collagen	Capsule	2 caps HS, yung may HA na brand	ha	hyaluronic acid	supplement ingredient
+triamcinolone	Suspension for Injection	40mg intraarticular today, HA inj next month L knee	ha	hyaluronic acid	joint injection
+omeprazole	Capsule	20mg 1 cap HA OD	ha	ASK	neither meaning supported
+co-amoxiclav	Tablet	625 bid x7d, ubusin lahat ha	ha	TYPED	Tagalog particle
+salbutamol	Metered Dose Inhaler	1 inh q6h prn hingal	inh	inhalation	counted
+tiotropium	Inhalation Powder, Hard Capsule	18mcg INH OD, do not swallow cap	inh	by inhalation	dose given, route
+pyridoxine	Tablet	50mg OD habang naka INH	inh	isoniazid	B6 with TB medicine
+rifampicin	Capsule	450mg OD before bfast, together w/ INH 300	inh	isoniazid	TB partner and strength
+beclometasone	Metered Dose Inhaler	2 inh BID then gargle	inh	inhalation	counted
+co-amoxiclav	Film-Coated Tablet	1 tab inh BID x 7d	inh	ASK	oral antibiotic, nothing supported
+losartan	Tablet	50mg od, stop na yung ACE inh (inubo)	inh	TYPED	inhibitor
+nystatin	Oral Suspension	1ml QID s/s x 14d	s/s	by swish and swallow	oral thrush suspension
+warfarin	Tablet	2.5mg OD same time, report s/s of bleeding	s/s	signs and symptoms	s/s of bleeding
+nystatin	Oral Suspension	S/S 5 ml after meals + hs, hold in mouth 1 min	s/s	by swish and swallow	held in mouth
+glimepiride	Tablet	2 mg before bfast; watch out for s/s hypoglycemia	s/s	signs and symptoms	hypoglycemia warning
+chlorhexidine	Mouthwash	15ml s/s BID	s/s	ASK	product should be spat out
+benzydamine	Oral Solution (Gargle)	s/s q3h, sore throat	s/s	ASK	gargle normally spat out
+insulin regular	Solution for Injection	SC tid ac per s/s, CBG pre-meals	s/s	TYPED	sliding scale
+cefazolin	Powder for Injection (IM/IV)	1g IP in last PD bag OD, dwell 6h	ip	into the abdominal cavity	dialysis bag
+heparin	Solution for Injection	500 u/L IP each exchange if cloudy w/ fibrin	ip	into the abdominal cavity	dialysis exchange
+piperacillin + tazobactam	Powder for Injection (IV)	4.5g IV q8 while IP, shift to oral on discharge	ip	inpatient	route given, until discharge
+enoxaparin	Solution for Injection (SC)	40mg SC OD, IP use only, no home meds	ip	inpatient	setting contrasted with home
+ceftazidime	Powder for Injection (IM/IV)	1g IP OD x 14 days	ip	ASK	dialysis route or inpatient
+vancomycin	Powder for Injection (IV)	2 g IP q5 days, long dwell, check level D3	ip	into the abdominal cavity	dialysis dwell
+diclofenac	Gel	2g on IP joints of both hands QID	ip	TYPED	interphalangeal
+tuberculin ppd	Solution for Injection	0.1ml ID volar forearm, read 48-72h	id	into the skin	skin test
+rabies vaccine	Powder for Injection (IM/ID)	0.1 ml ID both deltoids D0 3 7	id	into the skin	bite schedule, 0.1 ml
+morphine	Tablet	10mg q4h prn, S2 rx: bring valid ID sa botika	id	identification	card for controlled drug
+insulin glargine	Solution for Injection (SC)	10u SC HS. Show senior ID for discount	id	identification	senior card
+aspirin	Tablet	80 mg 1 tab ID pc lunch	id	ASK	neither meaning supported
+ceftriaxone	Powder for Injection (IM/IV)	1g ID OD x 3d	id	ASK	dose not for the skin route
+fluconazole	Capsule	150mg weekly x 4, ff up w/ ID service	id	TYPED	infectious disease
+esomeprazole	Granules for Oral Suspension	10mg sachet per PEG OD, flush after	peg	through the gastrostomy tube	per, flush
+valproic acid	Syrup	5ml BID via PEG, hold feeding 30 min	peg	through the gastrostomy tube	via, feeding
+lactulose	Syrup	20ml HS; if walang dumi in 3d add PEG 17g	peg	polyethylene glycol	laxative with dose
+bisacodyl	Tablet	2 tabs 4pm then PEG solution 2L starting 6pm	peg	polyethylene glycol	bowel prep
+macrogol	Powder for Oral Solution	1 sachet PEG OD	peg	ASK	the medicine or the tube
+polyethylene glycol	Powder for Oral Solution	17g in 240ml water, PEG daily prn constipation	peg	ASK	the medicine again or the tube
+mupirocin	Ointment	around PEG site BID, clean w/ NSS first	peg	TYPED	skin at the tube site
+betamethasone	Cream	AA BID x1wk, avoid face	aa	affected area	topical cream
+clotrimazole	Cream	thin film to aa tid, continue 1wk after clear	aa	affected area	topical cream
+salicylic acid + sulfur	Ointment	SA, sulfur aa 3g, petrolatum to 30g	aa	of each	compounding weights
+calamine + zinc oxide	Lotion	calamine & ZnO aa 10g, water to 100ml. dab on rash	aa	of each	compounding weights
+hydrocortisone	Cream	mix w/ clotrimazole cream aa BID	aa	ASK	equal parts or affected area
+mometasone	Cream	combine with petrolatum, AA, OD hs	aa	ASK	equal parts or affected area
+salbutamol	Solution for Inhalation	1 nebule q6h, portable nebulizer needs 2 AA batteries	aa	TYPED	battery size
+glycerin	Suppository	2 pcs only, insert 1 if no stool 3 days	pcs	piece	counted suppositories
+atorvastatin	Film-Coated Tablet	40mg 1 tab OD pcs	pcs	after dinner	unit already given
+dichlorobenzyl alcohol + amylmetacresol	Lozenge	1 q3h dissolve slowly, max 8 pcs a day	pcs	piece	counted lozenges
+montelukast	Film-Coated Tablet	10 mg tab, 1 tab pcs daily	pcs	after dinner	unit already given
+lidocaine	Medicated Plaster	up to 3 pcs on sore area 12h on 12h off	pcs	piece	counted plasters
+rosuvastatin		10mg/tab, 1 tab pcs x 30 days	pcs	after dinner	unit already given
+vitamin c	Chewable Tablet	2 pcs a day, chew, ages 6 up	pcs	piece	counted
+paracetamol		1g q6h prn, NTE 4g/24h	nte	not to exceed	daily limit
+cetirizine	Tablet	1 tab nte x 5 days, nakakaantok	nte	at night	sedating, no limit given
+colchicine	Tablet	0.5mg q8h, nte 3 tabs a day, stop if LBM	nte	not to exceed	daily limit
+amitriptyline	Tablet	10mg NTE for nerve pain	nte	at night	sedating, no limit given
+zolpidem	Film-Coated Tablet	1 tab nte 10mg	nte	ASK	limit or night with strength
+melatonin	Tablet	3 mg tab, 1-2 tabs nte 6mg	nte	not to exceed	range of 3 to 6 mg then its limit
+doxycycline	Capsule	100mg BID. Nte: wag humiga agad after	nte	TYPED	misspelt note
+levothyroxine	Tablet	100mcg OD ES, 30-60 min before kape	es	on an empty stomach	needs empty stomach
+rifampicin + isoniazid + pyrazinamide + ethambutol	Film-Coated Tablet	4 tabs OD ES in AM	es	on an empty stomach	TB tablets in morning
+paracetamol	Tablet	ES 500mg, 2 tabs q6-8h, max 8 tabs	es	extra strength	product description
+alendronate		70mg weekly on ES, sit upright 30 min	es	on an empty stomach	needs empty stomach
+aluminum hydroxide + magnesium hydroxide + simethicone	Chewable Tablet	get the ES one, chew 1 tab prn heartburn	es	extra strength	version of the product
+aluminum hydroxide + magnesium hydroxide	Oral Suspension	10ml ES TID	es	ASK	extra strength or empty stomach
+erythromycin	Film-Coated Tablet	ES salt 400mg QID x 10d	es	TYPED	ethylsuccinate
+metformin	Film-Coated Tablet	850 mg BID IC	ic	with meals	reduces stomach upset
+epinephrine	Solution for Injection	1mg IC, last resort during code, no IV access	ic	into the heart	resuscitation
+acarbose	Tablet	50mg tid ic, first bite	ic	with meals	first bite
+epinephrine	Solution for Injection	IC 0.5mg by cardio only, arrest	ic	into the heart	cardiac arrest
+clotrimazole	Cream	apply IC BID x 2 wks	ic	ASK	neither meaning supported
+ceftazidime	Powder for Injection (IM/IV)	1g IC q8h	ic	ASK	neither meaning supported
+moxifloxacin	Ophthalmic Solution	0.1 ml IC at end of cataract surgery	ic	TYPED	intracameral
+simvastatin		20mg HS	hs	at bedtime	statin
+latanoprost	Ophthalmic Solution	OU 1 gtt hs, press inner corner 1 min	hs	at bedtime	nightly eye drop
+lactulose	Syrup	start 15ml HS, up to 30ml hs if no BM	hs#2	at bedtime	second bedtime dose
+diphenhydramine	Capsule	1 cap q8 prn, 2 caps HS if di makatulog	hs	at bedtime	sleep
+clindamycin	Gel	BID on armpit lesions, HS stage 1, no shaving	hs	TYPED	hidradenitis suppurativa
+amoxicillin	Capsule	500mg HS TID	hs	ASK	bedtime clashes with three times daily
+ibuprofen	Tablet	400mg tid pc; d/c if may rashes or black stool	d/c	discontinue	stop on reaction
+omeprazole	Powder for Injection (IV)	40mg IV OD, shift to oral upon d/c home	d/c	discharge	going home
+metronidazole	Vaginal Suppository	1 supp HS x7, for foul yellowish d/c	d/c	discharge	vaginal discharge
+lisinopril	Tablet	d/c this, ubo ng ubo. start losartan 50 OD	d/c	discontinue	switch for cough
+ceftriaxone	Powder for Injection (IM/IV)	2g IV OD, d/c tomorrow	d/c	ASK	stop drug or go home
+paracetamol	Solution for Infusion (IV)	1g IV q8h, for d/c in AM	d/c	ASK	stop drug or go home
+methylergometrine	Tablet	1 tab TID x 3 days, s/p D/C for incomplete ab	d/c	TYPED	dilatation and curettage
+cefuroxime	Film-Coated Tablet	500 BID, DC after 7 days	dc	discontinue	end of course
+ferrous sulfate + folic acid	Film-Coated Tablet	OD x 3 mos from DC, postpartum	dc	discharge	starts on leaving hospital
+amlodipine	Tablet	dc amlo if namamaga paa, call me	dc	discontinue	stop for swelling
+tobramycin	Ophthalmic Solution	2 gtts q4h until no more eye dc, wipe w/ cotton	dc	discharge	eye discharge
+ampicillin + sulbactam	Powder for Injection (IM/IV)	1.5g IV q8h. DC today	dc	ASK	stop drug or go home
+furosemide	Solution for Injection (IM/IV)	20mg IV q12, then DC Friday	dc	ASK	stop drug or go home
+carbamazepine	Tablet	200 BID, never dc abruptly, may seizure	dc	discontinue	stopping suddenly
+clotrimazole	Vaginal Tablet	ins 1 tab deep vaginally HS x6	ins	insert	vaginal tablet
+paracetamol	Suppository	ins 1 supp rectally q6 if ayaw uminom	ins	insert	suppository
+metformin	Tablet	500 BID cc, tuloy pa rin ang ins 10u HS	ins	insulin	units at bedtime
+dextrose	Solution for Injection (IV)	D50 1 vial IV if CBG <60 after ins	ins	insulin	low sugar after insulin
+insulin glargine	Solution for Injection (SC)	10u SC HS, ins needle new each time	ins	ASK	insert needle or insulin needle
+insulin degludec	Solution for Injection (SC)	14u OD. ins pen needle straight, hold 10sec	ins	insert	action on the needle
+estradiol	Vaginal Tablet	ins 1 PV nightly x 2 wks then 2x/wk	ins	insert	vaginal tablet
+co-amoxiclav	Powder for Oral Suspension	SW, 5ml BID after meals, ref	sw	shake well	suspension, before dose
+ceftriaxone	Powder for Injection (IM/IV)	dilute in 10ml SW, slow IV push	sw	sterile water	diluent volume
+aluminum hydroxide + magnesium hydroxide	Oral Suspension	10ml TID pc (sw before use)	sw	shake well	before use
+ampicillin	Powder for Injection (IM/IV)	recon w/ SW 5 ml, give 500mg IV q6h	sw	sterile water	reconstitution
+prednisolone acetate	Ophthalmic Suspension	sw! 1 gtt OS qid	sw	shake well	eye suspension
+azithromycin	Powder for Oral Suspension	mix, SW, up to mark then 5ml OD x3d	sw	ASK	shake or water to the mark
+sucralfate	Oral Suspension	1hr before meals 10ml QID, SW muna	sw	shake well	suspension
+methylprednisolone	Tablet	16mg dose pack UD x 6 days	ud	as directed	pack with schedule
+ipratropium + salbutamol	Solution for Inhalation	1 UD vial q6h	ud	unit dose	counted vial
+permethrin	Lotion	use UD, whole family sabay	ud	as directed	use as directed
+carboxymethylcellulose	Ophthalmic Solution	2 boxes UD vials, 1 gtt OU prn dry eyes	ud	unit dose	single-dose vials
+clotrimazole	Vaginal Tablet	one nightly x 6 or UD on the box	ud	as directed	on the box
+budesonide	Suspension for Nebulization	ud BID x 5d	ud	ASK	unit dose or as directed
+nicotine	Transdermal Patch	step 1 patch q24h x 6 wks then step down UD in leaflet	ud	as directed	in the leaflet
+paracetamol	Tablet	500mg SOS for fever, q4h interval	sos	as needed	for fever
+clonazepam	Tablet	half tab sos anxiety attack, max 1/day	sos	as needed	for attacks
+meclizine		25 mg q8h SOS hilo	sos	as needed	for dizziness
+hyoscine butylbromide	Solution for Injection	1 amp IV sos if severe colic	sos	as needed	for colic
+bisacodyl	Suppository	SOS 1 supp per rectum, 3 days no BM	sos	as needed	for constipation
+amlodipine	Tablet	5mg OD everyday no skip, SOS	sos	ASK	clashes with daily no-skip dosing
+cetirizine	Syrup	5ml hs sos kati	sos	as needed	for itch
+isosorbide dinitrate	Sublingual Tablet	1 tab SL, MR x 2 q5 min	mr	may repeat	repeat count
+trimetazidine	Modified-Release Tablet	35mg MR BID with meals	mr	modified-release	form says so
+ondansetron	Orodispersible Tablet	4mg, mr after 8h if suka pa rin	mr	may repeat	repeat interval
+gliclazide	Tablet	MR 60mg w/ bfast OD	mr	modified-release	strength follows
+midazolam	Solution for Injection (IM/IV)	2.5mg slow IV for seizure mr x1 in 5min	mr	may repeat	repeat count
+tramadol		100mg MR prn severe pain	mr	ASK	may repeat or modified-release
+paracetamol	Syrup (Oral Drops)	1ml q4h if feverish after MR vaccine	mr	TYPED	measles-rubella
+chlorhexidine	Mouthwash	10ml rinse after breakfast then hs, spit out	hs	at bedtime	second daily rinse
+dextromethorphan	Syrup	10 ml HS lang pag di makatulog sa ubo	hs	at bedtime	night cough
+warm saline		gargle ad lib, sore throat	ad	=	ad lib
+fluticasone + salmeterol	Powder for Inhalation	50/250 BID inh, rinse mouth + spit	inh	by inhalation	strength given, route
+zinc sulfate	Syrup	give 5ml OD x 14d, same dose as before	as	=	ordinary word
+gentamicin		eardrum intact. AD 3 gtts q8h	ad	right ear	eardrum mentioned
+loratadine		10mg OD x 2 wks, sipon	od	once a day	antihistamine tablet strength

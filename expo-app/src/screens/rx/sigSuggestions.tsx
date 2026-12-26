@@ -4,7 +4,8 @@ import { View } from 'react-native';
 import { observable } from '../../observable';
 import { nextParts } from '../../sig/parts';
 import { useEarlierSigs } from '../../sig/useEarlierSigs';
-import { useSigReading } from '../../sig/useSigReading';
+import { KEEP } from '../../sig/sig';
+import { useSigReading, type LookedUp } from '../../sig/useSigReading';
 import { GroupLine } from '../../ui/FieldShell';
 import { announce } from '../../ui/Snackbar';
 import { SuggestionChip } from '../../ui/SuggestionChip';
@@ -119,7 +120,7 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
   const offered = new Set(rows.flatMap(({ choices }) => choices.map(({ text }) => text)));
   const endings = reading?.endings.filter(({ text }) => !offered.has(text)) ?? [];
   const parts = rows.length > 0 || earlier.length > 0 || note !== undefined || undo !== undefined;
-  const any = back !== undefined || full !== undefined || reading?.choices.length || endings.length || quantities !== null;
+  const any = back !== undefined || full !== undefined || reading?.choices.length || reading?.lookups.length || reading?.picks.length || endings.length || quantities !== null;
   const line = (
     <View ref={lineBox} style={any || parts || held ? styles.full : styles.none} onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}>
       {any || parts || held ? (
@@ -127,16 +128,21 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
           {/* First, because they follow the typing at once and the others come later. */}
           <View ref={box}>{parts && <PartRows {...{ number, rows, earlier, note, undo }} onUse={build} onRepeat={repeat} />}</View>
           <View aria-live="polite" {...(any && { role: 'group', 'aria-label': `Suggestions for sig ${number}` })} style={styles.line}>
-            {/* Before the server's answer, which comes later and must not move a chip about to be tapped. */}
+            {/* Before the reading, which comes later and must not move a chip about to be tapped. */}
             {quantities}
-            {reading?.choices.map(({ typed, labels }) => (
-              <View key={typed} style={styles.choice}>
+            {reading?.picks.map(({ at, typed, label }) => (
+              <SuggestionChip key={`picked ${at}`} title={`${typed.toUpperCase()}: ${label === KEEP ? 'as typed' : label}`} note="Change" label={`${typed.toUpperCase()} is ${label === KEEP ? 'kept as typed' : label}. Change`} onPress={() => reading.pick(at, undefined)} />
+            ))}
+            {reading?.choices.map(({ at, typed, labels }) => (
+              <View key={at} style={styles.choice}>
                 <Text variant="small" tone="inkMuted">{`${typed.toUpperCase()} is`}</Text>
                 {labels.map((label) => (
-                  <SuggestionChip key={label} title={label} label={`${typed.toUpperCase()} is ${label}`} onPress={() => reading.pick(typed, label)} />
+                  <SuggestionChip key={label} title={label} label={`${typed.toUpperCase()} is ${label}`} onPress={() => reading.pick(at, label)} />
                 ))}
+                <SuggestionChip title="Keep as typed" label={`Keep ${typed.toUpperCase()} as typed`} onPress={() => reading.pick(at, KEEP)} />
               </View>
             ))}
+            {reading?.lookups.map((lookup) => <Lookup key={`${sig} ${lookup.at}`} {...lookup} onPick={(label) => reading.pick(lookup.at, label)} />)}
             {full !== undefined && <SuggestionChip main title={full} label={`Use: ${full}`} onPress={() => use(full)} />}
             {endings.map(({ label, text }) => <SuggestionChip key={label} title={label} label={`Finish with: ${label}`} onPress={() => type(text)} />)}
             {back !== undefined && <SuggestionChip title={`Back to “${back}”`} onPress={goBack} />}
@@ -146,6 +152,22 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
     </View>
   );
   return { fieldProps, line };
+}
+
+/** How many more are added at a time: some abbreviations have hundreds. */
+const MORE = 12;
+
+/** An abbreviation with what it can mean. It stays as typed until one is picked. */
+function Lookup({ typed, first, more, onPick }: LookedUp & { onPick: (label: string) => void }) {
+  const [shown, setShown] = useState(0);
+  const styles = useStyles();
+  return (
+    <View style={styles.choice}>
+      <Text variant="small" tone="inkMuted">{`${typed.toUpperCase()} can be`}</Text>
+      {[...first, ...more.slice(0, shown)].map((label) => <SuggestionChip key={label} title={label} label={`${typed.toUpperCase()} is ${label}`} onPress={() => onPick(label)} />)}
+      {shown < more.length && <SuggestionChip title="More" label={`More meanings of ${typed.toUpperCase()}`} onPress={() => setShown(shown + MORE)} />}
+    </View>
+  );
 }
 
 const useStyles = themed(() => ({

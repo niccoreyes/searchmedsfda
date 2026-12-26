@@ -247,6 +247,14 @@ Load the `ALL_DrugProducts.csv` file locally for complete offline operation. The
 - Automatic type conversion
 - Drag-and-drop file loading
 
+### How it uses FHIR, FHIRLab and SNOMED CT
+
+- **Drug list**: published as a FHIR R4 `CodeSystem` on the terminology server of [FHIRLab](https://fhirlab.net), which runs Ontoserver. The app asks for its version, and downloads it only when it is newer.
+- **Spoken medicines**: names that were said are checked against the substances in [SNOMED CT](https://www.snomed.org) with an ECL query to the same server.
+- **Without the server** the app goes on with the list it has, and says that spoken names were not checked. Shorthand in directions is read inside the app, without the server and without SNOMED CT.
+
+No SNOMED CT content is in this repository. SNOMED CT® is a registered trademark of SNOMED International. FHIR® is a registered trademark of Health Level Seven International. This project is not connected with or endorsed by them or FHIRLab.
+
 ## Development
 
 ```bash
@@ -296,7 +304,7 @@ No build configuration needed. Vercel auto-detects it as a static site.
 
 ## Privacy & Security
 
-- **What you type stays on the device**: The Privacy section in About names the exceptions, such as looking up shorthand
+- **What you type stays on the device**: The Privacy section in About names the exceptions, such as checking the names of spoken medicines
 - **Visits are counted without cookies**: Vercel Web Analytics and Speed Insights get the plain address, the referring site and the `id` or classes of the element a speed was measured on, never what is typed. See `expo-app/src/visits.web.ts`
 - **IndexedDB**: Caches public FDA drug database locally for offline use
 - **LocalStorage**: Stores your prescription drafts only

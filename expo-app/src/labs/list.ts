@@ -8,14 +8,13 @@ const state = observable<{ catalogue?: Catalogue; failed: boolean }>({ failed: f
 let loading: Promise<void> | undefined;
 
 export function loadLabs(): Promise<void> {
-  loading ??= readLabPack().then(
-    (pack) => state.set({ catalogue: readPack(pack), failed: false }),
-    (error) => {
+  loading ??= readLabPack()
+    .then((pack) => state.set({ catalogue: readPack(pack), failed: false }))
+    .catch((error) => {
       console.warn('The lab tests could not be read.', error);
       loading = undefined;
       state.set({ failed: true });
-    },
-  );
+    });
   return loading;
 }
 

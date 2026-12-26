@@ -15,7 +15,8 @@ The medicine, price, benefit and laboratory data come from others. This project 
 | Shop prices | `expo-app/data/prices.tsv` | The public web pages of the pharmacies named in the file. See `expo-app/data/PRICES.md` |
 | Names of laboratory tests and packages | `expo-app/labs/packages.tsv`, `expo-app/labs/directory.tsv`, and the names in `expo-app/labs/tests.tsv` that refer to a provider's guide | The laboratories named there. See `expo-app/labs/README.md` |
 | Laboratory codes | `expo-app/labs/loinc.tsv` | LOINC, see below |
-| Meanings of written instructions | Read from a terminology server while the app is used | SNOMED CT, © SNOMED International. Use may need a licence in your country: https://www.snomed.org |
+| Abbreviations and their meanings | `expo-app/sig-shorthand/abbreviations.tsv.gz`, `expo-app/sig-shorthand/ranked.tsv.gz` and the lists built from them | SPECIALIST Lexicon and the Medical Abbreviation and Acronym Meta-Inventory, see below |
+| Names of spoken medicines | Read from a terminology server while the app is used. None of it is in this repository | SNOMED CT, © SNOMED International. Use may need a licence in your country: https://www.snomed.org |
 
 Company and product names belong to their owners. Naming them does not mean that they support this project.
 
@@ -24,6 +25,13 @@ Company and product names belong to their owners. Naming them does not mean that
 This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
 
 The licence is in `expo-app/labs/LOINC-LICENSE.txt`.
+
+### Abbreviations
+
+- Table LRABR of the SPECIALIST Lexicon, 2026 release, from the SPECIALIST NLP Tools, National Library of Medicine, a product of the United States Government. The terms are in `expo-app/sig-shorthand/NLM-TERMS.txt`.
+- Medical Abbreviation and Acronym Meta-Inventory 1.0.0, Columbia University (https://github.com/lisavirginia/clinical-abbreviations), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Both were changed: put together, shortened and put in order. `expo-app/sig-shorthand/README.md` says how. Neither source endorses this project.
 
 ## Fonts
 

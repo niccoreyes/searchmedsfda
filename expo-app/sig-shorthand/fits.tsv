@@ -1,0 +1,37 @@
+subject	fits	open
+unit:drop	oral drops,eye,ear,nose	liquid,nebule
+unit:puff	inhaler	nose
+unit:inhalation	inhaler	nebule
+unit:spray	nose	inhaler,skin,lozenge
+unit:nebule	nebule	
+unit:ampoule	injection,nebule	liquid
+unit:vial	injection	nebule
+unit:mL	liquid,oral drops,injection,nebule	eye,ear,nose,rectal,skin
+unit:teaspoon	liquid	oral drops
+unit:tablespoon	liquid	
+unit:prefilled syringe	injection	
+unit:cream	skin	vaginal
+unit:unit	injection	skin
+unit:liter	injection	liquid
+site:right eye	eye,eye ointment	
+site:left eye	eye,eye ointment	
+site:both eyes	eye,eye ointment	
+site:right ear	ear	
+site:left ear	ear	
+site:both ears	ear	
+site:each nostril	nose	
+site:both nostrils	nose	
+site:left arm	injection,patch	skin
+site:affected area	skin,patch	eye ointment,ear
+route:into the muscle	injection	
+route:into the vein	injection	
+route:under the skin	injection	
+route:into the skin	injection	skin
+route:into the abdominal cavity	injection	
+route:into the heart		injection
+route:by intravenous infusion	injection	
+route:by intravenous push	injection	
+route:through the gastrostomy tube	liquid,oral drops	tablet,capsule
+route:through the nasogastric tube	liquid,oral drops	tablet,capsule
+route:by swish and swallow	liquid	oral drops
+route:by inhalation	inhaler,nebule	
