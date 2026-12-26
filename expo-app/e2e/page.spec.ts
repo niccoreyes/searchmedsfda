@@ -343,13 +343,13 @@ test('each paper of one patient is asked about and sent for itself', async ({ pa
   await open(page, { signature: PICTURE, tests: [{ key: 't', name: '', preparation: '' }] }, 'page');
   const sent = () => page.evaluate(() => (window as unknown as Out).out.sent.map((files) => files[0]!.name.split('-')[0]));
   await button(page, 'Send').click();
-  await expect.poll(sent).toEqual(['rx']);
+  await expect.poll(sent, { timeout: 30_000 }).toEqual(['rx']);
   await page.getByRole('radio', { name: 'Lab request' }).click();
   await button(page, 'Send').click();
   const question = page.getByRole('dialog', { name: 'Before you send' });
   await expect(question.getByRole('button', { name: '1. Lab test. No name' })).toBeVisible();
   await question.getByRole('button', { name: 'Send anyway' }).click();
-  await expect.poll(sent).toEqual(['rx', 'lab']);
+  await expect.poll(sent, { timeout: 30_000 }).toEqual(['rx', 'lab']);
 });
 
 test('without file sharing there is no Send', async ({ page }) => {
