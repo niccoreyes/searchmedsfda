@@ -6,7 +6,7 @@ import { contentsOf } from '../../save';
 import { Button } from '../../ui/Button';
 import { confirm } from '../../ui/ConfirmSheet';
 import { Heading } from '../../ui/Text';
-import { space } from '../../ui/tokens';
+import { inset, space } from '../../ui/tokens';
 import { LockButton } from '../unlock/unlock';
 
 /** Both forms start over together: they are for the same patient. */
@@ -27,7 +27,7 @@ export function RxHeader({ kind, alone, onSaved }: { kind: PageKind; alone: bool
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
       {/* Alone, the switch above already says which form this is, so the heading says for whom. */}
-      <Heading numberOfLines={1} style={{ flexGrow: 1, flexShrink: 1 }}>
+      <Heading numberOfLines={1} style={{ flexGrow: 1, flexShrink: 1, paddingLeft: inset }}>
         {alone ? patient || 'No patient yet' : kind === 'rx' ? 'Prescription' : 'Lab request'}
       </Heading>
       <View style={{ flexDirection: 'row', gap: space.s }}>

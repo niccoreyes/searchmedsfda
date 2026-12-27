@@ -3,7 +3,7 @@ import { Platform, Pressable, View } from 'react-native';
 
 import { Icon } from './Icon';
 import { Heading, Text } from './Text';
-import { elevation, radius, space, themed, useColors } from './tokens';
+import { elevation, inset, radius, space, themed, useColors } from './tokens';
 
 /** Rows that belong together, on one card. */
 export function MenuGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -47,9 +47,9 @@ export function MenuRow({ title, subtitle, href, onPress }: MenuRowProps) {
 
 const useStyles = themed((c) => ({
   group: { gap: space.s, marginTop: space.xs },
-  name: { paddingHorizontal: space.m + 2 },
+  name: { paddingHorizontal: inset },
   card: { borderRadius: radius.card, backgroundColor: c.surface, overflow: 'hidden', ...elevation.thumb },
-  row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.m + 2, paddingVertical: space.s, textDecorationLine: 'none' },
+  row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: inset, paddingVertical: space.s, textDecorationLine: 'none' },
   pressed: { backgroundColor: c.sunken },
   words: { flex: 1, gap: 2 },
 }));

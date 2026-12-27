@@ -6,7 +6,7 @@ import { loadDrugList, useDrugList } from '../../drugs/list';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Text } from '../../ui/Text';
-import { space } from '../../ui/tokens';
+import { inset, space } from '../../ui/tokens';
 import type { Found } from './useDrugSearch';
 
 const DrugListSheet = lazy(() => import('./DrugListSheet').then((m) => ({ default: m.DrugListSheet })));
@@ -42,7 +42,7 @@ export function ListStatus({ found }: { found: Found | undefined }) {
       {info?.lostFile && <Banner tone="danger" text={`Your file ${info.lostFile} could not be read. This is the list that came with the app.`} />}
       {info?.source === 'file' && <Banner tone="warning" text={`Using your file ${info.name}, not the app's drug list.`} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        <View role="status" aria-live="polite" style={{ flex: 1 }}>
+        <View role="status" aria-live="polite" style={{ flex: 1, paddingLeft: inset }}>
           <Text variant="meta" tone="inkMuted">
             {text}
           </Text>

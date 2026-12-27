@@ -16,7 +16,8 @@ test('a row opens its screen, which comes to rest, and Back returns to the menu'
   await expect(heading(page, 'Limits')).toBeVisible();
   // It comes to rest at the same edge the menu had, and the menu below is taken away.
   await expect.poll(() => heading(page, 'About Rx Builder').count()).toBe(0);
-  await expect.poll(async () => (await page.getByRole('button', { name: 'Back to About' }).boundingBox())!.x).toBe(menu);
+  // A button's edge stands 14 before the words.
+  await expect.poll(async () => (await page.getByRole('button', { name: 'Back to About' }).boundingBox())!.x).toBe(menu - 14);
   await page.getByRole('button', { name: 'Back to About' }).click();
   await expect.poll(() => left(page, 'About Rx Builder')).toBe(menu);
 });

@@ -11,7 +11,7 @@ import { BackHeader } from '../../ui/BackHeader';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
 import { Text } from '../../ui/Text';
-import { screenContent, space } from '../../ui/tokens';
+import { inset, screenContent, space } from '../../ui/tokens';
 import { RecordSection } from '../record/record';
 import { InstallSection } from './InstallSection';
 import { listDate } from './listDate';
@@ -52,7 +52,7 @@ function HowTo() {
     'View the page, then print, send or save it.',
   ];
   return (
-    <View style={{ gap: space.m }}>
+    <View style={{ gap: space.m, paddingHorizontal: inset }}>
       {steps.map((step, i) => (
         <Text key={step}>{`${i + 1}. ${step}`}</Text>
       ))}
@@ -66,14 +66,14 @@ function Sources() {
   const gamot = useGamotList();
   return (
     <>
-      <Section bare title="Drug list">
+      <Section words title="Drug list">
         <Text>{listText(info)}</Text>
         <Text>The list comes with the app, so search works offline. When online, the app asks a FHIR server for a newer one. It runs Ontoserver on FHIRLab, from the SSCP project for digital health standards in Southeast Asia and the Pacific.</Text>
         <TextLink title="FDA Philippines verification portal" url="https://verification.fda.gov.ph/" />
         <TextLink title="The list on the terminology server" url="https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS" />
       </Section>
       {gamot && (
-        <Section bare title="PhilHealth YAKAP GAMOT">
+        <Section words title="PhilHealth YAKAP GAMOT">
           <Text>
             {`A medicine marked GAMOT is on the list in effect today: ${gamot.title}, in effect since ${listDate(gamot.from.replaceAll('-', '.'))}, with ${gamot.count} preparations.`}
           </Text>
@@ -82,10 +82,10 @@ function Sources() {
           <TextLink title="PhilHealth circulars" url="https://www.philhealth.gov.ph/circulars/" />
         </Section>
       )}
-      <Section bare title="Prices">
+      <Section words title="Prices">
         <Text>Read on 25 December 2026 from MedExpress, South Star Drug, The Generics Pharmacy and RiteMED. Government price ceilings are from Executive Orders 104 and 155. Prices change: ask the pharmacy. This app is not connected with any of them.</Text>
       </Section>
-      <Section bare title="Lab tests">
+      <Section words title="Lab tests">
         <Text>Test names follow Hi-Precision Diagnostics, read on 25 December 2026. Preparation notes sum up Health Online’s guidelines. Laboratories differ. This app is not connected with either.</Text>
         <Text>
           Tests carry a LOINC code, version 2.83, where one fits. This material contains content from LOINC (http://loinc.org).
@@ -94,13 +94,13 @@ function Sources() {
           of Regenstrief Institute, Inc.
         </Text>
       </Section>
-      <Section bare title="Abbreviations">
+      <Section words title="Abbreviations">
         <Text>Adapted from LRABR, SPECIALIST Lexicon 2026 (U.S. National Library of Medicine), and the Medical Abbreviation and Acronym Meta-Inventory 1.0.0 (Columbia University, CC BY 4.0). Neither endorses this app.</Text>
         <TextLink title="Terms of the SPECIALIST NLP Tools" url="https://lhncbc.nlm.nih.gov/LSG/Docs/termsAndConditions.html" />
         <TextLink title="The Meta-Inventory" url="https://github.com/lisavirginia/clinical-abbreviations" />
         <TextLink title="CC BY 4.0" url="https://creativecommons.org/licenses/by/4.0/" />
       </Section>
-      <Section bare title="FHIR, FHIRLab and SNOMED CT">
+      <Section words title="FHIR, FHIRLab and SNOMED CT">
         <Text>The FHIRLab server keeps the drug list and, when you add medicines by voice, checks the names against SNOMED CT{CHECKED_WHERE}.</Text>
         <Text>Offline, the app uses its own list and says that spoken names were not checked.</Text>
         <Text>
@@ -118,7 +118,7 @@ function Sources() {
 
 function Limits() {
   return (
-      <View>
+      <View style={{ gap: space.m, paddingHorizontal: inset }}>
         <Text variant="strong">Important: the app does not check doses, allergies or interactions. You are responsible for what is printed.</Text>
         <Text>The drug list can be out of date or wrong. Check a registration with the FDA when it matters.</Text>
       </View>
@@ -129,7 +129,7 @@ function Privacy() {
   const [policy, setPolicy] = useState(false);
   return (
     <>
-      <View style={{ gap: space.m }}>
+      <View style={{ gap: space.m, paddingHorizontal: inset }}>
         <Text>Patients, prescriptions and lab requests stay on this device until you print, send or save a page, or send them to a health record you connected to. Before anything goes to a health record, the app shows where it goes, for whom and what, and waits for your tap.</Text>
         <Text>Shorthand in Sig is spelled out inside the app, without a server.</Text>
         <Text>
@@ -139,8 +139,8 @@ function Privacy() {
         {PRIVACY.map((text) => (
           <Text key={text}>{text}</Text>
         ))}
-        <Button title="Privacy policy" onPress={() => setPolicy(true)} />
       </View>
+      <Button title="Privacy policy" onPress={() => setPolicy(true)} />
       {policy && (
         <Suspense fallback={null}>
           <PolicySheet onClose={() => setPolicy(false)} />
@@ -152,13 +152,15 @@ function Privacy() {
 
 function ThisApp() {
   return (
-      <View style={{ gap: space.m }}>
+    <>
+      <View style={{ gap: space.m, paddingHorizontal: inset }}>
         <Text>Version {app.expo.version}. Developed by Thomas Reyes.</Text>
         <Text>Open source under the GNU Affero General Public License, version 3. Medicine, price and laboratory data keep the terms of their sources.</Text>
         <TextLink title="Source code" url={SOURCE} />
         <TextLink title="Support" url={`${SITE}/support`} />
-        {checkForUpdate && <UpdateCheckRow />}
       </View>
+      {checkForUpdate && <UpdateCheckRow />}
+    </>
   );
 }
 
@@ -191,7 +193,7 @@ function UpdateCheckRow() {
           setBusy(false);
         }}
       />
-      <Text role="status" aria-live="polite" variant="small" tone="inkMuted">
+      <Text role="status" aria-live="polite" variant="small" tone="inkMuted" style={{ paddingHorizontal: inset }}>
         {answer}
       </Text>
     </>

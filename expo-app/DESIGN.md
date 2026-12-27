@@ -71,7 +71,7 @@ go in the field's `error`. Write in sentence case.
 - Never remove the focus ring.
 - Small text is weight 500 or more.
 - A highlight stays inside the letters: colour and weight, no filled box behind words.
-- Titles, cards and controls share the same left and right edge.
+- Cards and controls share the same left and right edge. Words start a step inside it: see Alignment.
 
 ## Layout
 
@@ -79,6 +79,11 @@ go in the field's `error`. Write in sentence case.
 - The content of a screen uses `screenContent`. Form rows use `row`, `wide` and `narrow` from `screens/rx/layout.ts` and wrap when text is large.
 - Each part of a screen is its own file in `src/screens/<screen>`.
 - The prescription page and the signature are always black on white.
+
+## Alignment
+
+- Cards, fields and buttons start at the screen's padding.
+- Every title and line of text starts `inset` further in: on the page, in a card, and in a field (`inset` less its one-point border). Words that stand directly on the page get `inset` as padding. Centred text and text after an icon are the exceptions.
 
 ## Movement
 
