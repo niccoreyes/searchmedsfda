@@ -177,7 +177,7 @@ Taking the goal off Ko-fi hides the bar in the app and cancels planned notificat
 The address of the goal bar is the setting `KOFI_GOAL_BAR` of the Vercel project (`sa_...`, from Ko-fi, Stream alerts, Goal overlay).
 It is not in this repository because the same code opens the messages of givers. If it is renewed on Ko-fi, change it there too.
 
-The website https://philhealth-port.web.app reads `/support.json` too. `vercel.json` lets that one origin, and no other, read that one file.
+The website https://philhealth-port.web.app reads `/support.json` too. The file is public. The header in `vercel.json` only lets pages of that one other website read it in a browser, and no other path has it.
 
 `DONATIONS` in `src/support/support.ts` turns all of it on or off for each platform.
 
