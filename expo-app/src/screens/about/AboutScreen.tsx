@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import app from '../../../app.json';
 import { useInstall } from '../../install';
@@ -8,7 +8,7 @@ import { openTour } from '../../tour/tour';
 import { Button } from '../../ui/Button';
 import { MenuGroup, MenuRow } from '../../ui/Menu';
 import { Heading, Text } from '../../ui/Text';
-import { screenContent } from '../../ui/tokens';
+import { inset, screenContent, space } from '../../ui/tokens';
 import { useShareApp } from './shareApp';
 import { SupportSection } from './SupportSection';
 
@@ -21,9 +21,11 @@ export function AboutScreen({ go }: { go: (route: AboutRoute) => void }) {
   const opens = (route: AboutRoute) => ({ href: `#${route}`, onPress: () => go(route) });
   return (
     <ScrollView contentContainerStyle={screenContent}>
-      <Heading>About Rx Builder</Heading>
-      <Text tone="inkMuted">Prescriptions and lab requests from the FDA Philippines drug list.</Text>
-      <Text variant="strong">Important: for licensed prescribers. Patients, ask a doctor first.</Text>
+      <View style={{ gap: space.m, paddingHorizontal: inset }}>
+        <Heading>About Rx Builder</Heading>
+        <Text tone="inkMuted">Prescriptions and lab requests from the FDA Philippines drug list.</Text>
+        <Text variant="strong">Important: for licensed prescribers. Patients, ask a doctor first.</Text>
+      </View>
       <Button title="Share Rx Builder" icon="share" size="large" onPress={share} />
       {sheet}
       <SupportSection />

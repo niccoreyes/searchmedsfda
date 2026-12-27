@@ -147,6 +147,12 @@ export const HEIGHT = { field: 52, call: 52, large: 44, normal: 40, small: 32 } 
 export const breakpoint = { medium: 600, expanded: 840 } as const;
 
 /** The scrolling content of a screen: readable line lengths on wide windows, with room at the end. */
+/**
+ * One edge for words. Cards, fields and buttons start at the screen's padding, and every title and line of text starts this far
+ * inside that: on the page, in a card and, with its one-point border, in a field.
+ */
+export const inset = space.m + 2;
+
 export const screenContent = {
   width: '100%',
   maxWidth: 960,

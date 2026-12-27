@@ -8,7 +8,7 @@ import { docOf, type Navigator } from '../route.types';
 import { useShareApp } from '../screens/about/shareApp';
 import { Icon } from '../ui/Icon';
 import { Heading, Text } from '../ui/Text';
-import { elevation, radius, space, themed, TOUCH, useColors } from '../ui/tokens';
+import { elevation, inset, radius, space, themed, TOUCH, useColors } from '../ui/tokens';
 import { DocumentSwitch } from './DocumentSwitch';
 
 /** On phones the two sides of a document take the place of the name. */
@@ -23,7 +23,12 @@ export function Header({ route, turn, wide }: Pick<Navigator, 'route' | 'turn'> 
   return (
     <View role="banner" style={[styles.header, { paddingTop: insets.top, paddingLeft: insets.left + space.l, paddingRight: insets.right + space.l }]}>
       <View style={styles.row}>
-        {(!doc || width >= 360) && <Icon name="logo" size={26} color={c.onHeader} />}
+        {(!doc || width >= 360) && (
+          // The mark starts where the words of the screen start. Its drawing keeps 5 points clear on the left.
+          <View style={{ marginLeft: inset - 5 }}>
+            <Icon name="logo" size={26} color={c.onHeader} />
+          </View>
+        )}
         {doc ? (
           <DocumentSwitch doc={doc} route={route} turn={turn} />
         ) : (

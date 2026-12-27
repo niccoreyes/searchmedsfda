@@ -4,7 +4,7 @@ import { Platform, useWindowDimensions, View, type StyleProp, type ViewProps, ty
 import { Icon } from './Icon';
 import { Label } from './Label';
 import { Text } from './Text';
-import { HEIGHT, inputText, radius, space, themed, useColors } from './tokens';
+import { HEIGHT, inputText, inset, radius, space, themed, useColors } from './tokens';
 
 export interface FieldShellProps {
   id: string;
@@ -114,23 +114,26 @@ export function useGrowRoom() {
   return { paddingTop: 0, borderTopWidth: rem(1.4375), borderColor: 'transparent', borderStyle: 'solid' as const, lineHeight: rem(1.25), maxHeight: rem(5.5) };
 }
 
+/** A field has a one-point border, so its words end up where all others start. */
+const WORDS = inset - 1;
+
 export const useFieldStyles = themed((c) => ({
   group: { overflow: 'hidden', borderWidth: 1, borderColor: c.line, borderRadius: radius.card, backgroundColor: c.line },
-  line: { flexBasis: '100%', paddingHorizontal: space.m, paddingVertical: space.s },
+  line: { flexBasis: '100%', paddingHorizontal: WORDS, paddingVertical: space.s },
   inGroup: { backgroundColor: c.surface },
   frame: { flexDirection: 'row', alignItems: 'stretch' },
   cell: { flexGrow: 1 },
   alone: { borderWidth: 1, borderColor: c.line, borderRadius: radius.control, backgroundColor: c.surface },
-  label: { position: 'absolute', top: 6, left: space.m, right: space.s, pointerEvents: 'none' },
-  inside: { marginTop: 0, paddingHorizontal: space.m, paddingBottom: space.s },
+  label: { position: 'absolute', top: 6, left: WORDS, right: space.s, pointerEvents: 'none' },
+  inside: { marginTop: 0, paddingHorizontal: WORDS, paddingBottom: space.s },
   focused: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderWidth: 2, borderColor: c.accent, borderRadius: radius.control - 1, pointerEvents: 'none' },
   invalid: { borderColor: c.danger },
-  icon: { paddingLeft: space.m, justifyContent: 'center' },
+  icon: { paddingLeft: WORDS, justifyContent: 'center' },
   input: {
     flex: 1,
     minWidth: 0,
     minHeight: HEIGHT.large - 2,
-    paddingHorizontal: space.m,
+    paddingHorizontal: WORDS,
     paddingVertical: space.s,
     color: c.ink,
     borderWidth: 0,
@@ -139,7 +142,7 @@ export const useFieldStyles = themed((c) => ({
     ...inputText,
   },
   /** A field that is pressed rather than typed in. */
-  press: { flex: 1, minHeight: HEIGHT.large - 2, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m },
+  press: { flex: 1, minHeight: HEIGHT.large - 2, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: WORDS },
   /** Several lines are allowed, one is in use. */
   low: { textAlignVertical: 'center', paddingVertical: 11 },
   tall: { minHeight: 72, textAlignVertical: 'top', paddingVertical: space.m },

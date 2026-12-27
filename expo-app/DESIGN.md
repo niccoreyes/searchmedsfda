@@ -80,6 +80,11 @@ go in the field's `error`. Write in sentence case.
 - Each part of a screen is its own file in `src/screens/<screen>`.
 - The prescription page and the signature are always black on white.
 
+## Alignment
+
+- Cards, fields and buttons start at the screen's padding.
+- Every title and line of text starts `inset` further in: on the page, in a card, and in a field (`inset` less its one-point border). Words that stand directly on the page get `inset` as padding. Centred text and text after an icon are the exceptions.
+
 ## Movement
 
 - A screen opened on top of another (saved patients, a page, a row of About) slides in from the right; the one below gives way a little. Back reverses it.
