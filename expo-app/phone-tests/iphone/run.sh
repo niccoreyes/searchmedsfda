@@ -1,5 +1,5 @@
 #!/bin/bash
-# npm run test:iphone -- [--build] [--ipad] [Tour DirectionsGrow ReminderRefused ReminderPlanned ReminderInApp Lock LockWithWords Demo Store]
+# npm run test:iphone -- [--build] [--ipad] [Tour DirectionsGrow SuggestionsInView Page ReminderRefused ReminderPlanned ReminderInApp Lock LockWithWords Demo Store]
 # Without names: all but Store. --build makes the app again first, which needs `npx expo prebuild` and `pod install`.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -8,7 +8,7 @@ WORK="${TMPDIR%/}/rx-phone-tests"; export TEST_RUNNER_OUT="$WORK/pictures"; mkdi
 APP="${RX_APP:-$WORK/app/Build/Products/Release-iphonesimulator/RxBuilder.app}"
 NAME="iPhone 18 Pro Max"; CASES=()
 for word in "$@"; do case "$word" in --build) BUILD=1;; --ipad) NAME="iPad Pro 13-inch";; *) CASES+=("$word");; esac; done
-[ ${#CASES[@]} -gt 0 ] || CASES=(Tour DirectionsGrow ReminderRefused ReminderPlanned ReminderInApp Lock LockWithWords Demo)
+[ ${#CASES[@]} -gt 0 ] || CASES=(Tour DirectionsGrow SuggestionsInView Page ReminderRefused ReminderPlanned ReminderInApp Lock LockWithWords Demo)
 
 DEVICE=$(xcrun simctl list devices available | grep -F "$NAME" | grep -oE '[0-9A-F-]{36}' | head -1)
 [ -n "$DEVICE" ] || { echo "There is no simulator called $NAME."; exit 1; }

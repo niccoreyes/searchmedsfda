@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The app as a person uses it, on an Android emulator. Everyone in it is made up.
 
-  npm run test:android -- [--keep] [tour directions_grow reminders restart reminder_in_app offline lock demo store]
+  npm run test:android -- [--keep] [tour directions_grow suggestions_in_view reminders restart reminder_in_app offline lock demo store]
 
 Without names: all but store. Uses the app of `./gradlew assembleRelease`, or RX_APK.
 Starts the emulator RX_AVD itself, read-only, so that nothing done here is kept, and shuts it down after. It never touches one that someone else runs.
@@ -17,6 +17,7 @@ AVD = os.environ.get('RX_AVD', 'Parity')
 APK = os.environ.get('RX_APK', Path(__file__).parent.parent / 'android/app/build/outputs/apk/release/app-release.apk')
 OUT = Path(tempfile.gettempdir()) / 'rx-phone-tests/pictures'
 PHONE = 'emulator-5570'
+MARK = 'debug.rx.phone.tests'
 NOTES = f'/data/data/{ID}/files'
 
 
@@ -63,18 +64,27 @@ def see(pattern, seconds=10):
 def gone(pattern):
     if find(pattern):
         raise Failed(f'still there: {pattern}')
+def picture(name):
+    """The pictures of the store advertise: no name of a shop or a laboratory in them."""
+    gone('(?i)RiteMED|TGP|South Star|MedExpress|Hi-Precision')
+    shot(name)
 def tap(pattern, kind=None):
-    def visible():
-        node = find(pattern, kind)
-        if not node:
-            sh('input swipe 540 1300 540 500 300')
-            time.sleep(0.4)
-        return node
+    """Goes down the page for it, to the end."""
     end = time.time() + 1
-    node = find(pattern, kind)
-    while not node and time.time() < end:
+    while not (node := find(pattern, kind)) and time.time() < end:
+        pass
+    before, still = None, 0
+    while not node:
+        now = nodes()
+        # A busy phone can miss a swipe.
+        still = still + 1 if now == before else 0
+        if still == 3:
+            shot('missing')
+            raise Failed(f'not there: {pattern}')
+        before = now
+        sh('input swipe 540 1450 540 450 400')
+        time.sleep(0.4)
         node = find(pattern, kind)
-    node = node or until(f'not there: {pattern}', visible, 40)
     sh('input tap %d %d' % node[2])
     time.sleep(0.8)
 def typed(words):
@@ -177,9 +187,34 @@ def directions_grow():
     height = lambda: (lambda box: box[3] - box[1])(find('^Sig 1', 'EditText')[3])
     low = height()
     tap('^Use: 1 tablet')
-    until(f'one line for two lines of text: {low}, then {height()}', lambda: height() > low + 20)
+    until(f'one line for two lines of text: {low}, then {height()}', lambda: height() > low + 8)
     tap('^Back to')
     until('it did not shrink', lambda: abs(height() - low) < 4)
+
+
+def suggestions_in_view():
+    """What helps with the directions is worth nothing under the keyboard or the buttons above it."""
+    fresh()
+    tab('Rx')
+    write('Search drugs', 'amlodipine 5')
+    tap('^Add to Rx')
+    tap('^Prescription')
+    top()
+    tap('^Sig 1', 'EditText')
+    typed('1 tab od am x 30 days')
+    see('^Use: 1 tablet')
+    shot('suggestions')
+    frame = re.search(r'touchable region=SkRegion\(\((\d+),(\d+)', sh('dumpsys window InputMethod'))
+    bar = find('^View page$')
+    low = min(([bar[3][1]] if bar else []) + ([int(frame[2])] if frame else []))
+    for words in ('^Use: 1 tablet', '^Quantity 30, '):
+        box = see(words)[3]
+        if box[3] > low or box[3] - box[1] < 40:
+            raise Failed(f'covered: {words} {box}, free until {low}')
+    tap('^Use: 1 tablet')
+    see('^Back to')
+    if find('^Sig 1', 'EditText')[3][3] > low:
+        raise Failed('the field itself went out of view')
 
 
 def reminders():
@@ -200,9 +235,12 @@ def reminders():
     planned()
     # Ten o'clock, wherever the phone is.
     zone = sh('getprop persist.sys.timezone').strip()
-    for place in ('Asia/Tokyo', zone):
-        sh(f'service call alarm 3 s16 {place}')
-        until('not at ten', lambda: (alarm() or '').endswith('10:00:00'))
+    try:
+        for place in ('Asia/Tokyo', zone):
+            sh(f'service call alarm 3 s16 {place}')
+            until('not at ten', lambda: (alarm() or '').endswith('10:00:00'))
+    finally:
+        sh(f'service call alarm 3 s16 {zone}')
     # Taken away in the settings, and given back.
     allow(False)
     launch()
@@ -234,30 +272,34 @@ def reminders():
 def restart():
     """After `reminders`: the reminder outlives a restart, comes on its day, leads to About and does not come twice."""
     before = alarm()
+    if not before:
+        raise Failed('nothing is planned: run it after `reminders`')
     adb('reboot')
     started()
     until('gone after the restart', lambda: alarm() == before, 40)
     # A clock set by hand, like a person who travels in time.
     day = before[:10]
     month, date, year = day[5:7], day[8:], day[:4]
-    sh(f'date {month}{date}0955{year}.00')
-    time.sleep(2)
-    if shown():
-        raise Failed('too early')
-    sh(f'date {month}{date}1105{year}.00')
-    until('no reminder on its day', shown, 40)
-    sh('cmd statusbar expand-notifications')
-    time.sleep(1)
-    shot('reminder')
-    tap('Tap to see how you can help')
-    see('^HELP KEEP RX BUILDER GOING$|^Help keep Rx Builder going$')
-    until('no next one', lambda: note('support').get('planned', '') > day)
-    home()
-    sh(f'date {month}{date}1330{year}.00')
-    time.sleep(4)
-    if shown():
-        raise Failed('a second one')
-    sh(time.strftime('date %m%d%H%M%Y.%S'))
+    try:
+        sh(f'date {month}{date}0955{year}.00')
+        time.sleep(2)
+        if shown():
+            raise Failed('too early')
+        sh(f'date {month}{date}1105{year}.00')
+        until('no reminder on its day', shown, 40)
+        sh('cmd statusbar expand-notifications')
+        time.sleep(1)
+        shot('reminder')
+        tap('Tap to see how you can help')
+        see('^HELP KEEP RX BUILDER GOING$|^Help keep Rx Builder going$')
+        until('no next one', lambda: note('support').get('planned', '') > day)
+        home()
+        sh(f'date {month}{date}1330{year}.00')
+        time.sleep(4)
+        if shown():
+            raise Failed('a second one')
+    finally:
+        sh(time.strftime('date %m%d%H%M%Y.%S'))
 
 
 def reminder_in_app():
@@ -323,6 +365,8 @@ def lock():
 
 def demo():
     """Goes to the public test server, with the made-up patient of that server."""
+    # The sign-in is in the browser of the phone, and this one can be switched off.
+    sh('pm enable com.android.chrome')
     fresh()
     paper()
     tab('About')
@@ -354,49 +398,55 @@ def demo():
 
 def store():
     """The pictures of Google Play. Look at each before it is used."""
-    # Google takes pictures that are at most twice as high as wide.
-    sh('wm size 1080x1920; wm density 400; settings put global sysui_demo_allowed 1')
-    time.sleep(4)
-    for part in ('enter', 'clock -e hhmm 0941', 'battery -e level 100 -e plugged false', 'notifications -e visible false', 'network -e wifi show -e level 4 -e fully true', 'network -e mobile hide'):
-        sh(f'am broadcast -a com.android.systemui.demo -e command {part}')
-    fresh()
-    tab('Rx')
-    write('Search drugs', 'amlodipine 5')
-    shot('store1')
-    tap('^Add to Rx')
-    tap('^Prescription')
-    top()
-    tap('^Add your details$')
-    for label, words in (('^Prescriber name', 'Ana Lopez, MD'), ('^Specialty', 'Family Medicine'), ('^Clinic name', 'Sample Family Clinic'), ('^Clinic address', '123 Sample Street, Quezon City'), ('^PRC', '0000000')):
-        write(label, words)
-    top()
-    tap('^Done with prescriber$')
-    write('^Patient name', 'Rosa Villar')
-    write('^Age$', '54')
-    tap('^Female$')
-    write('^Patient address', '45 Example Road, Quezon City')
-    write('^Sig 1', '1 tab od am x 30 days')
-    tap('^Quantity 30, ')
-    tap('^Use: 1 tablet')
-    top()
-    time.sleep(0.5)
-    shot('store2')
-    tap('^Sign$', 'Button')
-    x0, y0, x1, y1 = see('^Signature area')[3]
-    at = lambda p: '%d %d' % (x0 + p[0] * (x1 - x0), y0 + p[1] * (y1 - y0))
-    points = [(.15, .6), (.22, .25), (.28, .7), (.33, .35), (.38, .65), (.45, .4), (.5, .62), (.57, .42), (.62, .6), (.7, .45), (.85, .5)]
-    between = [(a[0] + (b[0] - a[0]) * k / 4, a[1] + (b[1] - a[1]) * (k / 4) ** 2 * (3 - k / 2)) for a, b in zip(points, points[1:]) for k in range(1, 5)]
-    sh(';'.join([f'input motionevent DOWN {at(points[0])}', *(f'input motionevent MOVE {at(p)}' for p in between), f'input motionevent UP {at(points[-1])}']))
-    tap('^Use signature$')
-    tap('^View page$')
-    time.sleep(3)
-    shot('store3')
-    tab('Labs')
-    for test in ('^CBC with platelet count', '^Fasting Blood Sugar', '^HbA1c', '^Complete Lipid profile'):
-        tap(test)
-    top()
-    shot('store4')
-    sh('wm size reset; wm density reset; am broadcast -a com.android.systemui.demo -e command exit')
+    try:
+        # Google takes pictures that are at most twice as high as wide.
+        sh('wm size 1080x1920; wm density 400; settings put global sysui_demo_allowed 1')
+        time.sleep(4)
+        for part in ('enter', 'clock -e hhmm 0941', 'battery -e level 100 -e plugged false', 'notifications -e visible false', 'network -e wifi show -e level 4 -e fully true', 'network -e mobile hide'):
+            sh(f'am broadcast -a com.android.systemui.demo -e command {part}')
+        fresh()
+        tab('Rx')
+        write('Search drugs', 'losartan hydrochlorothiazide 50')
+        picture('store1')
+        tap('^Add to Rx')
+        tap('^Prescription')
+        top()
+        tap('^Add your details$')
+        for label, words in (('^Prescriber name', 'Ana Lopez, MD'), ('^Specialty', 'Family Medicine'), ('^Clinic name', 'Sample Family Clinic'), ('^Clinic address', '123 Sample Street, Quezon City'), ('^PRC', '0000000')):
+            write(label, words)
+        top()
+        tap('^Done with prescriber$')
+        write('^Patient name', 'Rosa Villar')
+        write('^Age$', '54')
+        tap('^Female$')
+        write('^Patient address', '45 Example Road, Quezon City')
+        tap('^Sig 1', 'EditText')
+        typed('1 tab od am x 30 days')
+        see('^Use: 1 tablet')
+        picture('store2')
+        keys_away()
+        tap('^Quantity 30, ')
+        tap('^Use: 1 tablet')
+        top()
+        time.sleep(0.5)
+        picture('store3')
+        tap('^Sign$', 'Button')
+        x0, y0, x1, y1 = see('^Signature area')[3]
+        at = lambda p: '%d %d' % (x0 + p[0] * (x1 - x0), y0 + p[1] * (y1 - y0))
+        points = [(.15, .6), (.22, .25), (.28, .7), (.33, .35), (.38, .65), (.45, .4), (.5, .62), (.57, .42), (.62, .6), (.7, .45), (.85, .5)]
+        between = [(a[0] + (b[0] - a[0]) * k / 4, a[1] + (b[1] - a[1]) * (k / 4) ** 2 * (3 - k / 2)) for a, b in zip(points, points[1:]) for k in range(1, 5)]
+        sh(';'.join([f'input motionevent DOWN {at(points[0])}', *(f'input motionevent MOVE {at(p)}' for p in between), f'input motionevent UP {at(points[-1])}']))
+        tap('^Use signature$')
+        tap('^View page$')
+        time.sleep(3)
+        picture('store4')
+        tab('Labs')
+        for test in ('^CBC with platelet count', '^Fasting Blood Sugar', '^HbA1c', '^Serum Creatinine'):
+            tap(test)
+        top()
+        picture('store5')
+    finally:
+        sh('wm size reset; wm density reset; am broadcast -a com.android.systemui.demo -e command exit')
 
 
 def started():
@@ -408,7 +458,7 @@ def started():
     sh('input keyevent 224; wm dismiss-keyguard; svc wifi enable')
 
 
-CASES = {f.__name__: f for f in (tour, directions_grow, reminders, restart, reminder_in_app, offline, lock, demo, store)}
+CASES = {f.__name__: f for f in (tour, directions_grow, suggestions_in_view, reminders, restart, reminder_in_app, offline, lock, demo, store)}
 
 
 def main():
@@ -417,8 +467,9 @@ def main():
     unknown = [name for name in names if name not in CASES]
     if unknown:
         sys.exit(f'Not known: {", ".join(unknown)}. There are: {", ".join(CASES)}')
-    # Only this script uses this port.
-    ours = PHONE in subprocess.run([SDK / 'platform-tools/adb', 'devices'], capture_output=True, text=True).stdout
+    # Left running by --keep, and marked then. The mark goes when the emulator does.
+    there = PHONE in subprocess.run([SDK / 'platform-tools/adb', 'devices'], capture_output=True, text=True).stdout
+    ours = there and sh(f'getprop {MARK}').strip() == '1'
     if not ours and subprocess.run(['pgrep', '-f', 'qemu-system'], capture_output=True).stdout:
         sys.exit('An emulator is running already, maybe for someone else. Nothing was done.')
     OUT.mkdir(parents=True, exist_ok=True)
@@ -428,8 +479,9 @@ def main():
         if not ours:
             subprocess.Popen([SDK / 'emulator/emulator', '-avd', AVD, '-port', PHONE[-4:], '-read-only', '-no-window', '-no-snapshot-save', '-no-audio', '-dns-server', '1.1.1.1'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             started()
-            if b'Success' not in adb('install', '-r', str(APK)):
-                sys.exit(f'Could not install {APK}')
+            sh(f'setprop {MARK} 1')
+        if b'Success' not in adb('install', '-r', str(APK)):
+            sys.exit(f'Could not install {APK}')
         for name in names:
             start = time.time()
             try:

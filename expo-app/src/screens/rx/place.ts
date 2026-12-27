@@ -5,6 +5,7 @@ import { useTappedAgain } from '../../again';
 import { form } from '../../form';
 import { observable } from '../../observable';
 import type { Doc } from '../../route.types';
+import { whenKeyboardIsUp } from '../../ui/keyboard';
 import { space } from '../../ui/tokens';
 import { target, useArrival } from './lead';
 
@@ -25,6 +26,21 @@ export function bringUp(part: ComponentRef<typeof View> | null) {
   const form = shown?.current;
   const inside = form?.getInnerViewRef();
   if (part && inside) part.measureLayout(inside as unknown as ComponentRef<typeof View>, (_x, y) => form!.scrollTo({ y: Math.max(0, y - space.s), animated: false }));
+}
+
+/** What the suggestions of a medicine may still grow by. */
+const GROWS = 96;
+/** The same, once the keyboard is up, and only for a part that the keyboard or the buttons would cover. */
+export function bringUpIfCovered(part: () => ComponentRef<typeof View> | null) {
+  whenKeyboardIsUp((keyboardTop) => {
+    const [one, whole] = [part(), shown?.current?.getNativeScrollRef()];
+    if (!one || !whole) return;
+    whole.measureInWindow((_x, top, _width, height) =>
+      one.measureInWindow((_x, y, _width, tall) => {
+        if (y < top || y + tall + GROWS > Math.min(top + height, keyboardTop)) bringUp(one);
+      }),
+    );
+  });
 }
 
 const places: Partial<Record<Doc, Place>> = {};

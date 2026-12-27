@@ -29,7 +29,7 @@ export function PatientSection() {
   return (
     <Section bare title="Patient">
       <FieldGroup>
-        <FormField name="patientName" next="patientAge" label="Patient name" autoComplete="off" autoCapitalize="words" box={line} onFocus={done} />
+        <FormField name="patientName" next="patientAge" label="Patient name" autoComplete="off" autoCorrect={false} autoCapitalize="words" box={line} onFocus={done} />
         {/* The date, then the choice, move to a line of their own when there is too little room. */}
         <View style={[fieldRow, line]}>
           {/* With nothing chosen yet, Next closes the keyboard over the choice. */}
@@ -56,7 +56,7 @@ export function PatientSection() {
           <DateField id="date" label="Date" value={date} onChange={form.pickDate} {...(picked && { hint: 'Date you chose' })} box={{ flexGrow: 2, flexShrink: 1, flexBasis: 140 * fontScale }} />
         </View>
         {atAge && <AgeUnits />}
-        <FormField name="patientAddress" next="items" label="Patient address" autoComplete="off" autoCapitalize="words" box={line} onFocus={done} />
+        <FormField name="patientAddress" next="items" label="Patient address" autoComplete="off" autoCorrect={false} autoCapitalize="words" box={line} onFocus={done} />
       </FieldGroup>
     </Section>
   );

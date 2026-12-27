@@ -13,7 +13,10 @@ final class PhoneTests: XCTestCase {
 
   // MARK: What is seen
 
-  func shot(_ name: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(settings["OUT"]!)/\(pad ? "ipad" : "iphone")-\(name).png")) }
+  func shot(_ name: String) {
+    let file = URL(fileURLWithPath: "\(settings["OUT"]!)/\(pad ? "ipad" : "iphone")-\(name).png")
+    XCTAssertNoThrow(try XCUIScreen.main.screenshot().pngRepresentation.write(to: file), "could not write \(file.path)")
+  }
   func labelled(_ format: String, _ words: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: format, words)).firstMatch }
   func any(_ words: String) -> XCUIElement { labelled("label == %@", words) }
   func has(_ words: String) -> XCUIElement { labelled("label CONTAINS %@", words) }
@@ -24,6 +27,15 @@ final class PhoneTests: XCTestCase {
     if !there { shot("missing") }
     XCTAssertTrue(there, "not there: \(words)")
   }
+  /// The pictures of the stores advertise: no name of a shop or a laboratory in them.
+  func noShops() {
+    let screen = app.windows.firstMatch.frame
+    for name in ["RiteMED", "TGP", "South Star", "MedExpress", "Hi-Precision"] {
+      let seen = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", name)).allElementsBoundByIndex.filter { $0.frame.intersects(screen) }
+      XCTAssertTrue(seen.isEmpty, "in the picture: \(name)")
+    }
+  }
+  func picture(_ name: String) { noShops(); shot(name) }
   func gone(_ words: String) { XCTAssertFalse(has(words).exists, "still there: \(words)") }
 
   // MARK: What is done
@@ -115,6 +127,40 @@ final class PhoneTests: XCTestCase {
     XCTAssertEqual(sig.frame.height, low, accuracy: 1)
   }
 
+  /// What helps with the directions is worth nothing under the keyboard.
+  func testSuggestionsInView() {
+    start(); tab("Rx"); write("Search drugs", "amlodipine 5\n"); sleep(2); tap("Add to Rx"); form(); top()
+    write("Sig 1", "1 tab od am x 30 days"); sleep(1); shot("suggestions")
+    let keys = app.keyboards.firstMatch.frame.minY
+    for words in ["Use: 1 tablet", "Quantity 30, "] {
+      let one = starts(words); XCTAssertTrue(one.waitForExistence(timeout: 5), "not there: \(words)")
+      XCTAssertLessThanOrEqual(one.frame.maxY, keys, "under the keyboard: \(words)"); XCTAssertTrue(one.isHittable, "covered: \(words)")
+    }
+    starts("Use: 1 tablet").tap(); sleep(1); XCTAssertTrue(app.keyboards.firstMatch.exists)
+    let sig = app.textViews.matching(NSPredicate(format: "label BEGINSWITH 'Sig 1'")).firstMatch.frame
+    XCTAssertGreaterThan(sig.minY, 60); XCTAssertLessThan(sig.maxY, keys, "the field itself went out of view")
+  }
+
+  /// Waits until something is written on the page. It is a picture, so its words cannot be asked for.
+  func drawn() {
+    let start = Date()
+    while Date().timeIntervalSince(start) < 30 {
+      let whole = XCUIScreen.main.screenshot().image.cgImage!
+      let part = whole.cropping(to: CGRect(x: whole.width / 4, y: whole.height / 4, width: whole.width / 2, height: whole.height / 4))!
+      var grey = [UInt8](repeating: 255, count: 200 * 200)
+      CGContext(data: &grey, width: 200, height: 200, bitsPerComponent: 8, bytesPerRow: 200, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)!.draw(part, in: CGRect(x: 0, y: 0, width: 200, height: 200))
+      if grey.contains(where: { $0 < 128 }) { print("drawn after", Date().timeIntervalSince(start)); return }
+      usleep(300_000)
+    }
+    shot("blank"); XCTFail("the page stayed blank")
+  }
+  func testPage() {
+    start(); form(); patient("Rosa Villar"); zinc()
+    for _ in 0..<6 { press("View page"); drawn(); press("Back to the form"); sleep(1) }
+    // Also when the app was away meanwhile.
+    press("View page"); XCUIDevice.shared.press(.home); sleep(2); app.activate(); drawn(); shot("page")
+  }
+
   static let monthly = "Also remind me with a notification"
   func testReminderRefused() {
     start(); tab("About"); see("HELP KEEP RX BUILDER GOING"); see("raised"); shot("support")
@@ -182,20 +228,20 @@ final class PhoneTests: XCTestCase {
   /// The pictures of the App Store. Look at each before it is used.
   func testStore() {
     faces(true); start(); tab("Rx")
-    write("Search drugs", "amlodipine 5\n"); sleep(2); if !pad { shot("store1") }
+    write("Search drugs", "losartan hydrochlorothiazide 50\n"); sleep(2); if !pad { picture("store1") }
     tap("Add to Rx"); if !pad { starts("Prescription").tap(); sleep(1) }
     press("Add your details")
     for (label, words) in [("Prescriber name", "Ana Lopez, MD"), ("Specialty", "Family Medicine"), ("Clinic name", "Sample Family Clinic"), ("Clinic address", "123 Sample Street, Quezon City"), ("PRC number", "0000000")] { write(label, words); keysAway() }
     top(); press("Done with prescriber")
     write("Patient name", "Rosa Villar"); write("Age", "54"); keysAway(); any("Female").tap(); write("Patient address", "45 Example Road, Quezon City"); keysAway()
-    write("Sig 1", "1 tab od am x 30 days"); sleep(1); shot("typing")
-    tap("Quantity 30, "); tap("Use: 1 tablet"); keysAway(); top(); sleep(1); shot("store2")
+    write("Sig 1", "1 tab od am x 30 days"); sleep(1); if !pad { picture("store2") }
+    tap("Quantity 30, "); tap("Use: 1 tablet"); keysAway(); top(); sleep(1); picture("store3")
     press("Sign"); sleep(2)
     let area = starts("Signature area")
     let points = [(0.15, 0.6), (0.24, 0.25), (0.32, 0.7), (0.40, 0.35), (0.48, 0.65), (0.58, 0.4), (0.68, 0.6), (0.85, 0.45)].map { area.coordinate(withNormalizedOffset: CGVector(dx: $0.0, dy: $0.1)) }
     for (from, to) in zip(points, points.dropFirst()) { from.press(forDuration: 0.01, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0) }
-    press("Use signature"); sleep(1); press("View page"); sleep(4); shot("store3")
-    tab("Labs"); for test in ["CBC with platelet count", "Fasting Blood Sugar", "HbA1c", "Complete Lipid profile"] { tap(test) }
-    shot("store4")
+    press("Use signature"); sleep(1); press("View page"); drawn(); sleep(1); picture("store4")
+    tab("Labs"); for test in ["CBC with platelet count", "Fasting Blood Sugar", "HbA1c", "Serum Creatinine"] { tap(test) }
+    picture("store5")
   }
 }
