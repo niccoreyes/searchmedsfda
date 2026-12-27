@@ -6,6 +6,10 @@
   "rewrites": [{ "source": "/support.json", "destination": "/api/goal" }],
   "headers": [
     {
+      "source": "/support.json",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "https://philhealth-port.web.app" }]
+    },
+    {
       "source": "/(_expo|assets)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
