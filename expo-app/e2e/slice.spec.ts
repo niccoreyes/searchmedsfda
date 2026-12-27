@@ -1,5 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -310,7 +310,8 @@ async function serveWithDrugServer(answer: (summaryOnly: boolean) => object | un
       response.writeHead(body ? 200 : 503).end(JSON.stringify(body ?? {}));
       return;
     }
-    const file = `dist${pathname === '/' ? '/index.html' : pathname}`;
+    const named = `dist${pathname}`;
+    const file = existsSync(named) && statSync(named).isDirectory() ? `${named}/index.html` : named;
     if (file.includes('..') || !existsSync(file)) return void response.writeHead(404).end();
     const type = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.html') ? 'text/html' : 'application/octet-stream';
     response.setHeader('Content-Type', type);

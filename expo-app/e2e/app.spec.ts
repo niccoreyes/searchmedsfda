@@ -53,7 +53,8 @@ async function site(root: string) {
       response.end(JSON.stringify(state.drugServer === 'newer' ? { ...summary, version: '2099.1.1.0000' } : summary));
       return;
     }
-    const file = join(state.root, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
+    const named = join(state.root, decodeURIComponent(pathname));
+    const file = existsSync(named) && statSync(named).isDirectory() ? join(named, 'index.html') : named;
     if (!file.startsWith(state.root) || !existsSync(file) || !statSync(file).isFile()) return void response.writeHead(404).end();
     response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
     response.setHeader('Cache-Control', 'no-cache');
