@@ -35,7 +35,7 @@ To go back to the earlier app, remove `../vercel.json`: Vercel then serves the r
 
 Optional: the entry is in About. It follows [SMART App Launch 2.2](https://hl7.org/fhir/smart-app-launch/),
 in browsers in the same window without pop-ups, and on phones in the system's own sign-in browser. Being launched from
-inside a record system works in browsers only. On phones the redirect address is `app.vercel.rxbuilder:/ehr`. Whoever runs the record system registers Rx Builder with these details:
+inside a record system works in browsers only. On phones the redirect address is `com.niccoreyes.rxbuilder:/ehr`. Whoever runs the record system registers Rx Builder with these details:
 
 | | |
 | --- | --- |

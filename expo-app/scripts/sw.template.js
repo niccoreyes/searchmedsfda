@@ -39,8 +39,9 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  // The page for health records comes with its own security headers, so it is kept on its own.
-  const page = new URL(request.url).pathname === '/ehr.html' ? '/ehr.html' : '/';
+  // The page for health records comes with its own security headers, so it is kept on its own. The policy and the support page are no part of the app.
+  const path = new URL(request.url).pathname.replace(/\/$/, '');
+  const page = ['/ehr.html', '/privacy', '/support'].includes(path) ? path : '/';
   const wanted = request.mode === 'navigate' ? page : request;
   event.respondWith(
     caches

@@ -32,6 +32,9 @@ public class LocalOnlyModule: Module {
       try folder.setResourceValues(values)
     }
 
+    // From the settings of the phone, not from where it is.
+    Function("country") { ["region": Locale.current.region?.identifier ?? "", "zone": TimeZone.current.identifier] }
+
     // What this phone can check now: "face", "touch" or "none".
     Function("biometrics") { Biometrics.kind() }
 

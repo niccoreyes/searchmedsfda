@@ -1,7 +1,7 @@
 import { CryptoDigestAlgorithm, digest, getRandomBytes } from 'expo-crypto';
 
 /** The address of the live site turned around, as RFC 8252 asks of an app's own addresses. */
-export const redirectAddress = () => 'app.vercel.rxbuilder:/ehr';
+export const redirectAddress = () => 'com.niccoreyes.rxbuilder:/ehr';
 
 export const randomBytes = (length: number) => getRandomBytes(length);
 

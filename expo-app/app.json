@@ -4,7 +4,7 @@
     "slug": "rx-builder",
     "scheme": [
       "rxbuilder",
-      "app.vercel.rxbuilder"
+      "com.niccoreyes.rxbuilder"
     ],
     "version": "1.0.0",
     "orientation": "default",
@@ -12,7 +12,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.rxbuilder.trial",
+      "bundleIdentifier": "com.niccoreyes.rxbuilder",
       "buildNumber": "1",
       "config": {
         "usesNonExemptEncryption": false
@@ -27,7 +27,7 @@
       }
     },
     "android": {
-      "package": "app.rxbuilder.trial",
+      "package": "com.niccoreyes.rxbuilder",
       "allowBackup": false,
       "blockedPermissions": ["android.permission.CAMERA", "android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {

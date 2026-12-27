@@ -13,7 +13,7 @@ const FAR_ENOUGH = 90;
  * `public/index.html` places it: from the bottom on phones, centred from 600 px, and still for
  * people who asked for less movement.
  */
-export function Sheet({ visible, title, icon, onClose, done, full = false, footer, children }: SheetProps) {
+export function Sheet({ visible, title, icon, onClose, done, full = false, footer, part, children }: SheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pulled = useRef<{ from: number; by: number }>(undefined);
   const id = useId();
@@ -76,7 +76,7 @@ export function Sheet({ visible, title, icon, onClose, done, full = false, foote
       <div className="grip" {...pull}>
         <SheetHeader id={id} title={title} onClose={onClose} {...(icon && { icon })} {...(done && { done })} />
       </div>
-      <View style={full ? FULL : CONTENT}>{children}</View>
+      <View key={part} style={full ? FULL : CONTENT}>{children}</View>
       {footer && <View style={[FOOTER, { borderColor: line }]}>{footer}</View>}
     </dialog>
   );
