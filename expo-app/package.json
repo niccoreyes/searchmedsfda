@@ -43,6 +43,8 @@
   },
   "scripts": {
     "release": "node scripts/release.mts",
+    "test:iphone": "phone-tests/iphone/run.sh",
+    "test:android": "python3 phone-tests/android.py",
     "goal": "node scripts/goal.mts",
     "data": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-drug-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-lab-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-yakap-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-price-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-shorthand-data.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-licences.mts && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-pages.mts",
     "start": "npm run data && expo start",

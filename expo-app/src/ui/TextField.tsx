@@ -40,7 +40,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
     // The next patient's field may have taken the name already.
     return () => void (fields.get(id) === own && fields.delete(id));
   }, [id]);
-  useGrow(field, grow, input.value);
+  const { height, measure } = useGrow(field, grow, input.value);
   // react-native-web only knows `blurOnSubmit`, and without it takes the focus away after Enter.
   const stays = input.submitBehavior === 'submit' || (REAL_KEYBOARD && input.submitBehavior === 'blurAndSubmit');
   const submit = { ...input, ...(stays && { submitBehavior: 'submit' as const, blurOnSubmit: false }) };
@@ -51,6 +51,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
             <Icon name={icon} color={c.inkFaint} />
           </View>
         )}
+        {measure}
         <TextInput
           ref={field}
           id={id}
@@ -65,7 +66,7 @@ export function TextField({ id, label, shortLabel, hideLabel, hint, error, box, 
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[styles.input, room, input.multiline && (input.numberOfLines === 1 ? styles.low : styles.tall), grow && growRoom]}
+          style={[styles.input, room, input.multiline && (input.numberOfLines === 1 ? styles.low : styles.tall), grow && growRoom, grow && height ? { minHeight: Math.min(Math.max(height, growRoom.minHeight ?? 0), growRoom.maxHeight) } : null]}
           {...(error || hint ? { 'aria-describedby': `${id}-note` } : {})}
           {...(error && { 'aria-invalid': true })}
           {...submit}
