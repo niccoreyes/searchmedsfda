@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 
 import { filled, progress } from '../../support/rules';
 import { asked, byPhone, donations, goal, lookAtPhone, openKofi, remindByPhone, setReminders } from '../../support/support';
@@ -12,7 +12,7 @@ import { listDate } from './listDate';
 
 export const SupportSection = donations ? Support : () => null;
 
-/** Always there on phones. The amounts are shown with their date, and only while the copy of them is recent. */
+/** Always there. The amounts are shown with their date, and only while the copy of them is recent. */
 function Support() {
   const styles = useStyles();
   const now = goal.use((value) => value);
@@ -39,7 +39,7 @@ function Support() {
           <Text variant="small" tone="inkMuted">{amount}</Text>
         </View>
       )}
-      <Button kind="primary" title="Support on Ko-fi" label="Support on Ko-fi, opens your browser" onPress={openKofi} />
+      <Button kind="primary" title="Support on Ko-fi" label={Platform.OS === 'web' ? 'Support on Ko-fi, opens a new tab' : 'Support on Ko-fi, opens your browser'} onPress={openKofi} />
       <Text variant="small" tone="inkMuted">Giving is optional and unlocks nothing. The app works the same either way.</Text>
       <View style={styles.row}>
         <Chip
