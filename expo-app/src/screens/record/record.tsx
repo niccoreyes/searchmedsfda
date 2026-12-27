@@ -106,7 +106,7 @@ export function RecordSection() {
           <Button title="Connect to a health record" onPress={open} />
           <Text>
             To see how it works, try a demo record with a made-up patient. It is on the public SMART App Launcher, a test server that is not ours
-            and can be down. Pick a patient there, sign in with what is already filled in, and approve. The demo has a form of its own: your form
+            and can be down. Pick a patient there and approve. The demo has a form of its own: your form
             and your saved patients stay out of it. {DEMO_WARNING}
           </Text>
           <Button title="Try with a demo record" onPress={() => void connect(DEMO)} />

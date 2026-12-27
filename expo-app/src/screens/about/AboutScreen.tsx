@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import app from '../../../app.json';
@@ -17,20 +17,24 @@ import { PRIVACY } from './privacy';
 import { useShareApp } from './shareApp';
 import { TextLink } from './TextLink';
 
+const LicencesSheet = lazy(() => import('./LicencesSheet'));
+
 export function AboutScreen() {
   const { info } = useDrugList();
   const gamot = useGamotList();
   const { share, sheet } = useShareApp();
+  const [licences, setLicences] = useState(false);
   return (
     <ScrollView contentContainerStyle={screenContent}>
       <Heading>About Rx Builder</Heading>
       <Text tone="inkMuted">
         Search the drugs registered with the Philippine FDA and write prescriptions and lab requests you can print, send or save as a picture or PDF.
       </Text>
+      <Text variant="strong">For licensed prescribers. If you are a patient, ask a doctor before you decide on a medicine or a test.</Text>
       <Button title="Share Rx Builder" icon="share" size="large" onPress={share} />
       {sheet}
       <Section title="How to use">
-        <Text>1. In Search, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge. Tap a medicine for its details and prices.</Text>
+        <Text>1. In Medicines, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge. Tap a medicine for its details and prices.</Text>
         <Text>
           2. In Rx, fill in the patient, the quantity and the directions, and sign. Under an empty Sig, chips build the directions
           part by part. They are common wording for the form, not advice on the dose. While saved patients are unlocked, your own
@@ -74,6 +78,13 @@ export function AboutScreen() {
           <TextLink title="PhilHealth circulars" url="https://www.philhealth.gov.ph/circulars/" />
         </Section>
       )}
+      <Section title="Prices">
+        <Text>
+          Prices were read on 25 December 2026 from the public pages of MedExpress, South Star Drug, The Generics Pharmacy and RiteMED.
+          The highest prices set by the government are from Executive Orders 104 and 155. Prices change: ask the pharmacy. This app is
+          not connected with any of them.
+        </Text>
+      </Section>
       <Section title="Lab tests">
         <Text>
           The tests and packages follow the names used by Hi-Precision Diagnostics, read on 25 December 2026. The preparation is a
@@ -140,8 +151,14 @@ export function AboutScreen() {
         <Text>Version {app.expo.version}. Developed by Thomas Reyes.</Text>
         <Text>Open source under the GNU Affero General Public License, version 3. Medicine, price and laboratory data keep the terms of their sources.</Text>
         <TextLink title="Source code" url="https://github.com/niccoreyes/searchmedsfda" />
+        <Button title="Licences" onPress={() => setLicences(true)} />
         {checkForUpdate && <UpdateCheckRow />}
       </Section>
+      {licences && (
+        <Suspense fallback={null}>
+          <LicencesSheet onClose={() => setLicences(false)} />
+        </Suspense>
+      )}
     </ScrollView>
   );
 }

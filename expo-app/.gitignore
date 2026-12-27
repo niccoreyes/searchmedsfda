@@ -44,6 +44,7 @@ yarn-error.*
 /assets/data
 /src/rx-page/phone.generated.ts
 /src/sig/shorthand.generated.ts
+/src/screens/about/licences.generated.ts
 
 # browser test output
 /test-results
