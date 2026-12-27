@@ -67,6 +67,10 @@ class LocalOnlyModule : Module() {
     Function("cancelReminder") { -> SupportReminder.cancel(context) }
     Function("reminderTapped") { -> SupportReminder.tapped(appContext.currentActivity) }
 
+    // See `src/age/age.ts`.
+    AsyncFunction("ageNeeded") Coroutine { -> AgeRange.needed(context) }
+    AsyncFunction("ageRange") Coroutine { -> AgeRange.ask(appContext.currentActivity ?: throw Exceptions.MissingActivity()) }
+
     // Whether the clinician chose a place for it.
     AsyncFunction("saveFile") Coroutine { name: String, content: ByteArray, type: String ->
       val mine = locks

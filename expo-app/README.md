@@ -87,6 +87,7 @@ record systems are known one day, list them in place of `https:`.
 - `src/prescription.ts`, `src/form.ts`, `src/rxDate.ts` – what a prescription holds, the one being written, and which date it gets.
 - `src/signature` – drawing a signature, or finding it in a photo.
 - `src/legacy` – reads the draft of today's app without changing it, and brings it over once.
+- `src/age` – the phone apps ask the store for the age range, only where a law wants that. Apple needs the Declared Age Range capability for it.
 - `src/drugs` – the drug list: packing, search, and the check for a newer list. In browsers it runs in `worker.ts`.
 - `src/sig` – reads shorthand in directions, see `sig-shorthand/README.md`, and works out the quantity. All of it is in the app.
 - `src/market` – the PhilHealth YAKAP GAMOT list, and finding an FDA entry on it.

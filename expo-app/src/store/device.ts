@@ -1,5 +1,7 @@
 import { requireNativeModule } from 'expo-modules-core';
 
+import type { AgeAnswer } from '../age/answer';
+
 type Bytes = Uint8Array<ArrayBuffer>;
 
 /** `modules/local-only`: what the phone itself does for saved patients. Everything secret passes through it. */
@@ -38,6 +40,10 @@ interface Device {
   cancelReminder(): void;
   /** True once after the app was opened with it. */
   reminderTapped(): boolean;
+  /** Whether a law where the person is wants apps to ask for the age range. */
+  ageNeeded(): Promise<boolean>;
+  /** Asks the App Store or Google Play, which may first ask the person. */
+  ageRange(): Promise<AgeAnswer>;
   /** Asks where the file should go. False when no place was chosen; the app then keeps nothing of it. */
   saveFile(name: string, content: Bytes, type: string): Promise<boolean>;
   /** Shows the app again after it was away. Called at the start too: from then on the list of open apps shows no patient. */
