@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { Heading } from './Text';
-import { radius, space, themed } from './tokens';
+import { elevation, radius, space, themed } from './tokens';
 
 export function Card({ style, ...props }: ViewProps) {
   const styles = useStyles();
@@ -10,7 +10,8 @@ export function Card({ style, ...props }: ViewProps) {
 }
 
 interface SectionProps {
-  title: string;
+  /** None where the screen is already named for it. */
+  title?: string | undefined;
   /** Sits at the end of the title's line, for example a small button. */
   action?: ReactNode;
   /** Its content brings cards of its own, so nothing is drawn around it. */
@@ -23,12 +24,14 @@ export function Section({ title, action, bare, children }: SectionProps) {
   const styles = useStyles();
   return (
     <View style={styles.section}>
-      <View style={styles.head}>
-        <Heading level={3} style={styles.title}>
-          {title}
-        </Heading>
-        {action}
-      </View>
+      {title !== undefined && (
+        <View style={styles.head}>
+          <Heading level={3} style={styles.title}>
+            {title}
+          </Heading>
+          {action}
+        </View>
+      )}
       {bare ? children : <Card style={styles.body}>{children}</Card>}
     </View>
   );
@@ -38,9 +41,8 @@ const useStyles = themed((c) => ({
   card: {
     padding: space.m + 2,
     borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: c.line,
     backgroundColor: c.surface,
+    ...elevation.thumb,
   },
   section: { gap: space.s, marginTop: space.xs },
   body: { gap: space.m },

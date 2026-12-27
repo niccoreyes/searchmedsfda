@@ -87,11 +87,11 @@ export function SendButton({ kind }: { kind: PageKind }) {
 const GROW = { flexGrow: 1, flexBasis: 200, maxWidth: 360 };
 
 /** In About. */
-export function RecordSection() {
+export function RecordSection({ untitled = false }: { untitled?: boolean }) {
   const record = connection.use((value) => value);
   const open = () => recordSheet.set({ kind: 'connect', iss: '', clientId: USUAL_CLIENT_ID, ...lastServer() });
   return (
-    <Section title="Health record">
+    <Section title={untitled ? undefined : 'Health record'}>
       <Text>
         Optional. If your clinic’s record system supports SMART on FHIR, Rx Builder can take the patient from it and send your prescription and lab
         requests back.

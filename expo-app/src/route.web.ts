@@ -9,6 +9,16 @@ function subscribe(listener: () => void) {
   return () => removeEventListener('hashchange', listener);
 }
 
+// Set where the browser has already moved the page itself, as a swipe back does on iPhone.
+let shownByBrowser = false;
+addEventListener('popstate', (event) => (shownByBrowser = (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true));
+/** Whether the step just taken should not be animated: the browser has done it, or nothing is being drawn. Answers once. */
+export const movedByBrowser = () => {
+  const moved = shownByBrowser || document.hidden;
+  shownByBrowser = false;
+  return moved;
+};
+
 const go = (route: Route) => {
   location.hash = route;
 };

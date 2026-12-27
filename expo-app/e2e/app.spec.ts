@@ -116,16 +116,25 @@ test('About says what the app does, where the list comes from and which version 
   await page.goto('/');
   await ready(page);
   await about(page).click();
-  await expect(page.getByText(/^6\d,\d{3} drugs from the FDA Philippines drug products database, list 2026\.12\.10\.0810 of 10 December 2026\.$/)).toBeVisible();
-  await expect(page.getByText(`Version ${version}. Developed by Thomas Reyes.`)).toBeVisible();
-  await expect(page.getByText(/Saved patients are encrypted/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'FDA Philippines verification portal' })).toHaveAttribute('href', 'https://verification.fda.gov.ph/');
-  await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('target', '_blank');
+  await expect(page.getByText(`Version ${version}`, { exact: true })).toBeVisible();
   await shot(page, 'about');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await shot(page, 'about-dark');
+  const open = async (row: string) => page.getByRole('link', { name: row, exact: true }).click();
+  const close = () => page.getByRole('button', { name: 'Back to About' }).click();
+  await open('This app');
+  await expect(page.getByText(`Version ${version}. Developed by Thomas Reyes.`)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Source code' })).toHaveAttribute('target', '_blank');
   await page.getByRole('button', { name: 'Check for updates' }).click();
   await expect(page.getByText('You have the newest version.')).toBeVisible();
+  await close();
+  await open('Privacy');
+  await expect(page.getByText(/Saved patients are encrypted/)).toBeVisible();
+  await close();
+  await open('Sources');
+  await expect(page.getByText(/^6\d,\d{3} drugs from the FDA Philippines drug products database, list 2026\.12\.10\.0810 of 10 December 2026\.$/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'FDA Philippines verification portal' })).toHaveAttribute('href', 'https://verification.fda.gov.ph/');
+  await close();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await shot(page, 'about-dark');
 });
 
 /** Reads a QR code from what is on the screen. */
@@ -192,7 +201,7 @@ test('without a share sheet the link is copied', async ({ page }) => {
 });
 
 test('offers to install the way this browser can, and not once installed', async ({ page, browserName }) => {
-  await page.goto('/#about');
+  await page.goto('/#about-install');
   const section = page.getByRole('heading', { name: 'Install on this device' });
   await expect(section).toBeVisible();
   if (browserName === 'webkit' && isPhone(page)) await expect(page.getByText(/Add to Home Screen/)).toBeVisible();
@@ -205,7 +214,7 @@ test('offers to install the way this browser can, and not once installed', async
   await page.getByRole('button', { name: 'Install app' }).click();
   expect(await page.evaluate(() => (window as { prompted?: boolean }).prompted)).toBe(true);
   await page.evaluate(() => dispatchEvent(new Event('appinstalled')));
-  await expect(section).toHaveCount(0);
+  await expect(page.getByText('Rx Builder is installed on this device.')).toBeVisible();
 });
 
 test('has the manifest, icons, colours and link preview in place', async ({ page, request }) => {
@@ -345,7 +354,7 @@ test('a new version waits for a tap and keeps the form', async ({ page, context 
   await ready(page);
   await controlled(page);
   const other = await context.newPage();
-  await other.goto(`${server.url}#about`);
+  await other.goto(`${server.url}#about-app`);
   await controlled(other);
   await toForm(page);
   await page.getByLabel('Patient name').fill('Juan');

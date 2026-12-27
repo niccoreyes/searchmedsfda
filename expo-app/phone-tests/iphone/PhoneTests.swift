@@ -212,7 +212,7 @@ final class PhoneTests: XCTestCase {
     openDemo(); press("Leave the demo"); sleep(1); gone("Demo, with the made-up patient"); XCTAssertTrue(value("Rosa Villar").waitForExistence(timeout: 5))
   }
   func openDemo() {
-    tab("About"); press("Try with a demo record")
+    tab("About"); press("Health record"); press("Try with a demo record")
     for step in 1..<9 {
       if has("Demo, with the made-up patient").exists { break }
       if step == 1 { _ = app.webViews.links.element(boundBy: 0).waitForExistence(timeout: 20) }

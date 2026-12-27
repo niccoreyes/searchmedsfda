@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { noteUse } from './inUse';
 import { onShellPainted } from './marks';
 import { useRoute } from './route';
 import { crossing } from './crossing';
-import { docOf, parentOf, tabOf, type Doc, type Route, type Tab } from './route.types';
+import { docOf, isAbout, parentOf, tabOf, type Doc, type Route, type Tab } from './route.types';
 import { RecordHost } from './screens/record/record';
 import { hideComparison } from './screens/compare/compared';
 import { CompareHost } from './screens/compare/CompareSheet';
@@ -20,6 +20,7 @@ import { UnlockHost } from './screens/unlock/unlock';
 import { Failure } from './shell/Failure';
 import { Header } from './shell/Header';
 import { Navigation } from './shell/Navigation';
+import { Pane, useMovement } from './shell/Pane';
 import { SwipeBack } from './shell/SwipeBack';
 import { openForm } from './store/keeping';
 import { useSupport } from './support/useSupport';
@@ -42,6 +43,7 @@ const loadTests = () => import('./screens/labs/BrowseTests');
 const loadPage = () => import('./screens/page/PageScreen');
 const loadSaved = () => import('./screens/saved/SavedScreen');
 const loadAbout = () => import('./screens/about/AboutScreen');
+const loadAboutPage = () => import('./screens/about/AboutPage');
 const RxScreen = lazy(() => loadRx().then((m) => ({ default: m.RxScreen })));
 // Opens with its list of tests: a list that comes while someone types redraws the field, and a letter can be lost.
 // A slow connection does not hold the screen back for long.
@@ -51,6 +53,7 @@ const BrowseTests = lazy(() => loadTests().then((m) => ({ default: m.BrowseTests
 const PageScreen = lazy(() => loadPage().then((m) => ({ default: m.PageScreen })));
 const SavedScreen = lazy(() => loadSaved().then((m) => ({ default: m.SavedScreen })));
 const AboutScreen = lazy(() => loadAbout().then((m) => ({ default: m.AboutScreen })));
+const AboutPage = lazy(() => loadAboutPage().then((m) => ({ default: m.AboutPage })));
 
 export const App = () => (
   <SafeAreaProvider>
@@ -79,7 +82,7 @@ function Doors() {
       });
     // Fetches the other screens once the first is up, so opening them does not wait.
     const timer = setTimeout(() => {
-      for (const load of [loadRx, loadLabsScreen, loadTests, loadPage, loadSaved, loadAbout]) load().catch(() => {});
+      for (const load of [loadRx, loadLabsScreen, loadTests, loadPage, loadSaved, loadAbout, loadAboutPage]) load().catch(() => {});
     }, 1500);
     return () => clearTimeout(timer);
   }, []);
@@ -131,6 +134,13 @@ function Shell() {
   // Wide screens show each form beside the list it is filled from.
   const together = expanded && (route === 'search' || route === 'rx');
   const labsTogether = expanded && (route === 'labs' || route === 'tests');
+  const movement = useMovement(route);
+  // Wide screens only bring the new screen in: two that stand side by side cannot also lie on top of each other.
+  const from = expanded ? undefined : movement.from;
+  /** On show, or still on its way out. */
+  const shows = (screen: Route) => route === screen || from === screen;
+  /** Where a screen is in the movement from one to the next. */
+  const at = (screen: Route) => ({ movement, part: screen === route ? ('in' as const) : screen === from ? ('out' as const) : undefined });
 
   return (
     <View style={styles.app} {...(Platform.OS !== 'web' && { onTouchStart: noteUse })}>
@@ -146,42 +156,54 @@ function Shell() {
           {(together || labsTogether) && Platform.OS === 'web' && <SkipToForm />}
           <View style={styles.panes}>
             {/* Search stays mounted so its text and results survive a visit to another screen. */}
-            <Pane visible={route === 'search' || together}>
+            <Pane visible={shows('search') || together} {...at('search')}>
               <SearchScreen onTests={toTests} onForm={() => !expanded && turn('rx')} />
             </Pane>
-            {(route === 'rx' || together) && (
-              <Pane id="form-pane" beside={together}>
+            {(shows('rx') || together) && (
+              <Pane key="rx" id={route === 'rx' || together ? 'form-pane' : undefined} beside={together} {...at('rx')}>
                 <RxScreen alone={!together} onPreview={() => go('page')} onSaved={() => go('saved')} />
               </Pane>
             )}
             {testsUsed.current && (
-              <Pane key="tests" visible={route === 'tests' || labsTogether}>
+              <Pane key="tests" visible={shows('tests') || labsTogether} {...at('tests')}>
                 <BrowseTests onMedicines={toMedicines} />
               </Pane>
             )}
-            {(route === 'labs' || labsTogether) && (
-              <Pane key="labs" id="form-pane" beside={labsTogether}>
+            {(shows('labs') || labsTogether) && (
+              <Pane key="labs" id={route === 'labs' || labsTogether ? 'form-pane' : undefined} beside={labsTogether} {...at('labs')}>
                 <LabsScreen alone={!labsTogether} onPreview={() => go('lab-page')} onSaved={() => go('saved')} />
               </Pane>
             )}
-            {route === 'saved' && (
-              <Pane key="saved">
+            {shows('saved') && (
+              <Pane key="saved" {...at('saved')}>
                 <SwipeBack onBack={back}>
                   <SavedScreen onBack={back} onOpen={go} />
                 </SwipeBack>
               </Pane>
             )}
-            {(route === 'page' || route === 'lab-page') && (
-              <Pane key={route}>
+            {(['page', 'lab-page'] as const).filter(shows).map((screen) => (
+              <Pane key={screen} {...at(screen)}>
                 <SwipeBack onBack={back}>
-                  <PageScreen kind={route === 'page' ? 'rx' : 'labs'} onBack={back} onKind={(kind) => swap(kind === 'rx' ? 'page' : 'lab-page')} />
+                  <PageScreen kind={screen === 'page' ? 'rx' : 'labs'} onBack={back} onKind={(kind) => swap(kind === 'rx' ? 'page' : 'lab-page')} />
                 </SwipeBack>
               </Pane>
-            )}
-            {route === 'about' && (
-              <Pane key="about">
-                <AboutScreen />
+            ))}
+            {shows('about') && (
+              <Pane key="about" {...at('about')}>
+                <AboutScreen go={go} />
               </Pane>
+            )}
+            {[route, from].map(
+              (screen) =>
+                screen &&
+                screen !== 'about' &&
+                isAbout(screen) && (
+                  <Pane key={screen} {...at(screen)}>
+                    <SwipeBack onBack={back}>
+                      <AboutPage route={screen} onBack={back} />
+                    </SwipeBack>
+                  </Pane>
+                ),
             )}
           </View>
           <SnackbarHost />
@@ -217,15 +239,6 @@ function SkipToForm() {
   );
 }
 
-function Pane({ id, visible = true, beside = false, children }: { id?: string; visible?: boolean; beside?: boolean; children: ReactNode }) {
-  const styles = useStyles();
-  return (
-    <View id={id} style={[styles.pane, beside && styles.beside, !visible && styles.hidden]}>
-      <Suspense fallback={<Text tone="inkMuted" style={{ padding: space.l }}>Loading…</Text>}>{children}</Suspense>
-    </View>
-  );
-}
-
 const useStyles = themed((c) => ({
   app: { flex: 1, backgroundColor: c.page },
   body: { flex: 1, flexDirection: 'row' },
@@ -233,8 +246,5 @@ const useStyles = themed((c) => ({
   update: { padding: space.m },
   skip: { position: 'absolute', top: space.s, left: space.s, zIndex: 2, minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.l, borderRadius: radius.control, backgroundColor: c.surface, ...elevation.floating },
   unseen: { opacity: 0, pointerEvents: 'none' },
-  panes: { flex: 1, flexDirection: 'row' },
-  pane: { flex: 1, minWidth: 0 },
-  beside: { borderLeftWidth: 1, borderColor: c.line },
-  hidden: { display: 'none' },
+  panes: { flex: 1, flexDirection: 'row', overflow: 'hidden' },
 }));

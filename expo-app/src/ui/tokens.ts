@@ -121,10 +121,10 @@ export const typeScale = {
   button: type(14, 20, '600'),
   smallButton: type(13, 18, '600'),
   label: type(14, 20, '500'),
-  small: type(14, 20, '400'),
+  small: type(14, 20, '500'),
   /** The smallest text allowed. */
   caption: type(12, 16, '500'),
-  meta: type(12, 17, '400'),
+  meta: type(12, 17, '500'),
 };
 /** Fields use this, because iPhone browsers zoom the page for anything smaller than 16. */
 export const inputText = { fontSize: size(16) };
@@ -137,7 +137,7 @@ export const elevation = {
   bar: { boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)' },
   floating: { boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.2)' },
 } as const;
-export const motion = { fast: 150, base: 200 } as const;
+export const motion = { fast: 150, base: 200, fade: 260, page: 340 } as const;
 
 /** Smallest touch target: 44 points on iPhone, 48 on Android and in browsers. */
 export const TOUCH = Platform.OS === 'ios' ? 44 : 48;

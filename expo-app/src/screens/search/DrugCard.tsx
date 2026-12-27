@@ -69,5 +69,5 @@ const useStyles = themed((c) => ({
   price: { textAlign: 'right' },
   small: { flexGrow: 1, flexShrink: 1, flexBasis: 130 },
   buttons: { flexDirection: 'row', gap: space.s, marginLeft: 'auto' },
-  foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.m, rowGap: space.s, paddingTop: space.s, borderTopWidth: 1, borderColor: c.line },
+  foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.m, rowGap: space.s, paddingTop: space.s },
 }));

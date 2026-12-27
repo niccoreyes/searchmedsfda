@@ -370,6 +370,7 @@ def demo():
     fresh()
     paper()
     tab('About')
+    tap('^Health record')
     tap('Try with a demo record')
     for _ in range(12):
         hit = find('Use without an account|No thanks|^Got it|Ms. Charita Adams|^Approve$')

@@ -64,7 +64,7 @@ async function writeReal(page: Page, name = 'Maria Reyes') {
   await field(page, 'Generic name 1').fill('Losartan');
 }
 async function openDemo(page: Page) {
-  await page.evaluate(() => (location.hash = 'about'));
+  await page.evaluate(() => (location.hash = 'about-record'));
   await expect(page.getByText(/This is a public test server\. Anyone can read what you send\. Do not enter real patient details\./)).toBeVisible();
   await button(page, 'Try with a demo record').click();
   await page.getByRole('link', { name: 'Allow' }).click();
@@ -216,7 +216,7 @@ test('saved patients cannot be opened in the demo and are the same after it', as
 test('the same address typed by hand is the demo too', async ({ page, left }) => {
   await writeReal(page);
   const before = await draft(page);
-  await page.evaluate(() => (location.hash = 'about'));
+  await page.evaluate(() => (location.hash = 'about-record'));
   await button(page, 'Connect to a health record').click();
   await field(page, 'FHIR server address').fill('launch.smarthealthit.org/v/r4/fhir');
   await button(page, 'Continue').click();
@@ -274,7 +274,7 @@ test('without the test server it says so and nothing changes', async ({ page, co
   const before = await draft(page);
   await context.unroute(`${DEMO}/**`);
   await context.route(`${DEMO}/**`, (route) => route.abort());
-  await page.evaluate(() => (location.hash = 'about'));
+  await page.evaluate(() => (location.hash = 'about-record'));
   await button(page, 'Try with a demo record').click();
   await expect(page.getByText(/^SMART Health IT demo did not answer\./)).toBeVisible();
   await page.keyboard.press('Escape');

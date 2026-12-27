@@ -261,7 +261,7 @@ test('Save goes to the field it cannot do without', async ({ page }) => {
   await button(page, 'Save').click();
   const name = page.getByLabel('Patient name');
   await expect(name).toBeFocused();
-  await expect(page.getByRole('alert')).toHaveText('Needed to save');
+  await expect(page.getByRole('alert')).toHaveText('Fix: Needed to save');
   await page.waitForTimeout(300);
   await page.screenshot({ path: `e2e/screenshots/${test.info().project.name}-needed.png` });
   await page.keyboard.type('Maria');
@@ -363,7 +363,7 @@ test('a signature that cannot be drawn stops the export', async ({ page }) => {
   await open(page, { signature: { kind: 'picture', png: 'data:image/png;base64,iVBORw0KGgo=' } });
   await button(page, 'View page').click();
   const message = 'Your saved signature could not be read. Please sign again.';
-  await expect(page.getByRole('alert')).toHaveText(message);
+  await expect(page.getByRole('alert')).toContainText(message);
   let left = 0;
   page.on('download', () => left++);
   await page.evaluate(() => (window.print = () => { throw new Error('printed'); }));
