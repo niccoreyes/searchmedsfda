@@ -49,6 +49,7 @@ const useStyles = themed((c) => ({
   section: { gap: space.s, marginTop: space.xs },
   body: { gap: space.m },
   words: { paddingHorizontal: inset },
-  head: { paddingHorizontal: inset, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.s },
-  title: { flexShrink: 1 },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.s },
+  // Only the title steps in: a button at the end of the line stays on the edge of the card below.
+  title: { flexShrink: 1, paddingLeft: inset },
 }));

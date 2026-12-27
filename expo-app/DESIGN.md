@@ -71,7 +71,7 @@ go in the field's `error`. Write in sentence case.
 - Never remove the focus ring.
 - Small text is weight 500 or more.
 - A highlight stays inside the letters: colour and weight, no filled box behind words.
-- Titles, cards and controls share the same left and right edge.
+- Cards and controls share the same left and right edge. Words start a step inside it: see Alignment.
 
 ## Layout
 
