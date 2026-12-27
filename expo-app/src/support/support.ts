@@ -17,6 +17,7 @@ export const donations = DONATIONS[Platform.OS] === true;
 // Ko-fi is never asked by the app. `npm run goal` reads it into one public file, the network that hosts the website
 // serves that file, and the phone keeps the last good answer: shown at once, asked for again at most twice a day.
 const COPY = 'goal';
+const TRIED = 'goal-asked';
 let copy: Copy | undefined = donations ? readCopy(readNote(COPY)) : undefined;
 const shown = () => (copy && copy.goal !== 'none' && within(copy, AGE.shows, Date.now()) ? copy.goal : undefined);
 /** For the card in About, which gives the date of the amount. Without it the card has no amount, and nothing is said about it. */
@@ -32,10 +33,11 @@ const keep = (next: Asked) => {
 };
 
 const LIMIT = 10_000;
-/** When the app is opened, if the copy is old enough: one small public file from the app's own website. Nothing is sent along. */
+/** When the app comes to the front, if the last answer is old enough: one small public file from the app's own website. Nothing is sent along. */
 export async function lookForGoal() {
   if (!donations) return;
-  if (!within(copy, AGE.asks, Date.now())) await ask();
+  const tried = Number(readNote(TRIED) ?? NaN);
+  if (!(tried <= Date.now() && Date.now() - tried < AGE.asks)) await ask();
   if (copy?.goal === 'none') drop();
   goal.set(shown());
   await inTurn(tend);
@@ -46,6 +48,8 @@ async function ask() {
   const timer = setTimeout(() => late.abort(), LIMIT);
   try {
     const answer = await fetch(`${SITE}/support.json`, { credentials: 'omit', signal: late.signal });
+    // An answer that is no use counts as well. Without a connection nothing was asked.
+    writeNote(TRIED, String(Date.now()));
     const found = answer.ok ? readGoal(await answer.json()) : undefined;
     if (!found) return;
     copy = { goal: found, read: Date.now() };
@@ -65,7 +69,7 @@ export function openKofi() {
 export const setReminders = (on: boolean) => {
   const { off, byPhone, ...rest } = asked.get();
   keep(on ? rest : { ...rest, off: true });
-  if (!on) drop();
+  if (!on) cancel();
 };
 
 // One reminder, which comes in the app or by the phone. Both go by `quietUntil`.
@@ -90,13 +94,20 @@ function drop() {
   if (planned) keep(rest);
 }
 
+/** At once, and again after a plan that may be under way. */
+function cancel() {
+  drop();
+  void inTurn(async () => drop());
+}
+
 const HOUR = 10;
 async function plan() {
-  const { byPhone, off, planned } = asked.get();
-  if (!active() || !byPhone || off || planned || (await phone.reminderState()) !== 'on') return;
+  const wanted = () => active() && asked.get().byPhone && !asked.get().off && !asked.get().planned;
+  if (!wanted() || (await phone.reminderState()) !== 'on' || !wanted()) return;
   const day = nextByPhone(asked.get(), today());
   await phone.planReminder(day, HOUR, 'Rx Builder', 'Rx Builder is free and kept up by one developer. Tap to see how you can help.');
-  keep({ ...asked.get(), planned: day });
+  if (wanted()) keep({ ...asked.get(), planned: day });
+  else phone.cancelReminder();
 }
 
 /** When the app is opened: sees whether the phone has reminded, and only then plans the next one. */
@@ -107,8 +118,8 @@ async function tend() {
     const allowed = (await phone.reminderState()) === 'on';
     if (waits && allowed && planned >= today()) return;
     drop();
-    // The phone has shown it, so the one in the app waits for the next month.
-    if (!waits && allowed) keep(quietFor(asked.get(), QUIET.reminded, planned));
+    // The phone has shown it, maybe only just, so the one in the app waits a month from now.
+    if (!waits && allowed) keep(quietFor(asked.get(), QUIET.reminded, today()));
   }
   await plan();
 }
@@ -118,6 +129,7 @@ export const byPhone = observable<'yes' | 'no' | 'none'>('no');
 export async function lookAtPhone() {
   const state = donations ? await phone.reminderState().catch(() => 'none' as const) : 'none';
   byPhone.set(state === 'none' ? 'none' : state === 'on' && asked.get().byPhone ? 'yes' : 'no');
+  return state === 'on';
 }
 
 /** Only after a tap on it. Returns false when the phone's settings are in the way. */
@@ -125,7 +137,7 @@ export async function remindByPhone(on: boolean): Promise<boolean> {
   if (!on) {
     const { byPhone: _, ...rest } = asked.get();
     keep(rest);
-    drop();
+    cancel();
     byPhone.set('no');
     return true;
   }
@@ -152,11 +164,14 @@ export function finished(rx: Prescription) {
   if (!donations || rx.demo) return;
   keep(finish(asked.get(), rx.id, today()));
   clearTimeout(waiting);
-  if (active() && mayRemind(asked.get(), today())) waiting = setTimeout(() => remind(form.get()), CALM);
+  // Whoever has gone on writing by then is left alone.
+  const then = form.get();
+  if (active() && mayRemind(asked.get(), today())) waiting = setTimeout(() => remind(then), CALM);
 }
 
 /** Whoever writes on is left alone, and so is whoever has another message to read. */
 async function remind(rx: Prescription) {
+  if (form.get() !== rx) return;
   await inTurn(tend);
   const mayAsk = !asked.get().byPhone && !asked.get().refused && (await phone.reminderState().catch(() => 'none')) !== 'none';
   if (form.get() !== rx || hasMessage() || draftTrouble.get() || !active() || !mayRemind(asked.get(), today())) return;

@@ -20,8 +20,8 @@ import { Header } from './shell/Header';
 import { Navigation } from './shell/Navigation';
 import { SwipeBack } from './shell/SwipeBack';
 import { openForm } from './store/keeping';
-import { lookForGoal } from './support/support';
-import { useReminderTap } from './support/useReminderTap';
+import { useSupport } from './support/useSupport';
+import { vaultState } from './store/vault';
 import { startTour } from './tour/tour';
 import { TourHost } from './tour/TourHost';
 import { usedBefore } from './tour/usedBefore';
@@ -71,7 +71,7 @@ function Shell() {
   const expanded = width >= breakpoint.expanded;
 
   useLayoutEffect(onShellPainted, []);
-  useReminderTap(() => go('about'));
+  useSupport(() => go('about'));
   useEffect(countVisit, []);
   // A message, and a medicine looked at, belong to the screen they came up on.
   useEffect(() => {
@@ -84,8 +84,8 @@ function Shell() {
     const before = usedBefore();
     openForm()
       .catch((error) => console.warn('The draft could not be read.', error))
-      .then(async () => startTour(await before));
-    void lookForGoal();
+      // Opening the form also shows whether patients are saved, such as from a backup.
+      .then(async () => startTour((await before) || vaultState.get() !== 'none'));
     // Fetches the other screens once the first is up, so opening them does not wait.
     const timer = setTimeout(() => {
       for (const load of [loadRx, loadLabsScreen, loadTests, loadPage, loadSaved, loadAbout]) load().catch(() => {});

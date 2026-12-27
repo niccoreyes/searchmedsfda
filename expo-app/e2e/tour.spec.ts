@@ -57,13 +57,18 @@ test('whoever comes for another screen is not stopped', async ({ page }) => {
   await expect(tour(page)).toHaveCount(0);
 });
 
-test('fits a phone at twice the size, also with less motion', async ({ page }) => {
+test('fits a phone with letters twice the size, also with less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 320, height: 480 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  const heading = tour(page).getByRole('heading', { name: TITLES[0]! });
+  const size = () => heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  const before = await size();
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+  expect(await size()).toBeCloseTo(before * 2, 0);
   for (const [i, title] of TITLES.entries()) {
     await expect(tour(page).getByRole('heading', { name: title })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     const next = tour(page).getByRole('button', { name: i === 4 ? 'Start' : 'Next' });
     await expect(next).toBeInViewport({ ratio: 1 });
     await next.click();

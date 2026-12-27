@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 
 import { form, refreshDate, useForm } from '../../form';
 import { gapsOf, type Gap } from '../../gaps';
@@ -58,7 +58,8 @@ export function PageActions({ kind, onForm, locked }: { kind: PageKind; onForm: 
       // The same object while nothing changed, so that a picture made ahead still counts.
       const text = await work(now === current ? sheet : { ...now, kind });
       if (text) showSnackbar({ text, tone: 'success' });
-      finished(now);
+      // Android tells that its print window opened, not whether anything was printed.
+      if (work !== PRINT.work || Platform.OS !== 'android') finished(now);
     } catch (error) {
       showSnackbar({ text: error instanceof Error ? error.message : 'That did not work.', tone: 'danger' });
     } finally {

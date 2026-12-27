@@ -32,16 +32,20 @@ test('of several fundraisers, the first active one for this app counts', () => {
 test('the first reminder comes after five finished papers on three days, and then keeps away', () => {
   let asked = NEW;
   for (const [i, day] of ['2026-01-01', '2026-01-01', '2026-01-01', '2026-01-01', '2026-01-01', '2026-01-02'].entries()) asked = finish(asked, `rx${i}`, day);
-  expect([asked.finished, mayRemind(asked, '2026-01-02')]).toEqual([6, false]);
+  expect([asked.finished.length, mayRemind(asked, '2026-01-02')]).toEqual([5, false]);
   asked = finish(asked, 'rx7', '2026-01-05');
   expect(mayRemind(asked, '2026-01-05')).toBe(true);
-  // The same paper saved and then printed is one.
-  expect(finish(asked, 'rx7', '2026-01-05')).toBe(asked);
+  // The same paper is one, also with others in between.
+  let same = NEW;
+  for (const id of ['a', 'b', 'a', 'b', 'a', 'c', 'a']) same = finish(same, id, '2026-01-05');
+  expect(same.finished).toEqual(['a', 'b', 'c']);
 
   const reminded = quietFor(asked, QUIET.reminded, '2026-01-05');
   expect([mayRemind(reminded, '2026-02-03'), mayRemind(reminded, '2026-02-04')]).toEqual([false, true]);
   expect(quietFor(asked, QUIET.supported, '2026-01-05').quietUntil).toBe('2026-05-05');
+  // A shorter quiet does not end a longer one.
+  expect(quietFor(quietFor(asked, QUIET.supported, '2026-01-05'), QUIET.reminded, '2026-01-06').quietUntil).toBe('2026-05-05');
   expect(mayRemind({ ...asked, off: true }, '2030-01-01')).toBe(false);
   expect(readAsked(JSON.stringify(reminded))).toEqual(reminded);
-  for (const broken of [undefined, '', '{', 'null', '{"finished":"5"}']) expect(readAsked(broken)).toEqual(NEW);
+  for (const broken of [undefined, '', '{', 'null', '{"finished":5}']) expect(readAsked(broken)).toEqual(NEW);
 });

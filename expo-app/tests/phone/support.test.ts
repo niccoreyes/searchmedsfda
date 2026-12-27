@@ -3,10 +3,11 @@ const goal = { apps: ['rxbuilder'], active: true, title: 'Upkeep', url: 'https:/
 /** The phone: one place for a reminder, and its own permission. */
 const mockPhone = { permission: 'ask' as 'ask' | 'on' | 'off', answer: true, day: null as string | null, asks: 0, plans: 0 };
 const mockNotes: Record<string, string> = {};
+const mockForm = {};
 let mockToday = '2027-01-01';
 
 jest.mock('../../src/kept', () => ({ readNote: (name: string) => mockNotes[name], writeNote: (name: string, text: string) => void (mockNotes[name] = text) }));
-jest.mock('../../src/form', () => ({ form: { get: () => ({}), subscribe: () => () => {} }, draftTrouble: { get: () => false } }));
+jest.mock('../../src/form', () => ({ form: { get: () => mockForm, subscribe: () => () => {} }, draftTrouble: { get: () => false } }));
 jest.mock('../../src/dates', () => ({ ...jest.requireActual('../../src/dates'), today: () => mockToday }));
 jest.mock('../../src/support/phone', () => ({
   phone: {
@@ -55,7 +56,8 @@ test('the next one is planned only after the app was opened again, and never two
   mockPhone.day = null;
   const support = await open('2027-02-20');
   expect([mockPhone.day, mockPhone.plans]).toEqual(['2027-03-22', 2]);
-  expect(support.asked.get().quietUntil).toBe('2027-03-02');
+  // The day the phone showed it is not known, so the month starts now.
+  expect(support.asked.get().quietUntil).toBe('2027-03-22');
 });
 
 test('a tap on Support keeps both away for four months', async () => {
@@ -146,4 +148,21 @@ test('an old copy is shown, but does not remind', async () => {
 test('a broken copy on the phone counts as none', async () => {
   mockNotes.goal = '{"goal":{"title":"x","url":"https://example.org"},"read":1}';
   expect((await open('2027-01-01', 'offline')).goal.get()).toBeUndefined();
+});
+
+test('an answer that is no use is not asked for again for half a day', async () => {
+  await open('2027-01-01', { goals: 3 });
+  await open('2027-01-01', undefined, '15:00');
+  expect(fetch).not.toHaveBeenCalled();
+  expect((await open('2027-01-02')).goal.get()?.title).toBe('Upkeep');
+});
+
+test('turned off while a plan is under way, none is left', async () => {
+  const support = await open('2027-01-01');
+  const on = support.remindByPhone(true);
+  while (!support.asked.get().byPhone) await Promise.resolve();
+  support.setReminders(false);
+  await on;
+  await settle();
+  expect([mockPhone.day, support.asked.get().planned]).toEqual([null, undefined]);
 });

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import type { InkPoint, Signature } from '../prescription';
 import { SignatureView } from '../signature/SignatureView';
@@ -88,7 +88,8 @@ export function TourSheet({ last }: { last?: string }) {
   const end = at === STEPS.length - 1;
   const where = `Step ${at + 1} of ${STEPS.length}`;
   useEffect(() => {
-    if (at) announce(`${where}. ${step.title}`);
+    // Elsewhere the words themselves are a live region, inside the tour because the rest is out of reach.
+    if (at && Platform.OS === 'ios') announce(`${where}. ${step.title}`);
   }, [at, where, step]);
   const footer = (
     <View style={styles.footer}>
@@ -98,8 +99,10 @@ export function TourSheet({ last }: { last?: string }) {
   );
   return (
     <Sheet visible title="A short tour" icon="logo" part={at} onClose={closeTour} footer={footer}>
-      <Text variant="small" tone="inkMuted">{where}</Text>
-      <Heading>{step.title}</Heading>
+      <View role="status" aria-live="polite" style={styles.head}>
+        <Text variant="small" tone="inkMuted">{where}</Text>
+        <Heading>{step.title}</Heading>
+      </View>
       <View aria-hidden style={styles.picture}>{step.picture}</View>
       <Text>{step.text}</Text>
       {end && last && <Text tone="inkMuted">{last}</Text>}
@@ -156,6 +159,7 @@ function Card({ title, note, button, icon }: { title: string; note: string; butt
 const useStyles = themed((c) => ({
   footer: { flexDirection: 'row', gap: space.s },
   button: { flex: 1 },
+  head: { gap: space.s },
   picture: { gap: space.s, padding: space.m, borderRadius: radius.card, backgroundColor: c.sunken, pointerEvents: 'none' },
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s, paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
   words: { flexGrow: 1, flexShrink: 1 },

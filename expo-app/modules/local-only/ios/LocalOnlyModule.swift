@@ -77,10 +77,7 @@ public class LocalOnlyModule: Module {
     }
     AsyncFunction("plannedReminder") { () async in await SupportReminder.planned() }
     Function("cancelReminder") { SupportReminder.cancel() }
-    Function("reminderTapped") { () -> Bool in
-      defer { SupportReminder.tapped = false }
-      return SupportReminder.tapped
-    }
+    Function("reminderTapped") { SupportReminder.takeTap() }
 
     // Whether the clinician chose a place for it.
     AsyncFunction("saveFile") { (name: String, content: Data, _: String) async throws -> Bool in

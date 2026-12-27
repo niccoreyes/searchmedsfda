@@ -68,9 +68,8 @@ export function readCopy(kept: string | undefined): Copy | undefined {
 
 /** What the phone remembers, so that nobody is asked often. It stays on the phone. */
 export interface Asked {
-  /** Finished prescriptions and lab requests, each counted once. */
-  finished: number;
-  last?: string;
+  /** Finished prescriptions and lab requests, each once, up to as many as needed. Only their own random numbers. */
+  finished: string[];
   /** Different days on which something was finished, up to as many as needed. */
   days: string[];
   /** No reminder before this day. */
@@ -84,7 +83,7 @@ export interface Asked {
   /** The day the phone will remind. */
   planned?: string;
 }
-export const NEW: Asked = { finished: 0, days: [] };
+export const NEW: Asked = { finished: [], days: [] };
 const ENOUGH = 5;
 const DAYS = 3;
 /** Days of quiet after a reminder, and after a tap on Support. */
@@ -93,23 +92,27 @@ export const QUIET = { reminded: 30, supported: 120 };
 export function readAsked(kept: string | undefined): Asked {
   try {
     const asked = JSON.parse(kept ?? '') as Asked;
-    return typeof asked.finished === 'number' && Array.isArray(asked.days) ? asked : NEW;
+    return Array.isArray(asked.finished) && Array.isArray(asked.days) ? asked : NEW;
   } catch {
     return NEW;
   }
 }
 
 export function finish(asked: Asked, id: string, today: string): Asked {
-  if (asked.last === id) return asked;
-  return { ...asked, last: id, finished: asked.finished + 1, days: asked.days.includes(today) || asked.days.length >= DAYS ? asked.days : [...asked.days, today] };
+  const add = (list: string[], one: string, enough: number) => (list.includes(one) || list.length >= enough ? list : [...list, one]);
+  return { ...asked, finished: add(asked.finished, id, ENOUGH), days: add(asked.days, today, DAYS) };
 }
 
 const later = (day: string, days: number) => new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-export const quietFor = (asked: Asked, days: number, today: string): Asked => ({ ...asked, quietUntil: later(today, days) });
+/** A longer quiet, such as after a tap on Support, stays. */
+export const quietFor = (asked: Asked, days: number, today: string): Asked => {
+  const until = later(today, days);
+  return { ...asked, quietUntil: asked.quietUntil && asked.quietUntil > until ? asked.quietUntil : until };
+};
 /** The next day for the phone: a month from now, or when the quiet ends if that is later. */
 export function nextByPhone({ quietUntil = '' }: Asked, today: string): string {
   const month = later(today, QUIET.reminded);
   return quietUntil > month ? quietUntil : month;
 }
 
-export const mayRemind = ({ off, quietUntil, finished, days }: Asked, today: string) => !off && (!quietUntil || today >= quietUntil) && finished >= ENOUGH && days.length >= DAYS;
+export const mayRemind = ({ off, quietUntil, finished, days }: Asked, today: string) => !off && (!quietUntil || today >= quietUntil) && finished.length >= ENOUGH && days.length >= DAYS;

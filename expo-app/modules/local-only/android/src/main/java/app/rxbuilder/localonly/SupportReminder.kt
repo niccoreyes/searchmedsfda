@@ -37,6 +37,8 @@ object SupportReminder {
     return if (manager(context).areNotificationsEnabled() && !muted) "on" else "off"
   }
 
+  // One at a time: a reminder that is being shown cannot come after it was turned off.
+  @Synchronized
   fun plan(context: Context, day: String, hour: Int, title: String, text: String) {
     if (Build.VERSION.SDK_INT < 26) return
     notes(context).edit().putString("day", LocalDate.parse(day).toString()).putInt("hour", hour).putString("title", title).putString("text", text).apply()
@@ -46,6 +48,7 @@ object SupportReminder {
 
   fun planned(context: Context): String? = notes(context).getString("day", null)
 
+  @Synchronized
   fun cancel(context: Context) {
     notes(context).edit().clear().apply()
     context.getSystemService(AlarmManager::class.java).cancel(alarm(context))
@@ -63,6 +66,7 @@ object SupportReminder {
     return if (now.toLocalTime() < LocalTime.of(hour, 0)) now.toLocalDate().atTime(hour, 0) else if (now.hour < LAST_HOUR) now else now.toLocalDate().plusDays(1).atTime(hour, 0)
   }
 
+  @Synchronized
   fun set(context: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     val at = due(context)?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: return
@@ -70,6 +74,7 @@ object SupportReminder {
     context.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, at, alarm(context))
   }
 
+  @Synchronized
   fun show(context: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     if (due(context)?.isAfter(LocalDateTime.now()) != false) return set(context)

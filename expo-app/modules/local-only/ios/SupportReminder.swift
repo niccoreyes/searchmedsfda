@@ -5,8 +5,16 @@ import UserNotifications
 enum SupportReminder {
   private static let id = "support"
   private static var center: UNUserNotificationCenter { .current() }
-  /// Set by a tap, until the app has gone to the card.
-  static var tapped = false
+  /// Set by a tap, until the app has gone to the card. The two are on different threads.
+  private static var tapped = false
+  private static let lock = NSLock()
+  static func tap() { lock.withLock { tapped = true } }
+  static func takeTap() -> Bool {
+    lock.withLock {
+      defer { tapped = false }
+      return tapped
+    }
+  }
 
   static func state() async -> String {
     switch await center.notificationSettings().authorizationStatus {
@@ -49,7 +57,7 @@ public class ReminderTaps: ExpoAppDelegateSubscriber, UNUserNotificationCenterDe
     return true
   }
   public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
-    if response.actionIdentifier == UNNotificationDefaultActionIdentifier { SupportReminder.tapped = true }
+    if response.actionIdentifier == UNNotificationDefaultActionIdentifier { SupportReminder.tap() }
     done()
   }
   /// While the app is in use it only goes to the list, and covers nothing.

@@ -18,11 +18,12 @@ function Support() {
   const now = goal.use((value) => value);
   const reminders = asked.use(({ off }) => !off);
   const phone = byPhone.use((value) => value);
-  const [blocked, setBlocked] = useState(false);
+  const [refused, setRefused] = useState(false);
+  const blocked = refused && phone === 'no';
   useEffect(() => {
     void lookAtPhone();
     // Back from the settings of the phone.
-    const subscription = AppState.addEventListener('change', (state) => state === 'active' && void lookAtPhone());
+    const subscription = AppState.addEventListener('change', (state) => state === 'active' && void lookAtPhone().then((allowed) => allowed && setRefused(false)));
     return () => subscription.remove();
   }, []);
   const amount = now && `${progress(now)}, as of ${listDate(now.asOf.replaceAll('-', '.'))}`;
@@ -52,7 +53,7 @@ function Support() {
           selected={reminders}
           onChange={(on) => {
             setReminders(on);
-            setBlocked(false);
+            setRefused(false);
             void lookAtPhone();
           }}
         />
@@ -62,7 +63,7 @@ function Support() {
             label="Also remind me with a notification on this phone, about once a month"
             icons={['close', 'check']}
             selected={phone === 'yes'}
-            onChange={(on) => void remindByPhone(on).then((done) => setBlocked(!done), () => {})}
+            onChange={(on) => void remindByPhone(on).then((done) => setRefused(!done), () => {})}
           />
         )}
       </View>
