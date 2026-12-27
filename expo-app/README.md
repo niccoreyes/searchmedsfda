@@ -164,18 +164,18 @@ What is missing is named, and the build is then marked NOT SIGNED.
 
 ## Support on Ko-fi
 
-The app never asks Ko-fi for anything. There are three steps, each with its own copy:
+The goal is whatever is on Ko-fi now. No title, amount or percentage is written down in this project.
 
-1. `npm run goal` reads the fundraiser on the developer's Ko-fi page, once, in the developer's own browser, and writes
-   `public/support.json`: title, percent, target and the day. Publishing the website makes it current. Without a new run the apps go on
-   showing the earlier amount with its date.
-2. The website's network serves that file. It is not part of the offline package, so a new amount is not a new version of the website.
-3. A phone asks for it when it opens, at most twice a day, and keeps the last good answer. It shows that for up to 14 days, with its
-   date. Reminders need an answer of the last 24 hours. A failed or broken answer changes nothing.
+1. `/support.json` on the website is answered by `api/goal.ts`, which reads Ko-fi's own goal bar. The website's network keeps an
+   answer for 5 minutes. If Ko-fi cannot be read the answer is an error, never an old or made-up amount.
+2. A phone asks the website when the app opens, at most once an hour (version 1.0.0: twice a day), and keeps the last good answer. It
+   shows that for up to 14 days, with its date. Reminders need an answer of the last 24 hours. A failed answer changes nothing.
+   The phone itself never contacts Ko-fi before someone taps Support.
 
-Every fundraiser in the file has a list of `apps`. The app takes the first active one that lists `rxbuilder`. A new one is matched when
-its text names Rx Builder or the developer's apps; otherwise `npm run goal` says that `apps` must be filled in by hand. The one that is
-no longer on the page is set to inactive, which also cancels planned notifications.
+Taking the goal off Ko-fi hides the bar in the app and cancels planned notifications. Any goal that is set there is shown.
+
+The address of the goal bar is the setting `KOFI_GOAL_BAR` of the Vercel project (`sa_...`, from Ko-fi, Stream alerts, Goal overlay).
+It is not in this repository because the same code opens the messages of givers. If it is renewed on Ko-fi, change it there too.
 
 `DONATIONS` in `src/support/support.ts` turns all of it on or off for each platform.
 

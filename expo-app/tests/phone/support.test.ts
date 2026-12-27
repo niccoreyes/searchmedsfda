@@ -120,12 +120,12 @@ test('taken away later in the settings: nothing is planned and nothing is counte
   expect(support.byPhone.get()).toBe('no');
 });
 
-test('the copy on the phone: shown at once, asked for again twice a day at most, and gone after two weeks', async () => {
+test('the copy on the phone: shown at once, asked for again once an hour at most, and gone after two weeks', async () => {
   await open('2027-01-01');
   expect(fetch).toHaveBeenCalledTimes(1);
-  await open('2027-01-01', undefined, '21:59');
+  await open('2027-01-01', undefined, '10:59');
   expect(fetch).not.toHaveBeenCalled();
-  let support = await open('2027-01-01', { goals: [{ ...goal, percent: 9 }] }, '22:00');
+  let support = await open('2027-01-01', { goals: [{ ...goal, percent: 9 }] }, '11:00');
   expect([jest.mocked(fetch).mock.calls.length, support.goal.get()?.percent]).toEqual([1, 9]);
   // Without a connection each start asks once more, and the copy stays.
   support = await open('2027-01-15', 'offline');
@@ -150,9 +150,9 @@ test('a broken copy on the phone counts as none', async () => {
   expect((await open('2027-01-01', 'offline')).goal.get()).toBeUndefined();
 });
 
-test('an answer that is no use is not asked for again for half a day', async () => {
+test('an answer that is no use is not asked for again for an hour', async () => {
   await open('2027-01-01', { goals: 3 });
-  await open('2027-01-01', undefined, '15:00');
+  await open('2027-01-01', undefined, '10:30');
   expect(fetch).not.toHaveBeenCalled();
   expect((await open('2027-01-02')).goal.get()?.title).toBe('Upkeep');
 });

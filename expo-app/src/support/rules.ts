@@ -1,4 +1,4 @@
-/** What the developer is raising money for, from `public/support.json`. */
+/** What the developer is raising money for, from `/support.json` of the website. */
 export interface Goal {
   title: string;
   url: string;
@@ -27,9 +27,9 @@ function readOne(entry: Record<string, unknown>): Goal | undefined {
 }
 
 /**
- * The file lists every fundraiser with the apps it is for, so a new one needs no new version of the app.
+ * The answer lists every fundraiser with the apps it is for, so a new one needs no new version of the app.
  * The first one that is active and for this app counts.
- * `none`: there is none for this app now. Undefined: something in the file is not right, so nothing is known.
+ * `none`: there is none for this app now. Undefined: something in it is not right, so nothing is known.
  */
 export function readGoal(file: unknown): Goal | 'none' | undefined {
   const goals = (file as { goals?: unknown } | null | undefined)?.goals;
@@ -51,8 +51,8 @@ export interface Copy {
   read: number;
 }
 const HOUR = 3_600_000;
-/** Asked again after half a day. A copy may be shown, with its date, for two weeks, but only a copy of the last day may remind. */
-export const AGE = { asks: 12 * HOUR, reminds: 24 * HOUR, shows: 14 * 24 * HOUR };
+/** Asked again after an hour. A copy may be shown, with its date, for two weeks, but only a copy of the last day may remind. */
+export const AGE = { asks: HOUR, reminds: 24 * HOUR, shows: 14 * 24 * HOUR };
 /** A copy from the future comes from a clock that was put back, and counts as old. */
 export const within = (copy: Copy | undefined, age: number, now: number) => copy !== undefined && copy.read <= now && now - copy.read < age;
 
