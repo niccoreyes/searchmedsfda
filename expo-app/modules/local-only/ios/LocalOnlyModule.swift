@@ -79,6 +79,15 @@ public class LocalOnlyModule: Module {
     Function("cancelReminder") { SupportReminder.cancel() }
     Function("reminderTapped") { SupportReminder.takeTap() }
 
+    // See `src/age/age.ts`.
+    AsyncFunction("ageNeeded") { () async in await AgeRange.needed() }
+    AsyncFunction("ageRange") { () async throws -> [String: Any?] in
+      guard let screen = await MainActor.run(body: { self.appContext?.utilities?.currentViewController() }) else { throw trouble("AGE", "No screen to ask on.") }
+      self.cover.asking = true
+      defer { self.cover.asking = false }
+      return try await AgeRange.ask(over: screen)
+    }
+
     // Whether the clinician chose a place for it.
     AsyncFunction("saveFile") { (name: String, content: Data, _: String) async throws -> Bool in
       let (screen, then) = await MainActor.run { (self.appContext?.utilities?.currentViewController(), self.saver.locks) }

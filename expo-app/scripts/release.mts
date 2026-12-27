@@ -94,14 +94,22 @@ function keep(from: string, name: string) {
   done.push(`${to}${sum && ` (${(statSync(to).size / 1e6).toFixed(1)} MB)`}`);
 }
 
+/** The signing tool needs a Ruby library that CocoaPods brings along. Its place is in the starter of `pod`. */
+const RUBY = { RUBYOPT: `-r${join(root, 'scripts/json-for-cocoapods.rb')}` };
+function podsLibraries(): Record<string, string> {
+  const starter = spawnSync('which', ['pod'], { encoding: 'utf8' }).stdout.trim();
+  const place = starter && /GEM_HOME="([^"]+)"/.exec(readFileSync(starter, 'utf8'))?.[1];
+  return place ? { GEM_PATH: place } : {};
+}
+
 function buildIos() {
   const ios = join(root, 'ios');
-  run('iPhone libraries', 'pod', ['install'], { cwd: ios });
+  run('iPhone libraries', 'pod', ['install'], { cwd: ios, env: RUBY });
   const profile = storeProfile();
   const project = join(ios, 'RxBuilder.xcodeproj');
   const options = join(logs, 'export.plist');
   const archive = join(logs, 'RxBuilder.xcarchive');
-  if (profile) run('iPhone signing', 'xcode-project', ['use-profiles', '--project', project, '--profile', profile, '--archive-method', 'app-store', '--export-options-plist', options]);
+  if (profile) run('iPhone signing', 'xcode-project', ['use-profiles', '--project', project, '--profile', profile, '--archive-method', 'app-store', '--export-options-plist', options], { env: { ...RUBY, ...podsLibraries() } });
   run('iPhone app', 'xcodebuild', [
     '-workspace', join(ios, 'RxBuilder.xcworkspace'), '-scheme', 'RxBuilder', '-configuration', 'Release', '-destination', 'generic/platform=iOS',
     '-archivePath', archive, 'archive', ...(profile ? [] : ['CODE_SIGNING_ALLOWED=NO']),
@@ -120,7 +128,7 @@ function buildIos() {
 
 function buildAndroid() {
   const android = join(root, 'android');
-  run('Android app', join(android, 'gradlew'), ['bundleRelease', '-q'], { cwd: android, env: { ANDROID_HOME: process.env.ANDROID_HOME ?? join(homedir(), 'Library/Android/sdk') } });
+  run('Android app', join(android, 'gradlew'), ['bundleRelease', '-q', '--no-daemon'], { cwd: android, env: { ANDROID_HOME: process.env.ANDROID_HOME ?? join(homedir(), 'Library/Android/sdk') } });
   const bundle = join(android, 'app/build/outputs/bundle/release/app-release.aab');
   // The project signs with the test key that everyone has. That signature goes, and the real one comes from outside the repository.
   spawnSync('zip', ['-q', '-d', bundle, 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/MANIFEST.MF']);

@@ -98,6 +98,7 @@ The Android and iPhone apps also contain:
 | zstd-jni (Android) | BSD 2-Clause License |
 | libwebp (Android) | BSD 3-Clause License, © Google LLC |
 | giflib (Android) | MIT License |
+| Google Play Age Signals and Google Play services Basement and Tasks (Android) | Android Software Development Kit License, © Google LLC. Not open source. They ask Google Play for the age range where a law wants that (`expo-app/modules/local-only/android/build.gradle`) |
 
 The full texts of these licences are in `expo-app/licences/`, and in the app under About, Licences.
 

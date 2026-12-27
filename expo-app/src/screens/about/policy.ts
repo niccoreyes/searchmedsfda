@@ -18,6 +18,7 @@ export const POLICY: [title: string | undefined, parts: Part[]][] = [
     'Settings, such as the instructions you write for a lab test, are kept on the phone without this extra encryption and can be part of the phone’s own backup. Do not write patient details in them.',
     'To remind you only now and then that you can support Rx Builder, the app counts on the phone how many prescriptions and lab requests you finished, and on how many days. The count is not sent anywhere. Turn these reminders off at any time in About. If you also ask for a notification, the phone itself shows it, about once a month. It never says anything about patients or medicines.',
     'The app asks for the microphone and speech recognition only when you add medicines by voice. When you choose a photo of your signature, it gets only the photo you pick.',
+    'Some US states want apps to ask for the age range of the person using them. Only where such a law applies, the phone app asks the App Store or Google Play whether you are 18 or older. It gets a range, never a birth date, uses it once and keeps and sends nothing of it. If you choose not to say, it keeps the day, so that it does not ask again for a month.',
   ]],
   ['What leaves your phone, and when', [
     { when: 'The app opens with a connection', what: 'A question whether there is a newer medicine list. Nothing about you or a patient', to: 'FHIRLab’s public server' },
