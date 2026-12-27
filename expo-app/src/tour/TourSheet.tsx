@@ -68,8 +68,8 @@ export const STEPS: Step[] = [
     text: 'Save keeps the patient on this device, encrypted. The first time, you choose what opens them: your face, your fingerprint or a passphrase. Nobody can open them for you, so keep a second way in.',
     picture: (
       <>
-        <Card title="Maria Santos (made up)" note="1 medicine" icon="lock-closed" />
-        <Card title="Juan Cruz (made up)" note="2 medicines and 1 lab test" icon="lock-closed" />
+        <Card title="Rosa Villar (made up)" note="1 medicine" icon="lock-closed" />
+        <Card title="Pedro Ramos (made up)" note="2 medicines and 1 lab test" icon="lock-closed" />
       </>
     ),
   },
