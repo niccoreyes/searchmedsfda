@@ -14,8 +14,8 @@ import { AGE, finish, KOFI, mayRemind, nextByPhone, QUIET, quietFor, readAsked, 
 const DONATIONS: Partial<Record<typeof Platform.OS, boolean>> = { ios: true, android: true, web: false };
 export const donations = DONATIONS[Platform.OS] === true;
 
-// Ko-fi is never asked by the app. `npm run goal` reads it into one public file, the network that hosts the website
-// serves that file, and the phone keeps the last good answer: shown at once, asked for again at most twice a day.
+// The phone never asks Ko-fi. The website does (api/goal.ts) and gives the goal of now as one small public file.
+// The phone keeps the last good answer: shown at once, asked for again at most once an hour.
 const COPY = 'goal';
 const TRIED = 'goal-asked';
 let copy: Copy | undefined = donations ? readCopy(readNote(COPY)) : undefined;

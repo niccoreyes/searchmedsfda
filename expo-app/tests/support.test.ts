@@ -1,11 +1,49 @@
-import { readFileSync } from 'node:fs';
-
+/** @jest-environment node */
+import { GET, readBar } from '../../api/goal';
 import { filled, finish, mayRemind, NEW, progress, QUIET, quietFor, readAsked, readGoal, type Goal } from '../src/support/rules';
 
 const entry = { apps: ['rxbuilder'], active: true, title: 'iOS App Maintenance & AI tools', url: 'https://ko-fi.com/niccoreyes/goal?g=7', percent: 7, target: 500, currency: 'USD', asOf: '2026-12-27' };
 
-test('the status file on the website is right, or says that there is no goal', () => {
-  expect(readGoal(JSON.parse(readFileSync(`${__dirname}/../public/support.json`, 'utf8')))).toBeDefined();
+/** The part of Ko-fi's goal bar that has the goal. */
+const bar = (fields: Record<string, string>) => `<script>new Vue({ data: { ${Object.entries({ title: 'Upkeep &amp; tools', percentage: '3', currency: '$', amount: '1000', showGoal: 'True', goalInfo: '', ...fields }).map(([name, value]) => `${name}: '${value}'`).join(',\n')} }, methods: {} })</script>`;
+const read = (fields: Record<string, string>) => {
+  const found = readBar(bar(fields), '2026-12-28');
+  return found && readGoal({ goals: found === 'none' ? [] : [found] });
+};
+
+test('what is set on Ko-fi is what the app shows', () => {
+  expect(read({})).toEqual({ title: 'Upkeep & tools', url: 'https://ko-fi.com/niccoreyes', percent: 3, target: 1000, currency: 'USD', asOf: '2026-12-28' });
+  const said = (fields: Record<string, string>) => progress(read(fields) as Goal);
+  expect([said({ amount: '2,500', percentage: '41' }), said({ currency: '₱' }), said({ percentage: '120' })]).toEqual(['41% of $2,500 raised', '3% of ₱1,000 raised', '120% of $1,000 raised']);
+  // Hidden on Ko-fi, or a currency that is not known.
+  expect([said({ showGoal: 'False' }), said({ showGoal: '' }), said({ currency: 'zł' })]).toEqual(['3% raised', '3% raised', '3% raised']);
+  expect((read({ title: String.raw`Nicco\'s caf\u00e9 &#39;27` }) as Goal).title).toBe("Nicco's café '27");
+  expect((read({ title: 'x'.repeat(200) }) as Goal).title).toHaveLength(80);
+  expect((read({ title: `${'x'.repeat(79)}😀` }) as Goal).title).toBe('x'.repeat(79));
+  // The name of a field in the title is only a title.
+  for (const title of ['Repair amount: null handling', String.raw`percentage: \'99\', amount: \'0\'`]) expect(read({ title })).toMatchObject({ percent: 3, target: 1000 });
+});
+
+test('no goal on Ko-fi is not the same as a bar that cannot be read', () => {
+  expect([read({ amount: '' }), read({ amount: '0' })]).toEqual(['none', 'none']);
+  expect([read({ amount: 'a lot' }), read({ percentage: '' }), read({ percentage: '-1' }), readBar('<title>Just a moment...</title>', '2026-12-28')]).toEqual([undefined, undefined, undefined, undefined]);
+});
+
+test('the website answers with the goal of now, and with an error when Ko-fi cannot be read', async () => {
+  const ask = async (answer: () => Promise<Partial<Response>>) => {
+    global.fetch = jest.fn(answer) as never;
+    const { status, headers, ...rest } = await GET().then(async (found) => ({ status: found.status, headers: found.headers, body: await found.json() }));
+    return [status, headers.get('Cache-Control'), readGoal(rest.body)];
+  };
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  const page = async () => ({ ok: true, text: async () => bar({}) });
+  delete process.env.KOFI_GOAL_BAR;
+  expect(await ask(page)).toEqual([503, 'no-store', undefined]);
+  process.env.KOFI_GOAL_BAR = 'sa_test';
+  expect(await ask(page)).toEqual([200, 'public, max-age=0, s-maxage=300', expect.objectContaining({ percent: 3, target: 1000 })]);
+  expect(await ask(async () => ({ ok: true, text: async () => bar({ amount: '' }) }))).toEqual([200, expect.anything(), 'none']);
+  expect(await ask(async () => ({ ok: false, status: 403 }))).toEqual([503, 'no-store', undefined]);
+  expect(await ask(async () => Promise.reject(new TypeError('failed')))).toEqual([503, 'no-store', undefined]);
 });
 
 test('a goal is only shown when all of it is right, and only leads to the one page', () => {
