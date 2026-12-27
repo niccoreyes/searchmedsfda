@@ -20,6 +20,9 @@ test('where no law asks for it, nobody is asked', async () => {
   mockPhone.ageNeeded.mockResolvedValue(false);
   await askAge();
   expect(mockPhone.ageRange).not.toHaveBeenCalled();
+  young.set(true);
+  await askAge(true);
+  expect(young.get()).toBe(false);
 });
 
 test('only a clear answer under 18 closes the app, and a new answer opens it again', async () => {
@@ -56,6 +59,7 @@ test('whoever does not want to say is left alone for a month, and nothing about 
   await askAge();
   await askAge();
   expect([young.get(), mockPhone.ageRange.mock.calls.length, Object.keys(mockNotes)]).toEqual([false, 2, ['age-declined']]);
+  expect(mockNotes['age-declined']).toMatch(/^\d{4}-\d\d-\d\d$/);
   await askAge(true);
   expect(mockPhone.ageRange).toHaveBeenCalledTimes(3);
 

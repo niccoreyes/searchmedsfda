@@ -95,7 +95,8 @@ function keep(from: string, name: string) {
 }
 
 /** The signing tool needs a Ruby library that CocoaPods brings along. Its place is in the starter of `pod`. */
-const RUBY = { RUBYOPT: `-r${join(root, 'scripts/json-for-cocoapods.rb')}` };
+// By name and not by path: Ruby splits a path with spaces.
+const RUBY = { RUBYOPT: '-rjson-for-cocoapods', RUBYLIB: [join(root, 'scripts'), process.env.RUBYLIB].filter(Boolean).join(':') };
 function podsLibraries(): Record<string, string> {
   const starter = spawnSync('which', ['pod'], { encoding: 'utf8' }).stdout.trim();
   const place = starter && /GEM_HOME="([^"]+)"/.exec(readFileSync(starter, 'utf8'))?.[1];

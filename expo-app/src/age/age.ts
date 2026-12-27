@@ -17,12 +17,15 @@ const asking = observable(false);
  */
 export async function askAge(again = false): Promise<void> {
   try {
-    if (!(again || mayAsk(readNote(NOTE), Date.now())) || !(await device.ageNeeded())) return;
+    if (!again && !mayAsk(readNote(NOTE), Date.now())) return;
+    // Where no law asks any more, an earlier answer does not count either.
+    if (!(await device.ageNeeded())) return young.set(false);
     asking.set(true);
     const said = await device.ageRange();
-    if (said.answer === 'declined') writeNote(NOTE, new Date().toISOString());
+    if (said.answer === 'declined') writeNote(NOTE, new Date().toISOString().slice(0, 10));
     young.set(isYoung(said));
   } catch (error) {
+    // A clear answer from before stays: going offline must not be the way around it.
     console.warn('The age range could not be asked.', error);
   } finally {
     asking.set(false);

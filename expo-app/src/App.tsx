@@ -63,7 +63,28 @@ export const App = () => (
   </SafeAreaProvider>
 );
 
-const Doors = () => (young.use((yes) => yes) ? <AgeStop /> : <Shell />);
+function Doors() {
+  // Here and not in the shell: that one can go and come back, and this must run once.
+  useEffect(() => {
+    // Before the form is brought back: afterwards there always is one.
+    const before = usedBefore();
+    void askAge();
+    openForm()
+      .catch((error) => console.warn('The draft could not be read.', error))
+      // Opening the form also shows whether patients are saved, such as from a backup.
+      .then(async () => {
+        const known = (await before) || vaultState.get() !== 'none';
+        await questionClosed();
+        startTour(known);
+      });
+    // Fetches the other screens once the first is up, so opening them does not wait.
+    const timer = setTimeout(() => {
+      for (const load of [loadRx, loadLabsScreen, loadTests, loadPage, loadSaved, loadAbout]) load().catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  return young.use((yes) => yes) ? <AgeStop /> : <Shell />;
+}
 
 function Shell() {
   const { route, go, turn, swap } = useRoute();
@@ -83,24 +104,6 @@ function Shell() {
     hideDetails();
     hideComparison();
   }, [route]);
-  useEffect(() => {
-    // Before the form is brought back: afterwards there always is one.
-    const before = usedBefore();
-    void askAge();
-    openForm()
-      .catch((error) => console.warn('The draft could not be read.', error))
-      // Opening the form also shows whether patients are saved, such as from a backup.
-      .then(async () => {
-        const known = (await before) || vaultState.get() !== 'none';
-        await questionClosed();
-        startTour(known);
-      });
-    // Fetches the other screens once the first is up, so opening them does not wait.
-    const timer = setTimeout(() => {
-      for (const load of [loadRx, loadLabsScreen, loadTests, loadPage, loadSaved, loadAbout]) load().catch(() => {});
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
 
   // Saved patients open from either form and go back to it.
   const form = useRef<Doc>('rx');
