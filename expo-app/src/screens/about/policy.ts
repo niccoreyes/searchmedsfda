@@ -16,10 +16,13 @@ export const POLICY: [title: string | undefined, parts: Part[]][] = [
     'Your details as prescriber, your signature, the form you have not finished and the patients you save stay on your phone, encrypted. They are kept out of iCloud and Google backups of the phone. Saved patients open with your face, your fingerprint or a passphrase. We cannot open them or restore them for you.',
     'If you use your face or fingerprint without a passphrase, a face or fingerprint that is added to the phone later can also open them. Add a passphrase to prevent that.',
     'Settings, such as the instructions you write for a lab test, are kept on the phone without this extra encryption and can be part of the phone’s own backup. Do not write patient details in them.',
+    'To remind you only now and then that you can support Rx Builder, the app counts on the phone how many prescriptions and lab requests you finished, and on how many days. The count is not sent anywhere. Turn these reminders off at any time in About. If you also ask for a notification, the phone itself shows it, about once a month. It never says anything about patients or medicines.',
     'The app asks for the microphone and speech recognition only when you add medicines by voice. When you choose a photo of your signature, it gets only the photo you pick.',
   ]],
   ['What leaves your phone, and when', [
     { when: 'The app opens with a connection', what: 'A question whether there is a newer medicine list. Nothing about you or a patient', to: 'FHIRLab’s public server' },
+    { when: 'The phone app opens with a connection, at most twice a day', what: 'A request for one small public file: whether the developer is raising money now, and how far that is. Nothing about you or a patient', to: 'The website of Rx Builder, which Vercel hosts' },
+    { when: 'You tap Support on Ko-fi', what: 'Your browser opens the page of the fundraiser. The app sends nothing along and does not learn whether you give', to: 'Ko-fi, whose own policy applies' },
     { when: 'You add medicines by voice and allow the online check', what: 'The names of medicines, as the app’s own list writes them. Words the app does not recognise are not sent', to: 'FHIRLab’s public server' },
     { when: 'You connect to a hospital’s record system', what: 'You sign in on that system’s own page. The app then receives the name, birth date, sex and address of the patient you choose', to: 'That hospital’s system, whose own policy applies' },
     { when: 'You tap Send to that system', what: 'A check whether the record already has these orders, then the orders the app showed you', to: 'That hospital’s system' },

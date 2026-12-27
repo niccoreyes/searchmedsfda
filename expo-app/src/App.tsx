@@ -20,6 +20,11 @@ import { Header } from './shell/Header';
 import { Navigation } from './shell/Navigation';
 import { SwipeBack } from './shell/SwipeBack';
 import { openForm } from './store/keeping';
+import { useSupport } from './support/useSupport';
+import { vaultState } from './store/vault';
+import { startTour } from './tour/tour';
+import { TourHost } from './tour/TourHost';
+import { usedBefore } from './tour/usedBefore';
 import { Banner } from './ui/Banner';
 import { Button } from './ui/Button';
 import { ConfirmHost } from './ui/ConfirmSheet';
@@ -66,6 +71,7 @@ function Shell() {
   const expanded = width >= breakpoint.expanded;
 
   useLayoutEffect(onShellPainted, []);
+  useSupport(() => go('about'));
   useEffect(countVisit, []);
   // A message, and a medicine looked at, belong to the screen they came up on.
   useEffect(() => {
@@ -74,7 +80,12 @@ function Shell() {
     hideComparison();
   }, [route]);
   useEffect(() => {
-    openForm().catch((error) => console.warn('The draft could not be read.', error));
+    // Before the form is brought back: afterwards there always is one.
+    const before = usedBefore();
+    openForm()
+      .catch((error) => console.warn('The draft could not be read.', error))
+      // Opening the form also shows whether patients are saved, such as from a backup.
+      .then(async () => startTour((await before) || vaultState.get() !== 'none'));
     // Fetches the other screens once the first is up, so opening them does not wait.
     const timer = setTimeout(() => {
       for (const load of [loadRx, loadLabsScreen, loadTests, loadPage, loadSaved, loadAbout]) load().catch(() => {});
@@ -165,6 +176,7 @@ function Shell() {
         </View>
       </View>
       {!expanded && !typing && <Navigation shape={width >= breakpoint.medium ? 'wide-bar' : 'bar'} {...{ active, route, targets, go }} hideCount={doc !== undefined} />}
+      <TourHost />
       <CompareHost />
       <DetailsHost />
       <UnlockHost />

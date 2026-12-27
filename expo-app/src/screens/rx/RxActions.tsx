@@ -8,6 +8,7 @@ import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
 import { Text } from '../../ui/Text';
 import { showSnackbar } from '../../ui/Snackbar';
+import { finished } from '../../support/support';
 import { SendButton } from '../record/record';
 import { askToUnlock } from '../unlock/unlock';
 import { leadTo } from './lead';
@@ -26,6 +27,7 @@ export function RxActions({ kind, onPreview }: { kind: PageKind; onPreview: () =
     try {
       if (!(await askToUnlock('save'))) return showSnackbar({ text: 'Not saved. The form is still here.' });
       const rx = await saveForm();
+      finished(rx);
       showSnackbar({ text: `Saved on this device. ${rx.patientName.trim()}, ${contentsOf(rx)}.`, tone: 'success' });
     } catch (error) {
       showSnackbar({ text: `Not saved. ${error instanceof Error ? error.message : ''}`, tone: 'danger' });

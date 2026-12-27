@@ -44,6 +44,7 @@ test('with the counters blocked the app works as before', async ({ page, baseURL
   const problems: string[] = [];
   page.on('pageerror', (error) => !/ResizeObserver loop/.test(String(error)) && problems.push(String(error)));
   const asked = await live(page, baseURL!, 'blocked');
+  await page.addInitScript(() => localStorage.setItem('rx-expo-tour', 'seen'));
   await page.goto('https://rxbuilder.vercel.app/');
   await expect.poll(() => asked.length).toBe(2);
   await page.getByRole('searchbox', { name: 'Search drugs' }).fill('amlodipine');

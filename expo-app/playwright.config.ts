@@ -9,7 +9,11 @@ export default defineConfig({
   workers: 2,
   timeout: 60_000,
   reporter: 'list',
-  use: { baseURL: `http://localhost:${port}` },
+  use: {
+    baseURL: `http://localhost:${port}`,
+    // The tour comes by itself the first time. It has its own tests.
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${port}`, localStorage: [{ name: 'rx-expo-tour', value: 'seen' }] }] },
+  },
   webServer: { command: `npm run serve -- ${port}`, url: `http://localhost:${port}`, reuseExistingServer: false },
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], ...desktop } },

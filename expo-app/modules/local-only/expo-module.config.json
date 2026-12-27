@@ -1,5 +1,5 @@
 {
   "platforms": ["apple", "android"],
-  "apple": { "modules": ["LocalOnlyModule"] },
+  "apple": { "modules": ["LocalOnlyModule"], "appDelegateSubscribers": ["ReminderTaps"] },
   "android": { "modules": ["app.rxbuilder.localonly.LocalOnlyModule"] }
 }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { FlatList, Platform, ScrollView, useWindowDimensions, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 
 import { useTappedAgain } from '../../again';
@@ -38,6 +38,8 @@ const tabbing = () =>
   byTab && inResults('[role="listitem"] :focus-visible, tbody :focus-visible, [aria-label^="Show more"]:focus-visible').length > 0;
 
 interface ResultsProps {
+  /** Something small above the list, which scrolls away with it. */
+  top?: ReactNode;
   query: string;
   found: Found | undefined;
   onMore: () => void;
@@ -47,7 +49,7 @@ interface ResultsProps {
   onTyped: (words: string) => void;
 }
 
-export function Results({ query, found, onMore, onSearch, onTests, onTyped }: ResultsProps) {
+export function Results({ top, query, found, onMore, onSearch, onTests, onTyped }: ResultsProps) {
   const options = useSearchOptions();
   const { width } = useWindowDimensions();
   const add = useAddDrug();
@@ -72,7 +74,15 @@ export function Results({ query, found, onMore, onSearch, onTests, onTyped }: Re
   const table = view === 'table' && Platform.OS === 'web' && width >= breakpoint.medium;
   const result = found?.result;
   const rows = result?.rows ?? [];
-  const header = <SearchPanel found={found} table={table} />;
+  const panel = <SearchPanel found={found} table={table} />;
+  const header = top ? (
+    <View style={{ gap: 10 }}>
+      {top}
+      {panel}
+    </View>
+  ) : (
+    panel
+  );
   const footer = result && rows.length ? <End shown={rows.length} total={result.total} onMore={onMore} /> : null;
   const empty = result ? <NoResults found={found!} {...{ onSearch, onTests, onTyped }} /> : null;
 

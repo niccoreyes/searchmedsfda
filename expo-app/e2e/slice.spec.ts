@@ -335,6 +335,7 @@ test('takes a newer drug list and keeps the old one when that fails', async ({ p
     if (summaryOnly || state === 'complete') return { ...summary('2027.1.1.0000', 2), ...(!summaryOnly && { concept }) };
     return { ...summary('2027.1.1.0000', 900), concept };
   });
+  await page.addInitScript(() => localStorage.setItem('rx-expo-tour', 'seen'));
   await page.goto(site.url);
   await expect(page.getByText(/Could not check for a newer list/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/^6\d,\d{3} drugs/)).toBeVisible();

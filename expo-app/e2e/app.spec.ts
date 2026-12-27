@@ -340,6 +340,7 @@ test('a new version waits for a tap and keeps the form', async ({ page, context 
   const later = laterBuild();
   const server = await site(dist);
   const isLater = () => page.evaluate(() => !!(window as { __laterBuild?: boolean }).__laterBuild);
+  await page.addInitScript(() => localStorage.setItem('rx-expo-tour', 'seen'));
   await page.goto(server.url);
   await ready(page);
   await controlled(page);

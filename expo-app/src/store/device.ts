@@ -27,6 +27,17 @@ interface Device {
   newPair(): Promise<[Bytes, Bytes]>;
   sealFor(publicKey: Bytes, data: Bytes, context: string): Promise<Bytes>;
   unsealWith(privateKey: Bytes, sealed: Bytes, context: string): Promise<Bytes>;
+  /** The reminder to support the app, see `src/support/notice.ts`. */
+  reminderState(): Promise<'ask' | 'on' | 'off' | 'none'>;
+  /** iPhone only. Android's question comes with React Native. */
+  askForReminder?(): Promise<boolean>;
+  /** One at a time: a new one takes the place of the last. */
+  planReminder(day: string, hour: number, title: string, text: string): Promise<void>;
+  /** The day it is planned for, until it was shown. */
+  plannedReminder(): Promise<string | null>;
+  cancelReminder(): void;
+  /** True once after the app was opened with it. */
+  reminderTapped(): boolean;
   /** Asks where the file should go. False when no place was chosen; the app then keeps nothing of it. */
   saveFile(name: string, content: Bytes, type: string): Promise<boolean>;
   /** Shows the app again after it was away. Called at the start too: from then on the list of open apps shows no patient. */

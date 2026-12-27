@@ -11,7 +11,8 @@ const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => relative(dist, join(entry.parentPath, entry.name)))
   // Link preview pictures, and what the FHIR extensions mean, are only fetched by others.
-  .filter((file) => file !== 'sw.js' && file !== 'metadata.json' && file !== HEALTH_RECORD && !/^(images|fhir)\//.test(file))
+  // The fundraiser is for the phone apps: a new amount is not a new version of the website.
+  .filter((file) => file !== 'support.json' && file !== 'sw.js' && file !== 'metadata.json' && file !== HEALTH_RECORD && !/^(images|fhir)\//.test(file))
   .sort();
 
 // The terms ask to be delivered with the list.
