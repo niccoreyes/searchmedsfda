@@ -16,6 +16,7 @@ import { dictation } from '../../voice/microphone';
 import type { Microphone } from '../../voice/microphone.types';
 import { Transcript } from '../../voice/transcript';
 import { nameCheck, setNameCheck, useNameCheck } from '../../voice/nameCheck';
+import { snomedHere } from '../../voice/snomedHere';
 import { useHeard } from '../../voice/useHeard';
 import { HeardRow } from './HeardRow';
 
@@ -27,7 +28,8 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
   const [said, setSaid] = useState('');
   const [live, setLive] = useState('');
   const [listening, setListening] = useState(false);
-  const [asking, setAsking] = useState(() => nameCheck() === undefined || (dictation !== undefined && !dictation.agreed()));
+  const [online] = useState(snomedHere);
+  const [asking, setAsking] = useState(() => (online && nameCheck() === undefined) || (dictation !== undefined && !dictation.agreed()));
   const names = useNameCheck() !== 'no';
   const [typing, setTyping] = useState(!dictation);
   const [typed, setTyped] = useState('');
@@ -82,10 +84,10 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
   };
 
   const answer = () => {
-    setNameCheck(names ? 'yes' : 'no');
+    if (online) setNameCheck(names ? 'yes' : 'no');
     setAsking(false);
   };
-  const check = (
+  const check = online && (
     <View style={{ flexDirection: 'row' }}>
       <Chip
         title="Check names online"
@@ -105,10 +107,12 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
       {asking ? (
         <>
           {dictation && <Text tone="inkMuted">{dictation.note}</Text>}
-          <Text tone="inkMuted">
-            The names of the medicines can also be checked with SNOMED CT on the server of FHIRLab. Only the names go there, not the doses or
-            directions. Without the check, names are still found in the list inside the app.
-          </Text>
+          {online && (
+            <Text tone="inkMuted">
+              The names of the medicines can also be checked with SNOMED CT on the server of FHIRLab. Only the names go there, not the doses or
+              directions. Without the check, names are still found in the list inside the app.
+            </Text>
+          )}
           {check}
           {dictation && (
             <Button

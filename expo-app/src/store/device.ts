@@ -5,6 +5,8 @@ type Bytes = Uint8Array<ArrayBuffer>;
 /** `modules/local-only`: what the phone itself does for saved patients. Everything secret passes through it. */
 interface Device {
   keepOutOfBackups(folder: string): void;
+  /** What is set on the phone, such as PH and Asia/Manila. The region is empty when there is none. */
+  country(): { region: string; zone: string };
   biometrics(): 'face' | 'touch' | 'fingerprint' | 'face unlock' | 'either' | 'none';
   /** `strict` ends with the faces and fingerprints of today: one added later cannot open it. */
   putSecret(name: string, secret: Bytes, strict: boolean): Promise<void>;

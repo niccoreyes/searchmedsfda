@@ -29,7 +29,7 @@ files.push(HEALTH_RECORD);
 
 const entries = files.map((file) => {
   const hash = createHash('sha256').update(readFileSync(join(dist, file))).digest('hex');
-  return [file === 'index.html' ? '/' : `/${file}`, hash.slice(0, 16)];
+  return [`/${file.replace(/\/?index\.html$/, '')}`, hash.slice(0, 16)];
 });
 const version = createHash('sha256').update(JSON.stringify(entries)).digest('hex').slice(0, 16);
 const worker = readFileSync(join(root, 'scripts/sw.template.js'), 'utf8')

@@ -13,10 +13,12 @@ import { screenContent } from '../../ui/tokens';
 import { RecordSection } from '../record/record';
 import { InstallSection } from './InstallSection';
 import { listDate } from './listDate';
-import { PRIVACY } from './privacy';
+import { SITE, SOURCE } from './policy';
+import { CHECKED_WHERE, PRIVACY } from './privacy';
 import { useShareApp } from './shareApp';
 import { TextLink } from './TextLink';
 
+const PolicySheet = lazy(() => import('./PolicySheet'));
 const LicencesSheet = lazy(() => import('./LicencesSheet'));
 
 export function AboutScreen() {
@@ -24,6 +26,7 @@ export function AboutScreen() {
   const gamot = useGamotList();
   const { share, sheet } = useShareApp();
   const [licences, setLicences] = useState(false);
+  const [policy, setPolicy] = useState(false);
   return (
     <ScrollView contentContainerStyle={screenContent}>
       <Heading>About Rx Builder</Heading>
@@ -113,7 +116,7 @@ export function AboutScreen() {
         <Text>
           Rx Builder shows what open standards for health data can do in a small app. It uses FHIR terminology services from the
           FHIRLab server in two places. The FDA drug list is kept there as a FHIR code system, so the app can ask whether there is a
-          newer version and get it. When you add medicines by voice, the names are checked against the substances in SNOMED CT.
+          newer version and get it. When you add medicines by voice, the names are checked against the substances in SNOMED CT{CHECKED_WHERE}.
         </Text>
         <Text>
           Both need a connection. Without one, or when the server is down, the app goes on with the list that it has, and tells you
@@ -144,16 +147,23 @@ export function AboutScreen() {
         {PRIVACY.map((text) => (
           <Text key={text}>{text}</Text>
         ))}
+        <Button title="Privacy policy" onPress={() => setPolicy(true)} />
       </Section>
       <RecordSection />
       <InstallSection />
       <Section title="This app">
         <Text>Version {app.expo.version}. Developed by Thomas Reyes.</Text>
         <Text>Open source under the GNU Affero General Public License, version 3. Medicine, price and laboratory data keep the terms of their sources.</Text>
-        <TextLink title="Source code" url="https://github.com/niccoreyes/searchmedsfda" />
+        <TextLink title="Source code" url={SOURCE} />
+        <TextLink title="Support" url={`${SITE}/support`} />
         <Button title="Licences" onPress={() => setLicences(true)} />
         {checkForUpdate && <UpdateCheckRow />}
       </Section>
+      {policy && (
+        <Suspense fallback={null}>
+          <PolicySheet onClose={() => setPolicy(false)} />
+        </Suspense>
+      )}
       {licences && (
         <Suspense fallback={null}>
           <LicencesSheet onClose={() => setLicences(false)} />

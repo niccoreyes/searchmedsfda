@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { drugClient } from '../drugs/client';
 import { askServer, type Concept } from '../sig/terminology';
 import { useNameCheck } from './nameCheck';
+import { snomedHere } from './snomedHere';
 import type { HeardMedicine, HeardSpeech, Pick, Picks } from './ear';
 
 const SUBSTANCE = '105590001';
@@ -19,7 +20,7 @@ export type SnomedCheck =
 const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9 -]/g, ' ').replace(/\s+/g, ' ').trim();
 const isOf = (concept: Concept, name: string) => concept.names.includes(name);
 
-/** Reads what was said, and has every medicine in it confirmed by SNOMED CT on the terminology server, if the doctor allows that. */
+/** Reads what was said, and has every medicine in it confirmed by SNOMED CT on the terminology server, if the doctor allows that and the country does. */
 export function useHeard(said: string) {
   const [speech, setSpeech] = useState<HeardSpeech>({ medicines: [], left: '' });
   const [picks, setPicks] = useState<Picks>({});
@@ -27,7 +28,7 @@ export function useHeard(said: string) {
   const [offline, setOffline] = useState(false);
   const [trouble, setTrouble] = useState(false);
   const asked = useRef(new Set<string>());
-  const allowed = useNameCheck() === 'yes';
+  const allowed = useNameCheck() === 'yes' && snomedHere();
 
   const pick = (id: number, choice: Pick) => setPicks((picks) => ({ ...picks, [id]: { ...picks[id], ...choice } }));
 

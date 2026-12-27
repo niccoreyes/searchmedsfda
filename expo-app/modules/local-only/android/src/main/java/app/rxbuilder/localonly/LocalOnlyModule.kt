@@ -1,5 +1,6 @@
 package app.rxbuilder.localonly
 
+import android.content.res.Resources
 import android.net.Uri
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
@@ -12,6 +13,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.TimeZone
 
 /** Its code tells the app what to say. */
 class Trouble(code: String, what: String) : CodedException(code, what, null)
@@ -36,6 +38,9 @@ class LocalOnlyModule : Module() {
 
     // Android makes no backups of the app at all (`allowBackup` in app.json).
     Function("keepOutOfBackups") { _: String -> }
+
+    // From the settings of the phone, not from where it is.
+    Function("country") { mapOf("region" to Resources.getSystem().configuration.locales[0].country, "zone" to TimeZone.getDefault().id) }
 
     Function("biometrics") { biometrics.kind() }
     AsyncFunction("putSecret") { name: String, secret: ByteArray, strict: Boolean -> biometrics.put(name, secret, strict) }

@@ -23,7 +23,8 @@ const compressed = new Map<string, Buffer>();
 
 createServer((request, response) => {
   const path = normalize(decodeURIComponent(new URL(request.url!, 'http://x').pathname));
-  const file = join(dist, path === '/' ? 'index.html' : path);
+  const named = join(dist, path);
+  const file = named.startsWith(dist) && existsSync(named) && statSync(named).isDirectory() ? join(named, 'index.html') : named;
   if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) {
     response.writeHead(404).end('Not found');
     return;
