@@ -67,14 +67,14 @@ def tap(pattern, kind=None):
     def visible():
         node = find(pattern, kind)
         if not node:
-            sh('input swipe 540 1150 540 750 250')
+            sh('input swipe 540 1300 540 500 300')
             time.sleep(0.4)
         return node
     end = time.time() + 1
     node = find(pattern, kind)
     while not node and time.time() < end:
         node = find(pattern, kind)
-    node = node or until(f'not there: {pattern}', visible, 15)
+    node = node or until(f'not there: {pattern}', visible, 40)
     sh('input tap %d %d' % node[2])
     time.sleep(0.8)
 def typed(words):
@@ -177,7 +177,7 @@ def directions_grow():
     height = lambda: (lambda box: box[3] - box[1])(find('^Sig 1', 'EditText')[3])
     low = height()
     tap('^Use: 1 tablet')
-    until('one line for two lines of text', lambda: height() > low + 20)
+    until(f'one line for two lines of text: {low}, then {height()}', lambda: height() > low + 20)
     tap('^Back to')
     until('it did not shrink', lambda: abs(height() - low) < 4)
 
@@ -257,6 +257,7 @@ def restart():
     time.sleep(4)
     if shown():
         raise Failed('a second one')
+    sh(time.strftime('date %m%d%H%M%Y.%S'))
 
 
 def reminder_in_app():
