@@ -470,7 +470,7 @@ def main():
     # Left running by --keep, and marked then. The mark goes when the emulator does.
     there = PHONE in subprocess.run([SDK / 'platform-tools/adb', 'devices'], capture_output=True, text=True).stdout
     ours = there and sh(f'getprop {MARK}').strip() == '1'
-    if not ours and subprocess.run(['pgrep', '-f', 'qemu-system'], capture_output=True).stdout:
+    if not ours and (there or subprocess.run(['pgrep', '-f', 'qemu-system'], capture_output=True).stdout):
         sys.exit('An emulator is running already, maybe for someone else. Nothing was done.')
     OUT.mkdir(parents=True, exist_ok=True)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit('Stopped.'))
