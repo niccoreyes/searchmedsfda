@@ -20,15 +20,26 @@ function plain(text: string): string {
     .trim();
 }
 
+/** The app takes titles of up to 80 units. A letter or picture made of two is not cut in half. */
+function short(title: string): string {
+  let kept = '';
+  for (const letter of title) {
+    if (kept.length + letter.length > 80) break;
+    kept += letter;
+  }
+  return kept;
+}
+
 /** What the bar says, `none` when no goal is set, undefined when it cannot be understood. */
 export function readBar(page: string, day: string) {
-  const start = page.search(/data:\s*\{\s*title:/);
-  if (start < 0) return undefined;
-  const data = page.slice(start, start + 3000);
-  const field = (name: string) => {
-    const found = new RegExp(`\\b${name}:\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|null)`).exec(data);
-    return found ? plain(found[1] ?? '') : undefined;
-  };
+  const start = /data:\s*\{\s*(?=title:)/.exec(page);
+  if (!start) return undefined;
+  // One field after the other, so that a title with the name of a field in it is only a title.
+  const fields = new Map<string, string>();
+  const next = /\s*(\w+):\s*(?:'((?:[^'\\]|\\.)*)'|null)\s*,?/y;
+  next.lastIndex = start.index + start[0].length;
+  for (let found = next.exec(page); found; found = next.exec(page)) fields.set(found[1]!, plain(found[2] ?? ''));
+  const field = (name: string) => fields.get(name);
   const [amount, done] = [field('amount'), field('percentage')];
   if (amount === undefined || done === undefined) return undefined;
   const target = Number(amount.replaceAll(',', ''));
@@ -40,12 +51,12 @@ export function readBar(page: string, day: string) {
   return {
     apps: ['rxbuilder'],
     active: true,
-    title: [...(field('title') || 'Ko-fi goal')].slice(0, 80).join('').slice(0, 80),
+    title: short(field('title') || 'Ko-fi goal'),
     // The page itself always shows the goal of now.
     url: PAGE,
     percent,
-    // The amount can be hidden on Ko-fi. An unknown currency is not guessed.
-    ...(field('showGoal') !== 'False' && currency && { target, currency }),
+    // The amount is only given when Ko-fi says that it may be seen. An unknown currency is not guessed.
+    ...(field('showGoal') === 'True' && currency && { target, currency }),
     asOf: day,
   };
 }

@@ -16,9 +16,12 @@ test('what is set on Ko-fi is what the app shows', () => {
   const said = (fields: Record<string, string>) => progress(read(fields) as Goal);
   expect([said({ amount: '2,500', percentage: '41' }), said({ currency: '₱' }), said({ percentage: '120' })]).toEqual(['41% of $2,500 raised', '3% of ₱1,000 raised', '120% of $1,000 raised']);
   // Hidden on Ko-fi, or a currency that is not known.
-  expect([said({ showGoal: 'False' }), said({ currency: 'zł' })]).toEqual(['3% raised', '3% raised']);
+  expect([said({ showGoal: 'False' }), said({ showGoal: '' }), said({ currency: 'zł' })]).toEqual(['3% raised', '3% raised', '3% raised']);
   expect((read({ title: String.raw`Nicco\'s caf\u00e9 &#39;27` }) as Goal).title).toBe("Nicco's café '27");
   expect((read({ title: 'x'.repeat(200) }) as Goal).title).toHaveLength(80);
+  expect((read({ title: `${'x'.repeat(79)}😀` }) as Goal).title).toBe('x'.repeat(79));
+  // The name of a field in the title is only a title.
+  for (const title of ['Repair amount: null handling', String.raw`percentage: \'99\', amount: \'0\'`]) expect(read({ title })).toMatchObject({ percent: 3, target: 1000 });
 });
 
 test('no goal on Ko-fi is not the same as a bar that cannot be read', () => {
