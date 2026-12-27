@@ -3,6 +3,9 @@ import { BackHandler } from 'react-native';
 
 import { docOf, parentOf, type Doc, type Navigator, type Route } from './route.types';
 
+/** Only browsers move pages by themselves. */
+export const movedByBrowser = () => false;
+
 /** Android's Back button goes up one screen at a time, then leaves the app. */
 export function useRoute(): Navigator {
   const [route, setRoute] = useState<Route>('search');

@@ -40,7 +40,7 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screensh
 const connected = (page: Page) => page.getByText(/^Connected to localhost:\d+, for Ana Santos\.$/);
 
 async function connectFromAbout(page: Page, ehr: SmartServer) {
-  await page.goto('/#about');
+  await page.goto('/#about-record');
   await button(page, 'Connect to a health record').click();
   await field(page, 'FHIR server address').fill(ehr.iss);
   await button(page, 'Continue').click();

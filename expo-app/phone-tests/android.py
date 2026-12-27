@@ -370,6 +370,10 @@ def demo():
     fresh()
     paper()
     tab('About')
+    # The row starts half under the bottom bar: it is brought into view first.
+    sh('input swipe 540 1450 540 750 600')
+    time.sleep(1)
+    tap('^Health record')
     tap('Try with a demo record')
     for _ in range(12):
         hit = find('Use without an account|No thanks|^Got it|Ms. Charita Adams|^Approve$')

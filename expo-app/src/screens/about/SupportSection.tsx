@@ -29,11 +29,7 @@ function Support() {
   const amount = now && `${progress(now)}, as of ${listDate(now.asOf.replaceAll('-', '.'))}`;
   return (
     <Section title="Help keep Rx Builder going">
-      <Text>I have built and kept up free medical apps for years, and Rx Builder is one of them.</Text>
-      <Text>
-        Staying in the app stores costs money every year, and so do the tools I build it with. Without help, I may not be able to keep it going.
-        If Rx Builder saves you time, please help me keep it here.
-      </Text>
+      <Text>I build free medical apps. Stores and tools cost money every year, and without help I may not keep Rx Builder going.</Text>
       {now && (
         <View style={styles.goal}>
           <Text variant="label">{now.title}</Text>

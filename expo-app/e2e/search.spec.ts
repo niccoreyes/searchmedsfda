@@ -524,6 +524,7 @@ test('medicines on the GAMOT list are marked, and can be shown alone', async ({ 
   await expect.poll(() => total(page)).toBeGreaterThan(0);
   await expect(mark).toHaveCount(0);
   await page.getByRole('navigation').getByRole('link', { name: 'About' }).click();
+  await page.getByRole('link', { name: 'Sources', exact: true }).click();
   await expect(page.getByText(/PhilHealth Circular No\. 2026-00\d\d, .*in effect since 1 \w+ 202\d/)).toBeVisible();
 });
 

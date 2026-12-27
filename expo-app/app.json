@@ -6,14 +6,14 @@
       "rxbuilder",
       "com.niccoreyes.rxbuilder"
     ],
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.niccoreyes.rxbuilder",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "entitlements": {
         "com.apple.developer.declared-age-range": true
       },
@@ -31,7 +31,7 @@
     },
     "android": {
       "package": "com.niccoreyes.rxbuilder",
-      "versionCode": 3,
+      "versionCode": 4,
       "allowBackup": false,
       "blockedPermissions": ["android.permission.CAMERA", "android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {

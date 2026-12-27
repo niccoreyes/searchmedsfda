@@ -54,8 +54,7 @@ export function QuickAdd({ text, onText, addTyped, onAdded }: QuickAddProps) {
   const latest = useRef({ text, found, active });
   latest.current = { text, found, active };
   useEffect(() => {
-    itemsField(input.current);
-    return () => itemsField(null);
+    return itemsField(input.current);
   }, []);
 
   const ask = async (query: string) => {

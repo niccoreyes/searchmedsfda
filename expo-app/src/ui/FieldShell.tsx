@@ -62,6 +62,7 @@ export function FieldShell({ id, label, shortLabel, hideLabel, hint, error, box,
     <View id={`${id}-note`} role="alert" style={[NOTE, group && styles.inside]}>
       <Icon name="alert" size={16} color={c.danger} />
       <Text variant="small" tone="danger" style={{ flexShrink: 1 }}>
+        <Text variant="small" tone="danger" style={{ fontWeight: '700' }}>Fix: </Text>
         {error}
       </Text>
     </View>

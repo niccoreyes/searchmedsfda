@@ -11,6 +11,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: `http://localhost:${port}`,
+    // Screens change at once, so that no test meets one that is still on its way out. e2e/motion.spec.ts turns it on.
+    contextOptions: { reducedMotion: 'reduce' },
     // The tour comes by itself the first time. It has its own tests.
     storageState: { cookies: [], origins: [{ origin: `http://localhost:${port}`, localStorage: [{ name: 'rx-expo-tour', value: 'seen' }] }] },
   },

@@ -52,6 +52,8 @@ A new colour pair needs a line in `tests/tokens.test.ts`: text 4.5:1, icons and 
 | Clearing everything or deleting a patient | `await confirm({ title, message, confirm })`. Name the action, never "OK". Centred icon, two buttons of the same size |
 | Searched words in a result | `Highlighted` |
 | A screen below a tab | `BackHeader`, wrapped in `SwipeBack` by `App.tsx` |
+| Entries that open a screen or a sheet | `MenuGroup` and `MenuRow`, as on About |
+| Moving between screens | `shell/Pane.tsx`, see Movement below. A new route says its depth there through `moveOf` in `route.types.ts` |
 
 New icons go into `icons.ts`. Labels stay visible inside the field, above the text, and never move; a placeholder is only an example. A search box
 shows an icon and a placeholder instead. Field edges are light, because the label shows where a field is; browsers set to more
@@ -64,7 +66,11 @@ go in the field's `error`. Write in sentence case.
 - One filled button per card or screen. The rest are outlined or plain.
 - A medicine always reads: generic name in bold ink, brand on its own line in the accent colour, strength in bold with the form beside it. Maker, registration and expiry are `meta`.
 - Colour in a message is only in its `Emblem`, the icon on a soft disc. Words stay ink.
-- Shadows only for the header, sheets, snackbars and the thumb of `Segmented`. Cards have a thin line instead.
+- Cards, banners and menus have no edge line, only a faint shadow. Lines are for fields, controls and rows of a list.
+- Few words. Say urgency in words ("Important:", "Caution:", "Problem:", "Fix:"), never by colour alone.
+- Never remove the focus ring.
+- Small text is weight 500 or more.
+- A highlight stays inside the letters: colour and weight, no filled box behind words.
 - Titles, cards and controls share the same left and right edge.
 
 ## Layout
@@ -73,6 +79,14 @@ go in the field's `error`. Write in sentence case.
 - The content of a screen uses `screenContent`. Form rows use `row`, `wide` and `narrow` from `screens/rx/layout.ts` and wrap when text is large.
 - Each part of a screen is its own file in `src/screens/<screen>`.
 - The prescription page and the signature are always black on white.
+
+## Movement
+
+- A screen opened on top of another (saved patients, a page, a row of About) slides in from the right; the one below gives way a little. Back reverses it.
+- The two sides of a document, such as Medicines and Rx, move side by side.
+- Tabs fade through.
+- Wide screens only fade the new screen in.
+- Nothing moves for people who asked for less movement, or where the browser already moved the page itself (swipe back in Safari).
 
 ## What differs per platform
 

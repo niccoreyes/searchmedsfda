@@ -16,7 +16,8 @@ type FormFieldProps = Omit<TextFieldProps, 'id' | 'ref' | 'value' | 'onChangeTex
 /** The box that adds a medicine or a test, whichever is on screen. */
 export const itemsField = (input: TextFieldRef | null) => {
   if (input) fields.set('items', input);
-  else fields.delete('items');
+  // Only its own: the other form may have registered its box already, as one gives way to the other.
+  return () => void (fields.get('items') === input && fields.delete('items'));
 };
 
 /** A text field tied to one value of the prescription. */
