@@ -10,7 +10,7 @@ export default function LicencesSheet({ onClose }: { onClose: () => void }) {
   const [open, setOpen] = useState<number>();
   const shown = open === undefined ? undefined : LICENCES[open];
   return (
-    <Sheet visible title="Licences" icon="page" onClose={onClose}>
+    <Sheet visible title="Licences" icon="page" part={open ?? 'list'} onClose={onClose}>
       {shown ? (
         <>
           <Button title="All licences" icon="back" onPress={() => setOpen(undefined)} />

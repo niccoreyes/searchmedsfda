@@ -15,5 +15,7 @@ export interface SheetProps {
   full?: boolean;
   /** Stays in view below the content, for the main action of a long sheet. */
   footer?: ReactNode;
+  /** What is shown now, in a sheet that goes from one thing to the next. Each starts at its top. */
+  part?: string | number;
   children: ReactNode;
 }

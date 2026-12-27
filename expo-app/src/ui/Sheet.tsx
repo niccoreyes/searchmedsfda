@@ -9,7 +9,7 @@ import { radius, space, themed } from './tokens';
 import { useReducedMotion } from './useReducedMotion';
 
 /** iPhone: the system's page sheet, closed by swiping down. Android: a bottom sheet, closed by Back. */
-export function Sheet({ visible, title, icon, onClose, done, full = false, footer, children }: SheetProps) {
+export function Sheet({ visible, title, icon, onClose, done, full = false, footer, part, children }: SheetProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -22,7 +22,7 @@ export function Sheet({ visible, title, icon, onClose, done, full = false, foote
       {full ? (
         <View style={styles.fullContent}>{children}</View>
       ) : (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <ScrollView key={part} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           {children}
         </ScrollView>
       )}

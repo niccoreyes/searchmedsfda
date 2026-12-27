@@ -36,3 +36,14 @@ test('About opens the whole policy inside the app', async ({ page }) => {
   await expect(sheet).toBeHidden();
   await expect(page.getByRole('link', { name: 'Support' })).toHaveAttribute('href', 'https://rxbuilder.vercel.app/support');
 });
+
+test('a licence opens at its start, also from the end of the list', async ({ page }) => {
+  await page.goto('/#about');
+  await page.getByRole('button', { name: 'Licences' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Licences' });
+  await sheet.getByRole('button', { name: 'Zstandard' }).click();
+  await sheet.getByRole('button', { name: 'All licences' }).click();
+  await sheet.getByRole('button', { name: 'Apache License 2.0' }).scrollIntoViewIfNeeded();
+  await sheet.getByRole('button', { name: 'Apache License 2.0' }).click();
+  await expect(sheet.getByRole('heading', { name: 'Apache License 2.0' })).toBeInViewport();
+});
