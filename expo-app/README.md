@@ -114,6 +114,23 @@ once more and replaces only one that was last saved today. Repeating a prescript
 medicines, tests and notes from the record, and the prescriber's details and signature from the form as it
 is now. The rule is in `src/rxDate.ts`.
 
+## Checks on phones
+
+The browser tests and unit tests run for every pull request. What only a phone can show is checked on a Mac, in the release version of the app
+with made-up patients:
+
+```sh
+npm run test:iphone                       # all but the store pictures
+npm run test:iphone -- Lock Tour          # some of them
+npm run test:iphone -- --ipad Store       # pictures for the App Store
+npm run test:android -- reminders restart
+npm run test:android -- store             # pictures for Google Play
+```
+
+`--build` makes the iPhone app again first. The Android ones use the app of `./gradlew assembleRelease`, start the emulator without keeping
+anything that is done in it, and stop if one is already running. Each case starts with a fresh app and leaves pictures. `phone-tests/` has all cases.
+`Demo` goes to the public test server.
+
 ## Making the store versions
 
 On a Mac with Xcode, the Android SDK and [codemagic-cli-tools](https://github.com/codemagic-ci-cd/cli-tools). There is no build service, and

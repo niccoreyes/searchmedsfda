@@ -11,7 +11,7 @@ import { radius, space, themed } from '../../ui/tokens';
 import { showItem } from '../details/details';
 import { line } from './layout';
 import { target, useNeeded } from './lead';
-import { bringUp } from './place';
+import { bringUp, bringUpIfCovered } from './place';
 import { useSigSuggestions } from './sigSuggestions';
 
 export type CardFocus = 'card' | 'up' | 'down' | 'generic' | 'quantity';
@@ -45,6 +45,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
   }, [wanted]);
   const needed = useNeeded(`generic-${item.key}`, (item.generic || item.brand).trim() !== '');
   const card = useRef<ComponentRef<typeof View>>(null);
+  const written = useRef<ComponentRef<typeof View>>(null);
   const up = useRef<ComponentRef<typeof View>>(null);
   const down = useRef<ComponentRef<typeof View>>(null);
   const fields = useRef<Partial<Record<FieldName, TextFieldRef | null>>>({});
@@ -75,10 +76,16 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
     value: item[name],
     onChangeText: (text: string) => form.updateItem(item.key, { [name]: text }),
     autoComplete: 'off' as const,
+    // "od" and "bid" are not misspelt, and neither is the name of a drug.
+    autoCorrect: false,
+    spellCheck: false,
     enterKeyHint: next ? ('next' as const) : ('done' as const),
     submitBehavior: next ? ('submit' as const) : ('blurAndSubmit' as const),
     onSubmitEditing: () => next && fields.current[next]?.focus(),
   });
+
+  // The suggestions are below these two. An open name and strength would leave no room for them.
+  const seeSuggestions = { onFocus: () => bringUpIfCovered(() => (editing ? written.current : card.current)) };
 
   const wording = (name: FieldName, label: string, next: FieldName) => (
     <TextField
@@ -86,7 +93,6 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
       shortLabel={label}
       box={{ flexGrow: 1, flexShrink: 1, flexBasis: (name === 'generic' || name === 'brand' ? 220 : 120) * fontScale }}
       autoCapitalize={name === 'strength' ? 'none' : 'sentences'}
-      autoCorrect={false}
       {...field(name, next)}
       {...(needed && name === 'generic' && { error: needed })}
     />
@@ -134,8 +140,8 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
             </View>
           </>
         )}
-        <View style={[fieldRow, line]}>
-          <TextField label={`Quantity ${number}`} shortLabel="Quantity" box={{ flexGrow: 1, flexBasis: 88 * fontScale }} {...field('quantity', 'sig')} />
+        <View ref={written} style={[fieldRow, line]}>
+          <TextField label={`Quantity ${number}`} shortLabel="Quantity" box={{ flexGrow: 1, flexBasis: 88 * fontScale }} {...field('quantity', 'sig')} {...seeSuggestions} />
           <TextField
             label={`Sig ${number}`}
             shortLabel="Sig"
@@ -143,6 +149,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
             placeholder="1 tablet twice a day"
             grow
             {...field('sig')}
+            {...seeSuggestions}
             {...(goesOn && { enterKeyHint: 'next', submitBehavior: 'submit', onSubmitEditing: () => onNext(item.key) })}
             {...suggestions.fieldProps}
           />

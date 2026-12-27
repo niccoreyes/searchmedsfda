@@ -29,6 +29,21 @@ export function useKeyboardHeight(): number {
   return height;
 }
 
+let waiting: { remove: () => void } | undefined;
+/** Runs at once when the keyboard is up already, otherwise after it has come. With a real keyboard it never comes. Only the last one waits. */
+export function whenKeyboardIsUp(run: (top: number) => void): void {
+  waiting?.remove();
+  waiting = undefined;
+  const now = Keyboard.isVisible() ? Keyboard.metrics() : undefined;
+  if (now) return run(now.screenY);
+  waiting = Keyboard.addListener('keyboardDidShow', ({ endCoordinates }) => {
+    waiting?.remove();
+    waiting = undefined;
+    // The screen has made room by the next frame.
+    requestAnimationFrame(() => run(endCoordinates.screenY));
+  });
+}
+
 /** For a list: dragging it puts the keyboard away. */
 export const DISMISS_ON_DRAG = { keyboardDismissMode: 'on-drag' } as const;
 /** For a form, whose buttons at the bottom are under the keyboard of a phone. In browsers the page shrinks above it. */
