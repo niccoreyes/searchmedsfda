@@ -1,0 +1,151 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
+
+import type { InkPoint, Signature } from '../prescription';
+import { SignatureView } from '../signature/SignatureView';
+import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import type { IconName } from '../ui/icons';
+import { Sheet } from '../ui/Sheet';
+import { announce } from '../ui/Snackbar';
+import { Heading, Text } from '../ui/Text';
+import { radius, space, themed, useColors } from '../ui/tokens';
+import { closeTour } from './tour';
+
+interface Step {
+  title: string;
+  text: string;
+  /** Looks like the real thing, with made-up data. The words say the same, so screen readers skip it. */
+  picture: ReactNode;
+}
+
+const wave = (from: number, to: number, y: number, tall: number, turns: number): InkPoint[] =>
+  Array.from({ length: 40 }, (_, i) => [from + ((to - from) * i) / 39, y + Math.sin((i / 39) * Math.PI * 2 * turns) * tall * (1 - i / 55), i * 12]);
+/** Nobody's signature. */
+const MADE_UP = { kind: 'strokes', width: 300, height: 120, strokes: [wave(40, 150, 60, 34, 3), wave(140, 260, 66, 16, 4), wave(60, 250, 98, 3, 1)] } satisfies Signature;
+
+export const STEPS: Step[] = [
+  {
+    title: 'Find a medicine',
+    text: 'Under Medicines, type part of a generic or brand name. “amlo exfo” finds amlodipine sold as Exforge. Tap Add to Rx to put it on the prescription.',
+    picture: (
+      <>
+        <Line icon="search" text="amlo exfo" />
+        <Card title="Amlodipine + Valsartan" note="Exforge · Tablet" button="Add to Rx" icon="plus" />
+      </>
+    ),
+  },
+  {
+    title: 'Write the directions your way',
+    text: 'Type shorthand such as “1 tab bid pc”. A chip offers the full words for the patient. Tap it to use them, or leave what you typed. Read the directions before you sign.',
+    picture: (
+      <>
+        <Line label="Sig" text="1 tab bid pc" />
+        <Offer text="1 tablet twice a day after meals" />
+      </>
+    ),
+  },
+  {
+    title: 'Sign once',
+    text: 'Tap Sign and write with your finger, or upload a photo of your signature. The app remembers it for the next prescription.',
+    picture: <SignatureView signature={MADE_UP} />,
+  },
+  {
+    title: 'Keep patients behind a lock',
+    text: 'Save keeps the patient on this device, encrypted. The first time, you choose what opens them: your face, your fingerprint or a passphrase. Nobody can open them for you, so keep a second way in.',
+    picture: (
+      <>
+        <Card title="Maria Santos (made up)" note="1 medicine" icon="lock-closed" />
+        <Card title="Juan Cruz (made up)" note="2 medicines and 1 lab test" icon="lock-closed" />
+      </>
+    ),
+  },
+  {
+    title: 'Make a backup',
+    text: 'Open Saved, then Backup. You get one encrypted file and choose where it goes. Only its passphrase opens it. Without a backup, a lost device means lost patients.',
+    picture: <Card title="Backup" note="One encrypted file" button="Make backup" icon="save" />,
+  },
+];
+
+/** Five short steps. Each can be left, and About opens them again. `last` is one more line at the end. */
+export function TourSheet({ last }: { last?: string }) {
+  const styles = useStyles();
+  const [at, setAt] = useState(0);
+  const step = STEPS[at]!;
+  const end = at === STEPS.length - 1;
+  const where = `Step ${at + 1} of ${STEPS.length}`;
+  useEffect(() => {
+    if (at) announce(`${where}. ${step.title}`);
+  }, [at, where, step]);
+  const footer = (
+    <View style={styles.footer}>
+      <Button size="large" title={at ? 'Back' : 'Skip'} label={at ? 'Back' : 'Skip the tour'} onPress={() => (at ? setAt(at - 1) : closeTour())} style={styles.button} />
+      <Button size="large" kind="primary" title={end ? 'Start' : 'Next'} onPress={() => (end ? closeTour() : setAt(at + 1))} style={styles.button} />
+    </View>
+  );
+  return (
+    <Sheet visible title="A short tour" icon="logo" part={at} onClose={closeTour} footer={footer}>
+      <Text variant="small" tone="inkMuted">{where}</Text>
+      <Heading>{step.title}</Heading>
+      <View aria-hidden style={styles.picture}>{step.picture}</View>
+      <Text>{step.text}</Text>
+      {end && last && <Text tone="inkMuted">{last}</Text>}
+    </Sheet>
+  );
+}
+
+function Line({ icon, label, text }: { icon?: IconName; label?: string; text: string }) {
+  const styles = useStyles();
+  const c = useColors();
+  return (
+    <View style={styles.line}>
+      {icon && <Icon name={icon} size={18} color={c.inkFaint} />}
+      <View style={styles.words}>
+        {label && <Text variant="small" tone="inkMuted">{label}</Text>}
+        <Text>{text}</Text>
+      </View>
+    </View>
+  );
+}
+
+function Offer({ text }: { text: string }) {
+  const styles = useStyles();
+  const c = useColors();
+  return (
+    <View style={styles.offer}>
+      <Icon name="check" size={15} color={c.accent} />
+      <Text variant="label" tone="accent" style={styles.words}>{text}</Text>
+    </View>
+  );
+}
+
+function Card({ title, note, button, icon }: { title: string; note: string; button?: string; icon: IconName }) {
+  const styles = useStyles();
+  const c = useColors();
+  return (
+    <View style={styles.line}>
+      <View style={styles.words}>
+        <Text variant="strong">{title}</Text>
+        <Text variant="small" tone="inkMuted">{note}</Text>
+      </View>
+      {button ? (
+        <View style={styles.fake}>
+          <Icon name={icon} size={15} color={c.onPrimary} />
+          <Text variant="smallButton" tone="onPrimary">{button}</Text>
+        </View>
+      ) : (
+        <Icon name={icon} size={18} color={c.accent} />
+      )}
+    </View>
+  );
+}
+
+const useStyles = themed((c) => ({
+  footer: { flexDirection: 'row', gap: space.s },
+  button: { flex: 1 },
+  picture: { gap: space.s, padding: space.m, borderRadius: radius.card, backgroundColor: c.sunken, pointerEvents: 'none' },
+  line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s, paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: radius.control, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
+  words: { flexGrow: 1, flexShrink: 1 },
+  offer: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: c.accentLine, backgroundColor: c.accentSoft },
+  fake: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.m, paddingVertical: 6, borderRadius: radius.control, backgroundColor: c.primary },
+}));

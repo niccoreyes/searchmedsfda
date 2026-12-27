@@ -9,6 +9,7 @@ import { SignatureSheet } from '../../signature/SignatureSheet';
 import { ActionBar } from '../../ui/ActionBar';
 import { Button } from '../../ui/Button';
 import { showSnackbar } from '../../ui/Snackbar';
+import { finished } from '../../support/support';
 import { leadTo } from '../rx/lead';
 import { GapsSheet } from './GapsSheet';
 
@@ -57,6 +58,7 @@ export function PageActions({ kind, onForm, locked }: { kind: PageKind; onForm: 
       // The same object while nothing changed, so that a picture made ahead still counts.
       const text = await work(now === current ? sheet : { ...now, kind });
       if (text) showSnackbar({ text, tone: 'success' });
+      finished(now);
     } catch (error) {
       showSnackbar({ text: error instanceof Error ? error.message : 'That did not work.', tone: 'danger' });
     } finally {

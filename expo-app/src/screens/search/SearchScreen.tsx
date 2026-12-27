@@ -4,12 +4,14 @@ import { View } from 'react-native';
 import { crossing } from '../../crossing';
 import { form } from '../../form';
 import { announce } from '../../ui/Snackbar';
+import { tour } from '../../tour/tour';
 import { TextField } from '../../ui/TextField';
 import { space } from '../../ui/tokens';
 import { CompareTray } from '../compare/CompareTray';
 import { writeNext } from '../rx/place';
 import { DropZone } from './DropZone';
 import { Results } from './Results';
+import { TourOffer } from './TourOffer';
 import { useDrugSearch } from './useDrugSearch';
 
 /** `onTests` looks for the words among the lab tests instead, `onForm` turns to the form. */
@@ -21,6 +23,7 @@ export function SearchScreen({ onTests, onForm }: { onTests: (words: string) => 
     search(asked.words);
     crossing.set(undefined);
   }, [asked, search]);
+  const offer = tour.use((state) => state === 'offer');
   const addTyped = (name: string) => {
     writeNext(form.addCustom(name));
     announce(`Added ${name} as typed.`);
@@ -48,7 +51,7 @@ export function SearchScreen({ onTests, onForm }: { onTests: (words: string) => 
             spellCheck={false}
           />
       </View>
-      <Results query={query} found={found} onMore={more} onSearch={search} onTests={onTests} onTyped={addTyped} />
+      <Results top={offer && !query && <TourOffer />} query={query} found={found} onMore={more} onSearch={search} onTests={onTests} onTyped={addTyped} />
       <CompareTray />
       <DropZone />
     </View>

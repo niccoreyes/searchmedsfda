@@ -69,6 +69,19 @@ public class LocalOnlyModule: Module {
       try Sealing.unsealWith(privateKey, sealed, context: context)
     }
 
+    // The reminder to support the app. "ask": the phone has not been asked, "off": notifications were refused or turned off.
+    AsyncFunction("reminderState") { () async in await SupportReminder.state() }
+    AsyncFunction("askForReminder") { () async in await SupportReminder.ask() }
+    AsyncFunction("planReminder") { (day: String, hour: Int, title: String, text: String) async throws in
+      try await SupportReminder.plan(day: day, hour: hour, title: title, text: text)
+    }
+    AsyncFunction("plannedReminder") { () async in await SupportReminder.planned() }
+    Function("cancelReminder") { SupportReminder.cancel() }
+    Function("reminderTapped") { () -> Bool in
+      defer { SupportReminder.tapped = false }
+      return SupportReminder.tapped
+    }
+
     // Whether the clinician chose a place for it.
     AsyncFunction("saveFile") { (name: String, content: Data, _: String) async throws -> Bool in
       let (screen, then) = await MainActor.run { (self.appContext?.utilities?.currentViewController(), self.saver.locks) }

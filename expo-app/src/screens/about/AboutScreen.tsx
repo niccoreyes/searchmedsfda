@@ -11,11 +11,13 @@ import { Section } from '../../ui/Card';
 import { Heading, Text } from '../../ui/Text';
 import { screenContent } from '../../ui/tokens';
 import { RecordSection } from '../record/record';
+import { openTour } from '../../tour/tour';
 import { InstallSection } from './InstallSection';
 import { listDate } from './listDate';
 import { SITE, SOURCE } from './policy';
 import { CHECKED_WHERE, PRIVACY } from './privacy';
 import { useShareApp } from './shareApp';
+import { SupportSection } from './SupportSection';
 import { TextLink } from './TextLink';
 
 const PolicySheet = lazy(() => import('./PolicySheet'));
@@ -36,6 +38,7 @@ export function AboutScreen() {
       <Text variant="strong">For licensed prescribers. If you are a patient, ask a doctor before you decide on a medicine or a test.</Text>
       <Button title="Share Rx Builder" icon="share" size="large" onPress={share} />
       {sheet}
+      <SupportSection />
       <Section title="How to use">
         <Text>1. In Medicines, type part of a generic or brand name and add the medicine. “amlo exfo” finds amlodipine sold as Exforge. Tap a medicine for its details and prices.</Text>
         <Text>
@@ -51,6 +54,7 @@ export function AboutScreen() {
         <Text>3. Or tap the microphone in Rx and say the medicines one after another.</Text>
         <Text>4. In Labs, type the tests as you write them, one by one or as a list with commas. The patient, your details and the signature are shared with Rx. Open a line to change its name or instructions.</Text>
         <Text>5. View the page, then print, send or save it. What is still missing is listed first.</Text>
+        <Button title="Take the short tour" onPress={openTour} />
       </Section>
       <Section title="Drug list">
         <Text>{listText(info)}</Text>

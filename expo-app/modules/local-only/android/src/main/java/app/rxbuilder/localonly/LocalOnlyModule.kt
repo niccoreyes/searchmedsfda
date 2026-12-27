@@ -29,6 +29,7 @@ class LocalOnlyModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("LocalOnly")
 
+    OnNewIntent { appContext.currentActivity?.intent = it }
     OnActivityEntersBackground { appContext.currentActivity?.let(Cover::onLeave) }
 
     RegisterActivityContracts {
@@ -58,6 +59,13 @@ class LocalOnlyModule : Module() {
     AsyncFunction("newPair") { -> Sealing.newPair() }
     AsyncFunction("sealFor") { publicKey: ByteArray, data: ByteArray, context: String -> Sealing.sealFor(publicKey, data, context) }
     AsyncFunction("unsealWith") { privateKey: ByteArray, sealed: ByteArray, context: String -> Sealing.unsealWith(privateKey, sealed, context) }
+
+    // The reminder to support the app. "ask": without the permission, "off": turned off in the settings of the phone.
+    AsyncFunction("reminderState") { -> SupportReminder.state(context) }
+    AsyncFunction("planReminder") { day: String, hour: Int, title: String, text: String -> SupportReminder.plan(context, day, hour, title, text) }
+    AsyncFunction("plannedReminder") { -> SupportReminder.planned(context) }
+    Function("cancelReminder") { -> SupportReminder.cancel(context) }
+    Function("reminderTapped") { -> SupportReminder.tapped(appContext.currentActivity) }
 
     // Whether the clinician chose a place for it.
     AsyncFunction("saveFile") Coroutine { name: String, content: ByteArray, type: String ->

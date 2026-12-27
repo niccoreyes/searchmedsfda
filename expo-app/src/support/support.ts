@@ -1,0 +1,160 @@
+import { Linking, Platform } from 'react-native';
+
+import { today } from '../dates';
+import { draftTrouble, form } from '../form';
+import { readNote, writeNote } from '../kept';
+import { observable } from '../observable';
+import type { Prescription } from '../prescription';
+import { SITE } from '../screens/about/policy';
+import { hasMessage, hideSnackbar, showSnackbar, type SnackbarMessage } from '../ui/Snackbar';
+import { phone } from './phone';
+import { finish, KOFI, mayRemind, nextByPhone, QUIET, quietFor, readAsked, readGoal, type Asked, type Goal } from './rules';
+
+/** The whole donation part, for each platform. With `false` a build has no card in About and no reminders, and asks for no file. */
+const DONATIONS: Partial<Record<typeof Platform.OS, boolean>> = { ios: true, android: true, web: false };
+export const donations = DONATIONS[Platform.OS] === true;
+
+/** Only what was read since the app was opened. Without it there are no reminders, the card in About has no amounts, and nothing is said about it. */
+export const goal = observable<Goal | undefined>(undefined);
+const NOTE = 'support';
+export const asked = observable<Asked>(donations ? readAsked(readNote(NOTE)) : readAsked(undefined));
+const keep = (next: Asked) => {
+  asked.set(next);
+  writeNote(NOTE, JSON.stringify(next));
+};
+
+const LIMIT = 10_000;
+/** Once each time the app is opened: one small public file from the app's own website. Nothing is sent along. */
+export async function lookForGoal() {
+  if (!donations) return;
+  const late = new AbortController();
+  const timer = setTimeout(() => late.abort(), LIMIT);
+  try {
+    const answer = await fetch(`${SITE}/support.json`, { credentials: 'omit', cache: 'no-store', signal: late.signal });
+    const found = answer.ok ? readGoal(await answer.json()) : undefined;
+    if (found === 'none') drop();
+    else goal.set(found);
+  } catch {
+    // No connection, too slow, or not a file that can be read.
+  } finally {
+    clearTimeout(timer);
+  }
+  await inTurn(tend);
+}
+
+/** In the phone's browser, never inside the app. */
+export function openKofi() {
+  quiet(QUIET.supported);
+  Linking.openURL(goal.get()?.url ?? KOFI).catch(() => {});
+}
+export const setReminders = (on: boolean) => {
+  const { off, byPhone, ...rest } = asked.get();
+  keep(on ? rest : { ...rest, off: true });
+  if (!on) drop();
+};
+
+// One reminder, which comes in the app or by the phone. Both go by `quietUntil`.
+
+/** The next one waits, whichever it is. */
+function quiet(days: number) {
+  keep(quietFor(asked.get(), days, today()));
+  void inTurn(async () => {
+    if (!asked.get().planned) return;
+    drop();
+    await plan();
+  });
+}
+
+/** One after the other, so that no two are planned. */
+let last: Promise<unknown> = Promise.resolve();
+const inTurn = (work: () => Promise<void>) => (last = last.then(work).catch(() => {}));
+
+function drop() {
+  const { planned, ...rest } = asked.get();
+  phone.cancelReminder();
+  if (planned) keep(rest);
+}
+
+const HOUR = 10;
+async function plan() {
+  const { byPhone, off, planned } = asked.get();
+  if (!goal.get() || !byPhone || off || planned || (await phone.reminderState()) !== 'on') return;
+  const day = nextByPhone(asked.get(), today());
+  await phone.planReminder(day, HOUR, 'Rx Builder', 'Rx Builder is free and kept up by one developer. Tap to see how you can help.');
+  keep({ ...asked.get(), planned: day });
+}
+
+/** When the app is opened: sees whether the phone has reminded, and only then plans the next one. */
+async function tend() {
+  const { planned } = asked.get();
+  if (planned) {
+    const waits = await phone.plannedReminder();
+    const allowed = (await phone.reminderState()) === 'on';
+    if (waits && allowed && planned >= today()) return;
+    drop();
+    // The phone has shown it, so the one in the app waits for the next month.
+    if (!waits && allowed) keep(quietFor(asked.get(), QUIET.reminded, planned));
+  }
+  await plan();
+}
+
+/** Whether the phone will remind, for the switch in About. */
+export const byPhone = observable<'yes' | 'no' | 'none'>('no');
+export async function lookAtPhone() {
+  const state = donations ? await phone.reminderState().catch(() => 'none' as const) : 'none';
+  byPhone.set(state === 'none' ? 'none' : state === 'on' && asked.get().byPhone ? 'yes' : 'no');
+}
+
+/** Only after a tap on it. Returns false when the phone's settings are in the way. */
+export async function remindByPhone(on: boolean): Promise<boolean> {
+  if (!on) {
+    const { byPhone: _, ...rest } = asked.get();
+    keep(rest);
+    drop();
+    byPhone.set('no');
+    return true;
+  }
+  let state = await phone.reminderState();
+  if (state === 'off' || (state === 'ask' && asked.get().refused)) return false;
+  if (state === 'ask') state = (await phone.ask()) ? 'on' : 'ask';
+  if (state !== 'on') {
+    keep({ ...asked.get(), refused: true });
+    return true;
+  }
+  const { off, refused, ...rest } = asked.get();
+  keep({ ...rest, byPhone: true });
+  byPhone.set('yes');
+  await inTurn(plan);
+  return true;
+}
+
+/** After the message that the work is done has gone. */
+const CALM = 6500;
+let waiting: ReturnType<typeof setTimeout> | undefined;
+
+/** Saved, printed or sent as a page. Counted here only, for the reminder. */
+export function finished(rx: Prescription) {
+  if (!donations || rx.demo) return;
+  keep(finish(asked.get(), rx.id, today()));
+  clearTimeout(waiting);
+  if (goal.get() && mayRemind(asked.get(), today())) waiting = setTimeout(() => remind(form.get()), CALM);
+}
+
+/** Whoever writes on is left alone, and so is whoever has another message to read. */
+async function remind(rx: Prescription) {
+  await inTurn(tend);
+  const mayAsk = !asked.get().byPhone && !asked.get().refused && (await phone.reminderState().catch(() => 'none')) !== 'none';
+  if (form.get() !== rx || hasMessage() || draftTrouble.get() || !goal.get() || !mayRemind(asked.get(), today())) return;
+  quiet(QUIET.reminded);
+  const message: SnackbarMessage = {
+    text: 'One developer keeps Rx Builder going. Can you help?',
+    choices: [
+      { title: 'Don’t remind me', onPress: () => setReminders(false) },
+      ...(mayAsk ? [{ title: 'Notify me monthly', onPress: () => void remindByPhone(true) }] : []),
+      { title: 'Support', onPress: openKofi },
+    ],
+    onGone: () => leave(),
+  };
+  const leave = form.subscribe(() => hideSnackbar(message));
+  showSnackbar(message);
+}

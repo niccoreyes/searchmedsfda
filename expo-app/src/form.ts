@@ -150,6 +150,7 @@ function forPatientOf(saved: Prescription): Prescription {
 }
 
 export const form = {
+  subscribe: current.subscribe,
   get: current.get,
   update(patch: Partial<Prescription>) {
     const { notesFrom, ...rx } = current.get();
