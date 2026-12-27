@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { Platform, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { askAgeFirst, young } from './age/age';
+import { askAge, questionClosed, young } from './age/age';
 import { AgeStop } from './age/AgeStop';
 import { useLifecycle } from './lifecycle';
 import { noteUse } from './inUse';
@@ -86,13 +86,13 @@ function Shell() {
   useEffect(() => {
     // Before the form is brought back: afterwards there always is one.
     const before = usedBefore();
-    const asked = askAgeFirst();
+    void askAge();
     openForm()
       .catch((error) => console.warn('The draft could not be read.', error))
       // Opening the form also shows whether patients are saved, such as from a backup.
       .then(async () => {
         const known = (await before) || vaultState.get() !== 'none';
-        await asked;
+        await questionClosed();
         startTour(known);
       });
     // Fetches the other screens once the first is up, so opening them does not wait.

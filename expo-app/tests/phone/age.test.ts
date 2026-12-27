@@ -5,7 +5,7 @@ const mockNotes: Record<string, string> = {};
 jest.mock('expo-modules-core', () => ({ requireNativeModule: () => ({ ageNeeded: () => mockPhone.ageNeeded(), ageRange: () => mockPhone.ageRange() }) }));
 jest.mock('../../src/kept', () => ({ readNote: (name: string) => mockNotes[name], writeNote: (name: string, text: string) => void (mockNotes[name] = text) }));
 
-import { askAge, askAgeFirst, young } from '../../src/age/age';
+import { askAge, questionClosed, young } from '../../src/age/age';
 
 const range = (lowest: number | null, highest: number | null) => ({ answer: 'shared', lowest, highest });
 beforeEach(() => {
@@ -66,23 +66,21 @@ test('whoever does not want to say is left alone for a month, and nothing about 
 });
 
 test('the tour waits for a question that is open, but not for a slow store', async () => {
-  jest.useFakeTimers();
   const done = jest.fn();
-  mockPhone.ageNeeded.mockReturnValue(new Promise(() => {}));
-  void askAgeFirst().then(done);
-  await jest.advanceTimersByTimeAsync(2900);
-  expect(done).not.toHaveBeenCalled();
-  await jest.advanceTimersByTimeAsync(200);
-  expect(done).toHaveBeenCalledTimes(1);
-
+  let known: (needed: boolean) => void = () => {};
   let answer: (said: unknown) => void = () => {};
-  mockPhone.ageNeeded.mockResolvedValue(true);
+  mockPhone.ageNeeded.mockReturnValue(new Promise((resolve) => (known = resolve)));
   mockPhone.ageRange.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-  void askAgeFirst().then(done);
-  await jest.advanceTimersByTimeAsync(60_000);
-  expect(done).toHaveBeenCalledTimes(1);
+  const asked = askAge();
+  await questionClosed();
+
+  known(true);
+  await new Promise(setImmediate);
+  void questionClosed().then(done);
+  await new Promise(setImmediate);
+  expect(done).not.toHaveBeenCalled();
   answer(range(18, null));
-  await jest.advanceTimersByTimeAsync(0);
-  expect(done).toHaveBeenCalledTimes(2);
-  jest.useRealTimers();
+  await asked;
+  expect(done).toHaveBeenCalledTimes(1);
+  await questionClosed();
 });
