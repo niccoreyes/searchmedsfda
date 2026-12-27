@@ -22,7 +22,7 @@ export const POLICY: [title: string | undefined, parts: Part[]][] = [
   ]],
   ['What leaves your phone, and when', [
     { when: 'The app opens with a connection', what: 'A question whether there is a newer medicine list. Nothing about you or a patient', to: 'FHIRLab’s public server' },
-    { when: 'The phone app opens with a connection, at most once an hour', what: 'A request for one small public file: whether the developer is raising money now, and how far that is. Nothing about you or a patient', to: 'The website of Rx Builder, which Vercel hosts' },
+    { when: 'The app or website opens with a connection, at most once an hour', what: 'A request for one small public file: whether the developer is raising money now, and how far that is. Nothing about you or a patient', to: 'The website of Rx Builder, which Vercel hosts' },
     { when: 'You tap Support on Ko-fi', what: 'Your browser opens the page of the fundraiser. The app sends nothing along and does not learn whether you give', to: 'Ko-fi, whose own policy applies' },
     { when: 'You add medicines by voice and allow the online check', what: 'The names of medicines, as the app’s own list writes them. Words the app does not recognise are not sent', to: 'FHIRLab’s public server' },
     { when: 'You connect to a hospital’s record system', what: 'You sign in on that system’s own page. The app then receives the name, birth date, sex and address of the patient you choose', to: 'That hospital’s system, whose own policy applies' },
@@ -42,6 +42,7 @@ export const POLICY: [title: string | undefined, parts: Part[]][] = [
     'The phone apps have no advertising, no tracking and no visit counting. We do not sell or share information about you or your patients.',
   ]],
   ['The website', [
+    'To remind you only now and then that you can support Rx Builder, the website counts in your browser how many prescriptions and lab requests you finished, and on how many days. The count is not sent anywhere. Turn these reminders off at any time in About.',
     'Saved patients are encrypted in your browser. Your details as prescriber and your signature are kept there without encryption. So is a form you have not finished, until the app locks and its patient goes into the encrypted part. Clearing the browser’s data deletes everything saved there.',
     'Adding by voice uses the speech service of your browser, which gets the sound: Google in Chrome, Apple in Safari, Microsoft in Edge. The online check of names is offered in every country, and is your choice.',
     'Visits to the app in a browser and the speed of its pages are counted by Vercel, which hosts the website. Vercel is told the site you came from, your country, region and city, the kind of device and browser, how fast the page is, and the name of the button or box that was measured. It uses no cookies for this and gets nothing you type. Opening the app from a record system is not counted.',

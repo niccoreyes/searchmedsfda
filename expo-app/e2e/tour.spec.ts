@@ -75,11 +75,38 @@ test('fits a phone with letters twice the size, also with less motion', async ({
   }
 });
 
-test('the website asks for no money and reads no file about it', async ({ page }) => {
+const GOAL = { title: 'Store fees', url: 'https://ko-fi.com/niccoreyes/goal?g=3', percent: 7, target: 500, currency: 'USD', asOf: new Date().toISOString().slice(0, 10) };
+const FILE = { goals: [{ ...GOAL, apps: ['rxbuilder'], active: true }] };
+
+test('the website has the support card, reads the goal from its own address and never asks Ko-fi', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(request.url()));
+  await page.route('**/support.json', (route) => route.fulfill({ json: FILE }));
   await page.goto('/#about');
-  await expect(page.getByRole('button', { name: 'Take the short tour' })).toBeVisible();
-  await expect(page.getByText(/Ko-fi/)).toHaveCount(0);
-  expect(asked.filter((url) => /support\.json|ko-fi/.test(url))).toEqual([]);
+  await expect(page.getByRole('button', { name: 'Support on Ko-fi, opens a new tab' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: GOAL.title })).toBeVisible();
+  const file = asked.filter((url) => url.endsWith('/support.json'));
+  expect(file).toEqual([new URL('/support.json', page.url()).href]);
+  expect(asked.filter((url) => /ko-fi\.com/.test(url))).toEqual([]);
+});
+
+test('after enough finished work the website reminds once, without offering a notification', async ({ page }) => {
+  await page.route('**/support.json', (route) => route.fulfill({ json: FILE }));
+  const rx = { id: 'a', patientId: 'b', patientName: 'Maria Santos', doctorName: 'Sample Doctor, MD', items: [{ key: 'm0', reg: '', generic: 'Paracetamol', brand: '', strength: '500 mg', form: 'tab', quantity: '10', sig: 'Take 1 tab' }] };
+  await page.addInitScript(
+    ([draft, note]) => {
+      if (localStorage.getItem('rx-expo-draft')) return;
+      localStorage.setItem('rx-expo-draft', draft!);
+      localStorage.setItem('rx-expo-support', note!);
+    },
+    [JSON.stringify({ rx, changed: Date.now() }), JSON.stringify({ finished: ['w', 'x', 'y', 'z'], days: ['2026-01-01', '2026-01-02', '2026-01-03'] })],
+  );
+  await page.goto('/#page');
+  await page.getByRole('button', { name: 'Print', exact: true }).click();
+  await page.getByRole('button', { name: 'Print anyway' }).click();
+  await expect(page.getByText('One developer keeps Rx Builder going. Can you help?')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Notify me monthly' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Don’t remind me' }).click();
+  await page.goto('/#about');
+  await expect(page.getByRole('checkbox', { name: /^Remind me now and then/ })).not.toBeChecked();
 });

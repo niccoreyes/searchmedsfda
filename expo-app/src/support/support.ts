@@ -11,11 +11,11 @@ import { phone } from './phone';
 import { AGE, finish, KOFI, mayRemind, nextByPhone, QUIET, quietFor, readAsked, readCopy, readGoal, within, type Asked, type Copy, type Goal } from './rules';
 
 /** The whole donation part, for each platform. With `false` a build has no card in About and no reminders, and asks for no file. */
-const DONATIONS: Partial<Record<typeof Platform.OS, boolean>> = { ios: true, android: true, web: false };
+const DONATIONS: Partial<Record<typeof Platform.OS, boolean>> = { ios: true, android: true, web: true };
 export const donations = DONATIONS[Platform.OS] === true;
 
-// The phone never asks Ko-fi. The website does (api/goal.ts) and gives the goal of now as one small public file.
-// The phone keeps the last good answer: shown at once, asked for again at most once an hour.
+// The app never asks Ko-fi. The website does (api/goal.ts) and gives the goal of now as one small public file.
+// The app keeps the last good answer: shown at once, asked for again at most once an hour.
 const COPY = 'goal';
 const TRIED = 'goal-asked';
 let copy: Copy | undefined = donations ? readCopy(readNote(COPY)) : undefined;
@@ -47,7 +47,7 @@ async function ask() {
   const late = new AbortController();
   const timer = setTimeout(() => late.abort(), LIMIT);
   try {
-    const answer = await fetch(`${SITE}/support.json`, { credentials: 'omit', signal: late.signal });
+    const answer = await fetch(Platform.OS === 'web' ? '/support.json' : `${SITE}/support.json`, { credentials: 'omit', signal: late.signal });
     // An answer that is no use counts as well. Without a connection nothing was asked.
     writeNote(TRIED, String(Date.now()));
     const found = answer.ok ? readGoal(await answer.json()) : undefined;
@@ -61,7 +61,7 @@ async function ask() {
   }
 }
 
-/** In the phone's browser, never inside the app. */
+/** In the phone's browser or a new tab, never inside the app. */
 export function openKofi() {
   quiet(QUIET.supported);
   Linking.openURL(goal.get()?.url ?? KOFI).catch(() => {});
