@@ -15,8 +15,12 @@ export const prepareSend = (_rx: Sheet) => () => {};
 
 /** The page on screen also makes the files, so it registers itself here. */
 let page: Ask | undefined;
-export const setPhonePage = (next: Ask | undefined) => {
+export const setPhonePage = (next: Ask) => {
   page = next;
+};
+/** Only its own: while one page gives way to another, the new one may already have registered. */
+export const dropPhonePage = (old: Ask | undefined) => {
+  if (page === old) page = undefined;
 };
 const ask: Ask = (request) => {
   if (!page) return Promise.reject(new Error('Wait for the page to appear, then try again.'));

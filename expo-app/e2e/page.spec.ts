@@ -274,7 +274,7 @@ test('Save goes to the field it cannot do without', async ({ page }) => {
   await page.getByRole('button', { name: 'Remove medicine 1' }).click();
   await button(page, 'Save').click();
   await expect(page.getByLabel('Find by name')).toBeFocused();
-  await expect(page.getByRole('alert')).toHaveText('Add a medicine or a lab test to save');
+  await expect(page.getByRole('alert')).toHaveText('Fix: Add a medicine or a lab test to save');
 });
 
 test('Send hands every page to the share sheet with one press', async ({ page }) => {

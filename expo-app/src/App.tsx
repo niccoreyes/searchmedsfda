@@ -140,7 +140,11 @@ function Shell() {
   /** On show, or still on its way out. */
   const shows = (screen: Route) => route === screen || from === screen;
   /** Where a screen is in the movement from one to the next. */
-  const at = (screen: Route) => ({ movement, part: screen === route ? ('in' as const) : screen === from ? ('out' as const) : undefined });
+  const at = (screen: Route) => ({
+    movement: expanded ? { ...movement, from, move: 'fade' as const } : movement,
+    // Two screens side by side are laid out at once: one of them alone must not move over the other.
+    part: together || labsTogether ? undefined : screen === route ? ('in' as const) : screen === from ? ('out' as const) : undefined,
+  });
 
   return (
     <View style={styles.app} {...(Platform.OS !== 'web' && { onTouchStart: noteUse })}>
@@ -176,20 +180,21 @@ function Shell() {
             )}
             {shows('saved') && (
               <Pane key="saved" {...at('saved')}>
-                <SwipeBack onBack={back}>
+                <SwipeBack onBack={back} shown={route === 'saved'}>
                   <SavedScreen onBack={back} onOpen={go} />
                 </SwipeBack>
               </Pane>
             )}
             {(['page', 'lab-page'] as const).filter(shows).map((screen) => (
               <Pane key={screen} {...at(screen)}>
-                <SwipeBack onBack={back}>
+                <SwipeBack onBack={back} shown={route === screen}>
                   <PageScreen kind={screen === 'page' ? 'rx' : 'labs'} onBack={back} onKind={(kind) => swap(kind === 'rx' ? 'page' : 'lab-page')} />
                 </SwipeBack>
               </Pane>
             ))}
-            {shows('about') && (
-              <Pane key="about" {...at('about')}>
+            {/* The menu stays, hidden, behind the screens its rows open, so its place is kept. */}
+            {(shows('about') || isAbout(route)) && (
+              <Pane key="about" visible={shows('about')} {...at('about')}>
                 <AboutScreen go={go} />
               </Pane>
             )}
@@ -199,7 +204,7 @@ function Shell() {
                 screen !== 'about' &&
                 isAbout(screen) && (
                   <Pane key={screen} {...at(screen)}>
-                    <SwipeBack onBack={back}>
+                    <SwipeBack onBack={back} shown={route === screen}>
                       <AboutPage route={screen} onBack={back} />
                     </SwipeBack>
                   </Pane>

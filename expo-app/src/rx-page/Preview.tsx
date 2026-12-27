@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { loadPhoneFonts } from './phoneFonts';
-import { setPhonePage } from './output';
+import { dropPhonePage, setPhonePage } from './output';
 import { PAGE } from './page';
 import type { PhoneFont } from './phone';
 import { PhonePage, type Ask } from './PhonePage';
@@ -12,10 +12,11 @@ export function Preview({ rx, onProblem }: PreviewProps) {
   const [fonts, setFonts] = useState<PhoneFont[]>();
   const [phonePage, setPage] = useState<{ ask: Ask }>();
   const [count, setCount] = useState(1);
+  const own = useRef<Ask>(undefined);
 
   useEffect(() => {
     loadPhoneFonts().then(setFonts, () => onProblem('The fonts of the page could not be read. Please start the app again.'));
-    return () => setPhonePage(undefined);
+    return () => dropPhonePage(own.current);
   }, [onProblem]);
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export function Preview({ rx, onProblem }: PreviewProps) {
   }, [phonePage, rx, onProblem]);
 
   const ready = useCallback((ask: Ask) => {
+    own.current = ask;
     setPhonePage(ask);
     // A new object each time, so that a restarted web view shows the page again.
     setPage({ ask });

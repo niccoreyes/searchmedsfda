@@ -102,8 +102,7 @@ export function AddTest({ catalogue }: { catalogue: Catalogue | undefined }) {
   };
 
   useEffect(() => {
-    itemsField(input.current);
-    return () => itemsField(null);
+    return itemsField(input.current);
   }, []);
 
   // Pasted lines are a list that needs no other key.
