@@ -67,7 +67,8 @@ export function Pane({ id, visible = true, beside = false, movement, part, child
   );
 }
 
-const STILL = { opacity: 1, transform: [{ translateX: 0 }, { scale: 1 }] };
+// A browser is left with no transform at all, which would change how what is on the screen is drawn and tapped.
+const STILL = Platform.OS === 'web' ? ({ opacity: 1, transform: 'none' } as const) : { opacity: 1, transform: [{ translateX: 0 }, { scale: 1 }] };
 
 /** Pushed and popped screens slide over the one below, which gives way a little. The sides of a document move as one. Tabs fade through. */
 function movingStyle(move: Move, part: 'in' | 'out', progress: Animated.Value, width: number) {
