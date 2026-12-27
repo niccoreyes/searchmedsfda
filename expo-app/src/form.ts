@@ -30,6 +30,9 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 /** Medicines whose registration number was dropped because their wording changed. */
 const reworded = new Set<string>();
 
+/** Whether the kept form has been looked for. Until then a form on screen would be empty, and typing into it would drop the kept one. */
+export const formRead = observable(false);
+
 /** Why the form on screen is not being kept, if it is not. */
 export const draftTrouble = observable<'' | 'other tab' | 'failed'>('');
 // Writing on would replace what the other tab is writing, so the doctor chooses first.
@@ -126,9 +129,13 @@ function show(kept: KeptForm) {
  * whether there is a form now that must not be replaced.
  */
 export async function restoreDraft(): Promise<boolean> {
-  const kept = await readKept();
-  if (kept && !touched) show(kept);
-  return touched || kept !== undefined;
+  try {
+    const kept = await readKept();
+    if (kept && !touched) show(kept);
+    return touched || kept !== undefined;
+  } finally {
+    formRead.set(true);
+  }
 }
 
 /** Moves the form on to today when the app comes back, and before anything is saved or printed. */

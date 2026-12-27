@@ -10,6 +10,7 @@ import { onShellPainted } from './marks';
 import { useRoute } from './route';
 import { crossing } from './crossing';
 import { docOf, isAbout, parentOf, tabOf, type Doc, type Route, type Tab } from './route.types';
+import { formRead } from './form';
 import { RecordHost } from './screens/record/record';
 import { hideComparison } from './screens/compare/compared';
 import { CompareHost } from './screens/compare/CompareSheet';
@@ -69,6 +70,8 @@ export const App = () => (
 function Doors() {
   // Here and not in the shell: that one can go and come back, and this must run once.
   useEffect(() => {
+    // A store that never answers must not keep the forms away.
+    const giveUp = setTimeout(() => formRead.set(true), 3000);
     // Before the form is brought back: afterwards there always is one.
     const before = usedBefore();
     void askAge();
@@ -84,7 +87,10 @@ function Doors() {
     const timer = setTimeout(() => {
       for (const load of [loadRx, loadLabsScreen, loadTests, loadPage, loadSaved, loadAbout, loadAboutPage]) load().catch(() => {});
     }, 1500);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(giveUp);
+    };
   }, []);
   return young.use((yes) => yes) ? <AgeStop /> : <Shell />;
 }
@@ -134,6 +140,7 @@ function Shell() {
   // Wide screens show each form beside the list it is filled from.
   const together = expanded && (route === 'search' || route === 'rx');
   const labsTogether = expanded && (route === 'labs' || route === 'tests');
+  const read = formRead.use((yes) => yes);
   const movement = useMovement(route);
   // Wide screens only bring the new screen in: two that stand side by side cannot also lie on top of each other.
   const from = expanded ? undefined : movement.from;
@@ -165,7 +172,7 @@ function Shell() {
             </Pane>
             {(shows('rx') || together) && (
               <Pane key="rx" id={route === 'rx' || together ? 'form-pane' : undefined} beside={together} {...at('rx')}>
-                <RxScreen alone={!together} onPreview={() => go('page')} onSaved={() => go('saved')} />
+                {read && <RxScreen alone={!together} onPreview={() => go('page')} onSaved={() => go('saved')} />}
               </Pane>
             )}
             {testsUsed.current && (
@@ -175,7 +182,7 @@ function Shell() {
             )}
             {(shows('labs') || labsTogether) && (
               <Pane key="labs" id={route === 'labs' || labsTogether ? 'form-pane' : undefined} beside={labsTogether} {...at('labs')}>
-                <LabsScreen alone={!labsTogether} onPreview={() => go('lab-page')} onSaved={() => go('saved')} />
+                {read && <LabsScreen alone={!labsTogether} onPreview={() => go('lab-page')} onSaved={() => go('saved')} />}
               </Pane>
             )}
             {shows('saved') && (
@@ -188,7 +195,7 @@ function Shell() {
             {(['page', 'lab-page'] as const).filter(shows).map((screen) => (
               <Pane key={screen} {...at(screen)}>
                 <SwipeBack onBack={back} shown={route === screen}>
-                  <PageScreen kind={screen === 'page' ? 'rx' : 'labs'} onBack={back} onKind={(kind) => swap(kind === 'rx' ? 'page' : 'lab-page')} />
+                  {read && <PageScreen kind={screen === 'page' ? 'rx' : 'labs'} onBack={back} onKind={(kind) => swap(kind === 'rx' ? 'page' : 'lab-page')} />}
                 </SwipeBack>
               </Pane>
             ))}

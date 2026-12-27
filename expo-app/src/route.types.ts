@@ -28,6 +28,8 @@ export const isAbout = (route: Route): route is AboutRoute => route.startsWith('
 export type Move = 'push' | 'pop' | 'forward' | 'backward' | 'fade';
 const depth = (route: Route) => (route === 'saved' || route === 'page' || route === 'lab-page' || (isAbout(route) && route !== 'about') ? 1 : 0);
 export function moveOf(from: Route, to: Route): Move {
+  // Another tab first: leaving a screen of About for Labs is not going back.
+  if (tabOf(from) !== tabOf(to) && from !== 'saved' && to !== 'saved') return 'fade';
   if (depth(to) !== depth(from)) return depth(to) > depth(from) ? 'push' : 'pop';
   const doc = docOf(to);
   if (doc && doc === docOf(from)) return to === LIST[doc] ? 'backward' : 'forward';

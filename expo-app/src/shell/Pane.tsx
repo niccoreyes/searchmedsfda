@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
+import { Suspense, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Animated, Easing, Platform, useWindowDimensions, View } from 'react-native';
 
 import { movedByBrowser } from '../route';
@@ -8,8 +8,9 @@ import { motion, space, themed } from '../ui/tokens';
 import { useReducedMotion } from '../ui/useReducedMotion';
 
 export interface Movement {
-  /** The screen on its way out, until the movement ends. */
+  /** The screen on its way out, until the movement ends. Another tab has none: it takes the place at once and fades in. */
   from?: Route | undefined;
+  running: boolean;
   move: Move;
   /** 0 as it starts, 1 when the new screen is in place. */
   progress: Animated.Value;
@@ -18,23 +19,25 @@ export interface Movement {
 /** Follows the screen on show and moves from one to the next, the way phone apps do. */
 export function useMovement(route: Route): Movement {
   const reduced = useReducedMotion();
-  const [state, setState] = useState<Movement & { route: Route }>(() => ({ route, move: 'fade', progress: new Animated.Value(1) }));
+  const [state, setState] = useState<Movement & { route: Route }>(() => ({ route, move: 'fade', running: false, progress: new Animated.Value(1) }));
   // Set while drawing, so the new screen is never seen in its place before it has started to move.
   if (state.route !== route) {
     const still = reduced || movedByBrowser();
-    setState({ route, move: moveOf(state.route, route), from: still ? undefined : state.route, progress: new Animated.Value(still ? 1 : 0) });
+    const move = moveOf(state.route, route);
+    // Two forms never stand on top of each other: what one registers while it is up, the other would take away with it.
+    setState({ route, move, running: !still, from: still || move === 'fade' ? undefined : state.route, progress: new Animated.Value(still ? 1 : 0) });
   }
   useLayoutEffect(() => {
-    if (!state.from) return;
+    if (!state.running) return;
     const run = Animated.timing(state.progress, {
       toValue: 1,
       duration: state.move === 'fade' ? motion.fade : motion.page,
       easing: Easing.bezier(0.2, 0, 0, 1),
       useNativeDriver: Platform.OS !== 'web',
     });
-    run.start(({ finished }) => finished && setState((now) => (now.progress === state.progress ? { ...now, from: undefined } : now)));
+    run.start(({ finished }) => finished && setState((now) => (now.progress === state.progress ? { ...now, from: undefined, running: false } : now)));
     return () => run.stop();
-  }, [state.progress, state.from, state.move]);
+  }, [state.progress, state.running, state.move]);
   return state;
 }
 
@@ -52,12 +55,17 @@ interface PaneProps {
 export function Pane({ id, visible = true, beside = false, movement, part, children }: PaneProps) {
   const styles = useStyles();
   const { width } = useWindowDimensions();
-  const { from, move, progress } = movement;
-  const moving = part !== undefined && progress;
+  const { from, move, progress, running } = movement;
+  const view = useRef<ComponentRef<typeof View>>(null);
+  // A screen on its way out is out of reach of the Tab key too.
+  useLayoutEffect(() => {
+    if (Platform.OS === 'web') (view.current as unknown as HTMLElement | null)?.toggleAttribute('inert', part === 'out');
+  }, [part]);
   // Once still, the values are written out: a view does not forget by itself where an animation left it.
-  const place = moving && (from || part === 'in') ? movingStyle(move, part, progress, width) : STILL;
+  const place = running && part ? movingStyle(move, part, progress, width) : STILL;
   return (
     <Animated.View
+      ref={view}
       id={id}
       aria-hidden={part === 'out' || undefined}
       style={[styles.pane, beside && styles.beside, place, from && part && styles.over, part === 'out' && styles.leaving, !visible && styles.hidden]}
