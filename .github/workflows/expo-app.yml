@@ -25,7 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        # Each part is a third of the files in one browser. The slowest part decides how long it takes.
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     defaults:
       run:
         working-directory: expo-app
@@ -60,7 +61,7 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
 
       - name: Browser tests
-        run: npm run test:e2e -- --shard=${{ matrix.part }}/4 --max-failures=15
+        run: npm run test:e2e -- --shard=${{ matrix.part }}/12 --max-failures=15
 
       - name: Keep what a failed browser test saw
         if: failure()
