@@ -19,10 +19,23 @@ interface Step {
   picture: ReactNode;
 }
 
-const wave = (from: number, to: number, y: number, tall: number, turns: number): InkPoint[] =>
-  Array.from({ length: 40 }, (_, i) => [from + ((to - from) * i) / 39, y + Math.sin((i / 39) * Math.PI * 2 * turns) * tall * (1 - i / 55), i * 12]);
+/** Loops as of a pen that writes on to the right. */
+const loops = (from: number, to: number, y: number, tall: number, wide: number, turns: number): InkPoint[] =>
+  Array.from({ length: 90 }, (_, i) => {
+    const at = i / 89;
+    const turn = at * Math.PI * 2 * turns;
+    const height = tall * (1 - at * 0.55) * (0.75 + 0.25 * Math.cos(turn / 2.7));
+    return [from + (to - from) * at + Math.sin(turn) * wide, y - at * 8 + Math.cos(turn) * height, i * 9];
+  });
 /** Nobody's signature. */
-const MADE_UP = { kind: 'strokes', width: 300, height: 120, strokes: [wave(40, 150, 60, 34, 3), wave(140, 260, 66, 16, 4), wave(60, 250, 98, 3, 1)] } satisfies Signature;
+const MADE_UP = {
+  kind: 'strokes', width: 300, height: 120,
+  strokes: [
+    [[62, 92, 0], [66, 62, 20], [74, 30, 40], [84, 18, 60], [92, 26, 80], [90, 46, 100], [78, 60, 120], [72, 62, 140]],
+    loops(98, 226, 66, 20, 9, 5.5),
+    [[70, 102, 0], [130, 95, 30], [190, 93, 60], [246, 86, 90]],
+  ],
+} satisfies Signature;
 
 export const STEPS: Step[] = [
   {

@@ -28,9 +28,7 @@ function Support() {
   const amount = now && `${progress(now)}, as of ${listDate(now.asOf.replaceAll('-', '.'))}`;
   return (
     <Section title="Help keep Rx Builder going">
-      <Text>
-        I have built and kept up free medical apps for years, and Rx Builder is one of them. No company pays for it.
-      </Text>
+      <Text>I have built and kept up free medical apps for years, and Rx Builder is one of them.</Text>
       <Text>
         Staying in the app stores costs money every year, and so do the tools I build it with. Without help, I may not be able to keep it going.
         If Rx Builder saves you time, please help me keep it here.
@@ -44,7 +42,7 @@ function Support() {
           <Text variant="small" tone="inkMuted">{amount}</Text>
         </View>
       )}
-      <Button title="Support on Ko-fi" label="Support on Ko-fi, opens your browser" onPress={openKofi} />
+      <Button kind="primary" title="Support on Ko-fi" label="Support on Ko-fi, opens your browser" onPress={openKofi} />
       <Text variant="small" tone="inkMuted">Giving is optional and unlocks nothing. The app works the same either way.</Text>
       <View style={styles.row}>
         <Chip
