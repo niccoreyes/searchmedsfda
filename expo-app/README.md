@@ -114,6 +114,23 @@ once more and replaces only one that was last saved today. Repeating a prescript
 medicines, tests and notes from the record, and the prescriber's details and signature from the form as it
 is now. The rule is in `src/rxDate.ts`.
 
+## Support on Ko-fi
+
+The app never asks Ko-fi for anything. There are three steps, each with its own copy:
+
+1. `npm run goal` reads the fundraiser on the developer's Ko-fi page, once, in the developer's own browser, and writes
+   `public/support.json`: title, percent, target and the day. Publishing the website makes it current. Without a new run the apps go on
+   showing the earlier amount with its date.
+2. The website's network serves that file. It is not part of the offline package, so a new amount is not a new version of the website.
+3. A phone asks for it when it opens, at most twice a day, and keeps the last good answer. It shows that for up to 14 days, with its
+   date. Reminders need an answer of the last 24 hours. A failed or broken answer changes nothing.
+
+Every fundraiser in the file has a list of `apps`. The app takes the first active one that lists `rxbuilder`. A new one is matched when
+its text names Rx Builder or the developer's apps; otherwise `npm run goal` says that `apps` must be filled in by hand. The one that is
+no longer on the page is set to inactive, which also cancels planned notifications.
+
+`DONATIONS` in `src/support/support.ts` turns all of it on or off for each platform.
+
 ## What is encrypted
 
 Android and iOS: everything, with SQLCipher. If the build lacks SQLCipher the app refuses to save.

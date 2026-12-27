@@ -12,7 +12,7 @@ import { listDate } from './listDate';
 
 export const SupportSection = donations ? Support : () => null;
 
-/** Always there on phones. The amounts are shown only when they were read since the app was opened. */
+/** Always there on phones. The amounts are shown with their date, and only while the copy of them is recent. */
 function Support() {
   const styles = useStyles();
   const now = goal.use((value) => value);

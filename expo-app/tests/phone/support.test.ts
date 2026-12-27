@@ -2,10 +2,10 @@ const goal = { apps: ['rxbuilder'], active: true, title: 'Upkeep', url: 'https:/
 
 /** The phone: one place for a reminder, and its own permission. */
 const mockPhone = { permission: 'ask' as 'ask' | 'on' | 'off', answer: true, day: null as string | null, asks: 0, plans: 0 };
-const mockNote = { text: undefined as string | undefined };
+const mockNotes: Record<string, string> = {};
 let mockToday = '2027-01-01';
 
-jest.mock('../../src/kept', () => ({ readNote: () => mockNote.text, writeNote: (_: string, text: string) => void (mockNote.text = text) }));
+jest.mock('../../src/kept', () => ({ readNote: (name: string) => mockNotes[name], writeNote: (name: string, text: string) => void (mockNotes[name] = text) }));
 jest.mock('../../src/form', () => ({ form: { get: () => ({}), subscribe: () => () => {} }, draftTrouble: { get: () => false } }));
 jest.mock('../../src/dates', () => ({ ...jest.requireActual('../../src/dates'), today: () => mockToday }));
 jest.mock('../../src/support/phone', () => ({
@@ -21,8 +21,9 @@ jest.mock('../../src/support/phone', () => ({
 
 type Support = typeof import('../../src/support/support');
 /** The app opened anew, on a day, with what the website answers. */
-async function open(day: string, answer: unknown = { goals: [goal] }): Promise<Support> {
+async function open(day: string, answer: unknown = { goals: [goal] }, time = '10:00'): Promise<Support> {
   mockToday = day;
+  jest.spyOn(Date, 'now').mockReturnValue(Date.parse(`${day}T${time}:00Z`));
   global.fetch = jest.fn(async () => {
     if (answer === 'offline') throw new TypeError('Network request failed');
     return { ok: true, json: async () => answer };
@@ -36,7 +37,7 @@ const settle = () => new Promise((done) => setImmediate(done));
 
 beforeEach(() => {
   Object.assign(mockPhone, { permission: 'ask', answer: true, day: null, asks: 0, plans: 0 });
-  mockNote.text = undefined;
+  for (const name of Object.keys(mockNotes)) delete mockNotes[name];
 });
 
 test('nothing is asked and nothing is planned until someone turns it on', async () => {
@@ -84,7 +85,8 @@ test('a goal that ended cancels it, no connection or a broken file does not', as
   await (await open('2027-01-01')).remindByPhone(true);
   for (const answer of ['offline', { goals: 3 }]) {
     const support = await open('2027-01-05', answer);
-    expect([support.goal.get(), mockPhone.day]).toEqual([undefined, '2027-01-31']);
+    // The copy of before is still shown, with its own date.
+    expect([support.goal.get()?.title, mockPhone.day]).toEqual(['Upkeep', '2027-01-31']);
   }
   await open('2027-01-06', { goals: [{ ...goal, active: false }] });
   expect(mockPhone.day).toBeNull();
@@ -114,4 +116,34 @@ test('taken away later in the settings: nothing is planned and nothing is counte
   expect([mockPhone.day, mockPhone.asks, support.asked.get().quietUntil]).toEqual([null, 1, undefined]);
   await support.lookAtPhone();
   expect(support.byPhone.get()).toBe('no');
+});
+
+test('the copy on the phone: shown at once, asked for again twice a day at most, and gone after two weeks', async () => {
+  await open('2027-01-01');
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await open('2027-01-01', undefined, '21:59');
+  expect(fetch).not.toHaveBeenCalled();
+  let support = await open('2027-01-01', { goals: [{ ...goal, percent: 9 }] }, '22:00');
+  expect([jest.mocked(fetch).mock.calls.length, support.goal.get()?.percent]).toEqual([1, 9]);
+  // Without a connection each start asks once more, and the copy stays.
+  support = await open('2027-01-15', 'offline');
+  expect([jest.mocked(fetch).mock.calls.length, support.goal.get()?.percent]).toEqual([1, 9]);
+  expect((await open('2027-01-16', 'offline')).goal.get()).toBeUndefined();
+  // A clock that was put back.
+  await open('2026-12-01');
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test('an old copy is shown, but does not remind', async () => {
+  await open('2027-01-01');
+  const support = await open('2027-01-05', 'offline');
+  await support.remindByPhone(true);
+  expect([support.goal.get()?.title, mockPhone.day]).toEqual(['Upkeep', null]);
+  await open('2027-01-06');
+  expect(mockPhone.day).toBe('2027-02-05');
+});
+
+test('a broken copy on the phone counts as none', async () => {
+  mockNotes.goal = '{"goal":{"title":"x","url":"https://example.org"},"read":1}';
+  expect((await open('2027-01-01', 'offline')).goal.get()).toBeUndefined();
 });

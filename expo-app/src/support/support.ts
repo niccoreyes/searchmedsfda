@@ -8,14 +8,22 @@ import type { Prescription } from '../prescription';
 import { SITE } from '../screens/about/policy';
 import { hasMessage, hideSnackbar, showSnackbar, type SnackbarMessage } from '../ui/Snackbar';
 import { phone } from './phone';
-import { finish, KOFI, mayRemind, nextByPhone, QUIET, quietFor, readAsked, readGoal, type Asked, type Goal } from './rules';
+import { AGE, finish, KOFI, mayRemind, nextByPhone, QUIET, quietFor, readAsked, readCopy, readGoal, within, type Asked, type Copy, type Goal } from './rules';
 
 /** The whole donation part, for each platform. With `false` a build has no card in About and no reminders, and asks for no file. */
 const DONATIONS: Partial<Record<typeof Platform.OS, boolean>> = { ios: true, android: true, web: false };
 export const donations = DONATIONS[Platform.OS] === true;
 
-/** Only what was read since the app was opened. Without it there are no reminders, the card in About has no amounts, and nothing is said about it. */
-export const goal = observable<Goal | undefined>(undefined);
+// Ko-fi is never asked by the app. `npm run goal` reads it into one public file, the network that hosts the website
+// serves that file, and the phone keeps the last good answer: shown at once, asked for again at most twice a day.
+const COPY = 'goal';
+let copy: Copy | undefined = donations ? readCopy(readNote(COPY)) : undefined;
+const shown = () => (copy && copy.goal !== 'none' && within(copy, AGE.shows, Date.now()) ? copy.goal : undefined);
+/** For the card in About, which gives the date of the amount. Without it the card has no amount, and nothing is said about it. */
+export const goal = observable<Goal | undefined>(shown());
+/** A reminder needs to know that there still is a goal. */
+const active = () => copy !== undefined && copy.goal !== 'none' && within(copy, AGE.reminds, Date.now());
+
 const NOTE = 'support';
 export const asked = observable<Asked>(donations ? readAsked(readNote(NOTE)) : readAsked(undefined));
 const keep = (next: Asked) => {
@@ -24,22 +32,29 @@ const keep = (next: Asked) => {
 };
 
 const LIMIT = 10_000;
-/** Once each time the app is opened: one small public file from the app's own website. Nothing is sent along. */
+/** When the app is opened, if the copy is old enough: one small public file from the app's own website. Nothing is sent along. */
 export async function lookForGoal() {
   if (!donations) return;
+  if (!within(copy, AGE.asks, Date.now())) await ask();
+  if (copy?.goal === 'none') drop();
+  goal.set(shown());
+  await inTurn(tend);
+}
+
+async function ask() {
   const late = new AbortController();
   const timer = setTimeout(() => late.abort(), LIMIT);
   try {
-    const answer = await fetch(`${SITE}/support.json`, { credentials: 'omit', cache: 'no-store', signal: late.signal });
+    const answer = await fetch(`${SITE}/support.json`, { credentials: 'omit', signal: late.signal });
     const found = answer.ok ? readGoal(await answer.json()) : undefined;
-    if (found === 'none') drop();
-    else goal.set(found);
+    if (!found) return;
+    copy = { goal: found, read: Date.now() };
+    writeNote(COPY, JSON.stringify(copy));
   } catch {
-    // No connection, too slow, or not a file that can be read.
+    // No connection, too slow, or not a file that can be read: the copy stays, and the next start asks again.
   } finally {
     clearTimeout(timer);
   }
-  await inTurn(tend);
 }
 
 /** In the phone's browser, never inside the app. */
@@ -78,7 +93,7 @@ function drop() {
 const HOUR = 10;
 async function plan() {
   const { byPhone, off, planned } = asked.get();
-  if (!goal.get() || !byPhone || off || planned || (await phone.reminderState()) !== 'on') return;
+  if (!active() || !byPhone || off || planned || (await phone.reminderState()) !== 'on') return;
   const day = nextByPhone(asked.get(), today());
   await phone.planReminder(day, HOUR, 'Rx Builder', 'Rx Builder is free and kept up by one developer. Tap to see how you can help.');
   keep({ ...asked.get(), planned: day });
@@ -137,14 +152,14 @@ export function finished(rx: Prescription) {
   if (!donations || rx.demo) return;
   keep(finish(asked.get(), rx.id, today()));
   clearTimeout(waiting);
-  if (goal.get() && mayRemind(asked.get(), today())) waiting = setTimeout(() => remind(form.get()), CALM);
+  if (active() && mayRemind(asked.get(), today())) waiting = setTimeout(() => remind(form.get()), CALM);
 }
 
 /** Whoever writes on is left alone, and so is whoever has another message to read. */
 async function remind(rx: Prescription) {
   await inTurn(tend);
   const mayAsk = !asked.get().byPhone && !asked.get().refused && (await phone.reminderState().catch(() => 'none')) !== 'none';
-  if (form.get() !== rx || hasMessage() || draftTrouble.get() || !goal.get() || !mayRemind(asked.get(), today())) return;
+  if (form.get() !== rx || hasMessage() || draftTrouble.get() || !active() || !mayRemind(asked.get(), today())) return;
   quiet(QUIET.reminded);
   const message: SnackbarMessage = {
     text: 'One developer keeps Rx Builder going. Can you help?',

@@ -45,6 +45,27 @@ const SIGNS: Record<string, string> = { USD: '$', PHP: '₱', EUR: '€', GBP: '
 const money = (value: number, currency: string) => `${SIGNS[currency] ?? `${currency} `}${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 export const progress = ({ percent, target, currency }: Goal) => `${Math.floor(percent)}%${target ? ` of ${money(target, currency!)}` : ''} raised`;
 
+/** The last answer that could be read, and when that was. A bad answer never takes its place. */
+export interface Copy {
+  goal: Goal | 'none';
+  read: number;
+}
+const HOUR = 3_600_000;
+/** Asked again after half a day. A copy may be shown, with its date, for two weeks, but only a copy of the last day may remind. */
+export const AGE = { asks: 12 * HOUR, reminds: 24 * HOUR, shows: 14 * 24 * HOUR };
+/** A copy from the future comes from a clock that was put back, and counts as old. */
+export const within = (copy: Copy | undefined, age: number, now: number) => copy !== undefined && copy.read <= now && now - copy.read < age;
+
+export function readCopy(kept: string | undefined): Copy | undefined {
+  try {
+    const { goal, read } = JSON.parse(kept ?? '') as { goal: unknown; read: unknown };
+    const checked = goal === 'none' ? goal : readOne(goal as Record<string, unknown>);
+    return checked && typeof read === 'number' ? { goal: checked, read } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** What the phone remembers, so that nobody is asked often. It stays on the phone. */
 export interface Asked {
   /** Finished prescriptions and lab requests, each counted once. */

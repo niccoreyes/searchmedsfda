@@ -21,7 +21,7 @@ export const POLICY: [title: string | undefined, parts: Part[]][] = [
   ]],
   ['What leaves your phone, and when', [
     { when: 'The app opens with a connection', what: 'A question whether there is a newer medicine list. Nothing about you or a patient', to: 'FHIRLab’s public server' },
-    { when: 'The phone app opens with a connection', what: 'A request for one small public file: whether the developer is raising money now, and how far that is. Nothing about you or a patient', to: 'The website of Rx Builder, which Vercel hosts' },
+    { when: 'The phone app opens with a connection, at most twice a day', what: 'A request for one small public file: whether the developer is raising money now, and how far that is. Nothing about you or a patient', to: 'The website of Rx Builder, which Vercel hosts' },
     { when: 'You tap Support on Ko-fi', what: 'Your browser opens the page of the fundraiser. The app sends nothing along and does not learn whether you give', to: 'Ko-fi, whose own policy applies' },
     { when: 'You add medicines by voice and allow the online check', what: 'The names of medicines, as the app’s own list writes them. Words the app does not recognise are not sent', to: 'FHIRLab’s public server' },
     { when: 'You connect to a hospital’s record system', what: 'You sign in on that system’s own page. The app then receives the name, birth date, sex and address of the patient you choose', to: 'That hospital’s system, whose own policy applies' },
