@@ -114,6 +114,36 @@ once more and replaces only one that was last saved today. Repeating a prescript
 medicines, tests and notes from the record, and the prescriber's details and signature from the form as it
 is now. The rule is in `src/rxDate.ts`.
 
+## Making the store versions
+
+On a Mac with Xcode, the Android SDK and [codemagic-cli-tools](https://github.com/codemagic-ci-cd/cli-tools). There is no build service, and
+the apps get no updates outside the stores.
+
+```sh
+npm run release -- build                      # checks, then both apps into ~/Documents/Rx Builder builds
+npm run release -- upload ios --yes-upload     # to TestFlight
+npm run release -- upload android --yes-upload # a draft on the internal track
+```
+
+`build` stops unless everything is committed and is what `origin/main` has. `--any-branch` makes a trial build. It never uploads. `upload`
+does nothing without `--yes-upload`, and sends nothing for review. Raise `version`, `buildNumber` and `versionCode` in `app.json` first: the
+stores take each number once.
+
+The iPhone version is signed with the App Store profile and the certificate on the Mac. The rest is in `~/.config/rx-builder/release.env`,
+readable by the owner only (`chmod 600`). It holds places and names, no passwords:
+
+```
+ANDROID_KEYSTORE_FILE=
+ANDROID_KEY_ALIAS=
+ANDROID_KEYSTORE_PASSWORD_FILE=
+APP_STORE_CONNECT_ISSUER_ID=
+APP_STORE_CONNECT_KEY_IDENTIFIER=
+APP_STORE_CONNECT_PRIVATE_KEY_FILE=
+GOOGLE_PLAY_CREDENTIALS_FILE=
+```
+
+What is missing is named, and the build is then marked NOT SIGNED.
+
 ## Support on Ko-fi
 
 The app never asks Ko-fi for anything. There are three steps, each with its own copy:
