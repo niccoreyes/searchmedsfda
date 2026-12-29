@@ -17,6 +17,10 @@
     {
       "type": "element",
       "expression": "ServiceRequest"
+    },
+    {
+      "type": "element",
+      "expression": "RequestGroup"
     }
   ],
   "type": "Extension",

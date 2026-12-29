@@ -1,6 +1,7 @@
 import type { Done } from '../../src/prescription';
 import * as mockCrypto from 'node:crypto';
 import { DatabaseSync as MockDatabase } from 'node:sqlite';
+import { fromKept } from '../../src/store/keptForm';
 
 /** The lock of phones with the phone itself played by this file: what must hold when it refuses, or the app is closed halfway. */
 
@@ -246,8 +247,10 @@ test('the unfinished form is sealed while it is written, and waits behind the lo
   // Another form can be put away without unlocking.
   await app.vault.putFormsAway([{ patientName: 'Jose Rizal' }]);
   await app.vault.unlockWithPasskey();
-  const forms = await app.vault.formsPutAway<{ patientName: string }>();
-  expect(forms.map(({ form }) => form.patientName)).toEqual(['Maria Santos', 'Jose Rizal']);
+  // The second one is as an earlier version kept it.
+  const forms = await app.vault.formsPutAway<Parameters<typeof fromKept>[0]>();
+  expect(forms[0]!.form).toHaveProperty('resourceType', 'Bundle');
+  expect(forms.map(({ form }) => fromKept(form).patientName)).toEqual(['Maria Santos', 'Jose Rizal']);
   await app.vault.forgetForms(forms.map(({ key }) => key));
   expect(app.vault.vaultInfo.get().forms).toBe(0);
 });

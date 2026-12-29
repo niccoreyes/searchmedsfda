@@ -6,6 +6,7 @@ import { blankPrescription, hasPatient } from '../prescription';
 import { leaveRecord, startRecord } from '../smart/connection';
 import { dismissQuestion } from '../ui/ConfirmSheet.web';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
+import { toKept } from './keptForm';
 import { awayPart, fateOf, same } from './patientPart';
 import { remindOfUnfinished } from './reminder';
 import { store } from './store.web';
@@ -81,7 +82,7 @@ async function putPatientAway(alsoKept: boolean) {
     if (found.some(({ changed }) => Date.now() - changed < STALE)) return;
   } else {
     const kept = left.filter((_, i) => fates[i] !== 'drop');
-    if (kept.length) await vault.putFormsAway(kept.map(awayPart));
+    if (kept.length) await vault.putFormsAway(kept.map((rx) => toKept(awayPart(rx))));
     if (fates.includes('remind')) remindOfUnfinished();
   }
 

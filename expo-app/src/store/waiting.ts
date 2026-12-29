@@ -7,6 +7,7 @@ import { withDay } from '../rxDate';
 import { prescriptions } from '../save';
 import { connection } from '../smart/held';
 import { showSnackbar } from '../ui/Snackbar';
+import { fromKept, toKept } from './keptForm';
 import { fateOf, quietPart, same, type PatientPart } from './patientPart';
 import { isReminding, stopReminding, useReminding } from './reminder';
 import { store } from './store';
@@ -32,7 +33,8 @@ async function isSaved(part: PatientPart, patients: Patient[]): Promise<boolean>
 
 async function look() {
   const found: WaitingForm[] = [];
-  for (const { key, form: part } of await vault.formsPutAway<PatientPart>()) {
+  for (const { key, form: kept } of await vault.formsPutAway<Parameters<typeof fromKept>[0]>()) {
+    const part = fromKept(kept);
     const twin = found.find((other) => same(other.part, part));
     if (twin) {
       twin.keys.push(key);
@@ -71,7 +73,7 @@ async function showAgain({ keys, part: { quiet, ...part } }: WaitingForm) {
 /** Keeps a form that gives way to other work, without a word about it later. Without a lock there is no place for it. */
 export async function setAside(rx: Prescription) {
   if (rx.demo || !hasPatient(rx) || fateOf(rx) === 'drop' || (await vault.refresh()) === 'none') return;
-  await vault.putFormsAway([quietPart(rx)]);
+  await vault.putFormsAway([toKept(quietPart(rx))]);
   if (vault.vaultState.get() === 'unlocked') await look();
 }
 
@@ -82,15 +84,20 @@ export async function showWaiting(waiting: WaitingForm): Promise<boolean> {
     return false;
   }
   const shown = form.own();
-  if (hasPatient(shown) && fateOf(shown) !== 'drop') await vault.putFormsAway([quietPart(shown)]);
+  if (hasPatient(shown) && fateOf(shown) !== 'drop') await vault.putFormsAway([toKept(quietPart(shown))]);
   await showAgain(waiting);
   await look();
   return true;
 }
 
-export async function discardWaiting(forms: WaitingForm[]) {
+/** Resolves to the way back. That also works while the app is locked. */
+export async function discardWaiting(forms: WaitingForm[]): Promise<() => Promise<void>> {
   await vault.forgetForms(forms.flatMap(({ keys }) => keys));
   await look();
+  return async () => {
+    await vault.putFormsAway(forms.map(({ part }) => toKept(part)));
+    if (vault.vaultState.get() === 'unlocked') await look();
+  };
 }
 
 /** Nothing is on screen while the app is locked, mostly because the form was locked away. What is printed then would be a signed, empty page. */

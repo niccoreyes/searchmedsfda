@@ -242,7 +242,12 @@ A form that leaves the screen, by the lock or for another patient, is one of thr
   open. That it exists is noted as a time in the open. If the doctor starts on another patient, it is kept without a reminder.
 
 What is kept is listed under Saved as "not saved", in one folded line, to open or discard. Nothing there is deleted by
-itself, except a form whose content is saved for the same patient.
+itself, except a form whose content is saved for the same patient. Discarding asks nothing and has Undo. One form takes one
+tap, or a swipe to the left on a touch screen. For several, tap them or drag down along the boxes, then discard them at once.
+
+A kept form is FHIR R4 too (`src/store/keptForm.ts`): a Bundle with the Patient, a RequestGroup and one request with the status
+`draft` for each line. If a form would not come back exactly as it was written, it is kept in the app's own format, and forms
+that earlier versions kept that way are still read. The form on screen in a browser is the app's own working copy.
 
 What is not protected in browsers:
 

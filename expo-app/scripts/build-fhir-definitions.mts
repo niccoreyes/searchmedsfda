@@ -37,7 +37,15 @@ const EXTENSIONS: Record<string, Own> = {
   'dosage-strength': { title: 'Strength', description: 'The strength as written by the prescriber, such as 500 mg.', on: ['CodeableConcept'], value: ['string'] },
   'dosage-form': { title: 'Dosage form', description: 'The dosage form as written by the prescriber, such as Capsule.', on: ['CodeableConcept'], value: ['string'] },
   'optional-test': { title: 'Optional test', description: 'True when the prescriber marked this test of a lab request as optional.', on: ['ServiceRequest'], value: ['boolean'] },
-  'printed-preparation': { title: 'Preparation printed', description: 'True when the page of the lab request also prints how the patient prepares.', on: ['ServiceRequest'], value: ['boolean'] },
+  'printed-preparation': { title: 'Preparation printed', description: 'True when the page of the lab request also prints how the patient prepares.', on: ['ServiceRequest', 'RequestGroup'], value: ['boolean'] },
+  'unclear-test': { title: 'Unclear test', description: 'On a draft: true while the prescriber still has to settle which test is meant.', on: ['ServiceRequest'], value: ['boolean'] },
+  'form-day': { title: 'Day of the form', description: 'On a draft: the day the form was last worked on.', on: ['RequestGroup'], value: ['date'] },
+  'date-picked': { title: 'Date picked', description: 'On a draft: true when the prescriber picked the date, so that it stays on a later day.', on: ['RequestGroup'], value: ['boolean'] },
+  'form-finished': { title: 'Form finished', description: 'On a draft: true when the form was printed or left for another patient, so that nobody is reminded of it.', on: ['RequestGroup'], value: ['boolean'] },
+  'prescription-notes': { title: 'Notes of the prescription', description: 'On a draft without a medicine that could carry them: the notes of the prescription.', on: ['RequestGroup'], value: ['string'] },
+  'lab-notes': { title: 'Notes of the lab request', description: 'On a draft without a test that could carry them: the notes of the lab request.', on: ['RequestGroup'], value: ['string'] },
+  'prescription-notes-from': { title: 'Where the prescription notes are from', description: 'On a draft: the date of the earlier prescription that the notes were copied from.', on: ['RequestGroup'], value: ['string'] },
+  'lab-notes-from': { title: 'Where the lab notes are from', description: 'On a draft: the date of the earlier lab request that the notes were copied from.', on: ['RequestGroup'], value: ['string'] },
 };
 
 rmSync(out, { recursive: true, force: true });

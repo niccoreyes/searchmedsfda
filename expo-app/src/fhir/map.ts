@@ -4,7 +4,7 @@ import { DRUG_SYSTEM } from '../drugs/refresh';
 import { medicineName, specialtyText, type Prescription, type PrescriptionItem, type RequestedTest, type Signature, type Specialty } from '../prescription';
 import { strokesToSvg, svgToStrokes } from '../signature/svg';
 
-const BASE = 'https://rxbuilder.vercel.app/fhir';
+export const BASE = 'https://rxbuilder.vercel.app/fhir';
 export const EXTENSION = `${BASE}/StructureDefinition`;
 /** R4 Patient holds a birth date, not an age, and a birth date must not be guessed from one. */
 export const AGE = `${EXTENSION}/stated-age`;
@@ -18,13 +18,13 @@ const NAMES = {
 /** Which test of the app's own list a request names, for when it has no LOINC code. */
 const TEST = `${BASE}/lab-test`;
 /** Whether the page of the lab request also prints how the patient prepares. */
-const PRINTED = `${EXTENSION}/printed-preparation`;
+export const PRINTED = `${EXTENSION}/printed-preparation`;
 const OPTIONAL = `${EXTENSION}/optional-test`;
-const ABSENT = 'http://hl7.org/fhir/StructureDefinition/data-absent-reason';
+export const ABSENT = 'http://hl7.org/fhir/StructureDefinition/data-absent-reason';
 const LOINC = 'http://loinc.org';
 /** The LOINC release the codes and names come from. */
 export const LOINC_VERSION = '2.83';
-const GROUP = `${BASE}/prescription`;
+export const GROUP = `${BASE}/prescription`;
 const LINE = `${GROUP}/line`;
 export const NUMBERS = { doctorLicence: `${BASE}/prc-licence`, doctorPtr: `${BASE}/ptr`, doctorS2: `${BASE}/s2` } as const;
 

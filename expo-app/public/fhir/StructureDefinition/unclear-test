@@ -1,0 +1,56 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "unclear-test",
+  "url": "https://rxbuilder.vercel.app/fhir/StructureDefinition/unclear-test",
+  "name": "UnclearTest",
+  "title": "Unclear test",
+  "version": "1.0.0",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-12-26",
+  "publisher": "Rx Builder",
+  "description": "On a draft: true while the prescriber still has to settle which test is meant.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "ServiceRequest"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Unclear test",
+        "definition": "On a draft: true while the prescriber still has to settle which test is meant.",
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://rxbuilder.vercel.app/fhir/StructureDefinition/unclear-test"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      }
+    ]
+  }
+}

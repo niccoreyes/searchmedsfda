@@ -6,7 +6,8 @@ import { newId } from '../ids';
 import { observable } from '../observable';
 import { blankPrescription, hasPatient } from '../prescription';
 import { deviceFile } from './database';
-import { awayPart, fateOf, patientPart, type PatientPart } from './patientPart';
+import { fromKept, toKept } from './keptForm';
+import { awayPart, fateOf, patientPart } from './patientPart';
 import { remindOfUnfinished } from './reminder';
 import { shareSignatures } from './signatures';
 import { ChangedMeanwhile, patientReference, type FhirStore, type KeptForm } from './types';
@@ -154,11 +155,12 @@ export const store: FhirStore = {
       const row = await (await deviceFile()).getFirstAsync<{ body: string }>('SELECT body FROM draft');
       if (!row) return undefined;
       const { rx, changed, sealed: away } = JSON.parse(row.body) as Draft;
-      return { rx: { ...rx, ...(away && (await unsealed<PatientPart>(away))) }, changed };
+      const kept = away && (await unsealed<Parameters<typeof fromKept>[0]>(away));
+      return { rx: { ...rx, ...(kept && fromKept(kept)) }, changed };
     }),
   writeDraft: ({ rx, changed }) =>
     inTurn(async () => {
-      const away = hasPatient(rx) ? await sealed(patientPart(rx)) : undefined;
+      const away = hasPatient(rx) ? await sealed(toKept(patientPart(rx))) : undefined;
       const draft: Draft = away ? { rx: { ...blankPrescription(newId, rx), ...(rx.done && { done: rx.done }) }, changed, sealed: away, fate: fateOf(rx) } : { rx, changed };
       await (await deviceFile()).runAsync('INSERT OR REPLACE INTO draft VALUES (1, ?)', JSON.stringify(draft));
     }),
@@ -175,7 +177,7 @@ export const putDraftAway = () =>
     if (!row) return;
     const { rx, changed, sealed: away, fate = away ? 'remind' : fateOf(rx) } = JSON.parse(row.body) as Draft;
     // Not sealed yet when it was written just before the lock was set up.
-    const body = away ?? (hasPatient(rx) ? await sealed(awayPart({ ...rx, day: rx.day ?? rx.date })) : undefined);
+    const body = away ?? (hasPatient(rx) ? await sealed(toKept(awayPart({ ...rx, day: rx.day ?? rx.date }))) : undefined);
     if (!body) return;
     if (fate !== 'drop') await putSealedAway([body]);
     if (fate === 'remind') remindOfUnfinished();
