@@ -5,6 +5,7 @@ import type { Bundle, MedicationRequest, OperationOutcome, PractitionerRole, Ser
 
 import { fromFhir, toFhir } from '../src/fhir/map';
 import { blankPrescription, type Prescription } from '../src/prescription';
+import { onToday } from '../src/rxDate';
 import { DEMO, isDemo, serverAddress } from '../src/smart/address';
 import { detailsFor, isAtAnotherClinic, matches, resolveClinician } from '../src/smart/clinician';
 import { isOfAnotherChart, whyNotToSend } from '../src/smart/guard';
@@ -553,4 +554,10 @@ test('what the record lists comes back on the form, and only an edited line coun
   expect([...unchangedLines(rx)]).toEqual([a, b, c]);
   expect([...unchangedLines({ ...rx, items: [{ ...rx.items[0]!, sig: 'Once a day' }, rx.items[1]!] })]).toEqual([b, c]);
   expect(removedLines({ ...rx, items: [] })).toBe(2);
+  // On a later day the loaded lines keep their numbers and words, so they stay as loaded.
+  expect([...unchangedLines(onToday({ ...rx, day: '2000-01-01' }))]).toEqual([a, b, c]);
+  expect(rx.loadedDate).toBe('2026-12-01');
+  // A line since given another date is of another day.
+  const moved = { ...answer, entry: answer.entry!.map((one, at) => (at ? one : { resource: { ...one.resource!, authoredOn: '2026-12-02' } as MedicationRequest })) };
+  expect(chartPrescriptions([moved], 'pt-1').map(({ id, date }) => [id, date])).toEqual([['group-1', '2026-12-02'], ['group-1', '2026-12-01']]);
 });

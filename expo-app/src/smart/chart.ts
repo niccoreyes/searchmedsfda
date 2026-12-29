@@ -13,9 +13,13 @@ const tagged = (answer: Bundle | undefined, wanted: string) =>
 
 /** The record lists a patient's current orders when it is searched without numbers. */
 export const saysItLists = (answer: Bundle | undefined) => tagged(answer, 'lists-orders');
+/** The record has further pages, which are not read. */
+export const saysThereIsMore = (answer: Bundle | undefined) => Boolean(answer?.link?.some(({ relation }) => relation === 'next'));
 
 /** What was sent together, on one day. */
 export interface ChartPrescription {
+  /** Tells the days apart: lines sent together can since have been given other dates. */
+  key: string;
   id: string;
   date: string;
   items: PrescriptionItem[];
@@ -43,16 +47,17 @@ export function chartPrescriptions(answers: (Bundle | undefined)[], patientId: s
   );
   const groups = new Map<string, Request[]>();
   for (const line of lines) {
-    const group = groupOf(line) || line.id!;
+    const group = `${groupOf(line) || line.id!} ${line.authoredOn ?? ''}`;
     groups.set(group, [...(groups.get(group) ?? []), line]);
   }
   return [...groups]
-    .map(([id, all]) => {
+    .map(([key, all]) => {
       const medicines = all.filter((one): one is MedicationRequest => one.resourceType === 'MedicationRequest');
       const tests = all.filter((one): one is ServiceRequest => one.resourceType === 'ServiceRequest');
       return {
-        id,
-        date: all.map((one) => one.authoredOn ?? '').sort().at(-1)!,
+        key,
+        id: groupOf(all[0]!) || all[0]!.id!,
+        date: all[0]!.authoredOn ?? '',
         items: medicines.map((one) => {
           const item = medicineOf(one);
           // Without the parts of the name, the words of the order stay as they are.
@@ -92,7 +97,7 @@ export function loadedForm(empty: Prescription, chosen: ChartPrescription[], tod
     printPreparation: chosen.some(({ printPreparation }) => printPreparation),
     ...(newest!.date && { date: newest!.date, datePicked: newest!.date !== today }),
   };
-  return { ...rx, loaded: Object.fromEntries(lineContents(rx)) };
+  return { ...rx, loaded: Object.fromEntries(lineContents(rx)), loadedDate: rx.date };
 }
 
 /** The lines that still say what the record gave. */

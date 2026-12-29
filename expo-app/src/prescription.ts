@@ -104,6 +104,8 @@ export interface Prescription extends PrescriptionFields {
   demo?: boolean;
   /** What each line said when it was loaded from a health record, by its key, see `smart/chart.ts`. */
   loaded?: Record<string, string>;
+  /** The date the loaded orders had there. */
+  loadedDate?: string;
   /** What became of the form as it is now. Any change to it takes this away. */
   done?: Done;
   /** The date of the record that notes were copied from, until they are edited. */

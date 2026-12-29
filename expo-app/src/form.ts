@@ -216,7 +216,11 @@ export const form = {
     refreshDate();
   },
   /** Makes the form a prescription of its own, because the record with its id is of an earlier day. */
-  detach: () => set(asNew(current.get())),
+  detach: () => {
+    const rx = current.get();
+    // Lines from a health record keep their numbers there, so that an edit still replaces the order.
+    set(rx.loaded ? { ...rx, id: newId() } : asNew(rx));
+  },
   /** Puts back a form that `open`, `startFor` or `startNew` replaced, or that was locked away. */
   replace(earlier: Prescription) {
     // An Undo from before the demo is about the doctor's own form, and one from the demo dies with it.

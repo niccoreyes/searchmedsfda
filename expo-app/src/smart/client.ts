@@ -355,15 +355,20 @@ const listed = async (access: Access, type: 'MedicationRequest' | 'ServiceReques
  * says nothing about it is not asked for any order.
  */
 export async function canList(access: Access): Promise<boolean> {
-  const response = await listed(access, 'MedicationRequest', 'urn:ietf:rfc:3986|urn:uuid:00000000-0000-0000-0000-000000000000');
-  return response.ok && saysItLists(json<Bundle>(response));
+  const [type] = listable(access);
+  if (!type) return false;
+  const response = await listed(access, type, 'urn:ietf:rfc:3986|urn:uuid:00000000-0000-0000-0000-000000000000');
+  // No answer is not a no: it is asked again later.
+  if (!response.ok) throw new RecordError(`${access.name} could not be asked. ${refusal(response.status)}`);
+  return saysItLists(json<Bundle>(response));
 }
+
+const listable = ({ scope }: Access) => (['MedicationRequest', 'ServiceRequest'] as const).filter((type) => mayWrite(scope, type));
 
 /** The current orders, as far as the record lets this app see them. */
 export async function listOrders(access: Access): Promise<(Bundle | undefined)[]> {
-  const types = (['MedicationRequest', 'ServiceRequest'] as const).filter((type) => mayWrite(access.scope, type));
   return Promise.all(
-    types.map(async (type) => {
+    listable(access).map(async (type) => {
       const response = await listed(access, type);
       const answer = response.ok ? json<Bundle>(response) : undefined;
       if (!saysItLists(answer)) throw new RecordError(`${access.name} did not give the current orders. ${response.ok ? 'Try again.' : refusal(response.status)}`);

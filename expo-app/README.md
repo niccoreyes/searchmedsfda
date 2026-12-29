@@ -89,8 +89,8 @@ inside a record system works in browsers only. On phones the redirect address is
   identifier in place of the earlier one, and leaves cancelled ones out of the search. It is searched when the question
   opens. A changed line then says so, and "Replace in …" posts it; a line it no longer has can be sent again. Notes and
   the follow-up day are never replaced, and no other record is sent a changed order.
-- **Loading from the chart.** A record whose list without `identifier` carries the tag `lists-orders` of the same system
-  offers "Load current orders": the active medicines and lab requests this app sent, one day's prescription at a time
+- **Loading from the chart.** A record whose search answers carry the tag `lists-orders` of the same system, also
+  for a search by number, offers "Load current orders": the active medicines and lab requests this app sent, one day's prescription at a time
   (`src/smart/chart.ts`). Each line keeps its order number, so an edited one replaces the earlier order. A line left as
   loaded is never sent again, because what comes back on the form need not be word for word what was stored. Removing a
   loaded line cancels nothing in the chart, and the question says so. Unsaved work on the form moves to the forms not saved.

@@ -45,8 +45,9 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
     const unchanged = unchangedLines(rx);
     for (const order of orders) {
       const before = sent.get(idOf(record, order));
-      if (before !== undefined) known.set(order.key, { state: 'before', changed: before !== contentOf(order) });
-      else if (unchanged.has(order.key)) known.set(order.key, { state: 'loaded' });
+      // A line that says what was loaded is not sent, also when another version of it was sent before.
+      if (unchanged.has(order.key) && before !== contentOf(order)) known.set(order.key, { state: 'loaded' });
+      else if (before !== undefined) known.set(order.key, { state: 'before', changed: before !== contentOf(order) });
       else if (closed.includes(order.type)) known.set(order.key, { state: 'closed' });
     }
     return known;
@@ -56,6 +57,18 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   const [over, setOver] = useState(false);
   const [replaces, setReplaces] = useState(false);
   const sending = useRef(false);
+  /** Loaded lines are looked for first: one the record no longer has must not count as there. */
+  const [checking, setChecking] = useState(() => !isDemo(record) && Boolean(rx.loaded));
+  /** The form as this sheet last left it. */
+  const latest = useRef(rx);
+  /** Notes that the record has these lines as the form now says them. */
+  const has = (keys: string[]) => {
+    if (form.get() !== latest.current || !still()) return;
+    const loaded = sentFromForm(latest.current, keys);
+    if (!loaded) return;
+    form.update({ loaded });
+    latest.current = form.get();
+  };
   /** What the clinician chose to replace, also for another try after a lost answer. */
   const chosen = useRef(new Set<string>());
   const replacers = useRef<ReadonlySet<string>>(new Set<string>());
@@ -77,25 +90,30 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       cannotCheck(unread);
       replacers.current = replacing;
       // Once something is being sent, that answer says it all.
-      if (gone || sending.current || !replacing.size) return;
+      if (gone || sending.current) return;
+      setChecking(false);
       const next = new Map<string, Shown>(outcomes);
       for (const order of orders) {
         const before = outcomes.get(order.key);
-        if (before?.state === 'closed' || !canReplace(order) || !replacing.has(order.type)) continue;
         const state = known.get(order.key);
         if (before?.state === 'loaded') {
-          if (state === undefined) next.set(order.key, { state: 'dropped' });
+          if (state === undefined && !unread.has(order.type)) next.set(order.key, { state: 'dropped' });
           continue;
         }
+        if (before?.state === 'closed' || !canReplace(order) || !replacing.has(order.type)) continue;
         if (state === 'changed') next.set(order.key, { state: 'changed', replaces: true });
         else if (state === 'there') next.set(order.key, { state: 'there' });
         else if (before) next.set(order.key, { state: 'gone' });
       }
-      setReplaces(true);
+      if (replacing.size) setReplaces(true);
       setOutcomes(next);
-      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
+      has(orders.filter(({ key }) => next.get(key)?.state === 'there').map(({ key }) => key));
+      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(latest.current, { filed: true });
       // Sending asks again and says what is wrong.
-    }, () => cannotCheck());
+    }, () => {
+      cannotCheck();
+      if (!gone) setChecking(false);
+    });
     return () => {
       gone = true;
     };
@@ -107,8 +125,8 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   });
   const replacements = open.filter(({ key }) => isReplacing(outcomes.get(key)));
   const close = () => !busy && recordSheet.set(undefined);
-
   const still = () => connection.get() === record;
+
   const send = async () => {
     sending.current = true;
     for (const { key } of replacements) chosen.current.add(key);
@@ -123,10 +141,8 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       });
       setOutcomes(next);
       // What was sent is now what the record has, also for a line that is put back later.
-      const current = form.get() === rx;
-      const loaded = current && still() ? sentFromForm(rx, open.filter(({ key }) => next.get(key)?.state === 'sent').map(({ key }) => key)) : undefined;
-      if (loaded) form.update({ loaded });
-      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(loaded ? form.get() : rx, { filed: true });
+      has(open.filter(({ key }) => ['sent', 'there'].includes(next.get(key)!.state)).map(({ key }) => key));
+      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(latest.current, { filed: true });
     } catch (error) {
       if (error instanceof RecordError && error.kind === 'ended') {
         setOver(true);
@@ -169,12 +185,13 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           <Button size="large" title={tried || !open.length ? 'Done' : 'Cancel'} disabled={busy} onPress={close} style={GROW} />
           {open.length > 0 && !over && (
-            <Button size="large" kind="primary" title={busy ? 'Sending…' : replacements.length ? `${replacements.length < open.length ? 'Send and replace' : 'Replace'} in ${record.name}` : tried ? `Try ${count(open.length)} again` : `Send ${count(open.length)}`} disabled={busy || review} onPress={send} style={GROW} />
+            <Button size="large" kind="primary" title={busy ? 'Sending…' : replacements.length ? `${replacements.length < open.length ? 'Send and replace' : 'Replace'} in ${record.name}` : tried ? `Try ${count(open.length)} again` : `Send ${count(open.length)}`} disabled={busy || review || checking} onPress={send} style={GROW} />
           )}
         </View>
       }
     >
       {summary && !(done && unchecked) && <Banner {...summary} />}
+      {rx.loaded && rx.date !== rx.loadedDate && all.some((outcome) => outcome?.state === 'loaded') && <Banner tone="warning" text={`The new date is not sent for lines you did not change. ${record.name} keeps their earlier date.`} />}
       {removedLines(rx) > 0 && <Banner tone="warning" text={`Lines you removed here are still in ${record.name}. Cancel them there.`} />}
       {unchecked && <Banner tone="warning" text={`${record.name} could not be checked just now. What was sent before is shown as it was then.`} />}
       {demo && !tried && <Banner tone="warning" text={DEMO_WARNING} />}
