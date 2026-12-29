@@ -30,7 +30,7 @@ export const POLICY: [title: string | undefined, parts: Part[]][] = [
     { when: 'You use the demo record', what: 'A made-up patient and the orders you choose to send. Anyone can read them. The sign-in pages of that server use Google Analytics', to: 'The public test server of SMART Health IT' },
     { when: 'You print, share, back up or export', what: 'The page or file', to: 'Where you choose to put it' },
     'As with any connection, those servers see the internet address of your phone. The address of a hospital system you connected to is remembered on the phone. The access to it is not kept.',
-    'We do not run these servers. We do not know how long FHIRLab and CSIRO keep the requests they get. What you send to the demo server cannot be taken back or deleted from the app.',
+    'All but the website of Rx Builder are run by others. We do not know how long FHIRLab and CSIRO keep the requests they get. What you send to the demo server cannot be taken back or deleted from the app.',
     'A backup is encrypted with a passphrase that only you know. An export for another system is not encrypted, and the app says so first. If you put either in an online folder such as iCloud Drive or Google Drive, that company stores it under its own terms.',
   ]],
   ['Voice', [
