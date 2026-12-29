@@ -10,7 +10,7 @@ import { detailsFor, isAtAnotherClinic, matches, resolveClinician } from '../src
 import { isOfAnotherChart, whyNotToSend } from '../src/smart/guard';
 import { localPatientId, sendOrders } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
-import { found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds } from '../src/smart/orders';
+import { canReplace, found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds, saysItReplaces } from '../src/smart/orders';
 import { sameOrder, WRITTEN } from '../src/smart/same';
 import { ageOn, isApproximate, readPatient, sameName } from '../src/smart/patient';
 import { mayWrite, wantedScopes } from '../src/smart/scopes';
@@ -293,6 +293,33 @@ describe('what may be sent where', () => {
     on = false;
     await expect(sending).rejects.toThrow(/has ended/);
     expect(calls.map(([, init]) => init?.method)).not.toContain('POST');
+  });
+
+  test.each([
+    ['says that it replaces', true],
+    ['says nothing about it', false],
+  ])('a changed order is written again only where the record %s', async (_name, tagged) => {
+    const { demo: __, ...mine } = form();
+    const [medicine] = ordersFor(mine, 'ana');
+    const earlier = { ...medicine!.resource, dosageInstruction: [{ text: 'Once a day' }] };
+    const tag = [{ system: 'https://vitalscribe.vercel.app/fhir', code: 'replaces-orders' }];
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      const posted = init?.method === 'POST';
+      return { ok: true, status: 200, text: async () => JSON.stringify({ resourceType: 'Bundle', ...(tagged && !posted && { meta: { tag } }), entry: posted ? [{ response: { status: '201' } }] : [{ resource: earlier }] }) };
+    }) as unknown as typeof fetch;
+    const written = () => calls.filter(([, init]) => init?.method === 'POST').length;
+    // Not without being asked to.
+    expect(await sendOrders(real, mine, [medicine!], () => true, true)).toEqual([tagged ? { state: 'changed', replaces: true } : { state: 'changed' }]);
+    expect(written()).toBe(0);
+    expect(await sendOrders(real, mine, [medicine!], () => true, true, new Set([medicine!.key]))).toEqual([tagged ? { state: 'sent', replaced: true } : { state: 'changed' }]);
+    expect(written()).toBe(tagged ? 1 : 0);
+  });
+
+  test('only medicines and tests can be replaced, not notes or the day to come back', () => {
+    const orders = ordersFor({ ...own, followUp: '2027-01-05' }, 'ana', undefined, undefined, ['DocumentReference']);
+    expect(orders.map((order) => [order.title, canReplace(order)])).toEqual([['Zinc oxide 10% Cream', true], ['Prescription notes', false], ['Follow-up', false]]);
+    expect(saysItReplaces({ resourceType: 'Bundle', type: 'searchset' })).toBe(false);
   });
 
   test('orders of one form cannot go with another', async () => {

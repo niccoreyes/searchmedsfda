@@ -76,10 +76,16 @@ inside a record system works in browsers only. On phones the redirect address is
   time, and it is never compared with `sub`.
 - **Sending.** Explicit Send starts a FHIR batch. Every order carries an identifier that never changes. The record is searched
   for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that
-  supports neither could. The drawn signature is not sent. Later changes here do not change what was sent.
+  supports neither could. The drawn signature is not sent. Later changes here do not change what was sent, unless the
+  record replaces orders (below) and the clinician sends again.
   An order the record has already is compared with the one here (`src/smart/same.ts`), by what this app writes only. If it says
   something else, or the record answers 409 or 412, it is shown as not sent, with the advice to change it there. "200" to a
   conditional create is looked up again, because it does not say what the order there says.
+- **Replacing.** A record whose search answer carries the tag `replaces-orders` of the system
+  `https://vitalscribe.vercel.app/fhir`, also with nothing in it, takes a changed medicine or test under the same
+  identifier in place of the earlier one, and leaves cancelled ones out of the search. It is searched when the question
+  opens. A changed line then says so, and "Replace in …" posts it; a line it no longer has can be sent again. Notes and
+  the follow-up day are never replaced, and no other record is sent a changed order.
 - **Vaccines, devices, notes and the day to come back.** A record gets these as what they are only if it gives the scope and its
   `/metadata` lists `create` for the resource. Any other gets the form of before: every line as a medicine or a test, with the notes on each.
   - `DocumentReference` turns on all of this: vaccines are `MedicationRequest` with the category `IMMUNIZ` of `v3-ActCode` and a CVX code

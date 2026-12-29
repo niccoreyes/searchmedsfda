@@ -6,7 +6,7 @@ import { isDemo, isOver, serverName } from './address';
 import type { Prescription } from '../prescription';
 import type { Connection } from './held';
 import { whyNotToSend } from './guard';
-import { found, lookFor, orderBundle, readOutcomes, reasonOf, refusal, type Order, type Outcome } from './orders';
+import { canReplace, found, lookFor, type Order, orderBundle, type Outcome, readOutcomes, reasonOf, refusal, saysItReplaces } from './orders';
 import { randomBytes, redirectAddress, sha256, SILENT } from './platform';
 import { newerGranted, offeredBy, wantedScopes, type NewerType } from './scopes';
 
@@ -246,40 +246,56 @@ export async function fetchPatient(access: Access): Promise<Patient> {
   return patient;
 }
 
-/** The orders the record has already, and whether they say the same there. Not every server heeds the condition that stops a second copy, so it is asked first. */
-async function there(access: Access, orders: Order[]): Promise<ReturnType<typeof found>> {
+/**
+ * The orders the record has already, and whether they say the same there. Not every server heeds the condition that
+ * stops a second copy, so it is asked first. `replacing` are the kinds for which its answer says that a changed order
+ * takes the place of the earlier one.
+ */
+export async function lookUp(access: Access, orders: Order[]): Promise<{ known: ReturnType<typeof found>; replacing: Set<string> }> {
+  const replacing = new Set<string>();
   const answers = await Promise.all(
     lookFor(orders, access.patientId).map(async (path) => {
       const response = await call(access, path);
       if (response.status === 401) throw ended(access.name);
-      return response.ok ? [...found(json<Bundle>(response), orders, access.patientId)] : [];
+      if (!response.ok) return [];
+      const answer = json<Bundle>(response);
+      if (saysItReplaces(answer)) replacing.add(path.slice(1, path.indexOf('?')));
+      return [...found(answer, orders, access.patientId)];
     }),
   );
   // A device is looked for as two kinds. If one of them says something else, that counts.
   const known: ReturnType<typeof found> = new Map();
   for (const [key, state] of answers.flat()) if (known.get(key) !== 'changed') known.set(key, state);
-  return known;
+  return { known, replacing };
 }
 
-/** One outcome for each order, in the same order. `still` says whether the connection is the one on screen. Throws only when the connection has ended before anything was taken. */
-export async function sendOrders(access: Connection, rx: Prescription, orders: Order[], still: () => boolean, confirmed = false): Promise<Outcome[]> {
+/**
+ * One outcome for each order, in the same order. `still` says whether the connection is the one on screen. `replace`
+ * names the changed orders that the clinician chose to put in place of the earlier ones; that is only done where the
+ * record says it does so. Throws only when the connection has ended before anything was taken.
+ */
+export async function sendOrders(access: Connection, rx: Prescription, orders: Order[], still: () => boolean, confirmed = false, replace: ReadonlySet<string> = new Set()): Promise<Outcome[]> {
   if (!still()) throw ended(access.name);
   const why = whyNotToSend(access, rx, orders, confirmed);
   if (why) throw new RecordError(why);
-  let known: ReturnType<typeof found>;
+  let looked: Awaited<ReturnType<typeof lookUp>>;
   try {
-    known = await there(access, orders);
+    looked = await lookUp(access, orders);
   } catch (error) {
     if (error instanceof RecordError && error.kind === 'silent') return orders.map(() => ({ state: 'unknown', reason: `${access.name} did not answer.` }));
     throw error;
   }
-  const missing = orders.filter(({ key }) => !known.has(key));
+  const { known, replacing } = looked;
+  const replaces = (order: Order) => known.get(order.key) === 'changed' && canReplace(order) && replacing.has(order.type);
+  const missing = orders.filter((order) => !known.has(order.key) || (replace.has(order.key) && replaces(order)));
   // Locked or disconnected while the server was asked.
   if (missing.length && !still()) throw ended(access.name);
   const written = missing.length ? await compared(access, missing, await write(access, missing)) : [];
   return orders.map((order) => {
-    const state = known.get(order.key);
-    return state ? { state } : written[missing.indexOf(order)]!;
+    const at = missing.indexOf(order);
+    if (at < 0) return replaces(order) ? { state: 'changed', replaces: true } : { state: known.get(order.key)! };
+    const outcome = written[at]!;
+    return outcome.state === 'sent' && known.has(order.key) ? { state: 'sent', replaced: true } : outcome;
   });
 }
 
@@ -288,7 +304,10 @@ async function compared(access: Access, orders: Order[], outcomes: Outcome[]): P
   const claimed = orders.filter((_, at) => outcomes[at]!.state === 'there');
   if (!claimed.length) return outcomes;
   // Something may have been written by now, so a connection that ends here must not hide that.
-  const known = await there(access, claimed).catch(() => new Map() as ReturnType<typeof found>);
+  const known = await lookUp(access, claimed).then(
+    (looked) => looked.known,
+    () => new Map() as ReturnType<typeof found>,
+  );
   return outcomes.map((outcome, at) => {
     if (outcome.state !== 'there') return outcome;
     const state = known.get(orders[at]!.key);

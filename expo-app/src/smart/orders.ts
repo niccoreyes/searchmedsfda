@@ -26,11 +26,12 @@ export interface Order {
 }
 
 export type Outcome =
-  | { state: 'sent' }
+  /** `replaced`: the record had an earlier version of this order, which this one took the place of. */
+  | { state: 'sent'; replaced?: boolean }
   /** The record had this same order before, so nothing was written. */
   | { state: 'there' }
-  /** The record has an order with this identifier that says something else, so nothing was written. */
-  | { state: 'changed' }
+  /** The record has an order with this identifier that says something else, so nothing was written. With `replaces`, sending it again takes the place of that one. */
+  | { state: 'changed'; replaces?: boolean }
   | { state: 'refused'; reason: string }
   /** No answer: it may or may not be in the record. */
   | { state: 'unknown'; reason: string };
@@ -169,6 +170,13 @@ export function toBase64(text: string): string {
 }
 // Not every phone has a TextDecoder.
 export const fromBase64 = (data: string) => decodeURIComponent([...atob(data)].map((one) => `%${one.charCodeAt(0).toString(16).padStart(2, '0')}`).join(''));
+
+/** A record system says in its search answers that a changed order which is sent again replaces the earlier one. */
+export const saysItReplaces = (answer: Bundle | undefined) =>
+  answer?.resourceType === 'Bundle' && Boolean(answer.meta?.tag?.some(({ system, code }) => system === 'https://vitalscribe.vercel.app/fhir' && code === 'replaces-orders'));
+
+/** Such a record does that for the medicines and tests of the form, not for notes or the day to come back. */
+export const canReplace = ({ type, identifier }: Order) => identifier.system === URI && (type === 'MedicationRequest' || type === 'ServiceRequest');
 
 const token = ({ identifier: { system, value } }: Order) => `${system}|${value}`;
 
