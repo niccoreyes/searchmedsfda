@@ -5,7 +5,7 @@ import type { Drug } from './drugs/pack';
 import { newId } from './ids';
 import { sameTest } from './labs/catalogue';
 import { observable } from './observable';
-import { blankPrescription, editItem, editTest, type NotesName, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
+import { blankPrescription, editItem, editTest, type Done, type NotesName, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
 import { asNew, onToday, withDay } from './rxDate';
 import { store } from './store/store';
 import type { KeptForm } from './store/types';
@@ -46,7 +46,7 @@ function blank(earlier?: Prescription): Prescription {
   return { ...blankPrescription(newId, earlier), day: today(), datePicked: false };
 }
 
-function set(next: Prescription) {
+function set({ done, ...next }: Prescription) {
   if (mine) return current.set({ ...next, demo: true });
   change(next);
 }
@@ -174,13 +174,22 @@ export const form = {
     // A real patient never gets onto the form of the demo.
     if (mine) return;
     const { date, items, tests, notes, testNotes, printPreparation } = saved;
-    if (date === today()) return set({ ...saved, day: date, datePicked: false });
+    if (date === today()) return change({ ...saved, day: date, datePicked: false, done: { filed: true } });
     const notesFrom = { ...(notes && { notes: date }), ...(testNotes && { testNotes: date }) };
     set(asNew({ ...forPatientOf(saved), items, tests, notes, testNotes, printPreparation, notesFrom }));
   },
   /** A new prescription for the same patient. */
   startFor(saved: Prescription) {
     if (!mine) set(forPatientOf(saved));
+  },
+  /**
+   * Notes what became of the form, unless it was changed since. Other tabs are not told: nothing that was written changed.
+   */
+  finish(rx: Prescription, done: Done): Prescription {
+    if (mine || current.get() !== rx) return rx;
+    current.set({ ...rx, done: { ...rx.done, ...done, ...(done.pages && { pages: [...new Set([...(rx.done?.pages ?? []), ...done.pages])] }) } });
+    if (draftTrouble.get() !== 'other tab') store.writeDraft({ rx: current.get(), changed }).catch(() => {});
+    return current.get();
   },
   /** The form that is the doctor's own, also while the demo is on screen. */
   own,

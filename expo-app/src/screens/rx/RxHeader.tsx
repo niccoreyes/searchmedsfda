@@ -1,10 +1,12 @@
 import { View } from 'react-native';
 
 import { form, useForm } from '../../form';
-import type { PageKind } from '../../prescription';
+import { isDone, type PageKind } from '../../prescription';
 import { contentsOf } from '../../save';
+import { setAside } from '../../store/keeping';
 import { Button } from '../../ui/Button';
 import { confirm } from '../../ui/ConfirmSheet';
+import { showSnackbar } from '../../ui/Snackbar';
 import { Heading } from '../../ui/Text';
 import { inset, space } from '../../ui/tokens';
 import { LockButton } from '../unlock/unlock';
@@ -17,6 +19,12 @@ export function RxHeader({ kind, alone, onSaved }: { kind: PageKind; alone: bool
     const rx = form.get();
     const contents = contentsOf(rx);
     const empty = !rx.patientName && !rx.patientAge && !rx.patientAddress && !rx.notes && !rx.testNotes && !contents;
+    // Nothing is lost, so nothing is asked.
+    if (!empty && isDone(rx)) {
+      void setAside(rx).catch(() => {});
+      form.startNew();
+      return showSnackbar({ text: 'New form.', action: { title: 'Undo', onPress: () => form.replace(rx) } });
+    }
     const question = {
       title: kind === 'rx' ? 'Start a new prescription?' : 'Start a new lab request?',
       message: `This clears the patient${contents && ` and ${contents}`}. The prescriber’s details stay.`,

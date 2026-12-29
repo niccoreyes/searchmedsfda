@@ -126,7 +126,10 @@ test('opening a prescription of an earlier day makes a new one of today for the 
   form.addDrug({ reg: 'DR-1', generic: 'Paracetamol', brand: 'None', strength: '', form: '', classification: '', category: '', manufacturer: '', expiry: '' });
   const saved = form.get();
   form.open(saved);
-  expect(form.get()).toEqual(saved);
+  // It is as it was saved.
+  expect(form.get()).toEqual({ ...saved, done: { filed: true } });
+  form.update({ notes: 'Rest.' });
+  expect(form.get()).not.toHaveProperty('done');
   at('2026-12-25T00:01:00');
   form.open(saved);
   expect(form.get()).toMatchObject({ date: '2026-12-25', patientId: saved.patientId });

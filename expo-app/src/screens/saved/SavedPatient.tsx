@@ -3,10 +3,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { today } from '../../dates';
-import { fromFhir, groupOf, type Request } from '../../fhir/map';
+import { fromFhir, type Request } from '../../fhir/map';
 import { form } from '../../form';
 import { forgetPlaces } from '../rx/place';
-import { medicineName, testLine, type PageKind, type Prescription } from '../../prescription';
+import { isDone, medicineName, testLine, type PageKind, type Prescription } from '../../prescription';
+import { prescriptions } from '../../save';
 import { store } from '../../store/store';
 import { Banner } from '../../ui/Banner';
 import { Button, IconButton } from '../../ui/Button';
@@ -16,23 +17,13 @@ import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { space, themed } from '../../ui/tokens';
 
-/** The patient's prescriptions, the one saved last first. */
-function prescriptions(patient: Patient, requests: Request[]): Prescription[] {
-  const groups = new Map<string, Request[]>();
-  const newestFirst = [...requests].sort((a, b) => (b.meta?.lastUpdated ?? '').localeCompare(a.meta?.lastUpdated ?? ''));
-  for (const request of newestFirst) {
-    const group = groupOf(request);
-    groups.set(group, [...(groups.get(group) ?? []), request]);
-  }
-  return [...groups.values()].map((lines) => fromFhir({ patient, requests: lines }));
-}
-
 /** Puts another prescription in the form, and offers the replaced one back. */
 function replaceForm(change: () => void, onOpen: () => void) {
   const earlier = form.get();
   change();
   forgetPlaces();
   onOpen();
+  if (isDone(earlier)) return;
   if (earlier.patientName || earlier.items.length || earlier.notes || earlier.tests.length || earlier.testNotes) {
     showSnackbar({
       text: `Replaced the unfinished form${earlier.patientName ? ` for ${earlier.patientName}` : ''}.`,

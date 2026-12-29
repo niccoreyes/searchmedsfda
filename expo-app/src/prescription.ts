@@ -95,9 +95,21 @@ export interface Prescription extends PrescriptionFields {
   datePicked?: boolean;
   /** Written in the demo, for a made-up patient of a public test server. Never saved, and marked on paper. */
   demo?: boolean;
+  /** What became of the form as it is now. Any change to it takes this away. */
+  done?: Done;
   /** The date of the record that notes were copied from, until they are edited. */
   notesFrom?: Partial<Record<NotesName, string>>;
 }
+
+export interface Done {
+  /** Saved here, or all of it sent to the health record: there is another copy. */
+  filed?: boolean;
+  /** Printed, sent as a page or saved as a picture. */
+  pages?: PageKind[];
+}
+/** Whether the work on it is finished. With medicines and lab tests, both pages have to be out. */
+export const isDone = ({ done, items, tests }: Prescription) =>
+  Boolean(done?.filed || (done?.pages && (!items.length || done.pages.includes('rx')) && (!tests?.length || done.pages.includes('labs'))));
 
 export type NotesName = 'notes' | 'testNotes';
 

@@ -1,3 +1,4 @@
+import type { Done } from '../../src/prescription';
 import * as mockCrypto from 'node:crypto';
 import { DatabaseSync as MockDatabase } from 'node:sqlite';
 
@@ -249,6 +250,21 @@ test('the unfinished form is sealed while it is written, and waits behind the lo
   expect(forms.map(({ form }) => form.patientName)).toEqual(['Maria Santos', 'Jose Rizal']);
   await app.vault.forgetForms(forms.map(({ key }) => key));
   expect(app.vault.vaultInfo.get().forms).toBe(0);
+});
+
+test('at the next start a finished form is gone, and one that was only printed waits without a reminder', async () => {
+  const items = [{ key: 'k', reg: '', generic: 'Zinc oxide', brand: '', strength: '', form: '', quantity: '', sig: '' }];
+  const cases: [Done, number][] = [[{ filed: true }, 0], [{ pages: ['rx'] }, 1]];
+  for (const [done, forms] of cases) {
+    let app = start();
+    if ((await app.vault.refresh()) === 'none') await app.vault.setUp();
+    await app.store.writeDraft({ rx: { ...rx('Maria Santos'), items, done }, changed: 1 });
+    app = start();
+    await app.vault.refresh();
+    await app.putDraftAway();
+    expect(app.vault.vaultInfo.get().forms).toBe(forms);
+    expect((await app.store.readDraft())!.rx.patientName).toBe('');
+  }
 });
 
 describe('patients of the first trial versions', () => {

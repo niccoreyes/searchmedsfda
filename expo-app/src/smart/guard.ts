@@ -15,7 +15,7 @@ interface Target {
 }
 
 /** Patients of a chart have an id made from its address (version 8, see `localPatientId`). Those typed by hand have a random one. */
-const isOfChart = (patientId: string) => /^[\da-f]{8}-[\da-f]{4}-8[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(patientId);
+export const isOfChart = (patientId: string) => /^[\da-f]{8}-[\da-f]{4}-8[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(patientId);
 /** Whether the form was written for another chart, of this server or of another. It must never move to this one, whatever the names are. */
 export const isOfAnotherChart = (rx: Pick<Prescription, 'patientId'>, record: { localId: string }) => rx.patientId !== record.localId && isOfChart(rx.patientId);
 

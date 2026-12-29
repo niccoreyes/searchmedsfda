@@ -6,7 +6,8 @@ import { blankPrescription, hasPatient } from '../prescription';
 import { leaveRecord, startRecord } from '../smart/connection';
 import { dismissQuestion } from '../ui/ConfirmSheet.web';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
-import { patientPart, same } from './patientPart';
+import { awayPart, fateOf, same } from './patientPart';
+import { remindOfUnfinished } from './reminder';
 import { store } from './store.web';
 import * as vault from './vault.web';
 import { waitingForms } from './waiting';
@@ -65,6 +66,9 @@ async function putPatientAway(alsoKept: boolean) {
   const found = [...(kept && alsoKept ? [kept] : []), { rx: shown, changed: form.lastChange() }].filter(({ rx }) => hasPatient(rx));
   if (!found.length) return;
   const distinct = found.filter(({ rx }, i) => !found.slice(0, i).some((earlier) => same(earlier.rx, rx)));
+  // Another tab may have saved or printed the same form.
+  const left = distinct.map(({ rx }) => found.find((twin) => twin.rx.done && same(twin.rx, rx))?.rx ?? rx);
+  const fates = left.map(fateOf);
 
   let state = vault.vaultState.get();
   try {
@@ -76,7 +80,9 @@ async function putPatientAway(alsoKept: boolean) {
   if (state === 'none') {
     if (found.some(({ changed }) => Date.now() - changed < STALE)) return;
   } else {
-    await vault.putFormsAway(distinct.map(({ rx }) => patientPart(rx)));
+    const kept = left.filter((_, i) => fates[i] !== 'drop');
+    if (kept.length) await vault.putFormsAway(kept.map(awayPart));
+    if (fates.includes('remind')) remindOfUnfinished();
   }
 
   const now = await readKept().catch(() => undefined);
@@ -90,7 +96,7 @@ async function putPatientAway(alsoKept: boolean) {
   form.clearPatient(prescriber);
   document.getElementById('rx-print')?.remove();
   clearMessages();
-  if (state !== 'none') return;
+  if (state !== 'none' || !fates.includes('remind')) return;
   // This happens when nobody is at the app, so the message stays until someone has read it.
   showSnackbar({ text: 'The patient and medicines of the unfinished form were cleared after 12 hours without changes.', stays: true, action: { title: 'OK', onPress: () => {} } });
 }

@@ -10,7 +10,8 @@ import { leaveRecord, startRecord } from '../smart/connection';
 import { dismissQuestion } from '../ui/ConfirmSheet';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
 import { device } from './device';
-import { patientPart } from './patientPart';
+import { awayPart, fateOf } from './patientPart';
+import { remindOfUnfinished } from './reminder';
 import { putDraftAway, store } from './store';
 import * as vault from './vault';
 import { waitingForms } from './waiting';
@@ -46,7 +47,9 @@ async function putPatientAway() {
   refreshDate();
   const shown = form.own();
   if (!hasPatient(shown) || (await vault.refresh()) === 'none') return;
-  await vault.putFormsAway([patientPart(shown)]);
+  const fate = fateOf(shown);
+  if (fate !== 'drop') await vault.putFormsAway([awayPart(shown)]);
+  if (fate === 'remind') remindOfUnfinished();
   // Someone started typing meanwhile: that stays, and is put away next time.
   if (form.own() !== shown) return;
   form.clearPatient();

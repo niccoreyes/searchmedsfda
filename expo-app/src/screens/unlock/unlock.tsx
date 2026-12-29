@@ -3,11 +3,13 @@ import { View } from 'react-native';
 
 import { useForm } from '../../form';
 import { observable } from '../../observable';
-import { discardWaiting, lockNow, showWaiting, waitingForms } from '../../store/keeping';
+import { hasPatient } from '../../prescription';
+import { connection } from '../../smart/connection';
+import { lockNow } from '../../store/keeping';
+import { stopReminding, useReminding } from '../../store/reminder';
 import { gone, mustSetUp, refresh, savedBefore, vaultInfo, vaultState } from '../../store/vault';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
-import { confirm } from '../../ui/ConfirmSheet';
 import { showSnackbar } from '../../ui/Snackbar';
 import { space } from '../../ui/tokens';
 import { words } from './words';
@@ -69,35 +71,24 @@ export function LockButton() {
 
 export const PassphraseButton = () => <Button title="Unlocking" label={`Unlocking: passphrase, ${words.short()}`} kind="ghost" size="small" onPress={() => void askAboutPassphrase().catch(tell)} />;
 
+/**
+ * Work that was interrupted, such as by the lock or a closed app. Said only while there is nothing else to work on:
+ * no patient on the form and no health record open.
+ */
 export function FormsAway() {
+  const away = vaultInfo.use(({ forms }) => forms > 0);
   const locked = vaultState.use((state) => state === 'locked');
-  const count = vaultInfo.use(({ forms }) => forms);
-  const waiting = waitingForms.use((forms) => forms.at(-1));
-  // They are about real patients, and stay away from the demo.
-  const demo = useForm((rx) => rx.demo);
-  if (demo) return null;
-  if (locked && count) {
-    return (
-      <Banner
-        text={count === 1 ? 'An unfinished form is locked away.' : `${count} unfinished forms are locked away.`}
-        action={<Button size="small" title="Unlock" onPress={open} />}
-      />
-    );
-  }
-  if (!waiting) return null;
-  const { patientName, items } = waiting.part;
-  const whose = patientName.trim() ? `for ${patientName.trim()}` : `with ${items.length} ${items.length === 1 ? 'medicine' : 'medicines'}`;
-  const discard = async () => {
-    const sure = await confirm({ title: 'Discard this unfinished form?', message: `The form ${whose} was never saved. This cannot be undone.`, confirm: 'Discard form' });
-    if (sure) await discardWaiting(waiting);
-  };
+  const reminding = useReminding();
+  const free = useForm((rx) => !rx.demo && !hasPatient(rx));
+  const connected = connection.use((record) => record !== undefined);
+  if (!away || !locked || !reminding || !free || connected) return null;
   return (
     <Banner
-      text={`An unfinished form ${whose} was locked away earlier.`}
+      text="An unfinished form is locked away."
       action={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-          <Button size="small" title="Show it" label="Show it and set the present form aside" onPress={() => void showWaiting(waiting).catch(tell)} />
-          <Button size="small" title="Discard" kind="danger" onPress={() => void discard().catch(tell)} />
+          <Button size="small" title="Unlock" onPress={open} />
+          <Button size="small" title="Not now" label="Not now: keep the unfinished form under Saved" kind="ghost" onPress={stopReminding} />
         </View>
       }
     />

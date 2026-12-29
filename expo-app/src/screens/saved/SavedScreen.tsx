@@ -18,6 +18,7 @@ import { TextField } from '../../ui/TextField';
 import { screenContent, space } from '../../ui/tokens';
 import { askToUnlock, LockButton, PassphraseButton } from '../unlock/unlock';
 import { matchName, plain } from './matchName';
+import { NotSaved } from './NotSaved';
 import { SavedPatient } from './SavedPatient';
 
 type Loaded = Awaited<ReturnType<typeof store.patients>>;
@@ -151,6 +152,7 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
                   ))}
               </>
             )}
+            {state === 'unlocked' && <NotSaved onOpen={onOpen} />}
             {list?.damaged ? <Banner tone="danger" text={`${list.damaged} saved ${list.damaged === 1 ? 'patient is' : 'patients are'} damaged and cannot be read.`} /> : null}
             {total > 0 && (
               <>

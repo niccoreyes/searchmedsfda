@@ -53,7 +53,9 @@ export function PageScreen({ kind, onBack, onKind }: { kind: PageKind; onBack: (
           </View>
         )}
         {problem && <Banner tone="danger" text={problem} />}
-        {locked ? (
+        {locked === 'nothing' ? (
+          <EmptyState icon="page" title="Nothing on this form" text="It was cleared when the app locked. What you saved is under Saved." action={<Button title="Back to the form" kind="primary" onPress={onBack} />} />
+        ) : locked ? (
           <EmptyState
             icon="lock-closed"
             title={kind === 'rx' ? 'The prescription is locked away' : 'The lab request is locked away'}
@@ -66,7 +68,7 @@ export function PageScreen({ kind, onBack, onKind }: { kind: PageKind; onBack: (
           </View>
         )}
       </ScrollView>
-      <PageActions kind={kind} onForm={onBack} locked={locked} />
+      <PageActions kind={kind} onForm={onBack} locked={locked !== undefined} />
     </View>
   );
 }

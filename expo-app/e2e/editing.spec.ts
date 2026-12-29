@@ -274,7 +274,8 @@ test('from Saved: repeat a past prescription, or a new one for the same patient'
   await expect(page.getByText(/^Saved on this device/)).toBeVisible();
 
   await button(page, 'New prescription').click();
-  await page.getByRole('button', { name: 'Clear and start new' }).click();
+  // It is saved, so nothing is asked.
+  await expect(field(page, 'Patient name')).toHaveValue('');
   await field(page, 'Patient name').fill('Juan Dela Cruz');
   await button(page, 'Saved patients').click();
   await button(page, 'Earlier (1) prescriptions of Maria Santos').click();

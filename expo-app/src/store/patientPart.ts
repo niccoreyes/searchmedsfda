@@ -1,5 +1,6 @@
 import { today } from '../dates';
-import type { Prescription } from '../prescription';
+import { isDone, medicineName, type Prescription } from '../prescription';
+import { isOfChart } from '../smart/guard';
 
 /** The part of a form that is about a patient. The rest is the prescriber's own. */
 export type PatientPart = Pick<
@@ -8,6 +9,8 @@ export type PatientPart = Pick<
 > & {
   /** The day the form is of. An earlier version wrote the day it was put away, and no `datePicked`. */
   day: string;
+  /** Finished, or left for another patient: it waits under Saved and nobody is reminded of it. */
+  quiet?: boolean;
 };
 
 export function patientPart(rx: Prescription): PatientPart {
@@ -24,3 +27,17 @@ function content(rx: Prescription | PatientPart): string {
   const bare = (lines: { key: string }[]) => lines.map((line) => ({ ...line, key: '' }));
   return JSON.stringify({ ...rest, items: bare(items), tests: bare(tests) });
 }
+
+const isWritten = ({ items, tests = [], notes, testNotes = '' }: Prescription) =>
+  Boolean(items.some((item) => medicineName(item) || item.sig || item.quantity) || tests.some(({ name }) => name.trim()) || notes.trim() || testNotes.trim());
+
+/**
+ * What happens to a form that leaves the screen. `drop`: there is a copy elsewhere, or it only names a patient the
+ * health record gives again. `quiet`: printed but not saved. `remind`: work that was interrupted.
+ */
+export function fateOf(rx: Prescription): 'drop' | 'quiet' | 'remind' {
+  if (rx.done?.filed || (isOfChart(rx.patientId) && !isWritten(rx))) return 'drop';
+  return isDone(rx) ? 'quiet' : 'remind';
+}
+export const quietPart = (rx: Prescription): PatientPart => ({ ...patientPart(rx), quiet: true });
+export const awayPart = (rx: Prescription): PatientPart => (fateOf(rx) === 'quiet' ? quietPart(rx) : patientPart(rx));

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { form } from '../../form';
 import { connection, connectionEnded, recordSheet, sent, type Connection, type RecordSheet } from '../../smart/connection';
 import { matches } from '../../smart/clinician';
 import { RecordError, sendOrders } from '../../smart/client';
@@ -58,6 +59,11 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         if (outcome.state === 'sent' && still()) sent.set(idOf(record, order), contentOf(order));
       });
       setOutcomes(next);
+      const there = (key: string) => {
+        const outcome = next.get(key);
+        return outcome?.state === 'sent' || outcome?.state === 'there' || (outcome?.state === 'before' && !outcome.changed);
+      };
+      if (orders.every(({ key }) => there(key))) form.finish(rx, { filed: true });
     } catch (error) {
       if (error instanceof RecordError && error.kind === 'ended') {
         setOver(true);
