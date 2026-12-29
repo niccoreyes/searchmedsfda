@@ -147,6 +147,14 @@ describe('a lab request', () => {
     expect(all.slice(-2)).toEqual(['Patient preparation', 'FBS, Lipid: Fast.']);
   });
 
+  test('words the preparation for the patient on the paper', () => {
+    const tests = [lab('UA', 'First morning or midstream clean-catch urine. After menstruation, wait 3 full days.')];
+    const printed = (patientSex: 'male' | 'female') => linesOf(request({ tests, printPreparation: true, patientSex }))[0]!.map((mark) => mark.text).join(' ');
+    expect(printed('male')).toContain('clean-catch urine.');
+    expect(printed('male')).not.toContain('menstruation');
+    expect(printed('female')).toContain('menstruation');
+  });
+
   test('uses two columns, then more sheets, and never loses a test or meets the signature', () => {
     for (const count of [14, 30, 80]) {
       const tests = Array.from({ length: count }, (_, i) => lab(`Test${i}`, i % 3 ? '' : `Prepare${i} in this way.`));

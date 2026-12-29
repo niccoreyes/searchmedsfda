@@ -10,6 +10,7 @@ import { useLabs, loadLabs } from '../../labs/list';
 import { onRequest } from '../../labs/packages';
 import { ask, mostRequested, usePrefs, writtenName, type LabPrefs } from '../../labs/prefs';
 import { readLines, searchLabs, type ReadLine } from '../../labs/search';
+import { suited } from '../../labs/suited';
 import type { LoincCode } from '../../prescription';
 import { Button } from '../../ui/Button';
 import { Choice } from '../../ui/Choice';
@@ -357,7 +358,8 @@ const TestTile = memo(function TestTile({ test, query }: { test: LabTest; query:
   const chosen = useForm((rx) => rx.tests.some((line) => line.test === test.id));
   /** The line that asks for this test together with others, such as the lipid profile for HDL. */
   const within = useForm((rx) => rx.tests.find((line) => line.test !== test.id && test.covers.every((id) => catalogue?.byId.get(line.test)?.covers.includes(id)))?.name);
-  const preparation = usePrefs((prefs) => prefs.notes[test.id]) ?? test.preparation;
+  const written = usePrefs((prefs) => prefs.notes[test.id]) ?? test.preparation;
+  const preparation = useForm((rx) => suited(written, rx));
   const name = usePrefs((prefs) => writtenName(test, prefs.fullNames));
   const add = () => addLabs([ask(test)], { quiet: true });
   const press = () => {
