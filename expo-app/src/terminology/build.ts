@@ -5,7 +5,7 @@ import { cleanProducts, combinationsBy, displayOf, genericCode, genericKey, ingr
 import { pack, type Generic, type Table } from './table';
 
 /** Counts the ways of cleaning. It goes up with every change of the data that is not a new list of the FDA. */
-export const REVISION = 2;
+export const REVISION = 3;
 
 export interface Sources {
   /** As 2026.12.10.0810. */

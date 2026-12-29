@@ -42,7 +42,7 @@ export function lookupsOf(part: string): string[] {
 }
 
 /** Words of the sale and not of an ingredient. */
-export const SALE = /supplement|registered|therapeutic|flavou?r|formulation|reverse|\bfor\b|\bwith\b|drink|capsule|tablet|softgel|powder|beverage|coffee|\btea\b|\bjuice\b|\bmilk\b|syrup|sachet|\d ?(?:mg|mcg|ml|g)\b|[®™©]/;
+export const SALE = /supplement|registered|therapeutic|flavou?r|formulation|reverse|\bfor\b|\bwith\b|drink|capsule|tablet|softgel|powder|beverage|coffee|\btea\b(?! tree oil\b)|\bjuice\b|\bmilk\b|syrup|sachet|\d ?(?:mg|mcg|ml|g)\b|[®™©]/;
 /** Everything about a generic name that may have a code: the whole name, then each part. */
 export const namesOf = (generic: string): string[] => {
   const whole = wordsOf(generic);

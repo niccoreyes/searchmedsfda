@@ -5,7 +5,7 @@ import type { Drug } from '../src/drugs/pack';
 import { CVX_VERSION } from '../src/fhir/cvx';
 import { buildTable, REVISION, type Sources } from '../src/terminology/build';
 import { classify, displayOf, cleanProducts, genericCode, genericKey, isoDate, readAmount, type RxNorm } from '../src/terminology/clean';
-import { partsOf } from '../src/terminology/ingredients';
+import { namesOf, partsOf } from '../src/terminology/ingredients';
 import { withRxNormRelease } from '../src/terminology/rxnorm-release';
 import { LARGEST_PAGE, service } from '../src/terminology/service';
 import { handle } from '../src/terminology/web';
@@ -66,6 +66,13 @@ const property = (said: Parameters, code: string) => out(said, 'property').filte
 const lookup = (code: string, more: Record<string, string | string[]> = {}) => ask<Parameters>('/CodeSystem/$lookup', { system: PRODUCTS, code, ...more }).body;
 
 describe('cleaning', () => {
+  test('tea tree oil keeps its generic link and a beverage name stays excluded', () => {
+    const [item] = cleaned(drug('VR-2', 'Amoxicillin + Tea Tree Oil (Vet.)'));
+    expect(item?.genericCode?.code).toBe('amoxicillin-and-tea-tree-oil');
+    expect(namesOf('Tea Tree Oil')).toEqual(['tea tree oil']);
+    expect(namesOf('Green Tea')).toEqual([]);
+  });
+
   test('the offline release fills gaps and keeps valid aliases without reusing outdated targets', () => {
     const cached: RxNorm = {
       ...rxnorm,
@@ -260,6 +267,8 @@ describe('$validate-code', () => {
 
   test('knows a code and its names', () => {
     expect(result(check({ code: 'DR-1' }))).toBe(true);
+    expect(result(check({ url: `${PRODUCTS}|${table.version}`, code: 'DR-1' }))).toBe(true);
+    expect(result(check({ url: `${PRODUCTS}|unavailable`, code: 'DR-1' }))).toBe(false);
     for (const display of ['amoxil', 'Amoxicillin', 'Amoxicillin 500 mg  Capsule [AMOXIL]']) expect(result(check({ code: 'DR-1', display }))).toBe(true);
     const wrong = check({ code: 'DR-1', display: 'Ibuprofen' });
     expect(result(wrong)).toBe(false);
@@ -305,6 +314,25 @@ describe('$translate', () => {
     expect(matches({ url: `${BASE}/ConceptMap/ph-fda-to-rxnorm`, system: RXNORM, code: '161', reverse: 'true' })).toEqual([['narrower', 'DR-4'], ['narrower', 'DR-90']]);
     expect(matches({ system: PRODUCTS, code: 'DR-8' })).toEqual([]);
     expect(ask('/ConceptMap/$translate', { url: 'http://nope', system: PRODUCTS, code: 'DR-1' }).status).toBe(404);
+  });
+
+  test.each([
+    [RXNORM, '723', rxnorm.version],
+    ['http://hl7.org/fhir/sid/cvx', '90', CVX_VERSION],
+  ])('checks the reverse input version for %s', (system, code, version) => {
+    const query = { system, code, reverse: 'true' };
+    expect(matches({ ...query, version }).length).toBeGreaterThan(0);
+    expect(ask('/ConceptMap/$translate', { ...query, version: 'unavailable' }).status).toBe(404);
+    const coding = input([{ name: 'coding', valueCoding: { system, code, version: 'unavailable' } }]);
+    expect(ask('/ConceptMap/$translate', { reverse: 'true' }, coding).status).toBe(404);
+  });
+
+  test('forward matches stop at the documented limit', () => {
+    const translate = (count: number) => ask<Parameters & OperationOutcome>('/ConceptMap/$translate', {}, input([
+      { name: 'codeableConcept', valueCodeableConcept: { coding: Array.from({ length: count }, () => ({ system: PRODUCTS, code: 'DR-1' })) } },
+    ]));
+    expect(out(translate(LARGEST_PAGE).body, 'match')).toHaveLength(LARGEST_PAGE);
+    expect(translate(LARGEST_PAGE + 1)).toMatchObject({ status: 422, body: { issue: [{ code: 'too-costly' }] } });
   });
 });
 

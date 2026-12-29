@@ -436,7 +436,10 @@ export function service(table: Table) {
     const several = given.object<{ coding?: Coding[] }>('codeableConcept')?.coding;
     if (several?.length) return several;
     const code = given.text('code');
-    return code ? [{ system: given.text(named), version: given.text(named === 'url' ? 'version' : 'systemVersion'), code, display: given.text('display') }] : [];
+    if (!code) return [];
+    const canonical = given.text(named);
+    const [url, version] = named === 'url' && canonical ? split(canonical) : [canonical, undefined];
+    return [{ system: url, version: given.text(named === 'url' ? 'version' : 'systemVersion') ?? version, code, display: given.text('display') }];
   }
 
   function lookup(given: Given): Parameters {
@@ -590,17 +593,20 @@ export function service(table: Table) {
     const within = wanted && !systems.some((one) => one.url === wanted) && sets.some((one) => one.url === wanted) ? partsOf(setBy(wanted, wantedVersion)) : undefined;
     used = used.filter((one) => !wanted || wanted === (reverse ? one.source : one.target) || sets.some((set) => set.url === wanted && set.compose!.include[0]!.system === (reverse ? one.source : one.target)));
     const match: ParametersParameter[] = [];
-    for (const { system: from, code } of asked) {
+    for (const { system: from, code, version = given.text('version') } of asked) {
       for (const mapping of used) {
         spend(WRITTEN);
         const source = sourceOf(mapping);
-        const add = (equivalence: string, system: string, version: string | undefined, to: { code: string; display: string }) =>
+        const add = (equivalence: string, system: string, version: string | undefined, to: Code) => {
+          if (match.length >= LARGEST_PAGE) throw new Refusal(422, 'too-costly', `Translation is limited to ${LARGEST_PAGE} matches.`);
           match.push({ name: 'match', part: [{ name: 'equivalence', valueCode: equivalence }, { name: 'concept', valueCoding: { system, ...(version && { version }), code: to.code, display: to.display } }, { name: 'source', valueUri: mapping.resource.url }] });
+        };
         if (!reverse && from === mapping.source) {
           const at = source.find(code!);
           const found = at === undefined ? undefined : target(mapping, at);
           if (found) add(found.equivalence, mapping.target, mapping.targetVersion, found.to);
         } else if (reverse && from === mapping.target) {
+          if (!sameVersion(version, mapping.targetVersion)) throw absent(`Code system ${from} version ${version} is unavailable in this map.`);
           spend(source.size);
           for (let at = 0; at < source.size && match.length < LARGEST_PAGE; at++) {
             const found = target(mapping, at);
