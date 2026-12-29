@@ -420,6 +420,8 @@ describe('a sign that was lost between two ingredients', () => {
   test('a second ingredient in brackets is no salt', () => {
     expect(genericKey('Amlodipine (as besilate) + Paracetamol')).toBe('amlodipine + paracetamol');
     expect(genericKey('Amlodipine (as besilate + Paracetamol)')).not.toBe('amlodipine');
+    for (const open of ['Amlodipine (as besilate + Paracetamol', 'Amlodipine (as besilate and Paracetamol', 'Amlodipine (as besilate, Paracetamol']) expect(genericKey(open)).toContain('paracetamol');
+    expect(genericKey('Amlodipine (as besilate')).toBe('amlodipine');
   });
 });
 
