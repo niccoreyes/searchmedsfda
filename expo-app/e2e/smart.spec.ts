@@ -56,10 +56,10 @@ async function writeForAna(page: Page, ehr: SmartServer) {
   await button(page, 'Custom medicine, not in the list').click();
   await field(page, 'Generic name 1').fill('Zinc oxide');
 }
-async function addTest(page: Page) {
+async function addTest(page: Page, name = 'cbc') {
   await page.evaluate(() => (location.hash = 'labs'));
   const box = page.getByRole('combobox', { name: 'Add a test' });
-  await box.fill('cbc');
+  await box.fill(name);
   await box.press('Enter');
 }
 
@@ -107,6 +107,17 @@ test('connects from About in the same window and shows who it is before the form
   await expect(connected(page)).toHaveCount(0);
   expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain('secret-');
   expect(ehr.orders).toEqual([]);
+});
+
+test('LDH goes to the record by name, without a LOINC code', async ({ page, ehr }) => {
+  await writeForAna(page, ehr);
+  await addTest(page, 'LDH');
+  await button(page, 'Send to the record').click();
+  const question = sheet(page, 'Send to the record?');
+  // Read from the orders themselves.
+  await expect(question).toContainText('LDH');
+  await expect(question).toContainText('Zinc oxide');
+  await expect(question).not.toContainText('LOINC');
 });
 
 test('a record system opens the app: asked about once, then straight on', async ({ page, ehr }) => {

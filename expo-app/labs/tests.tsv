@@ -86,7 +86,7 @@ trop-t-q	Troponin T (Qualitative)	Trop T (Quali)	Trop T quali;Troponin T (Quali)
 ck	CK Total	CK Total	CPK;creatine kinase;CK-Tot	2157-6	No alcohol or hard exercise for 24 hours before.	Hydroxocobalamin	CK Total (KINETIC)	
 ckmb	CK-MB		CKMB	13969-1		Hydroxocobalamin, cefoxitin	CKMB	
 ckmm	CK-MM		CKMM	2155-0	No alcohol or hard exercise for 24 hours before.	Hydroxocobalamin, cefoxitin	CKMM	
-ldh	LDH		lactate dehydrogenase	2532-0			LDH (KINETIC)	
+ldh	LDH		lactate dehydrogenase				LDH (KINETIC)	
 ntprobnp	NT-proBNP		~BNP;Pro BNP	33762-6	No biotin (vitamin B7) for 8 hours before.		NTproBNP	
 myoglobin	Serum Myoglobin		myoglobin	2639-3			Myoglobin (Serum)	
 plac	PLAC Test (Lp-PLA2)	Lp-PLA2	Lp-PLA2;PLAC;Plac Test				PLAC TEST	
