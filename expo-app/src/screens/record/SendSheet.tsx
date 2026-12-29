@@ -115,7 +115,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       {!demo && !over && (
         <View style={{ gap: space.s }}>
           <Text variant="strong">{user ? 'Signed-in requester' : 'Local prescriber · unverified by the record'}</Text>
-          {user && <Text>{user.name || 'Name unavailable'} · {user.clinic || 'Clinic unavailable'} · {user.reference}{user.licence && ' · PRC ' + user.licence}</Text>}
+          {user && <Text>{user.name || 'Name unavailable'}{user.clinic !== undefined && ` · ${user.clinic || 'Clinic unavailable'}`} · {user.reference}{user.licence && ' · PRC ' + user.licence}</Text>}
           <Text>On this form: {rx.doctorName || 'No prescriber'} · {rx.clinicName || 'No clinic'}{rx.doctorLicence && ' · PRC ' + rx.doctorLicence}</Text>
           {user && <Text variant="small">Only the record reference will be sent for the requester. Your profile stays unchanged.</Text>}
           {missing ? <Banner tone="warning" text="Cancel and add your prescriber name on the form first." /> : review ? (

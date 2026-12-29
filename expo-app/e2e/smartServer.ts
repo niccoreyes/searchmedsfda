@@ -47,6 +47,9 @@ export class SmartServer {
   identity = false;
   badSignature = false;
   nameless = false;
+  /** Whether the clinician has a clinic in the record. */
+  clinic = true;
+  licence = '';
   claims: Json = {};
   expiresIn = 3600;
   /** Turns the scopes asked for into those given. */
@@ -189,8 +192,8 @@ export class SmartServer {
   private fhir(request: IncomingMessage, url: URL, body: string, response: ServerResponse) {
     const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
-    if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, organization: { display: 'Sample Clinic' } });
-    if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }) });
+    if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
+    if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), ...(this.licence && { identifier: [{ system: 'https://rxbuilder.vercel.app/fhir/prc-licence', value: this.licence }] }) });
     const patient = PATIENTS[/^\/fhir\/Patient\/(\w+)$/.exec(url.pathname)?.[1] ?? ''];
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest)$/.exec(url.pathname)?.[1];

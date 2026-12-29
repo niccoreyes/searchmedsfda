@@ -5,7 +5,8 @@ import { nameOf, sameName } from './patient';
 export interface Clinician {
   reference: string;
   name: string;
-  clinic: string;
+  /** Not there when the record gives the clinician no clinic. Empty when it has one but not its name. */
+  clinic?: string;
   licence: string;
 }
 
@@ -24,12 +25,14 @@ export async function resolveClinician(base: string, claim: unknown, read: (path
   const doctor = user.resourceType === 'Practitioner' ? user : await resource<Practitioner>(user.practitioner?.reference, ['Practitioner']);
   const name = nameOf(doctor.name ?? []);
   const org = user.resourceType === 'PractitionerRole' ? user.organization : undefined;
-  const clinic = org?.display?.trim() || (org?.reference ? (await resource<Organization>(org.reference, ['Organization'])).name?.trim() : '');
+  const clinic = org?.display?.trim() || (org?.reference ? (await resource<Organization>(org.reference, ['Organization'])).name?.trim() : '') || '';
   const licence = doctor.identifier?.find(i => i.system === 'https://rxbuilder.vercel.app/fhir/prc-licence')?.value;
-  return { reference: user.resourceType + '/' + user.id, name, clinic: clinic || '', licence: licence || '' };
+  return { reference: user.resourceType + '/' + user.id, name, ...(org && { clinic }), licence: licence || '' };
 }
 
+/** Whether the form names the same clinician. A clinician may practise without a fixed clinic, so only one that the record gives is compared. */
 export function matches(user: Clinician | undefined, rx: Prescription) {
-  return Boolean(user && user.name && user.clinic && sameName(user.name, rx.doctorName) && sameName(user.clinic, rx.clinicName)
+  return Boolean(user && user.name && sameName(user.name, rx.doctorName)
+    && (user.clinic === undefined || (user.clinic && sameName(user.clinic, rx.clinicName)))
     && user.licence && user.licence === rx.doctorLicence);
 }

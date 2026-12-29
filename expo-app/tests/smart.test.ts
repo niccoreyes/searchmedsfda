@@ -317,7 +317,7 @@ test('only a matching clinician, clinic and licence avoid separate reconciliatio
   const iss = 'https://record.example/fhir';
   const read = jest.fn(async () => ({ resourceType: 'Practitioner', id: 'p', name: [{ given: ['Alex'], family: 'Example' }] }));
   const direct = await resolveClinician(iss, 'Practitioner/p', read);
-  expect(direct).toEqual({ reference: 'Practitioner/p', name: 'Alex Example', clinic: '', licence: '' });
+  expect(direct).toEqual({ reference: 'Practitioner/p', name: 'Alex Example', licence: '' });
   const clinician = { ...direct, clinic: 'Sample Clinic', licence: '01' };
   const rx = { ...blankPrescription(() => 'id'), patientId: 'local', doctorName: 'Alex Example', clinicName: 'Sample Clinic', doctorLicence: '01' };
   expect(matches(clinician, rx)).toBe(true);
@@ -325,9 +325,23 @@ test('only a matching clinician, clinic and licence avoid separate reconciliatio
   for (const changes of [{ doctorName: 'Other' }, { clinicName: '' }, { doctorLicence: '02' }]) {
     expect(matches(clinician, { ...rx, ...changes })).toBe(false);
   }
+  // Without a clinic in the record, the name and the licence decide, whatever clinic is on the form.
+  const { clinic, ...anywhere } = clinician;
+  for (const clinicName of ['Sample Clinic', 'Other', '']) expect(matches(anywhere, { ...rx, clinicName })).toBe(true);
+  expect(matches(anywhere, { ...rx, doctorLicence: '02' })).toBe(false);
+  expect(matches(anywhere, { ...rx, doctorName: 'Other' })).toBe(false);
+  // One that the record gives without its name cannot be compared, so it is confirmed.
+  expect(matches({ ...clinician, clinic: '' }, { ...rx, clinicName: '' })).toBe(false);
+  const role = (organization?: object) => async (path: string) =>
+    path.startsWith('/PractitionerRole') ? { resourceType: 'PractitionerRole', id: 'r', practitioner: { reference: 'Practitioner/p' }, organization }
+    : path.startsWith('/Organization') ? { resourceType: 'Organization', id: 'o' }
+    : { resourceType: 'Practitioner', id: 'p', name: [{ text: 'Alex Example' }] };
+  expect(await resolveClinician(iss, 'PractitionerRole/r', role())).not.toHaveProperty('clinic');
+  expect((await resolveClinician(iss, 'PractitionerRole/r', role({ reference: 'Organization/o' }))).clinic).toBe('');
+  expect((await resolveClinician(iss, 'PractitionerRole/r', role({ display: 'Sample Clinic' }))).clinic).toBe('Sample Clinic');
   // A record that names nobody still says who it is by reference. That is confirmed, not refused.
   const nameless = await resolveClinician(iss, 'Practitioner/p', async () => ({ resourceType: 'Practitioner', id: 'p' }));
-  expect(nameless).toEqual({ reference: 'Practitioner/p', name: '', clinic: '', licence: '' });
+  expect(nameless).toEqual({ reference: 'Practitioner/p', name: '', licence: '' });
   expect(matches({ ...clinician, name: '' }, { ...rx, doctorName: '' })).toBe(false);
   const record = { iss, clinician, name: 'Record', localId: 'local', patientId: 'pt', patient: readPatient({ resourceType: 'Patient' }, '2026-01-01') };
   expect(whyNotToSend(record, { ...rx, doctorName: '' }, [])).toMatch(/Confirm/);
