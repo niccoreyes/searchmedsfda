@@ -244,6 +244,17 @@ A form that leaves the screen, by the lock or for another patient, is one of thr
 What is kept is listed under Saved as "not saved", in one folded line, to open or discard. Nothing there is deleted by
 itself, except a form whose content is saved for the same patient. Discarding asks nothing and has Undo. One form takes one
 tap, or a swipe to the left on a touch screen. For several, tap them or drag down along the boxes, then discard them at once.
+Discarding more while Undo is still shown adds to it.
+
+Saved patients are selected the same way (`src/screens/saved/selection.tsx`), after Select, by holding a name on a touch
+screen, or by the box beside a name with a mouse. Deleting them
+asks once, with their names, and cannot be undone. Back and Escape end the selecting first. This follows Apple's
+[alerts](https://developer.apple.com/design/human-interface-guidelines/alerts),
+[undo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo) and
+[gestures](https://developer.apple.com/design/human-interface-guidelines/gestures), and Google's
+[selection](https://m1.material.io/patterns/selection.html) and
+[confirmation](https://m1.material.io/patterns/confirmation-acknowledgement.html): no question for what can be undone, one
+for what cannot, and a button for everything a gesture does.
 
 A kept form is FHIR R4 too (`src/store/keptForm.ts`): a Bundle with the Patient, a RequestGroup and one request with the status
 `draft` for each line. If a form would not come back exactly as it was written, it is kept in the app's own format, and forms

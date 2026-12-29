@@ -355,7 +355,7 @@ describe('the file of the very first trial version', () => {
     await app.vault.refresh();
     mockPhone.dieAt = '';
     await app.vault.setUp();
-    await app.store.deletePatient('p1');
+    await app.store.deletePatients(['p1']);
     app = start();
     await app.vault.refresh();
     expect(mockPhone.files.has(EARLIER)).toBe(false);
@@ -375,7 +375,7 @@ test('two saves at once do not get into each other', async () => {
   await app.vault.setUp();
   // It cannot be written, which is found out once its transaction is open.
   const bad = { patient: { ...patient('p1', 'Maria Santos'), extension: [1n] }, requests: [] } as never;
-  const outcomes = await Promise.allSettled([app.store.save(bad), app.store.save(resources('p2', 'José Peña')), app.store.patients(), app.store.deletePatient('p9'), app.store.save(resources('p3', 'Ana Reyes'))]);
+  const outcomes = await Promise.allSettled([app.store.save(bad), app.store.save(resources('p2', 'José Peña')), app.store.patients(), app.store.deletePatients(['p9']), app.store.save(resources('p3', 'Ana Reyes'))]);
   expect(outcomes.map(({ status }) => status)).toEqual(['rejected', 'fulfilled', 'fulfilled', 'fulfilled', 'fulfilled']);
   expect(await names(app)).toEqual(['Ana Reyes', 'José Peña']);
 });
@@ -414,4 +414,16 @@ test('a save that has begun is finished before the lock closes', async () => {
   await Promise.all([app.vault.lock(), saving]);
   await app.vault.unlockWithPasskey();
   expect(await names(app)).toEqual(['Maria Santos']);
+});
+
+test('deletes the chosen patients with their prescriptions, and no others', async () => {
+  const app = start();
+  await app.vault.setUp();
+  for (const [id, name] of [['p1', 'Maria Santos'], ['p2', 'José Peña'], ['p3', 'Ana Reyes']] as const)
+    await app.store.save({ patient: patient(id, name), requests: [{ resourceType: 'ServiceRequest', id: `r-${id}`, status: 'active', intent: 'order', requisition: { value: `g-${id}` }, subject: { reference: `Patient/${id}` } }] } as never);
+  expect(await app.store.requests()).toHaveLength(3);
+  await app.store.deletePatients(['p1', 'p3']);
+  expect(await names(app)).toEqual(['José Peña']);
+  expect(await app.store.requestsFor('p1')).toEqual([]);
+  expect((await app.store.requests()).map(({ id }) => id)).toEqual(['r-p2']);
 });

@@ -21,11 +21,13 @@ interface MenuRowProps {
   subtitle: string;
   /** In browsers, the address of the screen it opens: the row is then a real link. */
   href?: string;
+  /** It deletes something. */
+  danger?: boolean;
   onPress: () => void;
 }
 
 /** One entry: it opens a screen or a sheet. */
-export function MenuRow({ title, subtitle, href, onPress }: MenuRowProps) {
+export function MenuRow({ title, subtitle, href, danger = false, onPress }: MenuRowProps) {
   const styles = useStyles();
   const c = useColors();
   const platform =
@@ -35,7 +37,7 @@ export function MenuRow({ title, subtitle, href, onPress }: MenuRowProps) {
   return (
     <Pressable {...platform} aria-label={title} accessibilityHint={subtitle} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={styles.words}>
-        <Text variant="strong">{title}</Text>
+        <Text variant="strong" style={danger && { color: c.danger }}>{title}</Text>
         <Text variant="small" tone="inkMuted">
           {subtitle}
         </Text>

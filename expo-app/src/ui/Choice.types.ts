@@ -7,6 +7,8 @@ export interface ChoiceProps {
   group?: string;
   label: string;
   checked: boolean;
+  /** For a checkbox over several others, when only some of them are checked. */
+  mixed?: boolean;
   onPress: () => void;
   /** Its height as seen, when that is lower than a fingertip needs. */
   height?: number;

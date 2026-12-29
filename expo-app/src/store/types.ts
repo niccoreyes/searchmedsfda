@@ -47,8 +47,8 @@ export interface FhirStore {
   lastSaved(id: string): Promise<string | undefined>;
   countPatients(): Promise<number>;
   deletePrescription(id: string): Promise<void>;
-  /** With all prescriptions of that patient. */
-  deletePatient(id: string): Promise<void>;
+  /** With all their prescriptions. All of them or, when stopped at any moment, none. */
+  deletePatients(ids: string[]): Promise<void>;
   deleteAll(): Promise<void>;
   /** Kept so that a reload or crash does not lose typing. */
   readDraft(): Promise<KeptForm | undefined>;

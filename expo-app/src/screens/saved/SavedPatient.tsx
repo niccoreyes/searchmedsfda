@@ -1,6 +1,6 @@
 import type { Patient } from 'fhir/r4';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { today } from '../../dates';
 import { fromFhir, type Request } from '../../fhir/map';
@@ -15,7 +15,9 @@ import { Card } from '../../ui/Card';
 import { confirm } from '../../ui/ConfirmSheet';
 import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
+import { REAL_KEYBOARD } from '../../ui/TextField';
 import { space, themed } from '../../ui/tokens';
+import { byFinger, StartSelecting } from './selection';
 
 /** Puts another prescription in the form, and offers the replaced one back. */
 function replaceForm(change: () => void, onOpen: () => void) {
@@ -35,10 +37,12 @@ function replaceForm(change: () => void, onOpen: () => void) {
 interface SavedPatientProps {
   patient: Patient;
   onOpen: (page: PageKind) => void;
-  onDeleted: (id: string) => void;
+  onDeleted: (ids: string[]) => void;
+  /** Begins selecting with this patient: by holding the name, or with a mouse by the box beside it. */
+  onSelect?: (() => void) | undefined;
 }
 
-export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) {
+export function SavedPatient({ patient, onOpen, onDeleted, onSelect }: SavedPatientProps) {
   const styles = useStyles();
   const [requests, setRequests] = useState<Request[]>();
   const [error, setError] = useState('');
@@ -69,22 +73,23 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
   const deletePatient = () =>
     remove(
       { title: `Delete ${name}?`, message: `This deletes the patient${saved.length === 1 ? ' and the saved prescription' : saved.length ? ` and all ${saved.length} saved prescriptions` : ''}. It cannot be undone.`, confirm: 'Delete patient' },
-      () => store.deletePatient(patient.id!).then(() => onDeleted(patient.id!)),
+      () => store.deletePatients([patient.id!]).then(() => onDeleted([patient.id!])),
       `${name} was deleted.`,
     );
 
   return (
     <View role="listitem">
       <Card style={styles.card}>
-        <View>
-          <Text variant="strong" selectable>
-            {name}
-          </Text>
-          {about ? (
-            <Text variant="small" tone="inkMuted">
-              {about}
-            </Text>
-          ) : null}
+        <View style={styles.head}>
+          {REAL_KEYBOARD && onSelect && <StartSelecting label={`Select ${name}`} onPress={onSelect} />}
+          <Pressable accessible={false} focusable={false} onLongPress={() => byFinger() && onSelect?.()} style={styles.name}>
+            <Text variant="strong" style={!REAL_KEYBOARD && styles.hold}>{name}</Text>
+            {about ? (
+              <Text variant="small" tone="inkMuted">
+                {about}
+              </Text>
+            ) : null}
+          </Pressable>
         </View>
         {error ? <Banner tone="danger" text={`The prescriptions could not be read. ${error}`} /> : null}
         {requests && !saved.length && (
@@ -123,8 +128,8 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
           );
         })}
         <View style={styles.actions}>
-          <Button kind="ghost" size="small" title="New prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('rx'))} />
-          <Button kind="ghost" size="small" title="New lab request" label={`New lab request for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('labs'))} />
+          <Button kind="ghost" size="small" title="Prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('rx'))} />
+          <Button kind="ghost" size="small" title="Lab request" label={`New lab request for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('labs'))} />
           {saved.length > 1 && (
             <Button
               kind="ghost"
@@ -135,7 +140,7 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
               onPress={() => setAll(!all)}
             />
           )}
-          <Button title="Delete patient" label={`Delete patient ${name}`} kind="danger" size="small" onPress={deletePatient} />
+          <Button title="Delete" label={`Delete patient ${name}`} kind="danger" size="small" onPress={deletePatient} />
         </View>
       </Card>
     </View>
@@ -143,8 +148,11 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
 }
 
 const useStyles = themed((c) => ({
-  card: { gap: space.m },
-  prescription: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.m, paddingTop: space.m, borderTopWidth: 1, borderColor: c.line },
-  lines: { flexGrow: 1, flexShrink: 1, flexBasis: 180, gap: space.xs / 2 },
+  card: { gap: space.s },
+  head: { flexDirection: 'row', alignItems: 'center' },
+  hold: { userSelect: 'none' },
+  name: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space.s, ...(Platform.OS === 'web' ? ({ cursor: 'auto', WebkitTouchCallout: 'none' } as object) : {}) },
+  prescription: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.m, paddingTop: space.s, borderTopWidth: 1, borderColor: c.line },
+  lines: { flexGrow: 1, flexShrink: 1, flexBasis: 140, gap: space.xs / 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
 }));

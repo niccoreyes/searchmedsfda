@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { readFileSync } from 'node:fs';
 
-import { setPassphrase, unlock } from './passphrase';
+import { fromMenu, setPassphrase, unlock } from './passphrase';
 
 const OWN = 'four dogs walk home';
 const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
@@ -52,7 +52,7 @@ test('a backup made in one browser brings the patients to another, and changes n
   await page.reload();
   await toSaved(page);
   await unlock(page);
-  await expect(page.getByText('There is no backup yet.')).toBeVisible();
+  await expect(page.getByText('No backup yet')).toBeVisible();
   await shot(page, 'reminder');
   await button(page, 'Back up').click();
   await expect(dialog(page, 'Backup')).toBeVisible();
@@ -60,7 +60,11 @@ test('a backup made in one browser brings the patients to another, and changes n
   const file = await backUp(page);
   expect(file.name).toMatch(/^Rx Builder backup \d{4}-\d\d-\d\d\.rxbackup$/);
   expect(file.buffer.toString('latin1')).not.toMatch(/Dela|Zinc|Patient/);
-  await expect(page.getByText(/^Last backup: /)).toBeVisible();
+  await expect(page.getByText('No backup yet')).toHaveCount(0);
+  await button(page, 'More about saved patients').click();
+  await expect(dialog(page, 'Saved patients').getByText(/^Last backup: /)).toBeVisible();
+  await shot(page, 'menu');
+  await button(page, 'Close').click();
 
   const context = await browser.newContext(test.info().project.use);
   const other = await context.newPage();
@@ -95,7 +99,7 @@ test('a backup made in one browser brings the patients to another, and changes n
   await expect(other.getByText('Restored. 1 patient and 1 prescription or lab request added.')).toBeVisible();
   await expect(other.getByText('María Niña Dela Peña').first()).toBeVisible();
 
-  await button(other, 'Backup and restore').click();
+  await fromMenu(other, 'Backup and restore');
   await dialog(other, 'Backup').getByRole('radio', { name: 'Restore' }).click();
   await choose(other, file);
   await openIt(other);
@@ -106,7 +110,7 @@ test('a backup made in one browser brings the patients to another, and changes n
 test('an export says it is not encrypted, asks first, and leaves the signature out', async ({ page }) => {
   await save(page, 'Ana Reyes', 'Zinc oxide', true);
   await toSaved(page);
-  await button(page, 'Backup and restore').click();
+  await fromMenu(page, 'Backup and restore');
   await button(page, 'Export for another system').click();
   const sheet = dialog(page, 'Export for another system');
   await expect(sheet.getByText(/This file is not encrypted/)).toBeVisible();
@@ -127,17 +131,20 @@ test('an export says it is not encrypted, asks first, and leaves the signature o
   expect(strFromU8(files['Patient.ndjson']!)).toContain('Ana Reyes');
   expect(Object.values(files).map((file) => strFromU8(file)).join('')).not.toContain('valueSignature');
   // It is not a backup, so the reminder stays.
-  await expect(page.getByText('There is no backup yet.')).toBeVisible();
+  await expect(page.getByText('No backup yet')).toBeVisible();
   await button(page, 'Not now: remind me in 30 days').click();
-  await expect(page.getByText('No backup yet', { exact: true })).toBeVisible();
+  // It takes no room any more, and the menu still says it.
+  await expect(page.getByText('No backup yet')).toHaveCount(0);
+  await button(page, 'More about saved patients').click();
+  await expect(dialog(page, 'Saved patients').getByText('No backup yet')).toBeVisible();
 });
 
 test('locking closes an opened backup, and the newer version stays', async ({ page }) => {
   await save(page, 'Ben Ong', 'Zinc oxide', true);
   await toSaved(page);
-  await button(page, 'Backup and restore').click();
+  await fromMenu(page, 'Backup and restore');
   const file = await backUp(page);
-  await page.getByRole('button', { name: /^(Delete all saved patients)$/ }).click();
+  await fromMenu(page, 'Delete all saved patients');
   await page.getByRole('button', { name: 'Delete everything' }).click();
   await expect(page.getByText('Nothing saved yet')).toBeVisible();
   await button(page, 'Restore a backup').click();
@@ -154,7 +161,7 @@ test('locking closes an opened backup, and the newer version stays', async ({ pa
 test('what another tab changes at the last moment is not written over', async ({ page }) => {
   await save(page, 'Ben Ong', 'Zinc oxide', true);
   await toSaved(page);
-  await button(page, 'Backup and restore').click();
+  await fromMenu(page, 'Backup and restore');
   const file = await backUp(page);
   // The prescription is deleted, so the backup has something to add.
   await page.evaluate(() => {
@@ -167,7 +174,7 @@ test('what another tab changes at the last moment is not written over', async ({
       };
     });
   });
-  await button(page, 'Backup and restore').click();
+  await fromMenu(page, 'Backup and restore');
   await dialog(page, 'Backup').getByRole('radio', { name: 'Restore' }).click();
   await choose(page, file);
   await openIt(page);

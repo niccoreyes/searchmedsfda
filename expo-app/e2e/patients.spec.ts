@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type {} from '../src/bench.web';
-import { PASSPHRASE, setPassphrase, unlock } from './passphrase';
+import { fromMenu, PASSPHRASE, setPassphrase, unlock } from './passphrase';
 
 const test = base.extend<{ watched: void }>({
   watched: [
@@ -219,8 +219,12 @@ test('forms not saved are discarded one, some or all at a time, without a questi
   await page.getByRole('button', { name: /^Discard the form for Dan,/ }).click();
   await expect(page.getByRole('dialog').or(page.getByRole('alertdialog'))).toHaveCount(0);
   await left('Eva', 'Cara', 'Ben', 'Ana');
+  // A second one while Undo is still there adds to it.
+  await page.getByRole('button', { name: /^Discard the form for Ben,/ }).click();
+  await expect(page.getByText('2 forms discarded.')).toBeVisible();
+  await left('Eva', 'Cara', 'Ana');
   await button(page, 'Undo').click();
-  await expect(row('Dan')).toHaveCount(1);
+  await expect(page.getByText('2 forms brought back.')).toBeVisible();
   await left(...names);
 
   // One drag along the boxes and one tap for several. A tap on the box or on the name changes one.
@@ -244,7 +248,8 @@ test('forms not saved are discarded one, some or all at a time, without a questi
   await expect(page.getByText('2 forms discarded.')).toBeVisible();
   await left(order[1]!, order[2]!, order[4]!);
 
-  // All but one, then all.
+  // All but one, then all. Once the message is closed, the next one has an Undo of its own.
+  await button(page, 'Close message').click();
   await page.getByRole('checkbox', { name: 'Select all forms not saved' }).click();
   await row(order[2]!).click();
   await button(page, 'Discard 2 selected forms').click();
@@ -260,7 +265,8 @@ test('forms not saved are discarded one, some or all at a time, without a questi
 });
 
 test('a swipe to the left discards a form that was not saved, and a short one does not', async ({ page, browserName }) => {
-  test.skip(page.viewportSize()!.width > 600 || browserName !== 'chromium', 'Needs real touches');
+  // Also on a wide screen with a mouse: some laptops have a touch screen too.
+  test.skip(browserName !== 'chromium', 'Needs real touches');
   await saveFirst(page);
   await change(page);
   await button(page, 'Lock saved patients').click();
@@ -498,7 +504,7 @@ test('without a passphrase, an old form loses its patient only when nobody is us
 test('the passphrase can be changed, and a forgotten one means starting again', async ({ page }) => {
   await saveFirst(page);
   await button(page, 'Saved patients').click();
-  await button(page, 'Unlocking: passphrase, Face ID or fingerprint').click();
+  await fromMenu(page, 'Unlocking');
   await field(page, 'Present passphrase').fill('not the passphrase');
   await field(page, 'New passphrase').fill('quite another one');
   await field(page, 'New passphrase again').fill('quite another one');
@@ -865,7 +871,7 @@ test('Face ID or a fingerprint is enough, and a passphrase can be added and rese
   await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
 
   // The only way in cannot be removed. A passphrase can be added as a backup.
-  await button(page, 'Unlocking: passphrase, Face ID or fingerprint').click();
+  await fromMenu(page, 'Unlocking');
   await page.getByRole('radio', { name: 'Face ID or fingerprint' }).check();
   await expect(button(page, 'Stop using it')).toHaveCount(0);
   await page.getByRole('radio', { name: 'Passphrase', exact: true }).check();
@@ -915,7 +921,7 @@ test('Face ID or a fingerprint can be added later, and taken away again', async 
   await setPassphrase(page);
   await expect(page.getByText(/^Saved on this device/)).toBeVisible();
   await button(page, 'Saved patients').click();
-  await button(page, 'Unlocking: passphrase, Face ID or fingerprint').click();
+  await fromMenu(page, 'Unlocking');
   await page.getByRole('radio', { name: 'Face ID or fingerprint' }).check();
   await field(page, 'Present passphrase').fill(PASSPHRASE);
   await button(page, 'Set up').click();
@@ -924,7 +930,7 @@ test('Face ID or a fingerprint can be added later, and taken away again', async 
   await button(page, 'Unlock').click();
   await button(page, SENSOR).click();
   await expect(page.getByRole('listitem').getByText('Maria Santos')).toBeVisible();
-  await button(page, 'Unlocking: passphrase, Face ID or fingerprint').click();
+  await fromMenu(page, 'Unlocking');
   await page.getByRole('radio', { name: 'Face ID or fingerprint' }).check();
   await button(page, 'Stop using it').click();
   await expect(page.getByText('Only the passphrase unlocks now.')).toBeVisible();
@@ -972,12 +978,158 @@ test('search, and delete one prescription, one patient or everything', async ({ 
   await page.getByRole('button', { name: 'Clear search saved patients' }).click();
   await expect(page.getByText('3 patients, last saved first')).toBeVisible();
 
-  await button(page, 'Delete all saved patients').click();
+  await fromMenu(page, 'Delete all saved patients');
   await question.getByRole('button', { name: 'Delete everything' }).click();
   await expect(page.getByText('Nothing saved yet')).toBeVisible();
   await page.reload();
   await unlock(page);
   await expect(page.getByText('Nothing saved yet')).toBeVisible();
+});
+
+test('several saved patients are deleted at once, with one question that names them', async ({ page }) => {
+  await saveFirst(page);
+  await page.evaluate(async () => {
+    for (let n = 1; n <= 7; n++) await window.__rxBench!.savePatient(n);
+  });
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText('8 patients, last saved first')).toBeVisible();
+  await button(page, 'Select patients to delete').click();
+  // Nothing else is on the screen meanwhile.
+  await expect(button(page, 'More about saved patients')).toHaveCount(0);
+  await expect(button(page, 'New prescription for Maria Santos')).toHaveCount(0);
+  const rows = page.getByRole('listitem').getByRole('checkbox');
+  await expect(rows).toHaveCount(8);
+  await expect(button(page, 'Delete')).toBeDisabled();
+  const names = await rows.evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.replace('Select ', '')));
+  expect(names.at(-1)).toBe('Maria Santos');
+
+  // One drag over three of them.
+  await rows.nth(3).scrollIntoViewIfNeeded();
+  const [from, to] = [(await rows.nth(1).boundingBox())!, (await rows.nth(3).boundingBox())!];
+  await page.mouse.move(from.x + 10, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 10, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText('3 of 8 selected')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Select all saved patients' })).toBeChecked({ indeterminate: true });
+  await shot(page, 'select-saved');
+
+  // One more that a search finds. The others stay selected.
+  const search = page.getByRole('searchbox', { name: 'Search saved patients' });
+  await search.fill('maria santos');
+  await page.getByRole('checkbox', { name: 'Select Maria Santos', exact: true }).click();
+  await expect(page.getByText('4 of 8 selected')).toBeVisible();
+  await button(page, 'Delete 4 patients').click();
+  const question = page.getByRole('alertdialog', { name: 'Delete 4 patients?' });
+  for (const name of [...names.slice(1, 4), 'Maria Santos']) await expect(question).toContainText(name);
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByText('4 of 8 selected')).toBeVisible();
+  await button(page, 'Delete 4 patients').click();
+  await question.getByRole('button', { name: 'Delete patients' }).click();
+  await expect(page.getByText('4 patients were deleted.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search saved patients' }).click();
+  await expect(page.getByText('4 patients, last saved first')).toBeVisible();
+
+  // All but one, and leaving without deleting.
+  await button(page, 'Select patients to delete').click();
+  await expect(page.getByText('0 of 4 selected')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Select all saved patients' }).click();
+  await rows.first().click();
+  await expect(button(page, 'Delete 3 patients')).toBeVisible();
+  await button(page, 'Cancel selecting').click();
+  await expect(page.getByText('4 patients, last saved first')).toBeVisible();
+
+  // What was not chosen is still there, also after a reload.
+  await page.reload();
+  await unlock(page);
+  await expect(page.getByText('4 patients, last saved first')).toBeVisible();
+  await button(page, 'Select patients to delete').click();
+  expect(await rows.evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.replace('Select ', '')))).toEqual([names[0], ...names.slice(4, 7)]);
+});
+
+test('selecting: hold a name, Shift for a range, a drag past the edge, and Back or Escape to leave', async ({ page }) => {
+  await saveFirst(page);
+  await page.evaluate(async () => {
+    for (let n = 1; n <= 40; n++) await window.__rxBench!.savePatient(n);
+  });
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText('41 patients, last saved first')).toBeVisible();
+  const count = page.getByText(/^\d+ of 41 selected$/);
+  const row = (n: number) => page.getByRole('checkbox', { name: `Select Synthetic Patient ${n}`, exact: true });
+
+  // Held on a touch screen, or by its box with a mouse, a patient further down is selected and stays in view.
+  const mouse = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
+  const name = page.getByText('Synthetic Patient 36', { exact: true });
+  await name.scrollIntoViewIfNeeded();
+  if (mouse) await row(36).click();
+  else await name.click({ delay: 800 });
+  await expect(row(36)).toBeChecked();
+  await expect(row(36)).toBeInViewport();
+  await expect(count).toHaveText('1 of 41 selected');
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('41 patients, last saved first')).toBeVisible();
+
+  await button(page, 'Select patients to delete').click();
+  await expect(count).toHaveText('0 of 41 selected');
+  // By place: those saved in the same moment have no order of their own.
+  const rows = page.getByRole('listitem').getByRole('checkbox');
+  await rows.nth(1).click();
+  await rows.nth(4).click({ modifiers: ['Shift'] });
+  await expect(count).toHaveText('4 of 41 selected');
+  // Escape in the question only closes that.
+  await button(page, 'Delete 4 patients').click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(count).toHaveText('4 of 41 selected');
+  await button(page, 'Back to saved patients').click();
+  await expect(page.getByRole('heading', { name: 'Saved patients' })).toBeVisible();
+
+  // Held near the bottom, the list goes on by itself.
+  await button(page, 'Select patients to delete').click();
+  const box = (await rows.nth(1).boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + box.height / 4);
+  await page.mouse.down();
+  // Within its own line nothing else is picked, wherever the drag began.
+  await page.mouse.move(box.x + 10, box.y + box.height - 1, { steps: 2 });
+  await page.waitForTimeout(50);
+  await expect(count).toHaveText('1 of 41 selected');
+  await page.mouse.move(box.x + 10, page.viewportSize()!.height - 104, { steps: 6 });
+  // Two moves in one millisecond count as one, and a hand is never quite still.
+  await page.waitForTimeout(50);
+  await page.mouse.move(box.x + 10, page.viewportSize()!.height - 100);
+  await expect(count).toHaveText(/^(2\d|3\d|4\d) of 41/);
+  // No text is selected on the way.
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  const now = await count.textContent();
+  await page.waitForTimeout(300);
+  await expect(count).toHaveText(now!);
+});
+
+test('the first patient is near the top, also between the bars of a phone browser', async ({ page }) => {
+  await saveFirst(page);
+  await change(page);
+  await button(page, 'Lock saved patients').click();
+  await write(page, 'Pedro Reyes', 'Cetirizine');
+  await button(page, 'Saved patients').click();
+  await unlock(page);
+  await page.evaluate(() => window.__rxBench!.savePatient(1));
+  await page.reload();
+  await unlock(page);
+  await expect(page.getByText('2 patients, last saved first')).toBeVisible();
+  const phone = page.viewportSize()!.width < 600;
+  for (const [width, height] of phone ? [[390, 664], [360, 560], [320, 480]] : [[1280, 640], [980, 700]]) {
+    await page.setViewportSize({ width: width!, height: height! });
+    // With everything there is to say: no backup yet, and a form that was not saved.
+    await expect(page.getByText('No backup yet')).toBeVisible();
+    await expect(page.getByText('1 form not saved')).toBeVisible();
+    const first = (await page.getByRole('listitem').first().boundingBox())!;
+    expect(first.y).toBeLessThan(330);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await shot(page, `compact-${width}`);
+  }
 });
 
 /** A real picture: a black line on a transparent ground. */

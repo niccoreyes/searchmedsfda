@@ -17,3 +17,11 @@ export async function unlock(page: Page, passphrase = PASSPHRASE) {
   await sheet.getByRole('button', { name: /^Unlock/ }).click();
   await expect(sheet).toBeHidden();
 }
+
+/** Chooses from the menu of the saved patients. */
+export async function fromMenu(page: Page, name: 'Backup and restore' | 'Unlocking' | 'Delete all saved patients') {
+  await page.getByRole('button', { name: 'More about saved patients' }).click();
+  const menu = page.getByRole('dialog', { name: 'Saved patients', exact: true });
+  await menu.getByRole('button', { name, exact: true }).click();
+  await expect(menu).toBeHidden();
+}

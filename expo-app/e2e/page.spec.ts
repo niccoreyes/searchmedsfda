@@ -304,7 +304,8 @@ test('Send hands every page to the share sheet with one press', async ({ page })
   // Closing the share sheet says nothing.
   await page.evaluate(() => void ((window as unknown as Out).out.closed = true));
   await button(page, 'Send').click();
-  await expect.poll(async () => (await sent()).length).toBe(2);
+  // The pictures can be made anew, which takes as long as the first time.
+  await expect.poll(async () => (await sent()).length, { timeout: 30_000 }).toBe(2);
   await expect(button(page, 'Send')).toBeEnabled();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByText(/could not be sent|Press Send again/)).toHaveCount(0);
