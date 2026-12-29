@@ -56,10 +56,30 @@ export async function resolveClinician(base: string, claim: unknown, read: (path
   return { reference: user.resourceType + '/' + user.id, name, ...(org && { clinic }), ...(clinicAddress && { clinicAddress }), ...(specialties.length && { specialties }), licence: licence || '', ...(ptr && { ptr }), ...(s2 && { s2 }), ...(email && { email }), ...(phone && { phone }) };
 }
 
-const isSamePerson = (user: Clinician, rx: Prescription) =>
-  Boolean(user.name && sameName(user.name, rx.doctorName) && user.licence && user.licence === rx.doctorLicence);
+const wordsOf = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f.]/g, '').toLowerCase().split(/[\s,()'’-]+/).filter(Boolean);
+/** Titles and letters after a name, such as "Dr." or "MD, FPCP". */
+const TITLE = /^(dr|dra|doctor|md|mph|mba|msc|phd|rn|rmt|[fd]p[a-z]{1,4})$/;
+/** The same person whatever the order, the titles and the initials. */
+const personOf = (name: string) => wordsOf(name).filter((word) => word.length > 1 && !TITLE.test(word)).sort().join(' ') || wordsOf(name).join(' ');
+const numberOf = (licence: string) => licence.replace(/[^0-9a-z]/gi, '').replace(/^0+/, '').toLowerCase();
 
-type Details = Partial<Pick<Prescription, 'doctorPtr' | 'doctorS2' | 'doctorEmail' | 'doctorPhone' | 'doctorSpecialty' | 'specialties' | 'clinicName' | 'clinicAddress' | 'recordClinic'>>;
+/**
+ * Where the form says something else than the record about the prescriber. What is left empty on the form says nothing,
+ * and neither do spacing, capitals, titles or the order of a name. A record without a name cannot be checked against.
+ */
+export function differences(user: Clinician, rx: Prescription): ('name' | 'PRC number' | 'clinic')[] {
+  return [
+    ...(!user.name || (rx.doctorName.trim() && personOf(user.name) !== personOf(rx.doctorName)) ? (['name'] as const) : []),
+    ...(user.licence && rx.doctorLicence.trim() && numberOf(user.licence) !== numberOf(rx.doctorLicence) ? (['PRC number'] as const) : []),
+    // A clinician may practise without a fixed clinic, so only one that the record gives is compared.
+    ...(user.clinic !== undefined && rx.clinicName.trim() && wordsOf(user.clinic).join(' ') !== wordsOf(rx.clinicName).join(' ') ? (['clinic'] as const) : []),
+  ];
+}
+
+const isSamePerson = (user: Clinician, rx: Prescription) => differences(user, rx).every((field) => field === 'clinic');
+
+type Details = Partial<Pick<Prescription, 'doctorName' | 'doctorLicence' | 'doctorPtr' | 'doctorS2' | 'doctorEmail' | 'doctorPhone' | 'doctorSpecialty' | 'specialties' | 'clinicName' | 'clinicAddress' | 'recordClinic'>>;
 
 /**
  * What the record adds to the prescriber on the form. Nothing for a form of another prescriber, and what was typed stays.
@@ -70,6 +90,8 @@ export function detailsFor(user: Clinician | undefined, rx: Prescription): Detai
   const specialty = specialtyText(user.specialties ?? []);
   const typed = rx.doctorSpecialty.trim();
   return {
+    ...(!rx.doctorName.trim() && { doctorName: user.name }),
+    ...(user.licence && !rx.doctorLicence.trim() && { doctorLicence: user.licence }),
     ...(user.ptr && !rx.doctorPtr.trim() && { doctorPtr: user.ptr }),
     ...(user.s2 && !rx.doctorS2.trim() && { doctorS2: user.s2 }),
     ...(user.email && !rx.doctorEmail.trim() && { doctorEmail: user.email }),
@@ -95,8 +117,5 @@ export const isAtAnotherClinic = (user: Clinician | undefined, rx: Prescription)
   return Boolean(clinicName && rx.clinicName.trim() && !sameName(clinicName, rx.clinicName));
 };
 
-/** Whether the form names the same clinician. A clinician may practise without a fixed clinic, so only one that the record gives is compared. */
-export function matches(user: Clinician | undefined, rx: Prescription) {
-  return Boolean(user && isSamePerson(user, rx)
-    && (user.clinic === undefined || (user.clinic && sameName(user.clinic, rx.clinicName))));
-}
+/** Whether nothing on the form speaks against the clinician who is signed in. */
+export const matches = (user: Clinician | undefined, rx: Prescription) => Boolean(user && !differences(user, rx).length);

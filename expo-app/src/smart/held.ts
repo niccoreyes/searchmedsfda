@@ -25,6 +25,9 @@ export type RecordSheet =
 /** What was sent on this connection, and what it was then. The server recognises the rest by its identifier. */
 export const sent = new Map<string, string>();
 
+/** The differences from the record that the clinician has already looked at, on this connection. */
+export const accepted = new Set<string>();
+
 export const connection = observable<Connection | undefined>(undefined);
 export const recordSheet = observable<RecordSheet | undefined>(undefined);
 
@@ -39,10 +42,19 @@ export const isForPatient = (rx: Prescription, record: Connection | undefined) =
 
 export const patientOf = ({ patient: { patientName, patientAge, patientSex, patientAddress }, localId }: Connection) => ({ patientId: localId, patientName, patientAge, patientSex, patientAddress });
 
-const ADDED = [['doctorSpecialty', 'specialty'], ['clinicName', 'clinic'], ['clinicAddress', 'clinic address'], ['doctorPtr', 'PTR number'], ['doctorS2', 'S2 number'], ['doctorEmail', 'work email'], ['doctorPhone', 'work phone']] as const;
+const ADDED = [['doctorName', 'name'], ['doctorLicence', 'PRC number'], ['doctorSpecialty', 'specialty'], ['clinicName', 'clinic'], ['clinicAddress', 'clinic address'], ['doctorPtr', 'PTR number'], ['doctorS2', 'S2 number'], ['doctorEmail', 'work email'], ['doctorPhone', 'work phone']] as const;
 
 /** Whether to ask about the form first: it is for somebody else, or another clinic was chosen in the record since. */
 export const needsAnswer = (rx: Prescription, record: Connection) => !isForPatient(rx, record) || isAtAnotherClinic(record.clinician, rx);
+
+/** A form for the patient who is open takes what it leaves empty about the prescriber from the record. */
+export function takeDetails(record: Connection) {
+  const rx = form.get();
+  if (isDemo(record) || !isForPatient(rx, record)) return;
+  const details = detailsFor(record.clinician, rx);
+  // An update that changes nothing would still count as a change to the form.
+  if (ADDED.some(([name]) => details[name] !== undefined && details[name] !== rx[name])) form.update(details);
+}
 
 /** Puts the patient on the form that is there, or on a new one with the prescriber's details. A form of another chart always gives way to a new one. */
 export function putOnForm(record: Connection, startNew: boolean) {

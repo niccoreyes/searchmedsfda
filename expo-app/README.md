@@ -68,7 +68,10 @@ inside a record system works in browsers only. On phones the redirect address is
   differs from the one the record gives, requires confirmation for this send only. A role without `organization` is a
   clinician without a fixed clinic: then the clinic is neither shown nor compared. Standalone connections and servers without identity use an explicitly confirmed
   local prescriber. Neither path updates a profile when it sends.
-  When the patient is put on a form whose name and PRC number are the clinician's, the record fills what is empty there:
+  Only what the form says against that clinician asks for a check: another name (whatever the order, titles or initials),
+  another PRC number or another clinic. A choice made there is not asked again while the connection and those three stay.
+  Where nothing speaks against the clinician, the record fills what is empty on the form, when the patient is put on it,
+  on connecting and before sending: the name and PRC number,
   the PTR and S2 numbers (Practitioner identifiers of the systems `https://rxbuilder.vercel.app/fhir/ptr` and `/fhir/s2`),
   the specialty (the `text` of every `specialty` of the role, with its codings kept while the text stays the same) and the
   clinic with its address (the Organization, whose address is optional). The message says so and offers Undo. What was typed

@@ -57,7 +57,8 @@ async function writeForAna(page: Page, ehr: SmartServer, local = false) {
   await button(page, 'Custom medicine, not in the list').click();
   await field(page, 'Generic name 1').fill('Zinc oxide');
   if (local) {
-    await button(page, 'Add your details').click();
+    // A verified requester is on the form already.
+    await page.getByRole('button', { name: /^(Add your details|Edit prescriber)$/ }).click();
     await field(page, 'Prescriber name').fill('Local Example');
   }
 }
@@ -302,6 +303,28 @@ test('a record that replaces orders: a changed one is sent in place of the earli
   await sendAgain(page);
   await expect(sheet(page, 'Sent to the record')).toBeVisible();
   expect(said().filter(([status]) => status === 'active')).toEqual([['active', 'three times a day']]);
+});
+
+test('a signed-in requester fills an empty form, and a chosen difference is asked about once', async ({ page, ehr }) => {
+  ehr.identity = true;
+  ehr.licence = '0012345';
+  await writeForAna(page, ehr);
+  await button(page, 'Send to the record').click();
+  const question = sheet(page, 'Send to the record?');
+  await expect(question).toContainText('On this form: Alex Example');
+  await expect(question).not.toContainText('Not the same as in the record');
+  await expect(button(page, 'Send 1 order')).toBeEnabled();
+  await button(page, 'Cancel').click();
+
+  await button(page, 'Edit prescriber').click();
+  await field(page, 'Prescriber name').fill('Someone Else');
+  await button(page, 'Send to the record').click();
+  await expect(question).toContainText('Not the same as in the record: name.');
+  await button(page, 'Use signed-in requester').click();
+  await button(page, 'Cancel').click();
+  await button(page, 'Send to the record').click();
+  await expect(question).not.toContainText('Not the same as in the record');
+  await expect(button(page, 'Send 1 order')).toBeEnabled();
 });
 
 test('a saved prescription that was sent can be opened, changed and put in place of the earlier one', async ({ page, ehr }) => {

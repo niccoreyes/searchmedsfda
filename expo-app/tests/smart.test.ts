@@ -316,6 +316,32 @@ describe('what may be sent where', () => {
     expect(written()).toBe(tagged ? 1 : 0);
   });
 
+  test.each([
+    ['chosen to be replaced', true],
+    ['of a kind known to be replaced', false],
+  ])('nothing %s is written while the search fails', async (_name, chosen) => {
+    const { demo: __, ...mine } = form();
+    const [medicine] = ordersFor(mine, 'ana');
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      return { ok: false, status: 500, text: async () => '' };
+    }) as unknown as typeof fetch;
+    const outcomes = await sendOrders(real, mine, [medicine!], () => true, true, new Set(chosen ? [medicine!.key] : []), new Set(chosen ? [] : ['MedicationRequest']));
+    expect(outcomes).toEqual([{ state: 'unknown', reason: 'It could not be checked, so it was not sent.' }]);
+    expect(calls.map(([, init]) => init?.method)).not.toContain('POST');
+  });
+
+  test('a replacement answered "already there" about the earlier version can be tried again', async () => {
+    const { demo: __, ...mine } = form();
+    const [medicine] = ordersFor(mine, 'ana');
+    const earlier = { ...medicine!.resource, dosageInstruction: [{ text: 'Once a day' }] };
+    const tag = [{ system: 'https://vitalscribe.vercel.app/fhir', code: 'replaces-orders' }];
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => ({
+      ok: true, status: 200, text: async () => JSON.stringify(init?.method === 'POST' ? { resourceType: 'Bundle', entry: [{ response: { status: '200' } }] } : { resourceType: 'Bundle', meta: { tag }, entry: [{ resource: earlier }] }),
+    })) as unknown as typeof fetch;
+    expect(await sendOrders(real, mine, [medicine!], () => true, true, new Set([medicine!.key]))).toEqual([{ state: 'changed', replaces: true }]);
+  });
+
   test('only medicines and tests can be replaced, not notes or the day to come back', () => {
     const orders = ordersFor({ ...own, followUp: '2027-01-05' }, 'ana', undefined, undefined, ['DocumentReference']);
     expect(orders.map((order) => [order.title, canReplace(order)])).toEqual([['Zinc oxide 10% Cream', true], ['Prescription notes', false], ['Follow-up', false]]);
@@ -364,7 +390,12 @@ test('PTR and S2 numbers of the record fill only what the same prescriber left e
   expect(detailsFor(user, rx)).toEqual({ doctorPtr: '77', doctorS2: 'S2-88' });
   expect(detailsFor(user, { ...rx, doctorPtr: '99' })).toEqual({ doctorS2: 'S2-88' });
   expect(detailsFor({ ...user, s2: undefined }, rx)).toEqual({ doctorPtr: '77' });
-  for (const other of [{ doctorName: 'Other' }, { doctorLicence: '02' }, { doctorName: '', doctorLicence: '' }]) expect(detailsFor(user, { ...rx, ...other })).toEqual({});
+  for (const other of [{ doctorName: 'Other' }, { doctorLicence: '02' }]) expect(detailsFor(user, { ...rx, ...other })).toEqual({});
+  // A form that says nothing about the prescriber takes the one who is signed in.
+  expect(detailsFor(user, { ...rx, doctorName: '', doctorLicence: '' })).toEqual({ doctorName: 'Alex Example', doctorLicence: '01', doctorPtr: '77', doctorS2: 'S2-88' });
+  // Another way of writing the same name is the same person.
+  for (const doctorName of ['Dr. Alex Example', 'ALEX  EXAMPLE, MD, FPCP', 'Example, Alex', 'Alex B. Example']) expect(matches(user, { ...rx, doctorName })).toBe(true);
+  expect(matches(user, { ...rx, doctorLicence: ' 0001 ' })).toBe(true);
   expect(detailsFor(undefined, rx)).toEqual({});
   // Neither number decides whether the requester is confirmed.
   for (const doctorPtr of ['', '77', '99']) expect(matches(user, { ...rx, doctorPtr })).toBe(true);
@@ -452,7 +483,7 @@ describe('the clinic and the specialty of the role', () => {
   });
 });
 
-test('only a matching clinician, clinic and licence avoid separate reconciliation', async () => {
+test('only what the form says against the signed-in clinician asks for a check', async () => {
   const iss = 'https://record.example/fhir';
   const read = jest.fn(async () => ({ resourceType: 'Practitioner', id: 'p', name: [{ given: ['Alex'], family: 'Example' }] }));
   const direct = await resolveClinician(iss, 'Practitioner/p', read);
@@ -460,17 +491,19 @@ test('only a matching clinician, clinic and licence avoid separate reconciliatio
   const clinician = { ...direct, clinic: 'Sample Clinic', licence: '01' };
   const rx = { ...blankPrescription(() => 'id'), patientId: 'local', doctorName: 'Alex Example', clinicName: 'Sample Clinic', doctorLicence: '01' };
   expect(matches(clinician, rx)).toBe(true);
-  expect(matches(direct, rx)).toBe(false);
-  for (const changes of [{ doctorName: 'Other' }, { clinicName: '' }, { doctorLicence: '02' }]) {
+  expect(matches(direct, rx)).toBe(true);
+  for (const changes of [{ doctorName: 'Other' }, { clinicName: 'Other Clinic' }, { doctorLicence: '02' }]) {
     expect(matches(clinician, { ...rx, ...changes })).toBe(false);
   }
+  // Nothing typed, or typed in another way, is no conflict.
+  for (const changes of [{ doctorName: '' }, { clinicName: '' }, { doctorLicence: '' }, { clinicName: ' sample  clinic. ' }]) expect(matches(clinician, { ...rx, ...changes })).toBe(true);
   // Without a clinic in the record, the name and the licence decide, whatever clinic is on the form.
   const { clinic, ...anywhere } = clinician;
   for (const clinicName of ['Sample Clinic', 'Other', '']) expect(matches(anywhere, { ...rx, clinicName })).toBe(true);
   expect(matches(anywhere, { ...rx, doctorLicence: '02' })).toBe(false);
   expect(matches(anywhere, { ...rx, doctorName: 'Other' })).toBe(false);
-  // One that the record gives without its name cannot be compared, so it is confirmed.
-  expect(matches({ ...clinician, clinic: '' }, { ...rx, clinicName: '' })).toBe(false);
+  // One that the record gives without its name cannot be compared with a clinic on the form, so that is confirmed.
+  expect(matches({ ...clinician, clinic: '' }, rx)).toBe(false);
   const role = (organization?: object) => async (path: string) =>
     path.startsWith('/PractitionerRole') ? { resourceType: 'PractitionerRole', id: 'r', practitioner: { reference: 'Practitioner/p' }, organization }
     : path.startsWith('/Organization') ? { resourceType: 'Organization', id: 'o' }
@@ -483,7 +516,7 @@ test('only a matching clinician, clinic and licence avoid separate reconciliatio
   expect(nameless).toEqual({ reference: 'Practitioner/p', name: '', licence: '' });
   expect(matches({ ...clinician, name: '' }, { ...rx, doctorName: '' })).toBe(false);
   const record = { iss, clinician, name: 'Record', localId: 'local', patientId: 'pt', patient: readPatient({ resourceType: 'Patient' }, '2026-01-01') };
-  expect(whyNotToSend(record, { ...rx, doctorName: '' }, [])).toMatch(/Confirm/);
+  expect(whyNotToSend(record, { ...rx, doctorName: 'Other' }, [])).toMatch(/Confirm/);
   expect(whyNotToSend({ ...record, clinician: undefined }, { ...rx, doctorName: '' }, [], true)).toMatch(/name/);
   for (const ref of ['Practitioner/..', 'Practitioner/p?q', 'Patient/p', 'https://record.example/fhir2/Practitioner/p']) {
     await expect(resolveClinician(iss, ref, read)).rejects.toThrow();

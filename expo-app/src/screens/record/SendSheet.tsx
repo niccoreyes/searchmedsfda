@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { form } from '../../form';
-import { connection, connectionEnded, recordSheet, sent, type Connection, type RecordSheet } from '../../smart/connection';
-import { matches } from '../../smart/clinician';
+import { accepted, connection, connectionEnded, recordSheet, sent, type Connection, type RecordSheet } from '../../smart/connection';
+import { differences, matches } from '../../smart/clinician';
 import { lookUp, RecordError, sendOrders } from '../../smart/client';
 import { DEMO_WARNING, isDemo } from '../../smart/address';
 import { contentsOfAll, contentsOfOrder } from '../../smart/contents';
@@ -27,7 +27,12 @@ const isReplacing = (outcome: Shown | undefined) => outcome?.state === 'changed'
 /** The one question before anything is written into the record, and then what became of each order. */
 export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>) {
   const user = record.clinician;
-  const [confirmed, confirm] = useState(false);
+  const seen = `${record.token} ${rx.doctorName} ${rx.doctorLicence} ${rx.clinicName}`;
+  const [confirmed, setConfirmed] = useState(() => Boolean(user) && accepted.has(seen));
+  const confirm = () => {
+    if (user) accepted.add(seen);
+    setConfirmed(true);
+  };
   const missing = !user && !rx.doctorName.trim();
   const review = !isDemo(record) && !matches(user, rx) && !confirmed;
   const [orders] = useState(() => ordersFor(rx, record.patientId, record.encounterId, user?.reference, record.offers));
@@ -48,12 +53,20 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   const sending = useRef(false);
   /** What the clinician chose to replace, also for another try after a lost answer. */
   const chosen = useRef(new Set<string>());
+  const replacers = useRef<ReadonlySet<string>>(new Set<string>());
+  /** The record could not be asked about something that was sent before. */
+  const [unchecked, setUnchecked] = useState(false);
 
   // A record that replaces orders is asked at once, so that the question already says what would be replaced.
   useEffect(() => {
     if (isDemo(record)) return;
     let gone = false;
-    lookUp(record, orders).then(({ known, replacing }) => {
+    const cannotCheck = (unread?: Set<string>) => {
+      if (!gone && orders.some(({ key, type }) => outcomes.get(key)?.state === 'before' && (!unread || unread.has(type)))) setUnchecked(true);
+    };
+    lookUp(record, orders).then(({ known, replacing, unread }) => {
+      cannotCheck(unread);
+      replacers.current = replacing;
       // Once something is being sent, that answer says it all.
       if (gone || sending.current || !replacing.size) return;
       const next = new Map<string, Shown>(outcomes);
@@ -69,7 +82,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       setOutcomes(next);
       if (orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
       // Sending asks again and says what is wrong.
-    }, () => {});
+    }, () => cannotCheck());
     return () => {
       gone = true;
     };
@@ -88,7 +101,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
     for (const { key } of replacements) chosen.current.add(key);
     setBusy(true);
     try {
-      const answers = await sendOrders(record, rx, open, still, confirmed, chosen.current);
+      const answers = await sendOrders(record, rx, open, still, confirmed, chosen.current, replacers.current);
       const next = new Map<string, Shown>(outcomes);
       open.forEach((order, at) => {
         const outcome = answers[at]!;
@@ -96,7 +109,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         if (outcome.state === 'sent' && still()) sent.set(idOf(record, order), contentOf(order));
       });
       setOutcomes(next);
-      if (orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
+      if (!unchecked && orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
     } catch (error) {
       if (error instanceof RecordError && error.kind === 'ended') {
         setOver(true);
@@ -144,7 +157,8 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         </View>
       }
     >
-      {summary && <Banner {...summary} />}
+      {summary && !(done && unchecked) && <Banner {...summary} />}
+      {unchecked && <Banner tone="warning" text={`${record.name} could not be checked just now. What was sent before is shown as it was then.`} />}
       {demo && !tried && <Banner tone="warning" text={DEMO_WARNING} />}
       <View>
         <Text variant="strong">To {record.name}</Text>
@@ -161,8 +175,8 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
           {user && <Text variant="small">Only the record reference will be sent for the requester. Your profile stays unchanged.</Text>}
           {missing ? <Banner tone="warning" text="Cancel and add your prescriber name on the form first." /> : review ? (
             <>
-              <Banner tone="warning" text={user ? 'Details differ or are incomplete. Check the signed-in requester before sending.' : 'Check that these local details are yours before sending.'} />
-              <Button title={user ? 'Use signed-in requester' : 'Confirm local prescriber'} onPress={() => confirm(true)} />
+              <Banner tone="warning" text={user ? `Not the same as in the record: ${differences(user, rx).join(', ')}. Check the signed-in requester before sending.` : 'Check that these local details are yours before sending.'} />
+              <Button title={user ? 'Use signed-in requester' : 'Confirm local prescriber'} onPress={confirm} />
             </>
           ) : null}
         </View>

@@ -4,7 +4,7 @@ import { observable } from '../observable';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
 import { DEMO_OVER, isDemo, isOver, KNOWN, PAGE, serverAddress, serverName, type Server } from './address';
 import type { Trip, Way } from './client';
-import { connection, lasting, messageOf, needsAnswer, patientOf, recordSheet, sent, type Connection } from './held';
+import { connection, lasting, messageOf, needsAnswer, patientOf, recordSheet, sent, takeDetails, type Connection } from './held';
 import { readPatient } from './patient';
 
 export * from './held';
@@ -170,6 +170,7 @@ async function finish() {
     const record = { ...access, patient, localId };
     hold(record);
     if (!isDemo(trip) && needsAnswer(form.get(), record)) recordSheet.set({ kind: 'patient' });
+    else takeDetails(record);
   } catch (error) {
     if (mine !== attempt) return;
     hideWaiting();
