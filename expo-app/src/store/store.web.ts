@@ -166,14 +166,17 @@ export const store: FhirStore = {
     noteWritten();
   },
 
-  async deletePatient(id) {
-    const name = await nameOf(checkedKeys(), 'patient', id);
+  async deletePatients(ids) {
+    const keys = checkedKeys();
+    const names = await Promise.all(ids.map((id) => nameOf(keys, 'patient', id)));
     await transact<void>('readwrite', (access) => {
       checkSame(access);
       const prescriptions = access.store('prescriptions');
-      access.store('patients').delete(name);
-      const own = prescriptions.index('patient').getAllKeys(name);
-      own.onsuccess = () => own.result.forEach((key) => prescriptions.delete(key));
+      names.forEach((name) => {
+        access.store('patients').delete(name);
+        const own = prescriptions.index('patient').getAllKeys(name);
+        own.onsuccess = () => own.result.forEach((key) => prescriptions.delete(key));
+      });
     });
     noteWritten();
   },

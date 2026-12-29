@@ -4,9 +4,11 @@ import { FlatList, View } from 'react-native';
 
 import { backupNote, closeReminder, isDue } from '../../backup/note';
 import { fromLocalDate, inWords } from '../../dates';
+import { fromFhir } from '../../fhir/map';
 import { useForm } from '../../form';
 import type { PageKind } from '../../prescription';
 import { store } from '../../store/store';
+import { ActionBar } from '../../ui/ActionBar';
 import { BackHeader } from '../../ui/BackHeader';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
@@ -15,11 +17,12 @@ import { EmptyState } from '../../ui/EmptyState';
 import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { screenContent, space } from '../../ui/tokens';
+import { screenContent, space, themed, TOUCH } from '../../ui/tokens';
 import { askToUnlock, LockButton, PassphraseButton } from '../unlock/unlock';
 import { matchName, plain } from './matchName';
 import { NotSaved } from './NotSaved';
 import { SavedPatient } from './SavedPatient';
+import { SelectAll, SelectLine, useSelection, type Line } from './selection';
 
 type Loaded = Awaited<ReturnType<typeof store.patients>>;
 
@@ -48,6 +51,7 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [backup, setBackup] = useState<{ Sheet: BackupSheetType; first: 'backup' | 'restore' }>();
+  const [selecting, setSelecting] = useState(false);
   const note = backupNote.use((value) => value);
 
   const load = useCallback(async () => {
@@ -67,6 +71,7 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
     if (state === 'unlocked') return;
     setLoaded(undefined);
     setQuery('');
+    setSelecting(false);
     setBackup(undefined);
   }, [state]);
   const list = state === 'unlocked' ? loaded : undefined;
@@ -75,7 +80,37 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
   const found = useMemo(() => named.filter(({ name }) => matchName(name, query)).map(({ patient }) => patient), [named, query]);
   const total = named.length;
 
-  const onDeleted = useCallback((id: string) => setLoaded((now) => now && { ...now, patients: now.patients.filter((patient) => patient.id !== id) }), []);
+  const onDeleted = useCallback((ids: string[]) => setLoaded((now) => now && { ...now, patients: now.patients.filter(({ id }) => !ids.includes(id!)) }), []);
+
+  const { picked, set, clear, line } = useSelection(found.map(({ id }) => id!));
+  // Also those that another search does not show now.
+  const chosen = selecting ? named.filter(({ patient }) => picked.has(patient.id!)).map(({ patient }) => patient) : [];
+  const shown = found.filter(({ id }) => picked.has(id!)).length;
+  const select = (on: boolean) => {
+    clear();
+    setSelecting(on);
+  };
+  const deleteChosen = async () => {
+    const many = chosen.length > 1;
+    const ids = chosen.map(({ id }) => id!);
+    const names = chosen.slice(0, chosen.length > 5 ? 4 : 5).map(nameOf);
+    const more = chosen.length - names.length;
+    const sure = await confirm({
+      title: many ? `Delete ${chosen.length.toLocaleString()} patients?` : `Delete ${names[0]}?`,
+      message: `${many ? `${names.join(', ')}${more ? ` and ${more.toLocaleString()} more` : ''}. ` : ''}This deletes ${many ? 'them' : 'the patient'} and all their saved prescriptions. It cannot be undone.`,
+      confirm: many ? 'Delete patients' : 'Delete patient',
+    });
+    if (!sure) return;
+    try {
+      await store.deletePatients(ids);
+      onDeleted(ids);
+      select(false);
+      // Locked meanwhile, no patient is named any more.
+      if (store.state.get() === 'unlocked') showSnackbar({ text: many ? `${ids.length.toLocaleString()} patients were deleted.` : `${names[0]} was deleted.` });
+    } catch (reason) {
+      showSnackbar({ text: `Nothing was deleted. ${messageOf(reason)}`, tone: 'danger' });
+    }
+  };
   const deleteAll = async () => {
     const sure = await confirm({
       title: `Delete ${total === 1 ? 'the saved patient' : `all ${total.toLocaleString()} saved patients`}?`,
@@ -119,13 +154,13 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
         role="list"
         data={found}
         keyExtractor={(patient) => patient.id!}
-        renderItem={({ item }) => <SavedPatient patient={item} onOpen={onOpen} onDeleted={onDeleted} />}
-        contentContainerStyle={[screenContent, { gap: space.m }]}
+        renderItem={({ item }) => (selecting ? <SelectPatient patient={item} line={line(item.id!)} /> : <SavedPatient patient={item} onOpen={onOpen} onDeleted={onDeleted} />)}
+        contentContainerStyle={[screenContent, { gap: selecting ? 0 : space.m }]}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={{ gap: space.m }}>
             <BackHeader title="Saved patients" back="the form" onBack={onBack} />
-            {state === 'unlocked' && (
+            {state === 'unlocked' && !selecting && (
               <>
                 <Text variant="small" tone="inkMuted">
                   Encrypted, on this device only. Each prescription keeps the patient, medicines, lab tests, notes, your details and signature.
@@ -152,7 +187,7 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
                   ))}
               </>
             )}
-            {state === 'unlocked' && <NotSaved onOpen={onOpen} />}
+            {state === 'unlocked' && !selecting && <NotSaved onOpen={onOpen} />}
             {list?.damaged ? <Banner tone="danger" text={`${list.damaged} saved ${list.damaged === 1 ? 'patient is' : 'patients are'} damaged and cannot be read.`} /> : null}
             {total > 0 && (
               <>
@@ -160,9 +195,22 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
                   id="saved-search" label="Search saved patients" hideLabel placeholder="Search by patient name" icon="search" inputMode="search" enterKeyHint="search"
                   autoComplete="off" autoCorrect={false} value={query} onChangeText={setQuery} onClear={() => setQuery('')}
                 />
-                <Text role="status" variant="small" tone="inkMuted">
-                  {query.trim() ? `${found.length.toLocaleString()} of ${total.toLocaleString()} patients` : `${total.toLocaleString()} ${total === 1 ? 'patient' : 'patients'}, last saved first`}
-                </Text>
+                {selecting ? (
+                  <SelectAll label={query.trim() ? 'Select all patients found' : 'Select all saved patients'} state={found.length && shown === found.length ? 'all' : shown ? 'some' : 'none'} onPress={() => set(found.map(({ id }) => id!), shown < found.length)}>
+                    <Text role="status" variant="small" tone="inkMuted">
+                      {`${chosen.length.toLocaleString()} of ${total.toLocaleString()} selected`}
+                    </Text>
+                  </SelectAll>
+                ) : (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
+                    <View style={{ flexGrow: 1 }}>
+                      <Text role="status" variant="small" tone="inkMuted">
+                        {query.trim() ? `${found.length.toLocaleString()} of ${total.toLocaleString()} patients` : `${total.toLocaleString()} ${total === 1 ? 'patient' : 'patients'}, last saved first`}
+                      </Text>
+                    </View>
+                    {total > 1 && <Button kind="ghost" size="small" title="Select" label="Select patients to delete" onPress={() => select(true)} />}
+                  </View>
+                )}
               </>
             )}
           </View>
@@ -181,10 +229,42 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
           )
         }
       />
+      {selecting && (
+        <ActionBar>
+          <Button size="large" title="Cancel" label="Cancel selecting" onPress={() => select(false)} />
+          <Button size="large" kind="danger" icon="trash" title={chosen.length ? `Delete ${chosen.length.toLocaleString()} ${chosen.length === 1 ? 'patient' : 'patients'}` : 'Delete'} disabled={!chosen.length} onPress={() => void deleteChosen()} />
+        </ActionBar>
+      )}
       {backup && state === 'unlocked' && <backup.Sheet total={total} first={backup.first} onClose={closeBackup} />}
     </>
   );
 }
 
+/** One short line for each patient, so that many are in reach of one drag. */
+function SelectPatient({ patient, line }: { patient: Patient; line: Line }) {
+  const styles = useStyles();
+  const name = nameOf(patient);
+  const saved = patient.meta?.lastUpdated;
+  const { patientAge, patientSex } = fromFhir({ patient, requests: [] });
+  return (
+    <View role="listitem" style={[styles.line, line.picked && styles.picked]} onLayout={({ nativeEvent }) => line.onHeight(nativeEvent.layout.height)}>
+      <SelectLine label={`Select ${name}`} line={line}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text variant="small">{name}</Text>
+          <Text variant="small" tone="inkMuted">
+            {[patientAge && `Age ${patientAge}`, patientSex === 'female' ? 'Female' : patientSex === 'male' ? 'Male' : '', saved && `Saved ${fromLocalDate(new Date(saved))}`].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+      </SelectLine>
+    </View>
+  );
+}
+
+const useStyles = themed((c) => ({
+  // Selecting text ends a drag.
+  line: { flexDirection: 'row', userSelect: 'none', borderBottomWidth: 1, borderColor: c.line, paddingVertical: space.xs, paddingHorizontal: space.m, minHeight: TOUCH + space.m, backgroundColor: c.surface },
+  picked: { backgroundColor: c.accentSoft },
+}));
+const nameOf = (patient: Patient) => patient.name?.[0]?.text || 'Unnamed';
 const lastBackup = (made: string) => inWords(fromLocalDate(new Date(made)));
 const messageOf = (reason: unknown) => (reason instanceof Error ? reason.message : '');

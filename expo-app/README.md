@@ -245,6 +245,9 @@ What is kept is listed under Saved as "not saved", in one folded line, to open o
 itself, except a form whose content is saved for the same patient. Discarding asks nothing and has Undo. One form takes one
 tap, or a swipe to the left on a touch screen. For several, tap them or drag down along the boxes, then discard them at once.
 
+Saved patients are selected the same way (`src/screens/saved/selection.tsx`), after Select. Deleting them asks once, with
+their names, and cannot be undone.
+
 A kept form is FHIR R4 too (`src/store/keptForm.ts`): a Bundle with the Patient, a RequestGroup and one request with the status
 `draft` for each line. If a form would not come back exactly as it was written, it is kept in the app's own format, and forms
 that earlier versions kept that way are still read. The form on screen in a browser is the app's own working copy.

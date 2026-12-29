@@ -980,6 +980,66 @@ test('search, and delete one prescription, one patient or everything', async ({ 
   await expect(page.getByText('Nothing saved yet')).toBeVisible();
 });
 
+test('several saved patients are deleted at once, with one question that names them', async ({ page }) => {
+  await saveFirst(page);
+  await page.evaluate(async () => {
+    for (let n = 1; n <= 7; n++) await window.__rxBench!.savePatient(n);
+  });
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText('8 patients, last saved first')).toBeVisible();
+  await button(page, 'Select patients to delete').click();
+  // Nothing else is on the screen meanwhile.
+  await expect(button(page, 'Delete all saved patients')).toHaveCount(0);
+  await expect(button(page, 'New prescription for Maria Santos')).toHaveCount(0);
+  const rows = page.getByRole('listitem').getByRole('checkbox');
+  await expect(rows).toHaveCount(8);
+  await expect(button(page, 'Delete')).toBeDisabled();
+  const names = await rows.evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.replace('Select ', '')));
+  expect(names.at(-1)).toBe('Maria Santos');
+
+  // One drag over three of them.
+  await rows.nth(3).scrollIntoViewIfNeeded();
+  const [from, to] = [(await rows.nth(1).boundingBox())!, (await rows.nth(3).boundingBox())!];
+  await page.mouse.move(from.x + 10, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 10, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText('3 of 8 selected')).toBeVisible();
+  await shot(page, 'select-saved');
+
+  // One more that a search finds. The others stay selected.
+  const search = page.getByRole('searchbox', { name: 'Search saved patients' });
+  await search.fill('maria santos');
+  await page.getByRole('checkbox', { name: 'Select Maria Santos', exact: true }).click();
+  await expect(page.getByText('4 of 8 selected')).toBeVisible();
+  await button(page, 'Delete 4 patients').click();
+  const question = page.getByRole('alertdialog', { name: 'Delete 4 patients?' });
+  for (const name of [...names.slice(1, 4), 'Maria Santos']) await expect(question).toContainText(name);
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByText('4 of 8 selected')).toBeVisible();
+  await button(page, 'Delete 4 patients').click();
+  await question.getByRole('button', { name: 'Delete patients' }).click();
+  await expect(page.getByText('4 patients were deleted.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search saved patients' }).click();
+  await expect(page.getByText('4 patients, last saved first')).toBeVisible();
+
+  // All but one, and leaving without deleting.
+  await button(page, 'Select patients to delete').click();
+  await expect(page.getByText('0 of 4 selected')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Select all saved patients' }).click();
+  await rows.first().click();
+  await expect(button(page, 'Delete 3 patients')).toBeVisible();
+  await button(page, 'Cancel selecting').click();
+  await expect(page.getByText('4 patients, last saved first')).toBeVisible();
+
+  // What was not chosen is still there, also after a reload.
+  await page.reload();
+  await unlock(page);
+  await expect(page.getByText('4 patients, last saved first')).toBeVisible();
+  await button(page, 'Select patients to delete').click();
+  expect(await rows.evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.replace('Select ', '')))).toEqual([names[0], ...names.slice(4, 7)]);
+});
+
 /** A real picture: a black line on a transparent ground. */
 const drawSignature = (page: Page) =>
   page.evaluate(() => {

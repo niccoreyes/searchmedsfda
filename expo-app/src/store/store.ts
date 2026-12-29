@@ -136,10 +136,10 @@ export const store: FhirStore = {
     await withRecords((db) => db.runAsync('DELETE FROM medication_request WHERE grouping = ?', id));
     noteWritten();
   },
-  async deletePatient(id) {
+  async deletePatients(ids) {
     await withRecords((db) => db.withTransactionAsync(async () => {
-      await db.runAsync('DELETE FROM medication_request WHERE subject = ?', patientReference(id));
-      await db.runAsync('DELETE FROM patient WHERE id = ?', id);
+      await db.runAsync('DELETE FROM medication_request WHERE subject IN (SELECT value FROM json_each(?))', JSON.stringify(ids.map(patientReference)));
+      await db.runAsync('DELETE FROM patient WHERE id IN (SELECT value FROM json_each(?))', JSON.stringify(ids));
     }));
     noteWritten();
   },

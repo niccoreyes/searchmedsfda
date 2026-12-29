@@ -35,7 +35,7 @@ function replaceForm(change: () => void, onOpen: () => void) {
 interface SavedPatientProps {
   patient: Patient;
   onOpen: (page: PageKind) => void;
-  onDeleted: (id: string) => void;
+  onDeleted: (ids: string[]) => void;
 }
 
 export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) {
@@ -69,7 +69,7 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
   const deletePatient = () =>
     remove(
       { title: `Delete ${name}?`, message: `This deletes the patient${saved.length === 1 ? ' and the saved prescription' : saved.length ? ` and all ${saved.length} saved prescriptions` : ''}. It cannot be undone.`, confirm: 'Delete patient' },
-      () => store.deletePatient(patient.id!).then(() => onDeleted(patient.id!)),
+      () => store.deletePatients([patient.id!]).then(() => onDeleted([patient.id!])),
       `${name} was deleted.`,
     );
 
