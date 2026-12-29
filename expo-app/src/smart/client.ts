@@ -222,8 +222,8 @@ async function offersOf(access: Access): Promise<NewerType[] | undefined> {
   if (isDemo(access) || !newerGranted(access.scope).length) return [];
   try {
     const response = await call(access, '/metadata');
-    // Not found or not allowed is an answer too.
-    if (!response.ok) return response.status >= 400 && response.status < 500 && ![408, 429].includes(response.status) ? [] : undefined;
+    // A server without this address never got anything in a newer form. One that refuses to answer may have.
+    if (!response.ok) return [404, 405, 410, 501].includes(response.status) ? [] : undefined;
     const says = json<{ resourceType?: string } & Parameters<typeof offeredBy>[1]>(response);
     return says?.resourceType === 'CapabilityStatement' ? offeredBy(access.scope, says) : undefined;
   } catch {

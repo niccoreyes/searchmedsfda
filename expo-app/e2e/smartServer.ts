@@ -67,8 +67,8 @@ export class SmartServer {
   offers: string[] = [];
   /** Its CapabilityStatement, where it differs from that. */
   says?: string[];
-  /** Says nothing of what it takes. */
-  silentAboutItself = false;
+  /** The error it gives instead of saying what it takes. */
+  silentAboutItself = 0;
   /** Stores what comes, but answers as a broken gateway, or with a page and "200 OK". */
   loseAnswer: false | 'gateway' | 'page' = false;
   /** Writes a second copy, whatever the condition says. */
@@ -207,7 +207,7 @@ export class SmartServer {
   private fhir(request: IncomingMessage, url: URL, body: string, response: ServerResponse) {
     const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
-    if (url.pathname === '/fhir/metadata' && this.silentAboutItself) return this.json(response, 503, problem('Busy'));
+    if (url.pathname === '/fhir/metadata' && this.silentAboutItself) return this.json(response, this.silentAboutItself, problem('No answer'));
     if (url.pathname === '/fhir/metadata') return this.json(response, 200, { resourceType: 'CapabilityStatement', rest: [{ mode: 'server', resource: (this.says ?? this.offers).map((type) => ({ type, interaction: [{ code: 'create' }, { code: 'search-type' }] })) }] });
     if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
     if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), identifier: Object.entries({ 'prc-licence': this.licence, ptr: this.ptr, s2: this.s2 }).filter(([, value]) => value).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value })) });

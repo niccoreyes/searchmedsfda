@@ -155,7 +155,7 @@ describe('what the record has already', () => {
     const [dosage] = (copy.resource as MedicationRequest).dosageInstruction!;
     dosage!.timing!.repeat!.frequency = 2;
     expect(found(answer(copy), now, 'ana').get(now[0]!.key)).toBe('changed');
-    // Taken back here, still there.
+    // Taken back here, still there. Data that the record added by itself look the same, so the doctor is told to check them too.
     const before = local({ ...rx, items: [{ ...rx.items[0]!, sig: '1 capsule BID, drink water', meant: '1 capsule, twice a day' }] });
     expect(found(answer(before[0]!), local({ ...rx, items: [{ ...rx.items[0]!, sig: '1 capsule BID, drink water' }] }), 'ana').get(before[0]!.key)).toBe('changed');
   });
