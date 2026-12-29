@@ -192,6 +192,101 @@ test('a form kept earlier goes by itself only when all of it is saved', async ({
   await expect(field(page, 'Patient name')).toHaveValue('');
 });
 
+test('forms not saved are discarded one, some or all at a time, without a question and with Undo', async ({ page }) => {
+  await saveFirst(page);
+  await countPrints(page);
+  for (const [i, name] of ['Ana', 'Ben', 'Cara', 'Dan', 'Eva'].entries()) {
+    await button(page, 'New prescription').click();
+    await write(page, name, `Medicine ${i}`);
+    await button(page, 'View page').click();
+    await button(page, 'Print').click();
+    await page.getByRole('button', { name: 'Print anyway' }).click();
+    await expect.poll(() => prints(page)).toBe(i + 1);
+    await button(page, 'Back to the form').click();
+  }
+  await button(page, 'New prescription').click();
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText('5 forms not saved')).toBeVisible();
+  await button(page, 'Show forms not saved').click();
+  const row = (name: string) => page.getByRole('checkbox', { name: new RegExp(`^Select the form for ${name},`) });
+  const names = ['Eva', 'Dan', 'Cara', 'Ben', 'Ana'];
+  const left = async (...which: string[]) => {
+    for (const name of names) await expect(row(name)).toHaveCount(which.includes(name) ? 1 : 0);
+  };
+  await left(...names);
+
+  // One tap for one.
+  await page.getByRole('button', { name: /^Discard the form for Dan,/ }).click();
+  await expect(page.getByRole('dialog').or(page.getByRole('alertdialog'))).toHaveCount(0);
+  await left('Eva', 'Cara', 'Ben', 'Ana');
+  await button(page, 'Undo').click();
+  await expect(row('Dan')).toHaveCount(1);
+  await left(...names);
+
+  // One drag along the boxes and one tap for several. A tap on the box or on the name changes one.
+  const order = await page.getByRole('checkbox', { name: /^Select the form for/ }).evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.split(' ')[4]!.replace(',', '')));
+  const [from, to] = [(await row(order[1]!).boundingBox())!, (await row(order[3]!).boundingBox())!];
+  await page.mouse.move(from.x + 20, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 20, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText('3 of 5 selected')).toBeVisible();
+  for (const [at, name] of order.entries()) await expect(row(name)).toBeChecked({ checked: at >= 1 && at <= 3 });
+  await shot(page, 'select');
+  await row(order[2]!).click();
+  await expect(row(order[2]!)).not.toBeChecked();
+  // The page can have scrolled.
+  const box = (await row(order[1]!).boundingBox())!;
+  await page.mouse.click(box.x + 20, box.y + box.height / 2);
+  await expect(page.getByText('1 of 5 selected')).toBeVisible();
+  await row(order[0]!).press('Space');
+  await button(page, 'Discard 2 selected forms').click();
+  await expect(page.getByText('2 forms discarded.')).toBeVisible();
+  await left(order[1]!, order[2]!, order[4]!);
+
+  // All but one, then all.
+  await page.getByRole('checkbox', { name: 'Select all forms not saved' }).click();
+  await row(order[2]!).click();
+  await button(page, 'Discard 2 selected forms').click();
+  await left(...[]);
+  await expect(page.getByText('1 form not saved')).toBeVisible();
+  await button(page, 'Undo').click();
+  await expect(page.getByText('3 forms not saved')).toBeVisible();
+  await button(page, 'Discard all forms not saved').click();
+  await expect(page.getByText(/not saved$/)).toHaveCount(0);
+  await button(page, 'Undo').click();
+  await page.getByRole('button', { name: new RegExp(`^Open the form for ${order[1]},`) }).click();
+  await expect(field(page, 'Patient name')).toHaveValue(order[1]!);
+});
+
+test('a swipe to the left discards a form that was not saved, and a short one does not', async ({ page, browserName }) => {
+  test.skip(page.viewportSize()!.width > 600 || browserName !== 'chromium', 'Needs real touches');
+  await saveFirst(page);
+  await change(page);
+  await button(page, 'Lock saved patients').click();
+  await write(page, 'Pedro Reyes', 'Cetirizine');
+  await button(page, 'Saved patients').click();
+  await unlock(page);
+  await button(page, 'Show forms not saved').click();
+  const open = page.getByRole('button', { name: /^Open the form for Maria Santos/ });
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (by: number) => {
+    const box = (await open.boundingBox())!;
+    const [x, y] = [box.x - 10, box.y + box.height / 2];
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let step = 1; step <= 8; step++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - (by * step) / 8, y }] });
+    if (by > 150) await shot(page, 'swipe');
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await swipe(60);
+  await expect(page.getByText('1 form not saved')).toBeVisible();
+  await swipe(180);
+  await expect(open).toHaveCount(0);
+  await expect(page.getByText('1 form discarded.')).toBeVisible();
+  await button(page, 'Undo').click();
+  await expect(page.getByText('1 form not saved')).toBeVisible();
+});
+
 test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings the form back', async ({ page, context }) => {
   await saveFirst(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -235,7 +330,6 @@ test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings
   await button(page, 'Saved patients').click();
   await button(page, 'Show forms not saved').click();
   await page.getByRole('button', { name: /^Discard the form for Pedro Reyes/ }).click();
-  await page.getByRole('button', { name: 'Discard form' }).click();
   await expect(page.getByText('Pedro Reyes')).toHaveCount(0);
   await button(page, 'Back to the form').click();
 
@@ -293,7 +387,6 @@ test('a form that was saved or printed is over: no reminder, and only what has n
   await button(page, 'Show forms not saved').click();
   await expect(page.getByRole('button', { name: /^Open the form for / })).toHaveCount(2);
   await button(page, 'Discard all forms not saved').click();
-  await button(page, 'Discard all').click();
   await expect(page.getByText(/not saved$/)).toHaveCount(0);
   await expect(page.getByText('1 patient, last saved first')).toBeVisible();
 });

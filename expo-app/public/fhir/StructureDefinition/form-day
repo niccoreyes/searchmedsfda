@@ -1,0 +1,56 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "form-day",
+  "url": "https://rxbuilder.vercel.app/fhir/StructureDefinition/form-day",
+  "name": "FormDay",
+  "title": "Day of the form",
+  "version": "1.0.0",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-12-26",
+  "publisher": "Rx Builder",
+  "description": "On a draft: the day the form was last worked on.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "RequestGroup"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Day of the form",
+        "definition": "On a draft: the day the form was last worked on.",
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://rxbuilder.vercel.app/fhir/StructureDefinition/form-day"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      }
+    ]
+  }
+}
