@@ -78,6 +78,10 @@ export class SmartServer {
   conflicts = true;
   /** Answers every search with nothing. */
   hides = false;
+  /** Says that a changed order replaces the earlier one, does so, and leaves cancelled ones out of the search. */
+  replaces = false;
+  /** The kind of order whose search fails. */
+  failSearch = '';
   /** Milliseconds before any FHIR answer. */
   slow = 0;
   /** Other places than this server for the sign-in page and for the token. */
@@ -219,14 +223,17 @@ export class SmartServer {
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest|DeviceRequest|DocumentReference)$/.exec(url.pathname)?.[1];
     if (request.method === 'GET' && kind) {
+      if (kind === this.failSearch) return this.json(response, 500, problem('No answer'));
       const wanted = url.searchParams.get('identifier')!.split(',');
       const entry = this.orders
+        .filter((order) => order.status !== 'cancelled')
         .filter((order) => order.resourceType === kind && order.subject.reference === `Patient/${url.searchParams.get('patient')}`)
         .filter((order) => wanted.includes(`${order.identifier[0].system}|${order.identifier[0].value}`))
         // As a record gives it back, with what it adds itself.
         .map((order, at) => ({ resource: { ...order, id: `order-${at}`, meta: { versionId: '1' }, ...(order.requester && { requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } }) } }))
         .slice(0, this.hides ? 0 : undefined);
-      return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', entry });
+      const tag = [{ system: 'https://vitalscribe.vercel.app/fhir', code: 'replaces-orders' }];
+      return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', ...(this.replaces && { meta: { tag } }), entry });
     }
     if (request.method !== 'POST' || url.pathname !== '/fhir') return this.json(response, 404, problem('Not found'));
 
@@ -236,7 +243,12 @@ export class SmartServer {
     const entry = bundle.entry.map(({ resource, request: { url: type, ifNoneExist } }: Json) => {
       if (type === this.refuseType) return { response: { status: '422 Unprocessable Entity', outcome: problem('This clinic takes no such orders.') } };
       const wanted = new URLSearchParams(ifNoneExist);
-      const there = !this.ignoresConditions && this.orders.find((order) => order.subject.reference === wanted.get('subject') && `${order.identifier[0].system}|${order.identifier[0].value}` === wanted.get('identifier'));
+      const there = !this.ignoresConditions && this.orders.find((order) => (!this.replaces || order.status !== 'cancelled') && order.subject.reference === wanted.get('subject') && `${order.identifier[0].system}|${order.identifier[0].value}` === wanted.get('identifier'));
+      if (there && this.replaces && JSON.stringify(there) !== JSON.stringify(resource)) {
+        there.status = 'cancelled';
+        this.orders.push(resource);
+        return { response: { status: '201 Created' } };
+      }
       if (there && this.conflicts && JSON.stringify(there) !== JSON.stringify(resource)) return { response: { status: '409 Conflict', outcome: problem('This number has another order.') } };
       if (!there) this.orders.push(resource);
       return { response: { status: there ? '200 OK' : '201 Created' } };

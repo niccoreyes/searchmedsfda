@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { draftTrouble, form, useForm } from '../../form';
 import { missingForSave } from '../../gaps';
 import type { PageKind } from '../../prescription';
-import { connect, connection, disconnect, isForPatient, lastServer, putOnForm, recordSheet } from '../../smart/connection';
+import { connect, connection, disconnect, isForPatient, lastServer, putOnForm, recordSheet, takeDetails } from '../../smart/connection';
 import { isOfAnotherChart } from '../../smart/guard';
 import { DEMO, DEMO_WARNING, isDemo, USUAL_CLIENT_ID } from '../../smart/address';
 import { Banner } from '../../ui/Banner';
@@ -83,7 +83,8 @@ export function SendButton({ kind }: { kind: PageKind }) {
     if (isDemo(record) && !isForPatient(rx, record)) return refuse('Not sent. The demo only sends for its made-up patient, exactly as given. Choose “Use the demo patient” at the top first.');
     if (isOfAnotherChart(rx, record)) return refuse(`Not sent. This form belongs to another chart than the one open in ${record.name}. Choose “Use this patient” at the top to start a new form.`);
     if (!isForPatient(rx, record)) return refuse(`Not sent. This form is not for ${record.patient.patientName}, the patient open in ${record.name}. Choose “Use this patient” at the top first.`);
-    recordSheet.set({ kind: 'send', record, rx });
+    takeDetails(record);
+    recordSheet.set({ kind: 'send', record, rx: form.get() });
   };
   return <Button title="Send to the record" size="large" icon="upload" onPress={ask} style={GROW} />;
 }

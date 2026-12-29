@@ -57,7 +57,8 @@ async function writeForAna(page: Page, ehr: SmartServer, local = false) {
   await button(page, 'Custom medicine, not in the list').click();
   await field(page, 'Generic name 1').fill('Zinc oxide');
   if (local) {
-    await button(page, 'Add your details').click();
+    // A verified requester is on the form already.
+    await page.getByRole('button', { name: /^(Add your details|Edit prescriber)$/ }).click();
     await field(page, 'Prescriber name').fill('Local Example');
   }
 }
@@ -261,6 +262,103 @@ for (const [how, hides] of [['found by the search', false], ['refused by the rec
     expect(ehr.orders).toHaveLength(1);
   });
 }
+
+test('a record that replaces orders: a changed one is sent in place of the earlier one, and a cancelled one again', async ({ page, ehr }) => {
+  ehr.replaces = true;
+  await writeForAna(page, ehr, true);
+  await field(page, 'Sig 1').fill('once a day');
+  await sendAgain(page);
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  await button(page, 'Done').click();
+
+  // Changed on the same page, then again after a reload, when only the record knows about it.
+  for (const [sig, reload] of [['twice a day', false], ['three times a day', true]] as const) {
+    if (reload) {
+      await page.reload();
+      await expect(connected(page)).toBeVisible();
+    }
+    await field(page, 'Sig 1').fill(sig);
+    await button(page, 'Send to the record').click();
+    await expect(page.getByText(/^Changed: localhost:\d+ has an earlier version\./)).toBeVisible();
+    await expect(page.getByText(/replaces the earlier one in localhost/)).toBeVisible();
+    await expect(page.getByText(/cannot change/)).toHaveCount(0);
+    const replace = page.getByRole('button', { name: /^Replace in localhost:\d+$/ });
+    await button(page, 'Confirm local prescriber').click();
+    if (reload) await shot(page, 'replace');
+    await replace.click();
+    await expect(sheet(page, 'Sent to the record').getByText(/^Replaced in localhost:\d+\./)).toBeVisible();
+    await button(page, 'Done').click();
+  }
+  const said = () => ehr.orders.map((order) => [order.status, order.dosageInstruction[0].text]);
+  expect(said()).toEqual([['cancelled', 'once a day'], ['cancelled', 'twice a day'], ['active', 'three times a day']]);
+
+  // Unchanged, nothing is left to send.
+  await button(page, 'Send to the record').click();
+  await expect(page.getByText(/^(Sent before\.|Already in localhost)/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(Send|Replace)/ }).filter({ hasNotText: 'Send to the record' })).toHaveCount(0);
+  await button(page, 'Done').click();
+
+  // Cancelled there, the same order goes again.
+  ehr.orders.at(-1)!.status = 'cancelled';
+  await sendAgain(page);
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  expect(said().filter(([status]) => status === 'active')).toEqual([['active', 'three times a day']]);
+});
+
+test('says so when the record cannot be asked about something sent earlier', async ({ page, ehr }) => {
+  ehr.replaces = true;
+  await writeForAna(page, ehr, true);
+  await addTest(page);
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 2 orders').click();
+  await button(page, 'Done').click();
+  ehr.failSearch = 'ServiceRequest';
+  await button(page, 'Send to the record').click();
+  await expect(page.getByText(/could not be checked just now/)).toBeVisible();
+});
+
+test('a signed-in requester fills an empty form, and a chosen difference is asked about once', async ({ page, ehr }) => {
+  ehr.identity = true;
+  ehr.licence = '0012345';
+  await writeForAna(page, ehr);
+  await button(page, 'Send to the record').click();
+  const question = sheet(page, 'Send to the record?');
+  await expect(question).toContainText('On this form: Alex Example');
+  await expect(question).not.toContainText('Not the same as in the record');
+  await expect(button(page, 'Send 1 order')).toBeEnabled();
+  await button(page, 'Cancel').click();
+
+  await button(page, 'Edit prescriber').click();
+  await field(page, 'Prescriber name').fill('Someone Else');
+  await button(page, 'Send to the record').click();
+  await expect(question).toContainText('Not the same as in the record: name.');
+  await button(page, 'Use signed-in requester').click();
+  await button(page, 'Cancel').click();
+  await button(page, 'Send to the record').click();
+  await expect(question).not.toContainText('Not the same as in the record');
+  await expect(button(page, 'Send 1 order')).toBeEnabled();
+});
+
+test('a saved prescription that was sent can be opened, changed and put in place of the earlier one', async ({ page, ehr }) => {
+  ehr.replaces = true;
+  await writeForAna(page, ehr, true);
+  await field(page, 'Sig 1').fill('once a day');
+  await button(page, 'Save').click();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device\. Ana Santos/)).toBeVisible();
+  await sendAgain(page);
+  await button(page, 'Done').click();
+
+  await button(page, 'Saved patients').click();
+  await page.getByRole('button', { name: /^Open Ana Santos, / }).click();
+  await field(page, 'Sig 1').fill('twice a day');
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await page.getByRole('button', { name: /^Replace in localhost:\d+$/ }).click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  expect(ehr.orders.map((order) => [order.status, order.dosageInstruction[0].text])).toEqual([['cancelled', 'once a day'], ['active', 'twice a day']]);
+});
 
 test('"already there" is not believed from a record that does not show the order', async ({ page, ehr }) => {
   await sendAndForget(page, ehr);

@@ -64,11 +64,14 @@ inside a record system works in browsers only. On phones the redirect address is
   and grant read access to the named Practitioner or PractitionerRole and its practitioner. Include the role's
   organization display or allow its Organization read. References must be relative or under the exact FHIR base.
   Missing or rejected identity ends that sign-in. The earlier of token expiries ends the connection.
-  Both order types use the signed-in reference. A missing or different name or PRC number, or a clinic that
-  differs from the one the record gives, requires confirmation for this send only. A role without `organization` is a
-  clinician without a fixed clinic: then the clinic is neither shown nor compared. Standalone connections and servers without identity use an explicitly confirmed
+  Both order types use the signed-in reference. A record that gives the clinician no name always requires
+  confirmation. A role without `organization` is a clinician without a fixed clinic: then the clinic is neither shown
+  nor compared. Standalone connections and servers without identity use an explicitly confirmed
   local prescriber. Neither path updates a profile when it sends.
-  When the patient is put on a form whose name and PRC number are the clinician's, the record fills what is empty there:
+  Only what the form says against that clinician asks for a check: another name (whatever the order, titles or initials),
+  another PRC number or another clinic. A choice made there is not asked again while the connection and those three stay.
+  Where nothing speaks against the clinician, the record fills what is empty on the form, when the patient is put on it,
+  on connecting and before sending: the name and PRC number,
   the PTR and S2 numbers (Practitioner identifiers of the systems `https://rxbuilder.vercel.app/fhir/ptr` and `/fhir/s2`),
   the specialty (the `text` of every `specialty` of the role, with its codings kept while the text stays the same) and the
   clinic with its address (the Organization, whose address is optional). The message says so and offers Undo. What was typed
@@ -76,10 +79,16 @@ inside a record system works in browsers only. On phones the redirect address is
   time, and it is never compared with `sub`.
 - **Sending.** Explicit Send starts a FHIR batch. Every order carries an identifier that never changes. The record is searched
   for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that
-  supports neither could. The drawn signature is not sent. Later changes here do not change what was sent.
+  supports neither could. The drawn signature is not sent. Later changes here do not change what was sent, unless the
+  record replaces orders (below) and the clinician sends again.
   An order the record has already is compared with the one here (`src/smart/same.ts`), by what this app writes only. If it says
   something else, or the record answers 409 or 412, it is shown as not sent, with the advice to change it there. "200" to a
   conditional create is looked up again, because it does not say what the order there says.
+- **Replacing.** A record whose search answer carries the tag `replaces-orders` of the system
+  `https://vitalscribe.vercel.app/fhir`, also with nothing in it, takes a changed medicine or test under the same
+  identifier in place of the earlier one, and leaves cancelled ones out of the search. It is searched when the question
+  opens. A changed line then says so, and "Replace in …" posts it; a line it no longer has can be sent again. Notes and
+  the follow-up day are never replaced, and no other record is sent a changed order.
 - **Vaccines, devices, notes and the day to come back.** A record gets these as what they are only if it gives the scope and its
   `/metadata` lists `create` for the resource. Any other gets the form of before: every line as a medicine or a test, with the notes on each.
   - `DocumentReference` turns on all of this: vaccines are `MedicationRequest` with the category `IMMUNIZ` of `v3-ActCode` and a CVX code
