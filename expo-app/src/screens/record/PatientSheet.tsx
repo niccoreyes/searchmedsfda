@@ -5,7 +5,7 @@ import { contentsOf } from '../../save';
 import { isAtAnotherClinic } from '../../smart/clinician';
 import { isForPatient, putOnForm, recordSheet, type Connection } from '../../smart/connection';
 import { isOfAnotherChart } from '../../smart/guard';
-import { sameName, type RecordPatient } from '../../smart/patient';
+import { isApproximate, sameName, type RecordPatient } from '../../smart/patient';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
@@ -14,7 +14,8 @@ import { space } from '../../ui/tokens';
 
 export function PatientFacts({ patient }: { patient: RecordPatient }) {
   const { patientName, patientAge, patientSex, patientAddress, birthDate } = patient;
-  const facts = [patientSex === 'female' ? 'Female' : patientSex === 'male' ? 'Male' : 'Sex not recorded', patientAge && `Age ${patientAge}`, birthDate ? `Born ${birthDate}` : 'Birth date not recorded'];
+  const about = patientAge !== '' && isApproximate(birthDate);
+  const facts = [patientSex === 'female' ? 'Female' : patientSex === 'male' ? 'Male' : 'Sex not recorded', patientAge && !about && `Age ${patientAge}`, birthDate ? `Born ${birthDate}${about ? `, about ${patientAge}` : ''}` : 'Birth date not recorded'];
   return (
     <View>
       <Text variant="strong" selectable>

@@ -19,6 +19,8 @@ export const PATIENTS: Record<string, Json> = {
   ana2: { resourceType: 'Patient', id: 'ana2', gender: 'female', birthDate: '1951-06-07', name: [{ text: 'Ana Santos' }], address: [{ text: '9 Other Street' }] },
   /** Knows an age, but no birth date. */
   leo: { resourceType: 'Patient', id: 'leo', gender: 'male', name: [{ text: 'Leo Cruz' }], address: [{ text: '3 Sample Road' }], extension: [{ url: 'https://rxbuilder.vercel.app/fhir/StructureDefinition/stated-age', valueAge: { value: 52, unit: 'years', system: 'http://unitsofmeasure.org', code: 'a' } }] },
+  /** Only the year of birth is known: 58 years ago. */
+  mia: { resourceType: 'Patient', id: 'mia', gender: 'female', birthDate: String(new Date().getFullYear() - 58), name: [{ text: 'Mia Cruz' }] },
   ben: { resourceType: 'Patient', id: 'ben', gender: 'male', birthDate: '1990-01-02', name: [{ text: 'Ben Cruz' }] },
 };
 

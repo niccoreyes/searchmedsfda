@@ -12,7 +12,7 @@ import { localPatientId, sendOrders } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
 import { found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds } from '../src/smart/orders';
 import { sameOrder, WRITTEN } from '../src/smart/same';
-import { ageOn, readPatient, sameName } from '../src/smart/patient';
+import { ageOn, isApproximate, readPatient, sameName } from '../src/smart/patient';
 import { mayWrite, wantedScopes } from '../src/smart/scopes';
 
 test.each([
@@ -45,7 +45,9 @@ test.each([
 test.each([
   ['1980-03-04', '46'], ['1980-12-26', '45'], ['1980-12-25', '46'], ['2025-12-26', '11 months'], ['2025-11-25', '13 months'],
   ['2026-11-25', '1 month'], ['2026-12-20', '5 days'], ['2026-12-24', '1 day'], ['2026-12-25', '0 days'],
-  ['1980', ''], ['1980-03', ''], ['2027-01-01', ''], ['', ''],
+  // Only a year or a month: approximate, and never in the future.
+  ['1968', '58'], ['2025', '1'], ['2026', '0'], ['2027', ''], ['1968-03', '58'], ['1968-12', '58'], ['2024-12', '2'], ['2025-06', '18 months'], ['2026-11', '1 month'], ['2026-12', '0 months'], ['2027-01', ''],
+  ['68', ''], ['1968-', ''], ['1968-3', ''], ['2027-01-01', ''], ['', ''],
 ])('born %j is %j on 25 December 2026', (birth, age) => expect(ageOn(birth, '2026-12-25')).toBe(age));
 
 test('reads a patient with the address written the Philippine way', () => {
@@ -79,7 +81,8 @@ test('the stated age counts only without a birth date, and only in years', () =>
   expect(age({ ...years, value: 46.9 })).toBe('46');
   expect(age({ ...years, value: 0 })).toBe('0');
   expect(age(years, '1990-01-02')).toBe('36');
-  expect(age(years, '1990')).toBe('');
+  expect(age(years, '1990')).toBe('36');
+  expect(['1968', '1968-03', '1968-03-04', ''].map(isApproximate)).toEqual([true, true, false, false]);
   for (const other of [{ ...years, code: 'mo' }, { ...years, system: undefined }, { ...years, comparator: '<' }, { ...years, value: -1 }, { ...years, value: undefined }]) expect(age(other)).toBe('');
 });
 

@@ -53,6 +53,9 @@ inside a record system works in browsers only. On phones the redirect address is
 - **Patient.** Shown first. The form changes only after a tap, and a form for somebody else is never overwritten without it.
   A form that was written for one chart never moves to another, also when the names are the same (`isOfAnotherChart` in
   `src/smart/guard.ts`). Only a form that was typed by hand can be put on a chart.
+  A `birthDate` of only a year ("1968") or a month ("1968-03") gives an approximate age: this year minus that year, or the
+  months between. The patient's details say "Born 1968, about 58" and the message says so too. An age that was typed for the
+  patient stays instead. No month or day is made up, and a birth date is never kept or sent, only the age on the form.
   Without a `birthDate`, the age is read from the extension `https://rxbuilder.vercel.app/fhir/StructureDefinition/stated-age`:
   a `valueAge` in years (UCUM `a`), which the record has counted on to today.
 - **Chart requester.** Browser chart launches request `openid fhirUser` when SMART advertises SSO or both scopes.
