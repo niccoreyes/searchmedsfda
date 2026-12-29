@@ -331,6 +331,14 @@ describe('what may be sent where', () => {
     expect(calls.map(([, init]) => init?.method)).not.toContain('POST');
   });
 
+  test('what was chosen to be replaced is not written as new once the record says nothing about replacing', async () => {
+    const { demo: __, ...mine } = form();
+    const [medicine] = ordersFor(mine, 'ana');
+    const outcomes = await sendOrders(real, mine, [medicine!], () => true, true, new Set([medicine!.key]));
+    expect(outcomes).toEqual([{ state: 'unknown', reason: 'It could not be checked, so it was not sent.' }]);
+    expect(calls.map(([, init]) => init?.method)).not.toContain('POST');
+  });
+
   test('a replacement answered "already there" about the earlier version can be tried again', async () => {
     const { demo: __, ...mine } = form();
     const [medicine] = ordersFor(mine, 'ana');

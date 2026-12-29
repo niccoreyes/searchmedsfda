@@ -56,13 +56,17 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   const replacers = useRef<ReadonlySet<string>>(new Set<string>());
   /** The record could not be asked about something that was sent before. */
   const [unchecked, setUnchecked] = useState(false);
+  /** The same, and also while that answer is still awaited: the form is not filed meanwhile. */
+  const unsure = useRef(!isDemo(record) && orders.some((order) => sent.has(idOf(record, order))));
 
   // A record that replaces orders is asked at once, so that the question already says what would be replaced.
   useEffect(() => {
     if (isDemo(record)) return;
     let gone = false;
     const cannotCheck = (unread?: Set<string>) => {
-      if (!gone && orders.some(({ key, type }) => outcomes.get(key)?.state === 'before' && (!unread || unread.has(type)))) setUnchecked(true);
+      if (gone) return;
+      unsure.current = orders.some(({ key, type }) => outcomes.get(key)?.state === 'before' && (!unread || unread.has(type)));
+      setUnchecked(unsure.current);
     };
     lookUp(record, orders).then(({ known, replacing, unread }) => {
       cannotCheck(unread);
@@ -80,7 +84,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       }
       setReplaces(true);
       setOutcomes(next);
-      if (orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
+      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
       // Sending asks again and says what is wrong.
     }, () => cannotCheck());
     return () => {
@@ -109,7 +113,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         if (outcome.state === 'sent' && still()) sent.set(idOf(record, order), contentOf(order));
       });
       setOutcomes(next);
-      if (!unchecked && orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
+      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
     } catch (error) {
       if (error instanceof RecordError && error.kind === 'ended') {
         setOver(true);

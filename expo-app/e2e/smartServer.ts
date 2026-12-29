@@ -80,6 +80,8 @@ export class SmartServer {
   hides = false;
   /** Says that a changed order replaces the earlier one, does so, and leaves cancelled ones out of the search. */
   replaces = false;
+  /** The kind of order whose search fails. */
+  failSearch = '';
   /** Milliseconds before any FHIR answer. */
   slow = 0;
   /** Other places than this server for the sign-in page and for the token. */
@@ -221,6 +223,7 @@ export class SmartServer {
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest|DeviceRequest|DocumentReference)$/.exec(url.pathname)?.[1];
     if (request.method === 'GET' && kind) {
+      if (kind === this.failSearch) return this.json(response, 500, problem('No answer'));
       const wanted = url.searchParams.get('identifier')!.split(',');
       const entry = this.orders
         .filter((order) => order.status !== 'cancelled')

@@ -291,7 +291,11 @@ export async function sendOrders(access: Connection, rx: Prescription, orders: O
   }
   const { known, replacing, unread } = looked;
   const replaces = (order: Order) => known.get(order.key) === 'changed' && canReplace(order) && replacing.has(order.type);
-  const held = (order: Order) => canReplace(order) && unread.has(order.type) && (replace.has(order.key) || replacers.has(order.type));
+  // What was chosen to be replaced is not written as new either, unless the record still says that it replaces.
+  const held = (order: Order) =>
+    canReplace(order) &&
+    !replacing.has(order.type) &&
+    ((unread.has(order.type) && (replace.has(order.key) || replacers.has(order.type))) || (replace.has(order.key) && !known.has(order.key)));
   const missing = orders.filter((order) => !held(order) && (!known.has(order.key) || (replace.has(order.key) && replaces(order))));
   // Locked or disconnected while the server was asked.
   if (missing.length && !still()) throw ended(access.name);

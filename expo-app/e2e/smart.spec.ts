@@ -305,6 +305,19 @@ test('a record that replaces orders: a changed one is sent in place of the earli
   expect(said().filter(([status]) => status === 'active')).toEqual([['active', 'three times a day']]);
 });
 
+test('says so when the record cannot be asked about something sent earlier', async ({ page, ehr }) => {
+  ehr.replaces = true;
+  await writeForAna(page, ehr, true);
+  await addTest(page);
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 2 orders').click();
+  await button(page, 'Done').click();
+  ehr.failSearch = 'ServiceRequest';
+  await button(page, 'Send to the record').click();
+  await expect(page.getByText(/could not be checked just now/)).toBeVisible();
+});
+
 test('a signed-in requester fills an empty form, and a chosen difference is asked about once', async ({ page, ehr }) => {
   ehr.identity = true;
   ehr.licence = '0012345';
