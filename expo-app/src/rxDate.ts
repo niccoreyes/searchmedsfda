@@ -21,7 +21,7 @@ export const RETIRED = new Map<string, LoincCode[]>([
 const withoutRetired = (test: RequestedTest): RequestedTest => ({ ...test, codes: test.codes.flatMap((one) => RETIRED.get(one.code) ?? [one]) });
 
 /** The same content as a prescription of its own, so that saving it leaves the earlier record as it was. */
-export const asNew = (rx: Prescription): Prescription => ({ ...rx, id: newId(), items: rx.items.map(copied), tests: rx.tests.map(copied).map(withoutRetired) });
+export const asNew = ({ loaded, ...rx }: Prescription): Prescription => ({ ...rx, id: newId(), items: rx.items.map(copied), tests: rx.tests.map(copied).map(withoutRetired) });
 
 const UUID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 const digits = (day: string) => parseInt(day.replace(/-/g, ''), 16);
@@ -43,7 +43,8 @@ export function onToday(rx: Prescription): Prescription {
   // A picked day that has come is a date like any other, also when the app was not opened on it.
   const datePicked = Boolean(rx.datePicked) && !(rx.date <= day && rx.day !== undefined && rx.date > rx.day);
   const { day: before } = rx;
-  const moved = <T extends { key: string }>(line: T): T => ({ ...line, key: idOn(line.key, before!, day) });
+  // A line from a health record keeps its number there, so that it is never ordered a second time.
+  const moved = <T extends { key: string }>(line: T): T => (rx.loaded?.[line.key] !== undefined ? line : { ...line, key: idOn(line.key, before!, day) });
   const later = before ? { ...rx, id: idOn(rx.id, before, day), items: rx.items.map(moved), tests: rx.tests.map(moved).map(withoutRetired) } : asNew(rx);
   return { ...later, day, datePicked, date: datePicked ? rx.date : day };
 }

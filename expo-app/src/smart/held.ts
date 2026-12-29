@@ -19,6 +19,8 @@ export interface Connection extends Access {
 export type RecordSheet =
   | ({ kind: 'connect'; iss: string; clientId: string; error?: string } & Way)
   | { kind: 'patient' }
+  /** The record's current orders, to choose which to edit. */
+  | { kind: 'load' }
   /** As they were when the question was asked, so that what is confirmed is what goes. */
   | { kind: 'send'; record: Connection; rx: Prescription };
 

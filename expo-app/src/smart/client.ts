@@ -7,8 +7,9 @@ import type { Prescription } from '../prescription';
 import type { Connection } from './held';
 import { whyNotToSend } from './guard';
 import { canReplace, found, lookFor, type Order, orderBundle, type Outcome, readOutcomes, reasonOf, refusal, saysItReplaces } from './orders';
+import { saysItLists } from './chart';
 import { randomBytes, redirectAddress, sha256, SILENT } from './platform';
-import { newerGranted, offeredBy, wantedScopes, type NewerType } from './scopes';
+import { newerGranted, offeredBy, wantedScopes, type NewerType, mayWrite } from './scopes';
 
 /** SMART App Launch 2.2 as a public client: authorization code with PKCE. */
 
@@ -341,6 +342,34 @@ async function write(access: Access, orders: Order[]): Promise<Outcome[]> {
   if (response.ok) return readOutcomes(orders.length, answer as Bundle | undefined);
   const reason = answer?.resourceType === 'OperationOutcome' ? reasonOf(answer) : '';
   return all(response.status < 500 ? { state: 'refused', reason: reason || refusal(response.status) } : { state: 'unknown', reason: reason || refusal(response.status) });
+}
+
+const listed = async (access: Access, type: 'MedicationRequest' | 'ServiceRequest', identifier?: string) => {
+  const response = await call(access, `/${type}?${new URLSearchParams({ patient: access.patientId, ...(identifier && { identifier }) })}`);
+  if (response.status === 401) throw ended(access.name);
+  return response;
+};
+
+/**
+ * Whether the record lists a patient's current orders. Asked with a number that no order has, so that a record which
+ * says nothing about it is not asked for any order.
+ */
+export async function canList(access: Access): Promise<boolean> {
+  const response = await listed(access, 'MedicationRequest', 'urn:ietf:rfc:3986|urn:uuid:00000000-0000-0000-0000-000000000000');
+  return response.ok && saysItLists(json<Bundle>(response));
+}
+
+/** The current orders, as far as the record lets this app see them. */
+export async function listOrders(access: Access): Promise<(Bundle | undefined)[]> {
+  const types = (['MedicationRequest', 'ServiceRequest'] as const).filter((type) => mayWrite(access.scope, type));
+  return Promise.all(
+    types.map(async (type) => {
+      const response = await listed(access, type);
+      const answer = response.ok ? json<Bundle>(response) : undefined;
+      if (!saysItLists(answer)) throw new RecordError(`${access.name} did not give the current orders. ${response.ok ? 'Try again.' : refusal(response.status)}`);
+      return answer;
+    }),
+  );
 }
 
 /** An id of our own for a patient of that server, always the same, so that saved prescriptions stay together. */

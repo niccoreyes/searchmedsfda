@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { draftTrouble, form, useForm } from '../../form';
 import { missingForSave } from '../../gaps';
 import type { PageKind } from '../../prescription';
-import { connect, connection, disconnect, isForPatient, lastServer, putOnForm, recordSheet, takeDetails } from '../../smart/connection';
+import { connect, connection, disconnect, isForPatient, lastServer, putOnForm, recordSheet, takeDetails, type Connection } from '../../smart/connection';
+import { canList } from '../../smart/client';
 import { isOfAnotherChart } from '../../smart/guard';
 import { DEMO, DEMO_WARNING, isDemo, USUAL_CLIENT_ID } from '../../smart/address';
 import { Banner } from '../../ui/Banner';
@@ -17,6 +18,7 @@ import { leadTo } from '../rx/lead';
 
 const ConnectSheet = lazy(() => import('./ConnectSheet').then((m) => ({ default: m.ConnectSheet })));
 const PatientSheet = lazy(() => import('./PatientSheet').then((m) => ({ default: m.PatientSheet })));
+const LoadSheet = lazy(() => import('./LoadSheet').then((m) => ({ default: m.LoadSheet })));
 const SendSheet = lazy(() => import('./SendSheet').then((m) => ({ default: m.SendSheet })));
 
 /** The sheets about the health record, over whichever screen is open. */
@@ -27,6 +29,7 @@ export function RecordHost() {
     <Suspense fallback={null}>
       {sheet?.kind === 'connect' && <ConnectSheet request={sheet} />}
       {sheet?.kind === 'patient' && record && <PatientSheet record={record} />}
+      {sheet?.kind === 'load' && record && <LoadSheet record={record} />}
       {sheet?.kind === 'send' && <SendSheet {...sheet} />}
     </Suspense>
   );
@@ -34,11 +37,33 @@ export function RecordHost() {
 
 const DisconnectButton = () => <Button size="small" title="Disconnect" label="Disconnect from the health record" onPress={disconnect} />;
 
+/** Asked once for each connection. */
+const listing = new WeakMap<object, Promise<boolean>>();
+function useLists(record: Connection | undefined) {
+  const [lists, setLists] = useState(false);
+  useEffect(() => {
+    setLists(false);
+    if (!record || isDemo(record)) return;
+    let gone = false;
+    const asked = listing.get(record) ?? canList(record);
+    listing.set(record, asked);
+    asked.then(
+      (can) => !gone && setLists(can),
+      () => listing.delete(record),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [record]);
+  return lists;
+}
+
 /** At the top of both forms while connected. */
 export function RecordBar() {
   const record = connection.use((value) => value);
   const matches = useForm((rx) => isForPatient(rx, record));
   const other = useForm((rx) => record !== undefined && isOfAnotherChart(rx, record));
+  const lists = useLists(record);
   if (!record) return null;
   const { patientName } = record.patient;
   if (isDemo(record)) {
@@ -62,6 +87,7 @@ export function RecordBar() {
       action={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           {!matches && <Button size="small" title="Use this patient" label={`Use this patient, ${patientName}`} onPress={() => recordSheet.set({ kind: 'patient' })} />}
+          {lists && <Button size="small" title="Load current orders" onPress={() => recordSheet.set({ kind: 'load' })} />}
           <DisconnectButton />
         </View>
       }

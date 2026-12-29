@@ -80,6 +80,8 @@ export class SmartServer {
   hides = false;
   /** Says that a changed order replaces the earlier one, does so, and leaves cancelled ones out of the search. */
   replaces = false;
+  /** Says that a search without numbers gives the current orders, and gives them. */
+  lists = false;
   /** The kind of order whose search fails. */
   failSearch = '';
   /** Milliseconds before any FHIR answer. */
@@ -224,16 +226,17 @@ export class SmartServer {
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest|DeviceRequest|DocumentReference)$/.exec(url.pathname)?.[1];
     if (request.method === 'GET' && kind) {
       if (kind === this.failSearch) return this.json(response, 500, problem('No answer'));
-      const wanted = url.searchParams.get('identifier')!.split(',');
+      const wanted = url.searchParams.get('identifier')?.split(',');
+      if (!wanted && !this.lists) return this.json(response, 400, problem('Search by order number.'));
       const entry = this.orders
         .filter((order) => order.status !== 'cancelled')
         .filter((order) => order.resourceType === kind && order.subject.reference === `Patient/${url.searchParams.get('patient')}`)
-        .filter((order) => wanted.includes(`${order.identifier[0].system}|${order.identifier[0].value}`))
+        .filter((order) => !wanted || wanted.includes(`${order.identifier[0].system}|${order.identifier[0].value}`))
         // As a record gives it back, with what it adds itself.
         .map((order, at) => ({ resource: { ...order, id: `order-${at}`, meta: { versionId: '1' }, ...(order.requester && { requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } }) } }))
         .slice(0, this.hides ? 0 : undefined);
-      const tag = [{ system: 'https://vitalscribe.vercel.app/fhir', code: 'replaces-orders' }];
-      return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', ...(this.replaces && { meta: { tag } }), entry });
+      const tag = [this.replaces && 'replaces-orders', this.lists && 'lists-orders'].filter(Boolean).map((code) => ({ system: 'https://vitalscribe.vercel.app/fhir', code }));
+      return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', ...(tag.length && { meta: { tag } }), entry });
     }
     if (request.method !== 'POST' || url.pathname !== '/fhir') return this.json(response, 404, problem('Not found'));
 
