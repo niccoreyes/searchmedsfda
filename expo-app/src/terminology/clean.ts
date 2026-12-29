@@ -144,8 +144,10 @@ const isName = (key: string) => /[a-z]{3}/.test(key) && !SALE.test(key);
 
 /** The salt in brackets does not make another generic: "Amlodipine (as besilate)". */
 const withoutSalt = (text: string) => squeeze(text.replace(/\(vet(?:erinary)?\.?\)/gi, '').replace(/\s*[([](?:as|eq\.?|equivalent to|in the form of)\b[^()[\]]*[)\]]/gi, ''));
+/** Without signs. */
+const plainly = (text: string) => text.replace(/[^a-z0-9%.]+/g, ' ').trim();
 /** The same for every way of writing it: case, spaces, signs and the order of ingredients. */
-export const genericKey = (generic: string) => partsOf(withoutSalt(generic)).map((part) => part.replace(/[^a-z0-9%.]+/g, ' ').trim()).filter(Boolean).sort().join(' + ');
+export const genericKey = (generic: string) => partsOf(withoutSalt(generic)).map(plainly).filter(Boolean).sort().join(' + ');
 
 /** Reads the same from the same text on every device. */
 function hash(text: string): string {
@@ -162,7 +164,7 @@ export const genericCode = (key: string) => {
 /** The codes of a generic name. `whole` is there only when every ingredient is known to RxNorm. */
 export function ingredientsOf(generic: string, rx: RxNorm, together: Map<string, string>): { ingredients: Ingredient[]; whole?: Code; exact: boolean } | undefined {
   const named = (id: string): Code => ({ code: id, display: rx.concepts[id]! });
-  const find = (text: string) => lookupsOf(text).map((name) => rx.names[name]).find(Boolean);
+  const find = (text: string) => lookupsOf(text).flatMap((name) => [rx.names[name], rx.names[plainly(name)]]).find(Boolean);
   const whole = find(wordsOf(generic));
   if (whole) {
     const id = whole.slice(1);
@@ -188,6 +190,28 @@ export function ingredientsOf(generic: string, rx: RxNorm, together: Map<string,
   const ids = [...new Set(found.flatMap((one) => rx.combinations[one!.slice(1)] ?? [one!.slice(1)]))].sort();
   const id = ids.length === 1 ? ids[0] : together.get(ids.join(' '));
   return { ingredients: ids.map(named), ...(id && { whole: named(id) }), exact: found.every((one) => one![0] === '=') };
+}
+
+/**
+ * What the Library answers, without what is wrong for this list: "mg" is no magnesium and "CLA" no clarithromycin, an
+ * extract for allergy tests is no food, and a combination has as many ingredients as its name. `byHand` was checked one by one.
+ */
+export function trusted(rx: RxNorm, byHand: { name: string; rxnorm: string }[]): RxNorm {
+  const names = Object.fromEntries(
+    Object.entries(rx.names).filter(([name, found]) => {
+      const id = found.slice(1);
+      const parts = partsOf(name).length;
+      return found && name.replace(/[^a-z]/g, '').length > 3 && !/allergenic|pollen/i.test(rx.concepts[id]!) && (parts < 2 || rx.combinations[id]?.length === parts);
+    }),
+  );
+  const ids = new Map(Object.entries(rx.concepts).map(([id, name]) => [name.toLowerCase(), id]));
+  for (const { name, rxnorm } of byHand) {
+    const id = ids.get(rxnorm.toLowerCase());
+    if (!rxnorm) delete names[name];
+    else if (id) names[plainly(name)] = `>${id}`;
+    else throw new Error(`${rxnorm} (${name}) is not in rxnorm.json.`);
+  }
+  return { ...rx, names };
 }
 
 export const combinationsBy = (rx: RxNorm) => new Map(Object.entries(rx.combinations).map(([id, parts]) => [[...parts].sort().join(' '), id]));

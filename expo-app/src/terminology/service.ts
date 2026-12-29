@@ -5,7 +5,7 @@
 import type { Bundle, BundleEntry, CapabilityStatement, CodeSystem, CodeSystemConcept, CodeSystemConceptProperty, Coding, ConceptMap, OperationOutcome, OperationOutcomeIssue, Parameters, ParametersParameter, Resource, TerminologyCapabilities, ValueSet, ValueSetComposeInclude, ValueSetExpansionContains } from 'fhir/r4';
 
 import type { Code } from './clean';
-import { BASE, CVX, DRUG_SYSTEM, GENERIC_PROPERTIES, genericConcept, genericSystem, GENERIC_SYSTEM, KIND, kindSystem, maps, PRODUCT_PROPERTIES, productConcept, productSystem, RXNORM, valueSets, type Mapping } from './systems';
+import { BASE, CVX, DRUG_SYSTEM, GENERIC_PROPERTIES, genericConcept, genericSystem, GENERIC_SYSTEM, kindSystem, maps, PRODUCT_PROPERTIES, productConcept, productSystem, RXNORM, valueSets, type Mapping } from './systems';
 import { cell, type Table } from './table';
 
 export interface Asked {
@@ -103,7 +103,7 @@ interface System {
   find: (code: string) => number | undefined;
   /** The words of each concept, each after a space. */
   words: () => string[];
-  /** Whether each concept has one of the values. Of a Coding both the code and `system|code` are values. */
+  /** Whether each concept has one of the values. A Coding has several, see `ways`. */
   having: (property: string, wanted: (value: string) => boolean) => ((at: number) => boolean) | undefined;
   above: (at: number) => number | undefined;
 }
@@ -129,21 +129,24 @@ function small(about: CodeSystem, concepts: CodeSystemConcept[], properties: str
     words: () => (words ??= concepts.map((one) => ` ${wordsIn([one.display, one.code, ...(one.designation ?? []).map((also) => also.value)].join(' ')).join(' ')}`)),
     having: (property, wanted) =>
       properties.includes(property)
-        ? (at) => Boolean(concepts[at]!.property?.some((one) => one.code === property && (wanted(valueOf(one)) || (one.valueCoding !== undefined && wanted(`${one.valueCoding.system}|${one.valueCoding.code}`)))))
+        ? (at) => Boolean(concepts[at]!.property?.some((one) => one.code === property && (one.valueCoding ? ways(one.valueCoding.system!, one.valueCoding.code!) : [valueOf(one)]).some(wanted)))
         : undefined,
     above: (at) => places.get(parent(at) ?? ''),
   };
 }
 
+/** A Coding may be named by its code alone, as Ontoserver allows, or with its system. */
+const ways = (system: string, code: string) => [code, `${system}|${code}`, `${system}#${code}`];
+
 /** Where a property of a product is in the table, and how its value reads. */
 const COLUMN: Record<string, [column: string, read?: (value: any) => string[]]> = {
   inactive: ['inactive'],
-  kind: ['kind', (value) => [value, `${KIND}|${value}`]],
+  kind: ['kind'],
   species: ['species'],
   genericName: ['generic'],
-  generic: ['genericCode', (value) => [value, `${GENERIC_SYSTEM}|${value}`]],
-  ingredient: ['ingredients', (value: string[]) => value.flatMap((id) => (id.startsWith('own:') ? [id.slice(4), `${GENERIC_SYSTEM}|${id.slice(4)}`] : [id, `${RXNORM}|${id}`]))],
-  vaccine: ['cvx', (value: Code) => [value.code, `${CVX}|${value.code}`]],
+  generic: ['genericCode', (value) => ways(GENERIC_SYSTEM, value)],
+  ingredient: ['ingredients', (value: string[]) => value.flatMap((id) => (id.startsWith('own:') ? ways(GENERIC_SYSTEM, id.slice(4)) : ways(RXNORM, id)))],
+  vaccine: ['cvx', (value: Code) => ways(CVX, value.code)],
   brandName: ['brand'],
   dosageStrength: ['strength'],
   strengthValue: ['amount', (value) => [String(value.value)]],

@@ -25,18 +25,20 @@ function cut(text: string, separator: RegExp): string[] {
 }
 
 /** The parts of a combination, in the order they are written. */
-export const partsOf = (generic: string): string[] => cut(wordsOf(generic), / ?[+;&] ?| and |, | ?\/ ?/y);
+export const partsOf = (generic: string): string[] => cut(wordsOf(generic), / ?[+;&] ?| and |, | ?\/ ?/y).filter((part, i) => !i || !ASIDE.test(part));
+/** Said after a comma of the ingredient before it. */
+const ASIDE = /^(?:recombinant(?: dna)?|refined|(?:highly )?purified|preservative[- ]free|live|attenuated|live,? attenuated|inactivated|adsorbed|anhydrous|equine|bovine|porcine|human|sterile|usp|bp)$/;
 
-/** What brackets may say without naming something else: the salt, another name, where it comes from. */
-const ADDS = /[+;&/]| and | with |\bplus\b/;
+/** What brackets may say without making it something else: the salt, how it was made, that it is for animals. The plant in "Insulin (Costus igneus)" is another thing. */
+const ADDS = /^\s*(?:(?:as|eq\.?|equivalent to)\b(?!.*[+;&/])(?!.* (?:and|with) ).*|r-?dna(?: origin)?|recombinant(?: dna)?|recombinant dna origin|vet(?:erinary)?\.?|human|usp|bp|ph\. ?eur\.?)\s*$/;
 
-/** The ways one ingredient may be looked up, the most exact first. */
+/** The ways one ingredient may be looked up. "Iron (as Ferrous Sulfate)" is iron, whose amount the strength gives. */
 export function lookupsOf(part: string): string[] {
   const brackets = [...part.matchAll(/\(([^()]*)\)|\[([^[\]]*)\]/g)].map((found) => found[1] ?? found[2] ?? '');
-  if (!brackets.length) return [part];
-  if (brackets.some((inside) => ADDS.test(inside))) return [part];
+  if (!brackets.length || !brackets.every((inside) => ADDS.test(inside))) return [part];
   const plain = part.replace(/\([^()]*\)|\[[^[\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
-  return plain && !/[()[\]]/.test(plain) ? [part, plain] : [part];
+  if (!plain || /[()[\]]/.test(plain)) return [part];
+  return brackets.every((inside) => /^\s*(?:as|eq|vet)/.test(inside)) ? [plain, part] : [part, plain];
 }
 
 /** Words of the sale and not of an ingredient. */

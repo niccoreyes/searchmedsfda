@@ -24,7 +24,7 @@ interface Known {
 /** Names that the earlier version of this code system already had are kept. */
 export const PRODUCT_PROPERTIES: Record<string, Known> = {
   inactive: { type: 'boolean', uri: 'http://hl7.org/fhir/concept-properties#inactive', is: 'The registration had expired on the date of this version. The product may still be in use.' },
-  kind: { type: 'Coding', is: 'Medicine, vaccine or device.' },
+  kind: { type: 'string', is: 'medicine, vaccine or device.' },
   species: { type: 'string', is: 'human or animal.' },
   genericName: { type: 'string', is: 'Generic name, corrected where the registry had it in the wrong place.' },
   generic: { type: 'Coding', is: `The generic in ${GENERIC_SYSTEM}. Every way of writing the same generic has one code.` },
@@ -63,7 +63,6 @@ const KINDS: Record<string, string> = { medicine: 'Medicine', vaccine: 'Vaccine'
 export function productConcept(table: Table, row: number): CodeSystemConcept {
   const get = <T = string>(name: string) => cell<T>(table, name, row);
   const text = (code: string, value: string | undefined): CodeSystemConceptProperty[] => (value ? [{ code, valueString: value }] : []);
-  const kind = get('kind')!;
   const generic = get('generic');
   const brand = get('brand');
   const code = cell<string>(table, 'genericCode', row);
@@ -73,10 +72,10 @@ export function productConcept(table: Table, row: number): CodeSystemConcept {
   return {
     code: get('code')!,
     display: get('display')!,
-    designation: [...new Set([generic, brand])].filter((one) => one).map((value) => ({ language: 'en', value: value! })),
+    ...((generic || brand) && { designation: [...new Set([generic, brand])].filter((one) => one).map((value) => ({ language: 'en', value: value! })) }),
     property: [
       { code: 'inactive', valueBoolean: get<boolean>('inactive')! },
-      coded('kind', KIND, { code: kind, display: KINDS[kind]! }),
+      ...text('kind', get('kind')),
       ...text('species', get('species')),
       ...text('genericName', generic),
       ...(code ? [coded('generic', GENERIC_SYSTEM, { code, display: get('genericDisplay')! })] : []),
@@ -114,7 +113,7 @@ export const genericConcept = (table: Table, { code, display, also = [], parent,
 });
 
 const about = (table: Table) => ({ version: table.version, status: 'active' as const, experimental: false, date: table.date, publisher: PUBLISHER, contact: [{ telecom: [{ system: 'url' as const, value: 'https://github.com/niccoreyes/searchmedsfda' }] }], jurisdiction: [{ coding: [{ system: 'urn:iso:std:iso:3166', code: 'PH', display: 'Philippines' }] }] });
-const FILTER = { operator: ['=', 'in', 'not-in', 'exists'] as ('=' | 'in' | 'not-in' | 'exists')[], value: 'The value, or values with commas between. For a Coding the code alone, or system|code.' };
+const FILTER = { operator: ['=', 'in', 'not-in', 'exists'] as ('=' | 'in' | 'not-in' | 'exists')[], value: 'The value, or values with commas between. For a Coding system#code, system|code, or the code alone.' };
 
 export const productSystem = (table: Table): CodeSystem => ({
   resourceType: 'CodeSystem',
@@ -195,7 +194,7 @@ export function maps(table: Table): Mapping[] {
     id,
     source,
     target,
-    resource: { resourceType: 'ConceptMap', id, url: `${BASE}/ConceptMap/${id}`, ...about(table), name, title, description, copyright: NLM, sourceUri, targetUri: `${target}${target === CVX ? '' : '?fhir_vs'}` },
+    resource: { resourceType: 'ConceptMap', id, url: `${BASE}/ConceptMap/${id}`, ...about(table), name, title, description, copyright: NLM, sourceUri },
   });
   return [
     map('ph-fda-to-rxnorm', 'PhilippineFdaToRxNorm', 'Registered products to RxNorm ingredients', 'The ingredient of a product, or the combination of its ingredients. The target is wider: it has no strength, form or brand.', DRUG_SYSTEM, DRUG_SYSTEM, RXNORM),

@@ -20,14 +20,14 @@ mkdirSync(server, { recursive: true });
 const bundle = (entry: string, outfile: string) => build({ entryPoints: [join(root, entry)], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: join(server, outfile), logLevel: 'warning' });
 await Promise.all([bundle('src/terminology/web.ts', 'web.mjs'), bundle('src/terminology/make.ts', 'make.mjs')]);
 
-const { buildTable, drugsFromCsv, REVISION } = await import(join(server, 'make.mjs'));
+const { buildTable, drugsFromCsv, REVISION, trusted } = await import(join(server, 'make.mjs'));
 const { load } = await import(join(server, 'web.mjs'));
 const { version: listVersion } = JSON.parse(read('src/drugs/shipped.json'));
 const table = buildTable({
   listVersion,
   drugs: drugsFromCsv(read('../Combined_All_CPR.csv')),
   corrections: rows('terminology/corrections.tsv'),
-  rxnorm: JSON.parse(read('terminology/rxnorm.json')),
+  rxnorm: trusted(JSON.parse(read('terminology/rxnorm.json')), rows('terminology/rxnorm-by-hand.tsv')),
   shorthand: rows('terminology/shorthand.tsv'),
   retired: rows('terminology/retired.tsv'),
 });

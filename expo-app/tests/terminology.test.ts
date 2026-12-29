@@ -194,6 +194,7 @@ describe('$expand', () => {
     const products = (...filter: [string, string, string][]) => codes(ask<ValueSet>('/ValueSet/$expand', {}, inline({ include: [{ system: PRODUCTS, filter: filter.map(([name, op, value]) => ({ property: name, op, value })) }] })).body);
     expect(products(['ingredient', '=', '723'])).toEqual(['DR-1', 'DR-2', 'DR-3', 'VR-1']);
     expect(products(['ingredient', '=', `${RXNORM}|723`], ['species', '=', 'human'], ['brandName', 'exists', 'false'])).toEqual(['DR-2']);
+    expect(products(['ingredient', '=', `${RXNORM}#161`])).toEqual(['DR-4']);
     expect(products(['ingredient', 'in', '161,17767'])).toEqual(['DR-4', 'DR-7']);
     expect(products(['generic', '=', 'multivitamins'])).toEqual(['DRHR-1']);
     expect(products(['strengthValue', '=', '500'])).toEqual(['DR-1', 'DR-4']);
