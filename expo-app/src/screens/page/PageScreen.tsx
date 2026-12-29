@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { form, refreshDate, useForm } from '../../form';
+import { suited } from '../../labs/suited';
 import type { PageKind } from '../../prescription';
 import { Preview } from '../../rx-page/Preview';
 import { useLockedAway } from '../../store/keeping';
@@ -41,7 +42,7 @@ export function PageScreen({ kind, onBack, onKind }: { kind: PageKind; onBack: (
             onChange={onKind}
           />
         )}
-        {kind === 'labs' && !locked && current.tests.some((test) => test.preparation.trim()) && (
+        {kind === 'labs' && !locked && current.tests.some((test) => suited(test.preparation, current).trim()) && (
           <View style={{ flexDirection: 'row' }}>
             <Chip
               title="Print the instructions"

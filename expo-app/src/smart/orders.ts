@@ -4,6 +4,7 @@ import { CVX, cvxOf } from '../fhir/cvx';
 import { dosageFor } from '../fhir/dosage';
 import { FOLLOW_UP, GROUP, toFhir, toQuantity, VACCINE, type Request } from '../fhir/map';
 import { kindOf } from '../kinds';
+import { suited } from '../labs/suited';
 import { medicineName, NO_PRESCRIBER, testLine, type Prescription, type PrescriptionItem } from '../prescription';
 import { sameOrder } from './same';
 import { mayWrite, type NewerType, type OrderType } from './scopes';
@@ -50,7 +51,9 @@ export function ordersFor(rx: Prescription, patientId: string, encounterId?: str
   const items = new Map(rx.items.map((item) => [item.key, item]));
   const tests = new Map(rx.tests.map((test) => [test.key, test]));
   const sent = rx.demo ? { ...rx, ...NO_PRESCRIBER, notes: '', testNotes: '' } : rx;
-  const { requests } = toFhir({ ...sent, patientId, signature: null });
+  // The record gets the instructions as they are printed for this patient.
+  const worded = sent.tests.map((test) => ({ ...test, preparation: suited(test.preparation, sent) }));
+  const { requests } = toFhir({ ...sent, tests: worded, patientId, signature: null });
   const encounter = encounterId && { encounter: { reference: `Encounter/${encounterId}` } };
   const lines = requests.map(({ id, meta, identifier: _, extension, ...request }): Order => {
     const key = id!;

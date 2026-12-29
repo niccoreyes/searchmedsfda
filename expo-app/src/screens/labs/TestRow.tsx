@@ -5,6 +5,7 @@ import { form, useForm } from '../../form';
 import type { Catalogue, LabTest } from '../../labs/catalogue';
 import { rememberNote, usePrefs, writtenName } from '../../labs/prefs';
 import { doubtAbout, namedTest } from '../../labs/search';
+import { suited } from '../../labs/suited';
 import type { RequestedTest } from '../../prescription';
 import { Button, IconButton } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
@@ -38,6 +39,8 @@ export const TestRow = memo(function TestRow({ test, index, count, catalogue, op
   const { key, name, optional, preparation, codes } = test;
   /** The test in the app's list. Missing for one typed by hand. */
   const known = catalogue?.byId.get(test.test);
+  /** The instructions as they fit this patient, which is how they are shown and printed. */
+  const shown = useForm((rx) => suited(preparation, rx));
   const own = usePrefs((prefs) => (known ? prefs.notes[known.id] : undefined));
   const usual = own ?? known?.preparation ?? '';
   const typed = !test.test && !codes.length && name.trim() !== '';
@@ -59,13 +62,13 @@ export const TestRow = memo(function TestRow({ test, index, count, catalogue, op
             {name || 'Unnamed test'}
             {optional && <Text tone="inkMuted"> (Optional)</Text>}
           </Text>
-          {preparation ? (
+          {shown ? (
             <View style={styles.preparation}>
               <View style={{ paddingTop: 1 }}>
                 <Icon name="info" size={14} color={c.accent} />
               </View>
               <Text variant="small" tone="inkMuted" style={{ flex: 1 }}>
-                {preparation}
+                {shown}
                 {left && !open && <Text variant="label" tone="warning">{'  '}Not printed</Text>}
               </Text>
             </View>
@@ -97,11 +100,16 @@ export const TestRow = memo(function TestRow({ test, index, count, catalogue, op
             label={`Instructions for ${name || 'the test'}`}
             shortLabel="Instructions"
             placeholder={known?.checked ? 'No preparation' : undefined}
-            value={preparation}
+            value={shown}
             onChangeText={reword}
             autoComplete="off"
             multiline
           />
+          {shown !== preparation && (
+            <Text variant="meta" tone="inkMuted" style={[styles.part, styles.suited]}>
+              Worded for this patient’s age and sex. You can rewrite it.
+            </Text>
+          )}
           {left && (
             <View style={[styles.part, styles.choices]}>
               <Text variant="label" tone="warning">
@@ -183,6 +191,7 @@ const useStyles = themed((c) => ({
   facts: { alignItems: 'flex-start', gap: space.s, paddingVertical: space.s, paddingRight: space.s },
   name: { flex: 1, minWidth: 0, minHeight: TOUCH, justifyContent: 'center', paddingVertical: space.s },
   choices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s, paddingVertical: space.s },
+  suited: { paddingVertical: space.s, paddingRight: space.s },
   doubt: { paddingRight: space.m, paddingBottom: space.s },
   preparation: { flexDirection: 'row', gap: 6 },
   details: { gap: 1, marginTop: 1, backgroundColor: c.line },

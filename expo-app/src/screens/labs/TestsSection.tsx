@@ -17,6 +17,7 @@ import { copyText } from '../rx/clipboard';
 import { target } from '../rx/lead';
 import { AddTest } from './AddTest';
 import { PackageHint } from './PackageHint';
+import { suited } from '../../labs/suited';
 import { QuickTests } from './QuickTests';
 import { TestRow } from './TestRow';
 
@@ -53,7 +54,7 @@ export function TestsSection({ alone }: { alone: boolean }) {
     setFullNames(!shorthand);
     if (catalogue) form.setTests(renamed(form.get().tests, catalogue, !shorthand));
   };
-  const prepared = tests.some((test) => test.preparation);
+  const prepared = useForm((rx) => rx.tests.some((test) => suited(test.preparation, rx)));
 
   return (
     <Section

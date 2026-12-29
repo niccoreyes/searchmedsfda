@@ -345,3 +345,27 @@ test('says when changed instructions are not printed, and prints them from the p
   await page.getByRole('button', { name: 'Back to the form' }).click();
   await expect(page.getByText('Not printed')).toHaveCount(0);
 });
+
+test('words the instructions for the patient, and keeps what the doctor rewrites', async ({ page }) => {
+  await open(page);
+  await field(page).fill('urinalysis');
+  await field(page).press('Enter');
+  const line = lines(page).first();
+  const sex = async (name: 'Male' | 'Female') => {
+    if (isPhone(page)) await turn(page, 'Request');
+    await page.getByRole('radio', { name, exact: true }).check();
+  };
+  await expect(line).toContainText('For women: after menstruation');
+  await sex('Male');
+  await expect(line).toContainText('clean-catch urine.');
+  await expect(line).not.toContainText('menstruation');
+  await sex('Female');
+  await expect(line).toContainText('After menstruation, wait 3 full days.');
+  await sex('Male');
+  await page.getByRole('button', { name: 'UA, details' }).click();
+  await expect(page.getByText('Worded for this patient’s age and sex.')).toBeVisible();
+  await shot(page, 'suited');
+  await page.getByLabel('Instructions for UA').fill('Midstream urine before 9 AM.');
+  await sex('Female');
+  await expect(line).toContainText('Midstream urine before 9 AM.');
+});

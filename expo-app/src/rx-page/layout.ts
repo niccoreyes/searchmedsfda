@@ -1,3 +1,4 @@
+import { suited } from '../labs/suited';
 import { today } from '../dates';
 import { followUpsIn } from '../followUp';
 import { DEMO_MARK, testLine, type PrescriptionItem, type RequestedTest, type Sheet } from '../prescription';
@@ -154,7 +155,9 @@ export function layOut(rx: Sheet, signature: { width: number; height: number } |
     if (followUp) lines.push({ text: followUp, size: BODY.size, above: LABS.pitch * (lines.length ? 1 : 1.5) });
     // Tests with the same preparation share one line.
     const shared = new Map<string, string[]>();
-    for (const { name, preparation } of prepared) {
+    for (const test of prepared) {
+      const { name } = test;
+      const preparation = suited(test.preparation, data);
       if (preparation) shared.set(preparation, [...(shared.get(preparation) ?? []), name]);
     }
     if (shared.size) lines.push({ text: 'Patient preparation', size, above: pitch * 2, bold: true });
