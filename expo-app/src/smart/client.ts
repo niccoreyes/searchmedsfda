@@ -35,6 +35,8 @@ export interface Access extends Server {
   clinician?: Clinician;
   /** Newer kinds of resources that it takes. Without them it gets what it always got. */
   offers?: NewerType[];
+  /** It gave a newer scope and then did not say whether it takes those. */
+  unclear?: boolean;
 }
 
 /** Its message can be shown as it is. */
@@ -210,18 +212,22 @@ export async function finishSignIn(trip: Trip, answer: URLSearchParams): Promise
       throw new RecordError('Could not verify the signed-in clinician. Reopen the chart or contact the record administrator.');
     }
   }
-  const offers = await offersOf(access);
+  const offers = (await offersOf(access)) ?? (await offersOf(access));
+  if (!offers) return { ...access, unclear: true };
   return offers.length ? { ...access, offers } : access;
 }
 
-/** Asked only where a newer scope was given. No clear answer means none. */
-async function offersOf(access: Access): Promise<NewerType[]> {
+/** Asked only where a newer scope was given. Nothing if there was no clear answer: what was sent before in a newer form could then be sent again in the older one. */
+async function offersOf(access: Access): Promise<NewerType[] | undefined> {
   if (isDemo(access) || !newerGranted(access.scope).length) return [];
   try {
     const response = await call(access, '/metadata');
-    return response.ok ? offeredBy(access.scope, json(response)) : [];
+    // Not found or not allowed is an answer too.
+    if (!response.ok) return response.status >= 400 && response.status < 500 && ![408, 429].includes(response.status) ? [] : undefined;
+    const says = json<{ resourceType?: string } & Parameters<typeof offeredBy>[1]>(response);
+    return says?.resourceType === 'CapabilityStatement' ? offeredBy(access.scope, says) : undefined;
   } catch {
-    return [];
+    return undefined;
   }
 }
 
@@ -249,7 +255,10 @@ async function there(access: Access, orders: Order[]): Promise<ReturnType<typeof
       return response.ok ? [...found(json<Bundle>(response), orders, access.patientId)] : [];
     }),
   );
-  return new Map(answers.flat());
+  // A device is looked for as two kinds. If one of them says something else, that counts.
+  const known: ReturnType<typeof found> = new Map();
+  for (const [key, state] of answers.flat()) if (known.get(key) !== 'changed') known.set(key, state);
+  return known;
 }
 
 /** One outcome for each order, in the same order. `still` says whether the connection is the one on screen. Throws only when the connection has ended before anything was taken. */

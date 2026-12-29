@@ -30,7 +30,7 @@ export const WRITTEN: Record<string, string[]> = Object.fromEntries(
     orderDetail: 'coding',
     dosageInstruction: 'text timing asNeededBoolean site route doseAndRate maxDosePerPeriod',
     timing: 'repeat',
-    repeat: 'boundsDuration boundsRange count frequency frequencyMax period periodMax periodUnit when offset',
+    repeat: 'boundsDuration boundsRange count frequency frequencyMax period periodMax periodUnit when offset dayOfWeek',
     boundsDuration: 'value code',
     boundsRange: 'low high',
     site: 'text',
@@ -84,8 +84,8 @@ function own(value: unknown, within = ''): unknown {
   return kept.length ? Object.fromEntries(kept) : undefined;
 }
 
-/** What a record adds to an order in fields that this app does not always write does not make it another one. */
-function besideOurs(order: Sendable, inRecord: Sendable): Sendable {
+/** What a record adds to an order in fields that this app does not always write does not make it another one. Data of the dose do where this app sends them itself (`strict`). */
+function besideOurs(order: Sendable, inRecord: Sendable, strict: boolean): Sendable {
   if (inRecord.resourceType !== 'MedicationRequest') return inRecord;
   const { category, dosageInstruction, ...rest } = inRecord;
   const vaccine = category?.some(({ coding }) => coding?.some(({ system, code }) => system === VACCINE.system && code === VACCINE.code));
@@ -94,13 +94,13 @@ function besideOurs(order: Sendable, inRecord: Sendable): Sendable {
     ...rest,
     ...(vaccine && { category: [{ coding: [VACCINE], text: 'Vaccine' }] }),
     ...(dosageInstruction && {
-      dosageInstruction: dosageInstruction.map((one, at) => Object.fromEntries(Object.entries(one).filter(([name]) => name === 'text' || (ours?.[at] && name in ours[at]))) as typeof one),
+      dosageInstruction: dosageInstruction.map((one, at) => Object.fromEntries(Object.entries(one).filter(([name]) => strict || name === 'text' || (ours?.[at] && name in ours[at]))) as typeof one),
     }),
   };
 }
 
 /** Whether the record's copy says what this order says. Only what this app writes counts. */
-export function sameOrder(order: Sendable, inRecord: Sendable): boolean {
+export function sameOrder(order: Sendable, inRecord: Sendable, strict = false): boolean {
   const content = ({ id, identifier, encounter, ...rest }: Sendable & { encounter?: object }) => JSON.stringify(own({ ...rest, ...('encounter' in order && order.encounter && { encounter }) }));
-  return content(order) === content(besideOurs(order, inRecord));
+  return content(order) === content(besideOurs(order, inRecord, strict));
 }

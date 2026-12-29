@@ -149,6 +149,17 @@ describe('what the record has already', () => {
     expect(sameOrder(order!.resource, kept)).toBe(true);
   });
 
+  test('a dose that was changed there is not hidden by the older form', () => {
+    const now = local();
+    const copy = JSON.parse(JSON.stringify(now[0])) as Order;
+    const [dosage] = (copy.resource as MedicationRequest).dosageInstruction!;
+    dosage!.timing!.repeat!.frequency = 2;
+    expect(found(answer(copy), now, 'ana').get(now[0]!.key)).toBe('changed');
+    // Taken back here, still there.
+    const before = local({ ...rx, items: [{ ...rx.items[0]!, sig: '1 capsule BID, drink water', meant: '1 capsule, twice a day' }] });
+    expect(found(answer(before[0]!), local({ ...rx, items: [{ ...rx.items[0]!, sig: '1 capsule BID, drink water' }] }), 'ana').get(before[0]!.key)).toBe('changed');
+  });
+
   test('every name that is written is compared', () => {
     const missing = new Set<string>();
     const walk = (value: unknown, within: string) => {
@@ -160,7 +171,7 @@ describe('what the record has already', () => {
         else walk(one, name);
       }
     };
-    const more = { ...rx, items: [...rx.items, line(14, { generic: 'Zinc', form: 'Syrup', sig: '5 to 10 mL every 4 to 6 hours as needed for 3 to 5 days, maximum 40 mL a day' }), line(15, { generic: 'Zinc', form: 'Ophthalmic Solution', sig: '1 drop in the left eye once a day' }), line(18, { generic: 'Zinc', form: 'Tablet', sig: '1 tablet once a day 30 minutes before breakfast' })] };
+    const more = { ...rx, items: [...rx.items, line(14, { generic: 'Zinc', form: 'Syrup', sig: '5 to 10 mL every 4 to 6 hours as needed for 3 to 5 days, maximum 40 mL a day' }), line(15, { generic: 'Zinc', form: 'Ophthalmic Solution', sig: '1 drop in the left eye once a day' }), line(19, { generic: 'Zinc', form: 'Tablet', sig: '1 tablet every Monday' }), line(18, { generic: 'Zinc', form: 'Tablet', sig: '1 tablet once a day 30 minutes before breakfast' })] };
     local(more).forEach(({ resource }) => walk(resource, ''));
     expect([...missing].filter((name) => !name.endsWith('.identifier') || name === 'related.identifier').sort()).toEqual([
       'attachment.creation', 'boundsDuration.system', 'boundsDuration.unit', 'coding.display', 'coding.version', 'context.encounter', 'denominator.system', 'denominator.unit',
@@ -207,6 +218,16 @@ test('sending twice writes once, and only what was shown goes', async () => {
   expect(stored).toHaveLength(orders.length);
   expect(whyNotToSend({ ...record, offers: [] }, mine, orders, true)).toMatch(/^Not sent/);
   expect(whyNotToSend(record, { ...mine, notes: 'Other.' }, orders, true)).toMatch(/^Not sent/);
+  // The device as it is now was changed in the record, and its older copy was not.
+  const device = orders.find(({ type }) => type === 'DeviceRequest')!;
+  const kept = stored.splice(0);
+  stored.push({ ...(device.resource as DeviceRequest), note: [{ text: 'Other.' }] } as never, device.earlier as never);
+  expect((await sendOrders(record, mine, [device], () => true, true)).map(({ state }) => state)).toEqual(['changed']);
+  stored.splice(0, 2, ...kept);
+  // It did not say what it takes, so nothing goes in the older form either.
+  const unclear = { ...record, offers: undefined, unclear: true };
+  await expect(sendOrders(unclear, mine, ordersFor(mine, 'ana'), () => true, true)).rejects.toThrow(/did not say which orders it takes/);
+  expect(stored).toHaveLength(orders.length);
   const urls = orderBundle(orders).entry!.map(({ fullUrl }) => fullUrl!);
   expect(new Set(urls).size).toBe(orders.length);
   for (const url of urls) expect(url).toMatch(/^urn:uuid:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
@@ -241,6 +262,12 @@ describe('directions the doctor confirmed', () => {
     expect(editItem(item!, { quantity: '14' })).toHaveProperty('meant', meant);
     for (const change of [{ sig: `${sig}.` }, { generic: 'Zinc' }, { strength: '250 mg' }, { form: 'Tablet' }]) expect(editItem(item!, change)).not.toHaveProperty('meant');
   });
+});
+
+test('another name for the line is judged anew', () => {
+  const strips = line(1, { reg: 'X-1', generic: 'Sample strips', kind: 'device' as const });
+  expect(editItem(strips, { quantity: '2', sig: 'Daily' }).kind).toBe('device');
+  expect(editItem(strips, { generic: 'Zinc' })).not.toHaveProperty('kind');
 });
 
 describe('kept on the device', () => {

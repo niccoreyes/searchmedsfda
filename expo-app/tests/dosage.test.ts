@@ -12,6 +12,13 @@ test.each<[string, string, string]>([
   ['1 capsule once a day by mouth', 'Capsule', '1 capsule, once a day, by mouth'],
   ['1 tablet once a week for 4 weeks', 'Tablet', '1 tablet, once a week, for 4 weeks'],
   ['1 tablet every other day', 'Tablet', '1 tablet, every 2 days'],
+  ['1 tablet every Monday and Thursday', 'Tablet', '1 tablet, on Monday and Thursday'],
+  ['1 tablet twice a day Monday to Friday', 'Tablet', '1 tablet, twice a day, on Monday, Tuesday, Wednesday, Thursday and Friday'],
+  ['1 tablet once a week on Sunday', 'Tablet', '1 tablet, on Sunday'],
+  ['1 tablet 3 times a week', 'Tablet', '1 tablet, 3 times a week'],
+  ['1 tablet once a day on days 1 to 5', 'Tablet', '1 tablet, once a day, for 5 days'],
+  ['1 tablet before breakfast and at dinner', 'Tablet', '1 tablet, twice a day, before breakfast and with dinner'],
+  ['1 tablet before breakfast and dinner', 'Tablet', '1 tablet, twice a day, before breakfast and before dinner'],
   ['5 mL twice a day for 5 days', 'Syrup', '5 mL, twice a day, for 5 days'],
   ['500 mg twice a day', 'Tablet', '500 mg, twice a day'],
   ['1 drop in both eyes 4 times a day', 'Ophthalmic Solution', '1 drop, 4 times a day, in both eyes'],
@@ -42,6 +49,12 @@ test.each([
   '1/3 tablet daily',
   'something else entirely',
   '1 tablet 3 times a week food',
+  '1 tablet 30 minutes before bedtime',
+  '1 tablet once a day for up to 4 doses',
+  '1 tablet once a day on days 2 to 5',
+  '1 tablet every 6 to 4 hours',
+  '1 tablet every 4 to 0 hours',
+  '1 tablet 1.5 times a week',
 ])('%j has only its words', (sig) => expect(read(sig)).toEqual({ text: sig }));
 
 test('no directions are no dosage', () => expect(dosageOf('  ', 'Sample', 'Tablet')).toBeUndefined());
@@ -55,6 +68,8 @@ test.each<[string, string, string]>([
   expect(dosageInWords(dosage)).toBe(words);
   expect(dosage.timing!.repeat!.when).toEqual([code]);
 });
+test('named days go as those days', () =>
+  expect(read('1 tablet every Monday and Thursday').timing!.repeat).toEqual({ frequency: 1, period: 1, periodUnit: 'd', dayOfWeek: ['mon', 'thu'] }));
 test('how long before a meal goes in minutes', () => expect(read('1 tablet once a day 30 minutes before breakfast').timing!.repeat).toMatchObject({ when: ['ACM'], offset: 30 }));
 
 describe('words around the directions', () => {

@@ -10,6 +10,7 @@ interface Target {
   clinician?: Clinician;
   encounterId?: string;
   offers?: NewerType[];
+  unclear?: boolean;
   name: string;
   patientId: string;
   localId: string;
@@ -41,6 +42,7 @@ export function whyNotToSend(record: Target, rx: Prescription, orders: Order[], 
     if (!record.clinician && !rx.doctorName.trim()) return 'Not sent. Add your prescriber name first.';
     if (!confirmed && !matches(record.clinician, rx)) return 'Not sent. Confirm the requester first.';
   }
+  if (record.unclear) return `Not sent. ${record.name} did not say which orders it takes. Connect again.`;
   const expected = new Map(ordersFor(rx, record.patientId, record.encounterId, record.clinician?.reference, record.offers).map(o => [o.key, JSON.stringify(o.resource)]));
   if (orders.some(o => JSON.stringify(o.resource) !== expected.get(o.key))) return 'Not sent. Review the orders again.';
   if (orders.some(({ resource }) => resource.subject?.reference !== `Patient/${record.patientId}`)) return 'Not sent. The form has changed since. Close this and try again.';

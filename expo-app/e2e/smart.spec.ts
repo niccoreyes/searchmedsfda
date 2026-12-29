@@ -827,6 +827,19 @@ test.describe('a record that takes vaccines, devices, notes and the day to come 
     expect(ehr.orders).toHaveLength(5);
   });
 
+  test('gets nothing in the older form while it does not say what it takes', async ({ page, ehr }) => {
+    ehr.offers = ['DeviceRequest', 'DocumentReference'];
+    ehr.silentAboutItself = true;
+    await writeForAna(page, ehr, true);
+    await field(page, 'Date').fill('2029-12-29');
+    await writeAll(page);
+    await button(page, 'Send to the record').click();
+    await button(page, 'Confirm local prescriber').click();
+    await button(page, 'Send 3 orders').click();
+    await expect(page.getByText(/did not say which orders it takes\. Connect again\./)).toHaveCount(3);
+    expect(ehr.orders).toHaveLength(0);
+  });
+
   test('says so in both places, or gets the older form', async ({ page, ehr }) => {
     ehr.offers = ['DeviceRequest', 'DocumentReference'];
     ehr.says = [];

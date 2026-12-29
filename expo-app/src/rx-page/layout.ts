@@ -37,8 +37,8 @@ export function layOut(rx: Sheet, signature: { width: number; height: number } |
   const foot = signatureBlock(data);
   // The last line stays clear of the tallest possible signature.
   const lastBaseline = foot.bottom - SIGNATURE.maxHeight - 30;
-  // Written once: not under notes that say the same day, and on the prescription if there is one.
-  const followUp = data.followUp && (data.kind === 'labs') === !data.items.length && !followUpsIn(data.kind === 'labs' ? data.testNotes : data.notes, data.date).includes(data.followUp) ? `Follow-up: ${printedDate(data.followUp)}` : '';
+  // Written once: not under notes that say this day and no other, and on the prescription if there is one.
+  const followUp = data.followUp && (data.kind === 'labs') === !data.items.length && followUpsIn(data.kind === 'labs' ? data.testNotes : data.notes, data.date).join() !== data.followUp ? `Follow-up: ${printedDate(data.followUp)}` : '';
   const bodies = data.kind === 'labs' ? labPages() : rxBodies();
   return bodies.map((body, index) => ({
     texts: [

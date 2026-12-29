@@ -21,9 +21,10 @@ type Code = keyof typeof NAMES;
 
 /** What a vaccine protects from, by the words that name it. */
 const AGAINST: [string, RegExp][] = [
-  ['diphtheria', /diphtheria|\bdtp\b|\btd\b|\bt?dt?ap\b/], ['tetanus', /tetanus|\bdtp\b|\btd\b|\bt?dt?ap\b|\btt\b/], ['pertussis', /pertussis|\bdtp\b|\bt?dt?ap\b/],
-  ['hepatitis A', /\bhep(?:a|atitis)?[ -]a\b/], ['hepatitis B', /\bhep(?:a|atitis)?[ -]?b\b|\bhep(?:a|atitis)?[ -]?a ?(?:and|&|\+|\/) ?b\b/], ['Hib', /ha?emophil|\bhib\b/], ['polio', /polio|\b[io]pv\b/],
-  ['measles', /measles|\bmmrv?\b/], ['mumps', /mumps|\bmmrv?\b/], ['rubella', /rubella|\bmmrv?\b/], ['varicella', /varicella|chicken ?pox|\bmmrv\b/], ['zoster', /zoster|shingles/],
+  ['diphtheria', /diphtheria|\bdt(?:[aw]?p)?\b|\bdpt\b|\btd(?:ap)?\b/], ['tetanus', /tetanus|\bdt(?:[aw]?p)?\b|\bdpt\b|\btd(?:ap)?\b|\btt\b/], ['pertussis', /pertussis|\bdt[aw]?p\b|\bdpt\b|\btdap\b/],
+  ['hepatitis A', /\bhep(?:a|atitis)?[ -]a\b/], ['hepatitis A or any', /\bhepa\b(?! ?-?[ab]\b)/],
+  ['hepatitis B', /\bhep(?:a|atitis)?[ -]?b\b|\bhep(?:a|atitis)?[ -]?a ?(?:and|&|\+|\/) ?b\b/], ['Hib', /ha?emophil|\bhib\b/], ['polio', /polio|\b(?:ipv|b?opv)\b/],
+  ['measles', /measles|\bmm?rv?\b/], ['mumps', /mumps|\bmmrv?\b/], ['rubella', /rubella|\bmm?rv?\b/], ['varicella', /varicella|chicken ?pox|\bmmrv\b/], ['zoster', /zoster|shingles/],
   ['HPV', /papillomav|\bhpv/], ['rotavirus', /rotavirus/], ['influenza', /\bflu\b|influenza(?!e| b\b| type| virus type b)/], ['Japanese encephalitis', /japanese encephalitis/], ['rabies', /rabies/],
   ['typhoid', /typhoid/], ['cholera', /cholera/], ['meningococcal', /meningococc/], ['pneumococcal', /pneumococc|\bpcv|\bpps?v ?-?\d/], ['RSV', /respiratory syncytial|\brsv\b/],
   ['COVID-19', /covid|sars-?cov|[a-z]{4,}meran\b/], ['yellow fever', /yellow fever/], ['dengue', /dengue/], ['BCG', /calmette|\bbcg\b/],
@@ -43,7 +44,9 @@ export function cvxOf(item: Pick<PrescriptionItem, 'reg' | 'generic' | 'brand' |
   if (brand) return { code: brand, display: NAMES[brand] };
   const parts = named(item.generic.trim() ? item.generic.toLowerCase() : text);
   // A brand of another vaccine than the generic name says is a mistake in the list.
-  if ([...named(item.brand.toLowerCase().replace(/vaxigrip/, 'influenza'))].some((one) => !parts.has(one))) return undefined;
+  if ([...named(item.brand.toLowerCase().replace(/vaxigrip/, 'influenza'))].some((one) => one !== 'hepatitis A or any' && !parts.has(one))) return undefined;
+  // Something beside it that is not known here may be another part.
+  if (item.generic.toLowerCase().split(/[+&]/).some((one, _, all) => all.length > 1 && /[a-z]{3}/.test(one) && !named(one).size)) return undefined;
   // These carry the toxoid of another one, which is not what they protect from.
   if (['meningococcal', 'pneumococcal', 'typhoid'].some((one) => parts.has(one)) && /conjugate/.test(text)) ['diphtheria', 'tetanus'].forEach((one) => parts.delete(one));
   const code = codeFor([...parts].join(' + '), text);
@@ -63,7 +66,7 @@ function codeFor(parts: string, text: string): Code | undefined {
     case 'diphtheria + tetanus + pertussis': return /tdap|boostrix|adacel/.test(text) ? '115' : /dtap/.test(text) ? '107' : /acellular/.test(text) ? undefined : '01';
     case 'diphtheria + tetanus + pertussis + polio': return /acellular|dtap/.test(text) ? '130' : undefined;
     case 'diphtheria + tetanus + pertussis + Hib + polio': return /acellular|dtap/.test(text) ? '170' : undefined;
-    case 'diphtheria + tetanus + pertussis + hepatitis B + Hib': return /acellular/.test(text) ? undefined : '198';
+    case 'diphtheria + tetanus + pertussis + hepatitis B + Hib': return /acellular|dtap/.test(text) ? undefined : '198';
     case 'hepatitis A': return '85';
     case 'hepatitis A + hepatitis B': return '104';
     case 'hepatitis B': return '45';
@@ -83,7 +86,7 @@ function codeFor(parts: string, text: string): Code | undefined {
     case 'pneumococcal':
       if (/conjugate|\bpcv/.test(text)) return ({ 10: '177', 13: '133', 15: '215', 20: '216' } as Record<string, Code>)[many ?? ''] ?? (many ? undefined : '152');
       return many === '23' ? '33' : '109';
-    case 'polio': return /\boral\b|\bopv\b/.test(text) ? (/types? 1 and 3/.test(text) ? '178' : '182') : /inactivated|\bipv\b/.test(text) ? '10' : '89';
+    case 'polio': return /\boral\b|\bb?opv\b/.test(text) ? (/types? 1 and 3/.test(text) ? '178' : '182') : /inactivated|\bipv\b/.test(text) ? '10' : '89';
     case 'rabies': return '90';
     case 'rotavirus': return '122';
     case 'RSV': return '314';

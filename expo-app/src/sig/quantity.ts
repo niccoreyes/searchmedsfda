@@ -150,6 +150,10 @@ export interface Part {
   every?: number;
   perWeek?: number;
   daysAWeek?: number;
+  /** Those days, if they are named. */
+  weekdays?: Weekday[];
+  /** "On days 2 to 5": it does not start on the first day. */
+  shifted?: boolean;
   perMonth?: number;
   everyMonths?: number;
   /** Moments of the day, each with the times that name it. */
@@ -172,6 +176,8 @@ const N = '(\\d+(?:\\.\\d+)?)(?:-(\\d+(?:\\.\\d+)?))?';
 const A = '(?:a|per|each|every|in a)';
 const DAY = `(?:${A} day|daily|(?:in|every|per) 24 hours)`;
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+const short = (day: string) => day.slice(0, 3) as Weekday;
 const WEEKDAY = `(?:${WEEKDAYS.join('|')})s?`;
 const SINGLE = 'tongue|skin|chest|upper arm|upper back|back|abdomen|cheek|vagina|rectum|affected area';
 const TIMES: [string, string][] = [
@@ -243,14 +249,14 @@ const RULES: Rule[] = [
   rule('monthly|(?:every|a|per) (?:calendar )?month', (part) => part.perMonth === undefined && ((part.perMonth = 1), true)),
   rule(`(?:(?:on|every|each) )?(${WEEKDAY})(?: through | to )(${WEEKDAY})`, (part, [, from, to]) => {
     const days = WEEKDAYS.indexOf(to!.replace(/s$/, '')) - WEEKDAYS.indexOf(from!.replace(/s$/, '')) + 1;
-    return part.daysAWeek === undefined && days > 0 && ((part.daysAWeek = days), true);
+    return part.daysAWeek === undefined && days > 0 && ((part.daysAWeek = days), (part.weekdays = WEEKDAYS.slice(WEEKDAYS.indexOf(from!.replace(/s$/, '')), days + WEEKDAYS.indexOf(from!.replace(/s$/, ''))).map(short)), true);
   }),
   rule(`(?:(?:on|every|each) )?${WEEKDAY}(?:(?: ,| and| ,? ?and)(?: (?:on|every))? ${WEEKDAY})*`, (part, [found]) => {
     const days = found.match(new RegExp(WEEKDAY, 'g'))!.map((day) => day.replace(/s$/, ''));
-    return part.daysAWeek === undefined && new Set(days).size === days.length && ((part.daysAWeek = days.length), true);
+    return part.daysAWeek === undefined && new Set(days).size === days.length && ((part.daysAWeek = days.length), (part.weekdays = days.map(short)), true);
   }),
   rule('(?:as )?(?:a )?(?:1 )?single dose|1 dose only|1 time only|(?:1 time )?(?:immediately(?! (?:before|after))|now|right away|on day 1)', (part) => ((part.once = true), true)),
-  rule('on days? (\\d+)-(\\d+)', (part, [, from, to]) => part.duration === undefined && ((part.duration = { count: [Number(to) - Number(from) + 1, Number(to) - Number(from) + 1], unit: 'day' }), true)),
+  rule('on days? (\\d+)-(\\d+)', (part, [, from, to]) => part.duration === undefined && ((part.duration = { count: [Number(to) - Number(from) + 1, Number(to) - Number(from) + 1], unit: 'day' }), (part.shifted = from !== '1'), true)),
   // "A day" without "for" is a frequency.
   rule(`(?:for|x) (up to )?a ${LENGTH}(?: only)?`, (part, [, upTo, unit], joined) => lasts(part, [1, 1], unit!, upTo, joined)),
   rule(`(?:(?:for|x) (?:the next |a total of )?)?(up to )?${N} ${LENGTH}(?: only)?`, (part, [, upTo, low, high, unit], joined) => lasts(part, range(low!, high), unit!, upTo, joined)),
@@ -265,7 +271,8 @@ const RULES: Rule[] = [
     else part.moments.push({ at: new Set([at]), joined: last ? joined : '' });
     const side = (['before', 'after', 'with'] as const).find((one) => before!.includes(one));
     // "After breakfast, lunch and dinner" is after each of them.
-    const earlier = joined && at !== 'bedtime' && /breakfast|lunch|dinner|supper|meal/.test(time!) ? part.said?.at(-1)?.side : undefined;
+    // "At dinner" after "before breakfast" is not before it.
+    const earlier = joined && !/\b(?:at|in|on|during)\b/.test(before!) && at !== 'bedtime' && /breakfast|lunch|dinner|supper|meal/.test(time!) ? part.said?.at(-1)?.side : undefined;
     (part.said ??= []).push({ side: side ?? earlier, time: time!, ...(unit && { offset: high ? '?' : String(Number(low) * (unit.startsWith('h') ? 60 : 1)) }) });
     if (at === 'meals' && /meals$|(?:each|every) meal$/.test(found)) part.eachMeal = true;
     return true;

@@ -69,7 +69,8 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         setOver(true);
         connectionEnded(record);
       }
-      const reason = error instanceof Error ? error.message : '';
+      // The sheet says that itself.
+      const reason = error instanceof Error ? error.message.replace(/^Not sent\. /, '') : '';
       setOutcomes(new Map([...outcomes, ...open.map(({ key }) => [key, { state: 'refused', reason }] as const)]));
     } finally {
       setTried(true);

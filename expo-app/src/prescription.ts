@@ -168,13 +168,15 @@ export function blankPrescription(newId: () => string, earlier: PrescriberFields
   };
 }
 
-/** Changes one medicine. New wording drops the registration number, which would name another product. */
+/** Changes one medicine. New wording drops the registration number and what the list said of it, which would be about another product. */
 export function editItem(item: PrescriptionItem, patch: Partial<Omit<PrescriptionItem, 'key' | 'reg'>>): PrescriptionItem {
   const { meant, ...next } = { ...item, ...patch };
   const same = (['generic', 'brand', 'strength', 'form'] as const).every((name) => next[name].trim() === item[name].trim());
   // What was confirmed was about these very words.
   const kept = meant && same && next.sig === item.sig ? { ...next, meant } : next;
-  return same ? kept : { ...kept, reg: '' };
+  if (same) return kept;
+  const { kind, ...reworded } = kept;
+  return { ...reworded, reg: '' };
 }
 
 /** Changes one test. New wording may mean another test, so its codes and preparation go. */

@@ -33,8 +33,12 @@ export function followUpsIn(notes: string, from: string): string[] {
   if (!/^\d{4}-\d\d-\d\d$/.test(from)) return [];
   const [year] = from.split('-').map(Number) as [number];
   const found: string[] = [];
+  const years = [0, 1, 2].map((more) => String(year + more).slice(2)).join('|');
+  let exact = false;
   const add = (one: string | undefined) => {
-    if (one && one > from && Number(one.slice(0, 4)) <= year + MOST_YEARS && !found.includes(one)) found.push(one);
+    if (!one || one <= from || Number(one.slice(0, 4)) > year + MOST_YEARS) return;
+    exact = true;
+    if (!found.includes(one)) found.push(one);
   };
   const full = (written: string | undefined) => (written === undefined ? undefined : Number(written) + (written.length === 2 ? 2000 : 0));
   const named = (month: string, date: string, written: string | undefined) => {
@@ -45,6 +49,7 @@ export function followUpsIn(notes: string, from: string): string[] {
   };
   const text = notes.toLowerCase().replace(new RegExp(`\\b(${MONTHS.join('|')}|sept|wks?|mos?)\\.`, 'g'), '$1').replace(/\bf\.? ?\/? ?u\.?p?\b(?=\W)/g, 'ff-up');
   for (const sentence of text.split(/\n|;|\.(?=\s|$)/)) {
+    exact = false;
     const [first] = sentence.matchAll(BACK);
     if (!first) continue;
     const rest = sentence.slice(first.index + first[0].length);
@@ -52,14 +57,14 @@ export function followUpsIn(notes: string, from: string): string[] {
     const said = rest.slice(0, condition);
     // "On Jan 5, come back" has the day in front.
     const whole = `${sentence.slice(0, first.index)} ${said}`;
-    for (const [, month, date, written] of whole.matchAll(new RegExp(`\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?\\b(?![/-])`, 'g'))) named(month!, date!, written);
-    for (const [, date, month, written] of whole.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b(?:,? (\\d{4}))?(?! ?\\d{1,2}\\b)`, 'g'))) named(month!, date!, written);
+    for (const [, month, date, written] of whole.matchAll(new RegExp(`(?<!\\d(?:st|nd|rd|th)?(?: of)? )\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}|${years}))?\\b(?![/-])`, 'g'))) named(month!, date!, written);
+    for (const [, date, month, written] of whole.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b(?:,? (\\d{4}|${years})\\b)?(?! ?\\d{1,2}\\b)`, 'g'))) named(month!, date!, written);
     for (const [, y, m, d] of whole.matchAll(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g)) add(day(Number(y), Number(m), Number(d)));
     for (const [, a, b, written] of whole.matchAll(/(?<![\d/-])(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})(?![\d/-])/g)) {
       add(day(full(written)!, Number(a), Number(b)));
       add(day(full(written)!, Number(b), Number(a)));
     }
-    if (found.length) continue;
+    if (exact) continue;
     for (const { 2: count, 3: unit } of said.matchAll(SOON)) {
       const number = NUMBERS.indexOf(count === 'an' ? 'a' : count!);
       const n = number < 0 ? Number(count) : Math.max(1, number);

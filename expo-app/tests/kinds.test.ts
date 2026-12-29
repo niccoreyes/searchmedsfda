@@ -34,6 +34,16 @@ test('tears and creams with the number of a device are medicines, dressings and 
   expect(kindOf(typed('Hydrocolloid dressing', 'MDR-1'))).toBe('device');
 });
 
+test.each([
+  ['Chlorhexidine 2% impregnated dressing', 'device'], ['Silver 10% gauze', 'device'], ['Povidone iodine 10% solution for dressing', 'medicine'], ['Silver sulfadiazine 1% cream for burn dressing', 'medicine'],
+])('%j is a %s', (name, kind) => expect(kindOf(typed(name))).toBe(kind));
+
+test('no text takes long to read', () => {
+  const start = performance.now();
+  for (const one of ['1', '1 ', 'covid-19 ', 'anti', 'anti-', ', ', '+', 'flu +', 'im and ', '#1 ', 'day 1 ', 'hepa a and b ', '5 in 1 ']) for (const n of [5, 12, 30, 3000]) kindOf(typed(`flu ${one.repeat(n)}x`)), kindOf(typed(`${one.repeat(n)}x`));
+  expect(performance.now() - start).toBeLessThan(1500);
+});
+
 test('the generated lists are those of item-kinds', () => {
   const read = (file: string) => readFileSync(join(__dirname, '../item-kinds', file), 'utf8').trim().split('\n').slice(1).map((line) => line.split('\t')[0]!);
   expect(USED_AS_MEDICINES.split(' ')).toEqual(read('used-as-medicines.tsv'));
@@ -86,6 +96,16 @@ test.each<[string, string | undefined]>([
   ['Newcastle Disease Vaccine (Vet.)', undefined],
   ['Hepatitis B immunoglobulin', undefined],
   ['Sample vaccine', undefined],
+  // Joined and shortened names, and a part that is not known here.
+  ['HepA + HepB vaccine', undefined],
+  ['Hep A + Hep B vaccine', '104'],
+  ['Hepa vaccine', undefined],
+  ['HepB vaccine', '45'],
+  ['DTwP + Hib vaccine', undefined],
+  ['DTwP-HepB-Hib vaccine', '198'],
+  ['DTaP-HepB-Hib vaccine', undefined],
+  ['MR vaccine', '04'],
+  ['Hib + Samplepox vaccine', undefined],
 ])('%s has the vaccine code %s', (name, code) => expect(cvxOf(typed(name))?.code).toBe(code));
 
 test('counts say what there is', () => {

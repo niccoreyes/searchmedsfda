@@ -39,6 +39,8 @@ test('prints the day to come back once, and not where the notes already say it',
   expect(lines({ items, notes: 'Drink water.' })).toEqual(['A', 'Notes: Drink water.', 'Follow-up: 02/14/2026']);
   expect(lines({ items, notes: 'Follow up after 2 weeks.' })).toEqual(['A', 'Notes: Follow up after 2 weeks.']);
   expect(lines({ items, notes: 'Follow up after 1 week.' })).toContain('Follow-up: 02/14/2026');
+  // February or March: the page says which one was chosen.
+  expect(lines({ items, notes: 'Follow up 2/3/2026', date: '2026-01-31', followUp: '2026-03-02' })).toContain('Follow-up: 03/02/2026');
   expect(lines({ items, followUp: undefined })).toEqual(['A']);
   expect(lines({ items: [] }, labs)).toContain('Follow-up: 02/14/2026');
   expect(lines({ items }, labs)).not.toContain('Follow-up: 02/14/2026');

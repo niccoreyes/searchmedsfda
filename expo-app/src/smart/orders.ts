@@ -193,7 +193,7 @@ export function found(answer: Bundle | undefined, orders: Order[], patientId: st
           forms.some(({ resourceType }) => resourceType === one?.resourceType) &&
           Boolean(one!.subject?.reference?.endsWith(`Patient/${patientId}`) && one!.identifier?.some(({ value, system }) => value === identifier.value && (system === undefined || system === identifier.system))),
       );
-      return copies.length ? [[key, copies.every((one) => forms.some((form) => form.resourceType === one.resourceType && sameOrder(form, one))) ? 'there' : 'changed'] as const] : [];
+      return copies.length ? [[key, copies.every((one) => forms.some((form) => form.resourceType === one.resourceType && sameOrder(form, one, Boolean(earlier)))) ? 'there' : 'changed'] as const] : [];
     }),
   );
 }

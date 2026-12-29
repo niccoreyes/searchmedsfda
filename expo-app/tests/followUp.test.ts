@@ -17,6 +17,12 @@ test.each<[string, string[]]>([
   ['Follow up 1/2/27', ['2027-01-02', '2027-02-01']],
   ['On January 5, come back for the dressing', ['2027-01-05']],
   ['Come back in 3 days if there is still fever', ['2027-01-01']],
+  // A year in two digits, and every sentence by itself.
+  ['Follow up 12 Jan 27', ['2027-01-12']],
+  ['Follow up Jan 12, 27', ['2027-01-12']],
+  ['Follow up 12 Jan 45', []],
+  ['Return after 1 week.\nFollow up after 2 weeks.', ['2027-01-05', '2027-01-12']],
+  ['Follow up after 2 weeks.\nReturn after 1 week.', ['2027-01-12', '2027-01-05']],
   // Nothing that is unclear, past, or about something else.
   ['Return if fever lasts more than 3 days', []],
   ['Return if there is no better in 3 days', []],
