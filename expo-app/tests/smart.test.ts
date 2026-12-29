@@ -1,12 +1,16 @@
+import { randomUUID, webcrypto } from 'node:crypto';
+import { TextEncoder } from 'node:util';
+
 import type { Bundle, MedicationRequest, OperationOutcome, ServiceRequest } from 'fhir/r4';
 
 import { blankPrescription, type Prescription } from '../src/prescription';
 import { DEMO, isDemo, serverAddress } from '../src/smart/address';
 import { matches, resolveClinician } from '../src/smart/clinician';
-import { whyNotToSend } from '../src/smart/guard';
-import { sendOrders } from '../src/smart/client';
+import { isOfAnotherChart, whyNotToSend } from '../src/smart/guard';
+import { localPatientId, sendOrders } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
 import { found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds } from '../src/smart/orders';
+import { sameOrder, WRITTEN } from '../src/smart/same';
 import { ageOn, readPatient, sameName } from '../src/smart/patient';
 import { mayWrite, wantedScopes } from '../src/smart/scopes';
 
@@ -106,10 +110,12 @@ test('says what became of each order, and takes nothing for granted', () => {
       { response: { status: '403 Forbidden' } },
       { response: { status: '500' } },
       {},
+      { response: { status: '409 Conflict' } },
+      { response: { status: '412' } },
     ],
   };
-  expect(readOutcomes(6, answer).map(({ state }) => state)).toEqual(['sent', 'there', 'refused', 'refused', 'unknown', 'unknown']);
-  expect(readOutcomes(6, answer)[2]).toEqual({ state: 'refused', reason: 'No code' });
+  expect(readOutcomes(8, answer).map(({ state }) => state)).toEqual(['sent', 'there', 'refused', 'refused', 'unknown', 'unknown', 'changed', 'changed']);
+  expect(readOutcomes(8, answer)[2]).toEqual({ state: 'refused', reason: 'No code' });
   expect(readOutcomes(2, answer).map(({ state }) => state)).toEqual(['unknown', 'unknown']);
   expect(readOutcomes(1, undefined)[0]!.state).toBe('unknown');
 });
@@ -119,11 +125,107 @@ test('recognises only the same order of the same patient', () => {
   expect(lookFor(orders, 'pt-1')[0]).toBe('/MedicationRequest?patient=pt-1&identifier=urn%3Aietf%3Arfc%3A3986%7Curn%3Auuid%3Aa');
   const { resource } = orders[0]!;
   const answer = (...resources: object[]) => ({ resourceType: 'Bundle', type: 'searchset', entry: resources.map((one) => ({ resource: one })) }) as Bundle;
-  expect(found(answer(resource), orders, 'pt-1')).toEqual(['a']);
-  expect(found(answer({ ...resource, subject: { reference: 'https://ehr.example/fhir/Patient/pt-1' } }), orders, 'pt-1')).toEqual(['a']);
+  expect(found(answer(resource), orders, 'pt-1')).toEqual(new Map([['a', 'there']]));
+  expect(found(answer({ ...resource, subject: { reference: 'https://ehr.example/fhir/Patient/pt-1' } }), orders, 'pt-1')).toEqual(new Map([['a', 'there']]));
   // A server that leaves out the condition answers with everything it has.
-  expect(found(answer({ ...resource, identifier: [{ value: 'urn:uuid:other' }] }, { ...resource, subject: { reference: 'Patient/pt-2' } }), orders, 'pt-1')).toEqual([]);
-  expect(found(undefined, orders, 'pt-1')).toEqual([]);
+  expect(found(answer({ ...resource, identifier: [{ value: 'urn:uuid:other' }] }, { ...resource, subject: { reference: 'Patient/pt-2' } }), orders, 'pt-1')).toEqual(new Map());
+  expect(found(undefined, orders, 'pt-1')).toEqual(new Map());
+});
+
+describe('an order the record already has', () => {
+  const full = {
+    ...rx, date: '2026-12-29', notes: 'Drink water.', testNotes: 'Call first.', printPreparation: true,
+    doctorName: 'Alex Example', doctorSpecialty: 'Medicine', clinicName: 'Sample Clinic', clinicAddress: '1 Road', doctorEmail: 'a@example.com', doctorPhone: '1', doctorLicence: '1', doctorPtr: '2', doctorS2: '3',
+    items: [{ ...rx.items[0]!, brand: 'Zed', quantity: '30 tablets' }],
+    tests: [{ ...rx.tests[0]!, codes: [{ code: '1-1', name: 'One' }, { code: '2-2', name: 'Two' }], preparation: 'Fast.', optional: true }],
+  };
+  type Rx = typeof full;
+  const signedIn = (one: Rx) => ordersFor(one, 'pt-1', 'enc-1', 'PractitionerRole/r1').map(({ resource }) => resource);
+  const local = (one: Rx) => ordersFor(one, 'pt-1', 'enc-1').map(({ resource }) => resource);
+
+  test('every name that is written into an order is compared', () => {
+    const missing = new Set<string>();
+    const walk = (value: unknown, within: string) => {
+      if (Array.isArray(value)) return value.forEach((one) => walk(one, within));
+      if (!value || typeof value !== 'object' || 'reference' in value) return;
+      const place = 'resourceType' in value ? String(value.resourceType) : within;
+      for (const [name, one] of Object.entries(value)) {
+        if (!WRITTEN[place]?.includes(name)) missing.add(`${place}.${name}`);
+        else walk(one, name);
+      }
+    };
+    walk(local(full), '');
+    // The names of a code follow from it, and an order is found by its identifier.
+    expect([...missing].sort()).toEqual(['MedicationRequest.identifier', 'ServiceRequest.identifier', 'coding.display', 'coding.version']);
+  });
+
+  test('is the same whatever the record added, and in whatever order it keeps the names', () => {
+    for (const orders of [signedIn(full), local(full)]) {
+      for (const order of orders) {
+        const { subject, requester, ...rest } = JSON.parse(JSON.stringify(order));
+        const kept = {
+          ...Object.fromEntries(Object.entries(rest).reverse()),
+          id: '9', meta: { versionId: '1' }, text: { status: 'generated', div: '<div/>' }, priority: 'routine',
+          subject: { reference: `https://ehr.example/fhir/${subject.reference}`, display: 'SANTOS, Ana' },
+          requester: { ...requester, display: 'Dr. Example', identifier: { value: '1' } },
+          extension: [...(rest.extension ?? []), { url: 'https://ehr.example/added', valueString: 'x' }],
+          ...(rest.dosageInstruction && { dosageInstruction: [{ ...rest.dosageInstruction[0], id: 'd1', sequence: 1 }] }),
+          ...(rest.dispenseRequest && { dispenseRequest: { numberOfRepeatsAllowed: 0, quantity: { ...rest.dispenseRequest.quantity, system: 'http://unitsofmeasure.org', code: '{tbl}' } } }),
+          ...(rest.note && { note: [{ ...rest.note[0], time: '2026-12-29T00:00:00Z' }] }),
+          ...(rest.code && { code: { ...rest.code, id: 'c1' } }),
+        } as unknown as typeof order;
+        expect(sameOrder(order, kept)).toBe(true);
+      }
+    }
+  });
+
+  test.each<[string, Partial<Rx>]>([
+    ['directions', { items: [{ ...full.items[0]!, sig: 'twice a day' }] }],
+    ['no directions any more', { items: [{ ...full.items[0]!, sig: '' }] }],
+    ['quantity', { items: [{ ...full.items[0]!, quantity: '3 tablets' }] }],
+    ['no quantity any more', { items: [{ ...full.items[0]!, quantity: '' }] }],
+    ['medicine', { items: [{ ...full.items[0]!, strength: '10 mg' }] }],
+    ['notes', { notes: 'Take with food.' }],
+    ['no notes any more', { notes: '' }],
+    ['date', { date: '2026-12-30' }],
+  ])('is another one when it has other %s', (_, change) => {
+    for (const orders of [signedIn, local]) {
+      expect(sameOrder(orders({ ...full, ...change })[0]!, orders(full)[0]!)).toBe(false);
+      expect(sameOrder(orders(full)[0]!, orders({ ...full, ...change })[0]!)).toBe(false);
+    }
+  });
+
+  test.each<[string, Partial<Rx>]>([
+    ['test', { tests: [{ ...full.tests[0]!, name: 'CBC with platelets' }] }],
+    ['codes', { tests: [{ ...full.tests[0]!, codes: [full.tests[0]!.codes[0]!] }] }],
+    ['preparation', { tests: [{ ...full.tests[0]!, preparation: '' }] }],
+    ['necessity', { tests: [{ ...full.tests[0]!, optional: false }] }],
+    ['notes', { testNotes: '' }],
+  ])('lab request: is another one when it has another %s', (_, change) => {
+    expect(sameOrder(signedIn({ ...full, ...change })[1]!, signedIn(full)[1]!)).toBe(false);
+    expect(sameOrder(signedIn(full)[1]!, signedIn({ ...full, ...change })[1]!)).toBe(false);
+  });
+
+  test('is another one when somebody else asked for it, and when one of two copies differs', () => {
+    const [mine] = ordersFor(full, 'pt-1', 'enc-1', 'PractitionerRole/r1');
+    const [other] = ordersFor(full, 'pt-1', 'enc-1', 'PractitionerRole/r2');
+    expect(sameOrder(mine!.resource, other!.resource)).toBe(false);
+    const answer = { resourceType: 'Bundle', type: 'searchset', entry: [mine, other].map((one) => ({ resource: one!.resource })) } as Bundle;
+    expect(found(answer, [mine!], 'pt-1')).toEqual(new Map([['a', 'changed']]));
+  });
+});
+
+test('a form of a chart belongs to that chart of that server alone', async () => {
+  // The test page has neither of its own.
+  globalThis.TextEncoder ??= TextEncoder as typeof globalThis.TextEncoder;
+  if (!globalThis.crypto.subtle) Object.defineProperty(globalThis.crypto, 'subtle', { value: webcrypto.subtle });
+  const chart = (iss: string, patientId: string) => localPatientId({ iss, patientId });
+  const [a, b, elsewhere] = await Promise.all([chart('https://ehr.example/fhir', 'a'), chart('https://ehr.example/fhir', 'b'), chart('https://other.example/fhir', 'a')]);
+  expect(isOfAnotherChart({ patientId: a }, { localId: a })).toBe(false);
+  expect(isOfAnotherChart({ patientId: a }, { localId: b })).toBe(true);
+  expect(isOfAnotherChart({ patientId: a }, { localId: elsewhere })).toBe(true);
+  // Typed by hand.
+  for (let n = 0; n < 50; n++) expect(isOfAnotherChart({ patientId: randomUUID() }, { localId: a })).toBe(false);
 });
 
 describe('what may be sent where', () => {

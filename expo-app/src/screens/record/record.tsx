@@ -5,6 +5,7 @@ import { draftTrouble, form, useForm } from '../../form';
 import { missingForSave } from '../../gaps';
 import type { PageKind } from '../../prescription';
 import { connect, connection, disconnect, isForPatient, lastServer, putOnForm, recordSheet } from '../../smart/connection';
+import { isOfAnotherChart } from '../../smart/guard';
 import { DEMO, DEMO_WARNING, isDemo, USUAL_CLIENT_ID } from '../../smart/address';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
@@ -37,6 +38,7 @@ const DisconnectButton = () => <Button size="small" title="Disconnect" label="Di
 export function RecordBar() {
   const record = connection.use((value) => value);
   const matches = useForm((rx) => isForPatient(rx, record));
+  const other = useForm((rx) => record !== undefined && isOfAnotherChart(rx, record));
   if (!record) return null;
   const { patientName } = record.patient;
   if (isDemo(record)) {
@@ -56,7 +58,7 @@ export function RecordBar() {
   return (
     <Banner
       tone={matches ? 'success' : 'warning'}
-      text={matches ? `Connected to ${record.name}, for ${patientName}.` : `Connected to ${record.name}. This form is not for ${patientName}, who is open there.`}
+      text={matches ? `Connected to ${record.name}, for ${patientName}.` : other ? `Connected to ${record.name}, where ${patientName} is open. This form belongs to another chart.` : `Connected to ${record.name}. This form is not for ${patientName}, who is open there.`}
       action={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           {!matches && <Button size="small" title="Use this patient" label={`Use this patient, ${patientName}`} onPress={() => recordSheet.set({ kind: 'patient' })} />}
@@ -79,6 +81,7 @@ export function SendButton({ kind }: { kind: PageKind }) {
     if (missing?.on === kind) return leadTo(missing.field, missing.save?.replace(/\bsave$/, 'send'));
     if (missing) return refuse(`Not sent. A ${missing.on === 'rx' ? 'medicine' : 'lab test'} has no name yet.`);
     if (isDemo(record) && !isForPatient(rx, record)) return refuse('Not sent. The demo only sends for its made-up patient, exactly as given. Choose “Use the demo patient” at the top first.');
+    if (isOfAnotherChart(rx, record)) return refuse(`Not sent. This form belongs to another chart than the one open in ${record.name}. Choose “Use this patient” at the top to start a new form.`);
     if (!isForPatient(rx, record)) return refuse(`Not sent. This form is not for ${record.patient.patientName}, the patient open in ${record.name}. Choose “Use this patient” at the top first.`);
     recordSheet.set({ kind: 'send', record, rx });
   };

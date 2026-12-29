@@ -140,15 +140,15 @@ test('a record system opens the app: asked about once, then straight on', async 
   await allow(page);
   const who = sheet(page, 'Patient in the record');
   await expect(who).toContainText('Ben Cruz');
-  await expect(who).toContainText('The form is for Ana Santos');
+  await expect(who).toContainText('The form belongs to another chart, of Ana Santos');
   await expect(button(page, 'Put on this form')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(field(page, 'Patient name')).toHaveValue('Ana Santos');
-  await expect(page.getByText(/This form is not for Ben Cruz/)).toBeVisible();
+  await expect(page.getByText(/where Ben Cruz is open\. This form belongs to another chart/)).toBeVisible();
   await button(page, 'Custom medicine, not in the list').click();
   await field(page, 'Generic name 1').fill('Zinc oxide');
   await button(page, 'Send to the record').click();
-  await expect(page.getByText(/^Not sent\. This form is not for Ben Cruz/)).toBeVisible();
+  await expect(page.getByText(/^Not sent\. This form belongs to another chart/)).toBeVisible();
   await button(page, 'Use this patient, Ben Cruz').click();
   await button(page, 'Start a new form').click();
   await expect(field(page, 'Patient name')).toHaveValue('Ben Cruz');
@@ -211,6 +211,128 @@ for (const lost of ['gateway', 'page'] as const) test(`when the answer is lost (
   await button(page, 'Try 1 order again').click();
   await expect(page.getByText(/^Already in localhost:\d+, not written again/)).toBeVisible();
   expect(ehr.orders).toHaveLength(1);
+});
+
+/** Sends one medicine, loses the answer, and loads the page again, so that only the record knows about it. */
+async function sendAndForget(page: Page, ehr: SmartServer) {
+  await writeForAna(page, ehr, true);
+  await field(page, 'Sig 1').fill('once a day');
+  ehr.loseAnswer = 'gateway';
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 1 order').click();
+  await expect(page.getByText(/^Not confirmed\./)).toBeVisible();
+  ehr.loseAnswer = false;
+  await button(page, 'Done').click();
+  await page.reload();
+  await expect(connected(page)).toBeVisible();
+}
+async function sendAgain(page: Page) {
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 1 order').click();
+}
+
+for (const [how, hides] of [['found by the search', false], ['refused by the record', true]] as const) {
+  test(`an order changed after a lost answer is never shown as sent (${how})`, async ({ page, ehr }) => {
+    await sendAndForget(page, ehr);
+    ehr.hides = hides;
+    await field(page, 'Sig 1').fill('three times a day');
+    await sendAgain(page);
+    const result = sheet(page, 'Not all of it was sent');
+    await expect(result.getByText(/^Not sent\. localhost:\d+ still has an earlier version of this order: change it there\.$/)).toBeVisible();
+    await expect(page.getByText(/All of it is in|^Sent\.|^Already in/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Try/ })).toHaveCount(0);
+    await shot(page, 'earlier-version');
+    await button(page, 'Done').click();
+    // Asked again, it still does not pass as sent.
+    await sendAgain(page);
+    await expect(sheet(page, 'Not all of it was sent')).toBeVisible();
+    expect(ehr.orders.map((order) => order.dosageInstruction[0].text)).toEqual(['once a day']);
+    await button(page, 'Done').click();
+
+    // Put back as it was, it is the order the record has.
+    ehr.hides = false;
+    await field(page, 'Sig 1').fill('once a day');
+    await sendAgain(page);
+    await expect(sheet(page, 'Sent to the record')).toContainText('All of it is in');
+    expect(ehr.orders).toHaveLength(1);
+  });
+}
+
+test('"already there" is not believed from a record that does not show the order', async ({ page, ehr }) => {
+  await sendAndForget(page, ehr);
+  ehr.hides = true;
+  ehr.conflicts = false;
+  await field(page, 'Sig 1').fill('three times a day');
+  await sendAgain(page);
+  await expect(sheet(page, 'Not all of it was sent').getByText(/^Not confirmed\. localhost:\d+ already has an order with this number/)).toBeVisible();
+  await expect(page.getByText(/All of it is in|^Already in/)).toHaveCount(0);
+});
+
+test('a form of one chart never moves to another chart of the same name', async ({ page, ehr }) => {
+  await writeForAna(page, ehr, true);
+  await page.goto(ehr.launch('ana2'));
+  await allow(page);
+  const who = sheet(page, 'Patient in the record');
+  await expect(who).toContainText('Born 1951-06-07');
+  await expect(who).toContainText('The form belongs to another chart, of Ana Santos, with 1 medicine.');
+  await expect(button(page, 'Put on this form')).toHaveCount(0);
+  await expect(button(page, 'Start a new form')).toBeVisible();
+  await shot(page, 'other-chart');
+
+  // Left as it is, the form cannot be sent to the chart that is open.
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/where Ana Santos is open\. This form belongs to another chart\./)).toBeVisible();
+  await button(page, 'Send to the record').click();
+  await expect(page.getByText(/^Not sent\. This form belongs to another chart/)).toBeVisible();
+  // Nor when its name is typed anew.
+  await field(page, 'Patient name').fill('');
+  await field(page, 'Patient name').fill('Ana Santos');
+  await button(page, 'Use this patient, Ana Santos').click();
+  await expect(button(page, 'Put on this form')).toHaveCount(0);
+
+  await button(page, 'Start a new form').click();
+  await expect(connected(page)).toBeVisible();
+  await expect(field(page, 'Patient address')).toHaveValue('9 Other Street');
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).toHaveCount(0);
+
+  // The draft of the first chart comes back whole, and still belongs to it.
+  await button(page, 'Undo').click();
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).toContainText('Zinc oxide');
+  await expect(field(page, 'Patient address')).toHaveValue('12 Example Street, Manila');
+  await button(page, 'Send to the record').click();
+  await expect(page.getByText(/^Not sent\. This form belongs to another chart/)).toBeVisible();
+  expect(ehr.bundles).toEqual([]);
+
+  await page.goto(ehr.launch('ana'));
+  await allow(page);
+  await expect(connected(page)).toBeVisible();
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 1 order').click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  expect(ehr.orders.map(({ subject }) => subject.reference)).toEqual(['Patient/ana']);
+});
+
+test('a form typed by hand may be put on a chart of that name, after the warning', async ({ page, ehr }) => {
+  await page.goto('/#rx');
+  await field(page, 'Patient name').fill('Ana Santos');
+  await button(page, 'Custom medicine, not in the list').click();
+  await field(page, 'Generic name 1').fill('Zinc oxide');
+  await page.goto(ehr.launch('ana2'));
+  await button(page, 'Continue').click();
+  await allow(page);
+  await expect(sheet(page, 'Patient in the record')).toContainText('Two people can have the same name.');
+  await button(page, 'Put on this form').click();
+  await expect(connected(page)).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).toContainText('Zinc oxide');
+
+  // From then on it belongs to that chart.
+  await page.goto(ehr.launch('ana'));
+  await allow(page);
+  await expect(sheet(page, 'Patient in the record')).toContainText('The form belongs to another chart');
+  await expect(button(page, 'Put on this form')).toHaveCount(0);
 });
 
 test('kinds of orders without permission are not sent', async ({ page, ehr }) => {
@@ -401,7 +523,7 @@ test('two tabs with two patients never mix them up', async ({ page, ehr, context
   await expect(page.getByText(/^First choose which version of the form to keep/)).toBeVisible();
   await button(page, 'Use the other tab’s').click();
   await expect(field(page, 'Patient name')).toHaveValue('Ben Cruz');
-  await expect(page.getByText(/This form is not for Ana Santos/)).toBeVisible();
+  await expect(page.getByText(/where Ana Santos is open\. This form belongs to another chart/)).toBeVisible();
   expect(ehr.bundles).toEqual([]);
 });
 

@@ -226,16 +226,16 @@ export async function fetchPatient(access: Access): Promise<Patient> {
   return patient;
 }
 
-/** The orders the record has already. Not every server heeds the condition that stops a second copy, so it is asked first. */
-async function there(access: Access, orders: Order[]): Promise<Set<string>> {
+/** The orders the record has already, and whether they say the same there. Not every server heeds the condition that stops a second copy, so it is asked first. */
+async function there(access: Access, orders: Order[]): Promise<ReturnType<typeof found>> {
   const answers = await Promise.all(
     lookFor(orders, access.patientId).map(async (path) => {
       const response = await call(access, path);
       if (response.status === 401) throw ended(access.name);
-      return response.ok ? found(json<Bundle>(response), orders, access.patientId) : [];
+      return response.ok ? [...found(json<Bundle>(response), orders, access.patientId)] : [];
     }),
   );
-  return new Set(answers.flat());
+  return new Map(answers.flat());
 }
 
 /** One outcome for each order, in the same order. `still` says whether the connection is the one on screen. Throws only when the connection has ended before anything was taken. */
@@ -243,7 +243,7 @@ export async function sendOrders(access: Connection, rx: Prescription, orders: O
   if (!still()) throw ended(access.name);
   const why = whyNotToSend(access, rx, orders, confirmed);
   if (why) throw new RecordError(why);
-  let known: Set<string>;
+  let known: ReturnType<typeof found>;
   try {
     known = await there(access, orders);
   } catch (error) {
@@ -253,8 +253,24 @@ export async function sendOrders(access: Connection, rx: Prescription, orders: O
   const missing = orders.filter(({ key }) => !known.has(key));
   // Locked or disconnected while the server was asked.
   if (missing.length && !still()) throw ended(access.name);
-  const written = missing.length ? await write(access, missing) : [];
-  return orders.map((order) => (known.has(order.key) ? { state: 'there' } : written[missing.indexOf(order)]!));
+  const written = missing.length ? await compared(access, missing, await write(access, missing)) : [];
+  return orders.map((order) => {
+    const state = known.get(order.key);
+    return state ? { state } : written[missing.indexOf(order)]!;
+  });
+}
+
+/** "Already there" to a conditional create says nothing about what the order there says, so it is looked up. */
+async function compared(access: Access, orders: Order[], outcomes: Outcome[]): Promise<Outcome[]> {
+  const claimed = orders.filter((_, at) => outcomes[at]!.state === 'there');
+  if (!claimed.length) return outcomes;
+  // Something may have been written by now, so a connection that ends here must not hide that.
+  const known = await there(access, claimed).catch(() => new Map() as ReturnType<typeof found>);
+  return outcomes.map((outcome, at) => {
+    if (outcome.state !== 'there') return outcome;
+    const state = known.get(orders[at]!.key);
+    return state ? { state } : { state: 'unknown', reason: `${access.name} already has an order with this number and did not show what it says. Check it there.` };
+  });
 }
 
 async function write(access: Access, orders: Order[]): Promise<Outcome[]> {

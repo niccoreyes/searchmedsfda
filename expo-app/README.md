@@ -51,6 +51,8 @@ inside a record system works in browsers only. On phones the redirect address is
   server could send the doctor to the real one's sign-in page and collect the access. A record system must
   therefore also check `aud`, as the specification demands.
 - **Patient.** Shown first. The form changes only after a tap, and a form for somebody else is never overwritten without it.
+  A form that was written for one chart never moves to another, also when the names are the same (`isOfAnotherChart` in
+  `src/smart/guard.ts`). Only a form that was typed by hand can be put on a chart.
 - **Chart requester.** Browser chart launches request `openid fhirUser` when SMART advertises SSO or both scopes.
   Supply `issuer` and a CORS-readable `jwks_uri` on the sign-in origin. Sign with RS256 or ES256, echo the nonce
   and grant read access to the named Practitioner or PractitionerRole and its practitioner. Include the role's
@@ -62,6 +64,9 @@ inside a record system works in browsers only. On phones the redirect address is
 - **Sending.** Explicit Send starts a FHIR batch. Every order carries an identifier that never changes. The record is searched
   for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that
   supports neither could. The drawn signature is not sent. Later changes here do not change what was sent.
+  An order the record has already is compared with the one here (`src/smart/same.ts`), by what this app writes only. If it says
+  something else, or the record answers 409 or 412, it is shown as not sent, with the advice to change it there. "200" to a
+  conditional create is looked up again, because it does not say what the order there says.
 - **What is shown before sending.** Where it goes, for whom, and every text in the orders, read from what is sent
   (`src/smart/contents.ts`). It is asked each time.
 - **The demo.** About opens the public SMART App Launcher, which anyone can read. A server under `smarthealthit.org` is the
