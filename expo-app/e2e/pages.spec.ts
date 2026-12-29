@@ -30,7 +30,7 @@ test('About opens the whole policy inside the app', async ({ page }) => {
   await page.goto('/#about-privacy');
   await page.getByRole('button', { name: 'Privacy policy' }).click();
   const sheet = page.getByRole('dialog', { name: 'Privacy policy' });
-  await expect(sheet.getByText('We do not know how long FHIRLab keeps the requests it gets', { exact: false })).toBeVisible();
+  await expect(sheet.getByText('We do not know how long FHIRLab and CSIRO keep the requests they get', { exact: false })).toBeVisible();
   await expect(sheet.getByRole('link', { name: 'This policy on the website' })).toHaveAttribute('href', 'https://rxbuilder.vercel.app/privacy');
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();

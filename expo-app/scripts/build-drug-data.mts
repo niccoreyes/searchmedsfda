@@ -1,6 +1,6 @@
 /** Packs ../Combined_All_CPR.csv into the drug list asset the app ships with, and the page script for phones. */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -27,6 +27,12 @@ mkdirSync(output, { recursive: true });
 // Phones read the plain text; app packages compress it themselves.
 writeFileSync(join(output, 'drugs.pack'), text);
 writeFileSync(join(output, 'drugs.packgz'), compressed);
+// The website offers the same list to apps that came with an older one, see src/drugs/refresh.ts. The host sends it unpacked by name, see vercel.json.
+const offered = join(root, 'public/drugs');
+rmSync(offered, { recursive: true, force: true });
+mkdirSync(offered, { recursive: true });
+writeFileSync(join(offered, `${shipped.version}.pack.gz`), compressed);
+writeFileSync(join(offered, 'latest.json'), `${JSON.stringify({ version: shipped.version, count: drugs.length })}\n`);
 console.log(
   `${drugs.length} drugs, version ${shipped.version}: ${text.length} characters, ${compressed.length} bytes gzipped`,
 );

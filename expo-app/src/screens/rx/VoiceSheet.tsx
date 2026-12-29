@@ -91,7 +91,7 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
     <View style={{ flexDirection: 'row' }}>
       <Chip
         title="Check names online"
-        label="Check the names of medicines online, on the server of FHIRLab"
+        label="Check the names of medicines online, on the server of FHIRLab or, when that is down, of CSIRO in Australia"
         icons={['close', 'check']}
         selected={names}
         onChange={(on) => setNameCheck(on ? 'yes' : 'no')}
@@ -109,8 +109,8 @@ export function VoiceSheet({ onClose }: { onClose: () => void }) {
           {dictation && <Text tone="inkMuted">{dictation.note}</Text>}
           {online && (
             <Text tone="inkMuted">
-              The names of the medicines can also be checked with SNOMED CT on the server of FHIRLab. Only the names go there, not the doses or
-              directions. Without the check, names are still found in the list inside the app.
+              The names of the medicines can also be checked with SNOMED CT on the server of FHIRLab or, when that is down, on the one of CSIRO in
+              Australia. Only the names go there, not the doses or directions. Without the check, names are still found in the list inside the app.
             </Text>
           )}
           {check}

@@ -21,7 +21,8 @@ To go back to the earlier app, remove `../vercel.json`: Vercel then serves the r
 
 ## Headers, updates and framing
 
-- The Content-Security-Policy allows the app's own files and `https://tx.fhirlab.net` only. `npm run serve`
+- The newest drug list is a file of the website: `npm run data` writes it to `public/drugs/`, and the app reads it from there. No other server has it.
+- The Content-Security-Policy allows the app's own files and, to check spoken names against SNOMED CT, the terminology servers `https://tx.fhirlab.net` and `https://tx.ontoserver.csiro.au` only. `npm run serve`
   sends the same headers, so the browser tests run under it. `/ehr.html` is the one exception, see below.
 - `frame-ancestors 'self'`: no other site may show the app in a frame, because a hidden frame could lead
   someone to press buttons over saved patients. A health record system that launches the app inside its own

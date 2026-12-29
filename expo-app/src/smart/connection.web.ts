@@ -64,7 +64,7 @@ function reachOnly(...addresses: string[]) {
   reached = origins[0];
   const policy = document.createElement('meta');
   policy.httpEquiv = 'Content-Security-Policy';
-  policy.content = `connect-src 'self' https://tx.fhirlab.net ${origins.join(' ')}`;
+  policy.content = `connect-src 'self' https://tx.fhirlab.net https://tx.ontoserver.csiro.au ${origins.join(' ')}`;
   document.head.append(policy);
 }
 

@@ -70,9 +70,9 @@ async function addTest(page: Page, name = 'cbc') {
 
 test('the usual page cannot reach a record server, and nothing is asked of anyone', async ({ page, ehr }) => {
   const policy = async (path: string) => (await page.request.get(path)).headers()['content-security-policy']!;
-  expect(await policy('/')).toContain("connect-src 'self' https://tx.fhirlab.net;");
-  expect(await policy('/index.html')).toContain("connect-src 'self' https://tx.fhirlab.net;");
-  expect(await policy('/ehr.html')).toBe((await policy('/')).replace('https://tx.fhirlab.net;', 'https:;'));
+  expect(await policy('/')).toContain("connect-src 'self' https://tx.fhirlab.net https://tx.ontoserver.csiro.au;");
+  expect(await policy('/index.html')).toContain("connect-src 'self' https://tx.fhirlab.net https://tx.ontoserver.csiro.au;");
+  expect(await policy('/ehr.html')).toBe((await policy('/')).replace('https://tx.fhirlab.net https://tx.ontoserver.csiro.au;', 'https:;'));
   await page.goto('/#rx');
   await expect(field(page, 'Patient name')).toBeVisible();
   await expect(button(page, 'Send to the record')).toHaveCount(0);

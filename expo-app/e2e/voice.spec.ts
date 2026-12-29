@@ -11,13 +11,13 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', {
 const heard = (page: Page) => page.getByRole('dialog', { name: 'Add by voice' }).getByRole('listitem');
 
 /** A speech service that hears what the test says. */
-async function start(page: Page, { server = true, speech = true } = {}) {
+async function start(page: Page, { server = true, backup = false, speech = true } = {}) {
   const asked: string[] = [];
-  await page.context().route('https://tx.fhirlab.net/**', (route) => {
+  await page.context().route(/^https:\/\/tx\.(?:fhirlab\.net|ontoserver\.csiro\.au)\//, (route) => {
     const url = decodeURIComponent(route.request().url().replaceAll('+', ' '));
     if (!url.includes('$expand')) return route.fulfill({ json: { resourceType: 'CodeSystem', version: '2026.12.10.0810', count: 65476 }, headers: cors });
     asked.push(url);
-    if (!server) return route.fulfill({ status: 503, headers: cors });
+    if (!(url.startsWith('https://tx.fhirlab.net/') ? server : backup)) return route.fulfill({ status: 503, headers: cors });
     const contains = Object.entries(KNOWN).filter(([, names]) => names.some((name) => url.includes(`wild:"${name}"`))).map(([display, names]) => ({ display, designation: names.map((value) => ({ value })) }));
     return route.fulfill({ json: { resourceType: 'ValueSet', expansion: { contains } }, headers: cors });
   });
@@ -246,6 +246,29 @@ test('names go nowhere before that was said, nor when it is declined', async ({ 
   await names.click();
   await expect(heard(page).first()).toContainText('In SNOMED CT');
   expect(asked.length).toBeGreaterThan(0);
+});
+
+test('when FHIRLab is down the names are checked on the second server, and FHIRLab is left alone for a while', async ({ page }) => {
+  const asked = await start(page, { server: false, backup: true });
+  await expect(page.getByText(/when that is down, on the one of CSIRO in Australia/)).toBeVisible();
+  await button(page, 'Use the microphone').click();
+  await say(page, 'metformin 500 mg tablet twice a day');
+  await expect(heard(page).first()).toContainText('In SNOMED CT');
+  await say(page, 'next losartan 50 mg tablet once a day');
+  await expect(heard(page).nth(1)).toContainText('In SNOMED CT');
+  expect(asked.filter((url) => url.startsWith('https://tx.fhirlab.net/'))).toHaveLength(1);
+  expect(asked.filter((url) => url.includes('url=http://snomed.info/sct/900000000000207008?fhir_vs=ecl/'))).toHaveLength(asked.length - 1);
+});
+
+test('a yes that was for FHIRLab alone is asked once more', async ({ page }) => {
+  await page.addInitScript(() => localStorage.getItem('rx-expo-voice-names') ?? localStorage.setItem('rx-expo-voice-names', 'yes'));
+  const asked = await start(page);
+  await expect(page.getByText(/^The names of the medicines can also be checked/)).toBeVisible();
+  expect(asked).toEqual([]);
+  await button(page, 'Use the microphone').click();
+  await page.reload();
+  await button(page, 'Add medicines by voice').click();
+  await expect(button(page, 'Stop listening')).toBeVisible();
 });
 
 test('without the terminology server it says so, and goes on with the FDA list', async ({ page }) => {
