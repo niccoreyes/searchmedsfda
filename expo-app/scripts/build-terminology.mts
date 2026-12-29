@@ -9,6 +9,9 @@ import { gzipSync } from 'node:zlib';
 
 import { build } from 'esbuild';
 
+import cvx from '../terminology/cvx.json' with { type: 'json' };
+import { withRxNormRelease } from '../src/terminology/rxnorm-release.ts';
+
 const root = join(import.meta.dirname, '..');
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
 const rows = (file: string) => {
@@ -23,11 +26,15 @@ await Promise.all([bundle('src/terminology/web.ts', 'web.mjs'), bundle('src/term
 const { buildTable, drugsFromCsv, REVISION, trusted } = await import(join(server, 'make.mjs'));
 const { load } = await import(join(server, 'web.mjs'));
 const { version: listVersion } = JSON.parse(read('src/drugs/shipped.json'));
+const release = JSON.parse(read('terminology/rxnorm-release.json'));
+const cached = JSON.parse(read('terminology/rxnorm.json'));
+const reviewed = rows('terminology/rxnorm-by-hand.tsv');
 const table = buildTable({
   listVersion,
   drugs: drugsFromCsv(read('../Combined_All_CPR.csv')),
   corrections: rows('terminology/corrections.tsv'),
-  rxnorm: trusted(JSON.parse(read('terminology/rxnorm.json')), rows('terminology/rxnorm-by-hand.tsv')),
+  rxnorm: trusted(withRxNormRelease(release, cached), reviewed),
+  forNameRepairs: trusted(cached, reviewed),
   shorthand: rows('terminology/shorthand.tsv'),
   same: rows('terminology/same-generic.tsv'),
   retired: rows('terminology/retired.tsv'),
@@ -52,7 +59,7 @@ if (process.env.TERMINOLOGY_OFF) {
 }
 mkdirSync(files, { recursive: true });
 const service = load(packed);
-const list = service.large.map((id: string) => {
+const list = service.downloads.map((id: string) => {
   const whole = JSON.stringify(service.whole(id));
   const name = `${id}-${table.version}.json`;
   const zipped = gzipSync(whole, { level: 9 });
@@ -61,5 +68,16 @@ const list = service.large.map((id: string) => {
   const about = (file: string, content: string | Buffer) => ({ url: `https://rxbuilder.vercel.app/fhir/files/${file}`, bytes: Buffer.byteLength(content), sha256: createHash('sha256').update(content).digest('hex') });
   return { id, resourceType: id.includes('-to-') ? 'ConceptMap' : 'CodeSystem', json: about(name, whole), gzip: about(`${name}.gz`, zipped) };
 });
-writeFileSync(join(files, 'latest.json'), `${JSON.stringify({ version: table.version, date: table.date, rxnorm: table.rxnorm, files: list }, null, 2)}\n`);
+const { version: cvxVersion, source: cvxSource, sha256: cvxHash } = cvx;
+const { version: rxnormVersion, source: rxnormSource, sha256: rxnormHash } = release;
+writeFileSync(join(files, 'latest.json'), `${JSON.stringify({
+  version: table.version,
+  date: table.date,
+  rxnorm: table.rxnorm,
+  sources: {
+    rxnorm: { version: rxnormVersion, url: rxnormSource, sha256: rxnormHash },
+    cvx: { version: cvxVersion, url: cvxSource, sha256: cvxHash },
+  },
+  files: list,
+}, null, 2)}\n`);
 console.log(`Terminology ${table.version}: ${table.count} products, ${table.generics.length} generics, ${packed.length} bytes for the service, files ${list.map((one: { json: { bytes: number } }) => `${(one.json.bytes / 1e6).toFixed(1)} MB`).join(', ')}`);

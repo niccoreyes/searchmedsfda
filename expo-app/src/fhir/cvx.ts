@@ -1,23 +1,17 @@
+import cvx from '../../terminology/cvx.json';
 import { kindOf, vaccineBrand } from '../kinds';
 import type { PrescriptionItem } from '../prescription';
 
-/** Codes for vaccines of the CDC, United States. Names as in its table, read on 29 December 2026. */
 export const CVX = 'http://hl7.org/fhir/sid/cvx';
+export const CVX_VERSION = cvx.version;
+type Code = keyof typeof cvx.vaccines;
 
-const NAMES = {
-  '01': 'DTP', '03': 'MMR', '04': 'M/R', '05': 'measles', '06': 'rubella', '07': 'mumps', '10': 'IPV', '17': 'Hib, unspecified formulation', '19': 'BCG', '21': 'varicella',
-  '26': 'cholera, unspecified formulation', '33': 'pneumococcal polysaccharide PPV23', '45': 'Hep B, unspecified formulation', '62': 'HPV, quadrivalent', '85': 'Hep A, unspecified formulation',
-  '88': 'influenza, unspecified formulation', '89': 'polio, unspecified formulation', '90': 'rabies, unspecified formulation', '91': 'typhoid, unspecified formulation', '94': 'MMRV',
-  '101': 'typhoid, ViCPs', '104': 'Hep A-Hep B', '107': 'DTaP, unspecified formulation', '108': 'meningococcal ACWY, unspecified formulation', '109': 'pneumococcal, unspecified formulation',
-  '112': 'tetanus toxoid, unspecified formulation', '115': 'Tdap', '118': 'HPV, bivalent', '121': 'zoster live', '122': 'rotavirus, unspecified formulation', '129': 'Japanese Encephalitis, unspecified formulation',
-  '130': 'DTaP-IPV', '133': 'Pneumococcal conjugate PCV 13', '137': 'HPV, unspecified formulation', '139': 'Td(adult) unspecified formulation', '147': 'meningococcal MCV4, unspecified formulation',
-  '152': 'Pneumococcal Conjugate, unspecified formulation', '164': 'meningococcal B, unspecified', '165': 'HPV9', '167': 'meningococcal, unknown serogroups', '170': 'DTAP/IPV/HIB - non-US', '177': 'PCV10',
-  '178': 'OPV bivalent', '182': 'OPV, Unspecified', '184': 'Yellow fever, unspecified', '187': 'zoster recombinant', '188': 'zoster, unspecified formulation', '190': 'Typhoid conjugate vaccine (TCV)',
-  '194': 'Influenza, Southern Hemisphere', '198': 'DTP-hepB-Hib Pentavalent Non-US', '213': 'SARS-COV-2 (COVID-19) vaccine, UNSPECIFIED',
-  '215': 'Pneumococcal conjugate PCV15, polysaccharide CRM197 conjugate, adjuvant, PF', '216': 'Pneumococcal conjugate PCV20, polysaccharide CRM197 conjugate, adjuvant, PF',
-  '314': 'Respiratory syncytial virus (RSV) vaccine, unspecified', '330': 'Dengue fever, unspecified',
-} as const;
-type Code = keyof typeof NAMES;
+function cvxCoding(code: string | undefined): { code: string; display: string } | undefined {
+  if (!code) return undefined;
+  const row = cvx.vaccines[code as Code];
+  if (!row || row.nonvaccine || row.status === 'Never Active' || row.status === 'Pending') return undefined;
+  return { code, display: row.display };
+}
 
 /** What a vaccine protects from, by the words that name it. */
 const AGAINST: [string, RegExp][] = [
@@ -40,8 +34,8 @@ export function cvxOf(item: Pick<PrescriptionItem, 'reg' | 'generic' | 'brand' |
   const text = `${item.generic} ${item.brand}`.toLowerCase().replace(/\s+/g, ' ');
   const named = (words: string) => new Set(AGAINST.filter(([, pattern]) => pattern.test(words)).map(([name]) => name));
   // A brand by itself, such as Gardasil 9.
-  const brand = named(text).size ? undefined : ((vaccineBrand(item.generic) || vaccineBrand(item.brand)) as Code | undefined);
-  if (brand) return { code: brand, display: NAMES[brand] };
+  const brand = named(text).size ? undefined : vaccineBrand(item.generic) || vaccineBrand(item.brand);
+  if (brand) return cvxCoding(brand);
   const parts = named(item.generic.trim() ? item.generic.toLowerCase() : text);
   // A brand of another vaccine than the generic name says is a mistake in the list.
   if ([...named(item.brand.toLowerCase().replace(/vaxigrip/, 'influenza'))].some((one) => one !== 'hepatitis A or any' && !parts.has(one))) return undefined;
@@ -49,8 +43,7 @@ export function cvxOf(item: Pick<PrescriptionItem, 'reg' | 'generic' | 'brand' |
   if (item.generic.toLowerCase().split(/[+&]/).some((one, _, all) => all.length > 1 && /[a-z]{3}/.test(one) && !named(one).size)) return undefined;
   // These carry the toxoid of another one, which is not what they protect from.
   if (['meningococcal', 'pneumococcal', 'typhoid'].some((one) => parts.has(one)) && /conjugate/.test(text)) ['diphtheria', 'tetanus'].forEach((one) => parts.delete(one));
-  const code = codeFor([...parts].join(' + '), text);
-  return code && { code, display: NAMES[code] };
+  return cvxCoding(codeFor([...parts].join(' + '), text));
 }
 
 function codeFor(parts: string, text: string): Code | undefined {

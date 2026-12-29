@@ -1,0 +1,1457 @@
+{
+ "version": "2026-09-10",
+ "source": "https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/CVX.txt",
+ "sha256": "efd2a6770f0f648ce76e10ac2889602b2ea8fa8ca4b63deb33ca883e7d0d7413",
+ "vaccines": {
+  "10": {
+   "display": "IPV",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "11": {
+   "display": "pertussis",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "12": {
+   "display": "diphtheria antitoxin",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "13": {
+   "display": "TIG",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "14": {
+   "display": "IG, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "15": {
+   "display": "influenza, split (incl. purified surface antigen)",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "16": {
+   "display": "influenza, whole",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "17": {
+   "display": "Hib, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "18": {
+   "display": "rabies, intramuscular injection",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "19": {
+   "display": "BCG",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "20": {
+   "display": "DTaP",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "21": {
+   "display": "varicella",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "22": {
+   "display": "DTP-Hib",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "23": {
+   "display": "plague",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "24": {
+   "display": "Anthrax, pre-exposure prophylaxis, post-exposure prophylaxis",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "25": {
+   "display": "typhoid, oral",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "26": {
+   "display": "cholera, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "27": {
+   "display": "botulinum antitoxin",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "28": {
+   "display": "DT (pediatric)",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "29": {
+   "display": "CMVIG",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "30": {
+   "display": "HBIG",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "31": {
+   "display": "Hep A, pediatric, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "32": {
+   "display": "meningococcal MPSV4",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "33": {
+   "display": "pneumococcal polysaccharide PPV23",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "34": {
+   "display": "RIG",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "35": {
+   "display": "tetanus toxoid, adsorbed",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "36": {
+   "display": "VZIG",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "37": {
+   "display": "yellow fever live",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "38": {
+   "display": "rubella/mumps",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "39": {
+   "display": "Japanese encephalitis SC",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "40": {
+   "display": "rabies, intradermal injection",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "41": {
+   "display": "typhoid, parenteral",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "42": {
+   "display": "Hep B, adolescent/high risk infant",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "43": {
+   "display": "Hep B, adult",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "44": {
+   "display": "Hep B, high-dosage, dialysis or IC",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "45": {
+   "display": "Hep B, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "46": {
+   "display": "Hib (PRP-D)",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "47": {
+   "display": "Hib (HbOC)",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "48": {
+   "display": "Hib (PRP-T)",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "49": {
+   "display": "Hib (PRP-OMP)",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "50": {
+   "display": "DTaP-Hib",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "51": {
+   "display": "Hib-Hep B",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "52": {
+   "display": "Hep A, adult",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "53": {
+   "display": "typhoid, parenteral, AKD (U.S. military)",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "54": {
+   "display": "adenovirus, type 4",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "55": {
+   "display": "adenovirus, type 7",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "56": {
+   "display": "dengue fever tetravalent",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "57": {
+   "display": "hantavirus",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "58": {
+   "display": "Hep C",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "59": {
+   "display": "Hep E",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "60": {
+   "display": "herpes simplex 2",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "61": {
+   "display": "HIV",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "62": {
+   "display": "HPV, quadrivalent",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "63": {
+   "display": "Junin virus",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "64": {
+   "display": "leishmaniasis",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "65": {
+   "display": "leprosy",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "66": {
+   "display": "Lyme disease",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "67": {
+   "display": "malaria",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "68": {
+   "display": "melanoma",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "69": {
+   "display": "parainfluenza-3",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "70": {
+   "display": "Q fever",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "71": {
+   "display": "RSV-IGIV",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "72": {
+   "display": "rheumatic fever",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "73": {
+   "display": "Rift Valley fever",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "74": {
+   "display": "rotavirus, tetravalent",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "75": {
+   "display": "Vaccinia (smallpox, monkeypox), live",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "76": {
+   "display": "Staphylococcus bacterio lysate",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "77": {
+   "display": "Tick-borne encephalitis vaccine (non-US)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "78": {
+   "display": "tularemia vaccine",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "79": {
+   "display": "vaccinia immune globulin",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "80": {
+   "display": "VEE, live",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "81": {
+   "display": "VEE, inactivated",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "82": {
+   "display": "adenovirus, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "83": {
+   "display": "Hep A, ped/adol, 2 dose",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "84": {
+   "display": "Hep A, ped/adol, 3 dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "85": {
+   "display": "Hep A, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "86": {
+   "display": "IG",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "87": {
+   "display": "IGIV",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "88": {
+   "display": "influenza, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "89": {
+   "display": "polio, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "90": {
+   "display": "rabies, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "91": {
+   "display": "typhoid, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "92": {
+   "display": "VEE, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "93": {
+   "display": "RSV-MAb",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "94": {
+   "display": "MMRV",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "95": {
+   "display": "TST-OT tine test",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "96": {
+   "display": "TST-PPD intradermal",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "97": {
+   "display": "TST-PPD tine test",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "98": {
+   "display": "TST, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "99": {
+   "display": "RESERVED - do not use",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "100": {
+   "display": "pneumococcal conjugate PCV 7",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "101": {
+   "display": "typhoid, ViCPs",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "102": {
+   "display": "DTP-Hib-Hep B",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "103": {
+   "display": "meningococcal C conjugate",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "104": {
+   "display": "Hep A-Hep B",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "105": {
+   "display": "vaccinia (smallpox) diluted",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "106": {
+   "display": "DTaP, 5 pertussis antigens",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "107": {
+   "display": "DTaP, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "108": {
+   "display": "meningococcal ACWY, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "109": {
+   "display": "pneumococcal, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "110": {
+   "display": "DTaP-Hep B-IPV",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "111": {
+   "display": "Influenza, live, trivalent, intranasal, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "112": {
+   "display": "tetanus toxoid, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "113": {
+   "display": "Td (adult), 5 Lf tetanus toxoid, preservative free, adsorbed",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "114": {
+   "display": "meningococcal MCV4P",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "115": {
+   "display": "Tdap",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "116": {
+   "display": "rotavirus, pentavalent",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "117": {
+   "display": "VZIG (IND)",
+   "status": "Never Active",
+   "nonvaccine": true
+  },
+  "118": {
+   "display": "HPV, bivalent",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "119": {
+   "display": "rotavirus, monovalent",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "120": {
+   "display": "DTaP-Hib-IPV",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "121": {
+   "display": "zoster live",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "122": {
+   "display": "rotavirus, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "123": {
+   "display": "influenza, H5N1-1203",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "125": {
+   "display": "Novel Influenza-H1N1-09, nasal",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "126": {
+   "display": "Novel influenza-H1N1-09, preservative-free",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "127": {
+   "display": "Novel influenza-H1N1-09",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "128": {
+   "display": "Novel Influenza-H1N1-09, all formulations",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "129": {
+   "display": "Japanese Encephalitis, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "130": {
+   "display": "DTaP-IPV",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "131": {
+   "display": "typhus, historical",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "132": {
+   "display": "DTaP-IPV-HIB-HEP B, historical",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "133": {
+   "display": "Pneumococcal conjugate PCV 13",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "134": {
+   "display": "Japanese Encephalitis IM",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "135": {
+   "display": "Influenza, high-dose, trivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "136": {
+   "display": "Meningococcal MCV4O",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "137": {
+   "display": "HPV, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "138": {
+   "display": "Td (adult)",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "139": {
+   "display": "Td(adult) unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "140": {
+   "display": "Influenza, split virus, trivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "141": {
+   "display": "Influenza, split virus, trivalent, preservative",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "142": {
+   "display": "tetanus toxoid, not adsorbed",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "143": {
+   "display": "Adenovirus types 4 and 7",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "144": {
+   "display": "influenza, seasonal, intradermal, preservative free",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "145": {
+   "display": "RSV-MAb (new)",
+   "status": "Never Active",
+   "nonvaccine": true
+  },
+  "146": {
+   "display": "DTaP,IPV,Hib,HepB",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "147": {
+   "display": "meningococcal MCV4, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "148": {
+   "display": "Meningococcal C/Y-HIB PRP",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "149": {
+   "display": "Influenza, live, quadrivalent, intranasal",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "150": {
+   "display": "Influenza, split virus, quadrivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "151": {
+   "display": "influenza nasal, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "152": {
+   "display": "Pneumococcal Conjugate, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "153": {
+   "display": "Influenza, MDCK, trivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "154": {
+   "display": "Hep A, IG",
+   "status": "Never Active",
+   "nonvaccine": true
+  },
+  "155": {
+   "display": "Influenza, recombinant, trivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "156": {
+   "display": "Rho(D)-IG",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "157": {
+   "display": "Rho(D) -IG IM",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "158": {
+   "display": "Influenza, split virus, quadrivalent, preservative",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "159": {
+   "display": "Rho(D) - Unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "160": {
+   "display": "Influenza A monovalent (H5N1), ADJUVANTED-2013",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "161": {
+   "display": "Influenza, injectable,quadrivalent, preservative free, pediatric",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "162": {
+   "display": "meningococcal B, recombinant",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "163": {
+   "display": "meningococcal B, OMV",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "164": {
+   "display": "meningococcal B, unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "165": {
+   "display": "HPV9",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "166": {
+   "display": "influenza, intradermal, quadrivalent, preservative free",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "167": {
+   "display": "meningococcal, unknown serogroups",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "168": {
+   "display": "Influenza, adjuvanted, trivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "169": {
+   "display": "Hep A, live attenuated",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "170": {
+   "display": "DTAP/IPV/HIB - non-US",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "171": {
+   "display": "Influenza, MDCK, quadrivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "172": {
+   "display": "cholera, WC-rBS",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "173": {
+   "display": "cholera, BivWC",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "174": {
+   "display": "cholera, live attenuated",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "175": {
+   "display": "Rabies - IM Diploid cell culture",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "176": {
+   "display": "Rabies - IM fibroblast culture",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "177": {
+   "display": "PCV10",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "178": {
+   "display": "OPV bivalent",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "179": {
+   "display": "OPV ,monovalent, unspecified",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "180": {
+   "display": "tetanus immune globulin",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "181": {
+   "display": "anthrax immune globulin",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "182": {
+   "display": "OPV, Unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "183": {
+   "display": "Yellow fever vaccine live - alt",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "184": {
+   "display": "Yellow fever, unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "185": {
+   "display": "Influenza, recombinant, quadrivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "186": {
+   "display": "Influenza, MDCK, quadrivalent, preservative",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "187": {
+   "display": "zoster recombinant",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "188": {
+   "display": "zoster, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "189": {
+   "display": "HepB-CpG",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "190": {
+   "display": "Typhoid conjugate vaccine (TCV)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "191": {
+   "display": "meningococcal A polysaccharide (non-US)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "192": {
+   "display": "meningococcal AC polysaccharide (non-US)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "193": {
+   "display": "Hep A-Hep B, pediatric/adolescent",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "194": {
+   "display": "Influenza, Southern Hemisphere",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "195": {
+   "display": "DT, IPV adsorbed",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "196": {
+   "display": "Td, adsorbed, preservative free, adult use, Lf unspecified",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "197": {
+   "display": "Influenza, high-dose, quadrivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "198": {
+   "display": "DTP-hepB-Hib Pentavalent Non-US",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "200": {
+   "display": "influenza, Southern Hemisphere, pediatric, preservative free",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "201": {
+   "display": "Influenza, Southern Hemisphere, quadrivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "202": {
+   "display": "influenza, Southern Hemisphere, quadrivalent, with preservative",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "203": {
+   "display": "meningococcal conjugate quadrivalent, MenACWY-TT (MCV4)",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "204": {
+   "display": "Ebola Zaire vaccine, live, recombinant, 1mL dose",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "205": {
+   "display": "Influenza, adjuvanted, quadrivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "206": {
+   "display": "Vaccinia, smallpox monkeypox vaccine live, PF, SQ or ID injection",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "207": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 100 mcg/0.5mL dose or 50 mcg/0.25mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "208": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "210": {
+   "display": "COVID-19 vaccine, vector-nr, rS-ChAdOx1, PF, 0.5 mL",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "211": {
+   "display": "COVID-19, subunit, rS-nanoparticle+Matrix-M1 Adjuvant, PF, 0.5 mL",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "212": {
+   "display": "COVID-19 vaccine, vector-nr, rS-Ad26, PF, 0.5 mL",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "213": {
+   "display": "SARS-COV-2 (COVID-19) vaccine, UNSPECIFIED",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "214": {
+   "display": "Ebola, unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "215": {
+   "display": "Pneumococcal conjugate PCV15, polysaccharide CRM197 conjugate, adjuvant, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "216": {
+   "display": "Pneumococcal conjugate PCV20, polysaccharide CRM197 conjugate, adjuvant, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "217": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose, tris-sucrose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "218": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 10 mcg/0.2 mL dose, tris-sucrose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "219": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 3 mcg/0.2 mL dose, tris-sucrose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "220": {
+   "display": "HepB recombinant, 3-antigen, Al(OH)3",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "221": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 50 mcg/0.5 mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "222": {
+   "display": "Tick-borne encephalitis, unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "223": {
+   "display": "Tick-borne encephalitis, inactivated, PF, 0.25mL",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "224": {
+   "display": "Tick-borne encephalitis, inactivated, PF, 0.5mL",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "225": {
+   "display": "COVID-19, D614, recomb, preS dTM, AS03 adjuvant add, PF, 5mcg/0.5mL",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "226": {
+   "display": "COVID-19, D614, recomb, preS dTM, AS03 adjuvant add, PF, 10mcg/0.5mL",
+   "status": "Never Active",
+   "nonvaccine": false
+  },
+  "227": {
+   "display": "COVID-19, mRNA, LNP-S, PF, pediatric 50 mcg/0.5 mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "228": {
+   "display": "COVID-19, mRNA, LNP-S, PF, pediatric 25 mcg/0.25 mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "229": {
+   "display": "COVID-19, mRNA, LNP-S, bivalent, PF, 50 mcg/0.5 mL or 25mcg/0.25 mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "230": {
+   "display": "COVID-19, mRNA, LNP-S, bivalent, PF, 10 mcg/0.2 mL",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "231": {
+   "display": "influenza, Southern Hemisphere, high-dose, quadrivalent",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "300": {
+   "display": "COVID-19, mRNA, LNP-S, bivalent, PF, 30 mcg/0.3 mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "301": {
+   "display": "COVID-19, mRNA, LNP-S, bivalent, PF, 10 mcg/0.2 mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "302": {
+   "display": "COVID-19, mRNA, LNP-S, bivalent, PF, 3 mcg/0.2 mL dose",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "303": {
+   "display": "RSV, recombinant, protein subunit RSVpreF, adjuvant reconstituted, 0.5 mL, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "304": {
+   "display": "Respiratory syncytial virus (RSV), unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "305": {
+   "display": "RSV, bivalent, protein subunit RSVpreF, diluent reconstituted, 0.5 mL, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "306": {
+   "display": "RSV, mAb, nirsevimab-alip, 0.5 mL, neonate to 24 months",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "307": {
+   "display": "RSV, mAb, nirsevimab-alip, 1 mL, neonate to 24 months",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "308": {
+   "display": "COVID-19, mRNA, LNP-S, PF, tris-sucrose, 3 mcg/0.3 mL",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "309": {
+   "display": "COVID-19, mRNA, LNP-S, PF, tris-sucrose, 30 mcg/0.3 mL",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "310": {
+   "display": "COVID-19, mRNA, LNP-S, PF, tris-sucrose, 10 mcg/0.3 mL",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "311": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 25 mcg/0.25 mL",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "312": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 50 mcg/0.5 mL",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "313": {
+   "display": "COVID-19, subunit, rS-nanoparticle, adjuvanted, PF, 5 mcg/0.5 mL",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "314": {
+   "display": "Respiratory syncytial virus (RSV) vaccine, unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "315": {
+   "display": "Respiratory syncytial virus (RSV) MAB, unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "316": {
+   "display": "Meningococcal polysaccharide (MenACWY-TT conjugate), (MenB), PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "317": {
+   "display": "Chikungunya live attenuated vaccine, 0.5 mL, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "318": {
+   "display": "Anthrax, post-exposure prophylaxis",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "319": {
+   "display": "Anthrax vaccine, unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "320": {
+   "display": "Influenza, MDCK, trivalent, preservative",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "321": {
+   "display": "Influenza-avian, H5N8, monovalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "322": {
+   "display": "Influenza-avian, H5N8, monovalent, preservative",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "323": {
+   "display": "Influenza-avian, H5, unspecified formulation",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "324": {
+   "display": "Poliovirus, inactivated, fractional-dose (fIPV)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "325": {
+   "display": "Vaccinia (smallpox, monkeypox), unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "326": {
+   "display": "RSV, mRNA, injectable, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "327": {
+   "display": "Pneumococcal conjugate PCV21, polysaccharide CRM197 conjugate, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "328": {
+   "display": "Meningococcal oligosaccharide (MenACWY), (MenB), PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "329": {
+   "display": "Chikungunya, VLP, recombinant, 0.8 mL, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "330": {
+   "display": "Dengue fever, unspecified",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "331": {
+   "display": "Influenza, Southern Hemisphere, trivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "332": {
+   "display": "RSV, mAb, clesrovimab-cfor, 0.7 mL, neonate and infant, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "333": {
+   "display": "Influenza, live, trivalent, intranasal, self/caregiver admin, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "334": {
+   "display": "COVID-19, mRNA, LNP-S, PF, 10 mcg/0.2 mL",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "337": {
+   "display": "Influenza, Southern Hemisphere, high-dose, trivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "338": {
+   "display": "Influenza, mRNA, trivalent, PF",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "500": {
+   "display": "COVID-19 Non-US Vaccine, UNSPECIFIED",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "501": {
+   "display": "COVID-19 IV Non-US Vaccine (QAZCOVID-IN)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "502": {
+   "display": "COVID-19 IV Non-US Vaccine (COVAXIN)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "503": {
+   "display": "COVID-19 LAV Non-US Vaccine (COVIVAC)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "504": {
+   "display": "COVID-19 VVnr Non-US Vaccine (Sputnik Light)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "505": {
+   "display": "COVID-19 VVnr Non-US Vaccine (Sputnik V)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "506": {
+   "display": "COVID-19 VVnr Non-US Vaccine (CanSino Biological Inc./Beijing Institute of Biotechnology",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "507": {
+   "display": "COVID-19 PS Non-US Vaccine (Anhui Zhifei Longcom Biopharm + Inst of Micro, Chinese Acad of Sciences)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "508": {
+   "display": "COVID-19 PS Non-US Vaccine (Jiangsu Province Centers for Disease Control and Prevention)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "509": {
+   "display": "COVID-19 PS Non-US Vaccine (EpiVacCorona)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "510": {
+   "display": "COVID-19 IV Non-US Vaccine (BIBP, Sinopharm)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "511": {
+   "display": "COVID-19 IV Non-US Vaccine (CoronaVac, Sinovac)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "512": {
+   "display": "SARS-COV-2 COVID-19 VLP Non-US Vaccine (Medicago, Covifenz)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "513": {
+   "display": "SARS-COV-2 COVID-19 PS Non-US Vaccine (Anhui Zhifei Longcom, Zifivax)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "514": {
+   "display": "SARS-COV-2 COVID-19 DNA Non-US Vaccine (Zydus Cadila, ZyCoV-D)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "515": {
+   "display": "SARS-COV-2 COVID-19 PS Non-US Vaccine (Medigen, MVC-COV1901)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "516": {
+   "display": "COV-2 COVID-19 Inactivated Non-US Vaccine Product (Minhai Biotechnology Co, KCONVAC)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "517": {
+   "display": "SARS-COV-2 COVID-19 PS Non-US Vaccine (Biological E Limited, Corbevax)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "518": {
+   "display": "COVID-19 Inactivated, Non-US Vaccine (VLA2001, Valneva)",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "519": {
+   "display": "COVID-19 mRNA, bivalent, original/Omicron BA.1, Non-US Vaccine (Spikevax Bivalent), Moderna",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "520": {
+   "display": "COVID-19 mRNA, bivalent, original/Omicron BA.1, Non-US Vaccine Product, Pfizer-BioNTech",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "521": {
+   "display": "COVID-19 SP, protein-based, adjuvanted (VidPrevtyn Beta), Sanofi-GSK",
+   "status": "Non-US",
+   "nonvaccine": false
+  },
+  "801": {
+   "display": "AS03 Adjuvant",
+   "status": "Active",
+   "nonvaccine": true
+  },
+  "998": {
+   "display": "no vaccine administered",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "999": {
+   "display": "unknown",
+   "status": "Inactive",
+   "nonvaccine": true
+  },
+  "01": {
+   "display": "DTP",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "08": {
+   "display": "Hep B, adolescent or pediatric",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "02": {
+   "display": "OPV, trivalent",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "03": {
+   "display": "MMR",
+   "status": "Active",
+   "nonvaccine": false
+  },
+  "04": {
+   "display": "M/R",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "05": {
+   "display": "measles",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "07": {
+   "display": "mumps",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "06": {
+   "display": "rubella",
+   "status": "Inactive",
+   "nonvaccine": false
+  },
+  "09": {
+   "display": "Td (adult), 2 Lf tetanus toxoid, preservative free, adsorbed",
+   "status": "Active",
+   "nonvaccine": false
+  }
+ }
+}

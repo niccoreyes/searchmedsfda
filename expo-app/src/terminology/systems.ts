@@ -55,9 +55,9 @@ export const GENERIC_PROPERTIES: Record<string, Known> = {
 };
 const declared = (known: Record<string, Known>): CodeSystemProperty[] => Object.entries(known).map(([code, { type, uri, is }]) => ({ code, ...(uri && { uri }), description: is, type }));
 
-const coded = (code: string, system: string, one: Code): CodeSystemConceptProperty => ({ code, valueCoding: { system, code: one.code, display: one.display } });
+const coded = (code: string, system: string, one: Code, version?: string): CodeSystemConceptProperty => ({ code, valueCoding: { system, code: one.code, display: one.display, ...(version && { version }) } });
 const OWN = 'own:';
-const ingredient = (table: Table, id: string) => (id.startsWith(OWN) ? coded('ingredient', GENERIC_SYSTEM, { code: id.slice(OWN.length), display: table.concepts[id]! }) : coded('ingredient', RXNORM, { code: id, display: table.concepts[id]! }));
+const ingredient = (table: Table, id: string) => (id.startsWith(OWN) ? coded('ingredient', GENERIC_SYSTEM, { code: id.slice(OWN.length), display: table.concepts[id]! }) : coded('ingredient', RXNORM, { code: id, display: table.concepts[id]! }, table.rxnorm));
 const KINDS: Record<string, string> = { medicine: 'Medicine', vaccine: 'Vaccine', device: 'Device or supply' };
 
 export function productConcept(table: Table, row: number): CodeSystemConcept {
@@ -80,7 +80,7 @@ export function productConcept(table: Table, row: number): CodeSystemConcept {
       ...text('genericName', generic),
       ...(code ? [coded('generic', GENERIC_SYSTEM, { code, display: get('genericDisplay')! })] : []),
       ...(get<string[]>('ingredients') ?? []).map((id) => ingredient(table, id)),
-      ...(vaccine ? [coded('vaccine', CVX, vaccine)] : []),
+      ...(vaccine ? [coded('vaccine', CVX, vaccine, table.cvx)] : []),
       ...text('brandName', brand),
       ...text('dosageStrength', get('strength')),
       ...(amount ? [{ code: 'strengthValue', valueDecimal: amount.value }, { code: 'strengthUnit', valueString: amount.unit }] : []),
@@ -190,6 +190,7 @@ export interface Mapping {
   id: string;
   source: string;
   target: string;
+  targetVersion: string;
   resource: ConceptMap;
 }
 export function maps(table: Table): Mapping[] {
@@ -197,6 +198,7 @@ export function maps(table: Table): Mapping[] {
     id,
     source,
     target,
+    targetVersion: target === CVX ? table.cvx : table.rxnorm,
     resource: { resourceType: 'ConceptMap', id, url: `${BASE}/ConceptMap/${id}`, ...about(table), name, title, description, copyright: NLM, sourceUri },
   });
   return [

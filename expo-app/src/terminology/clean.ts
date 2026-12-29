@@ -232,14 +232,21 @@ export function trusted(rx: RxNorm, byHand: { name: string; rxnorm: string }[]):
   return { ...rx, names };
 }
 
-export const combinationsBy = (rx: RxNorm) => new Map(Object.entries(rx.combinations).map(([id, parts]) => [[...parts].sort().join(' '), id]));
+export function combinationsBy(rx: RxNorm): Map<string, string> {
+  const candidates = new Map<string, string>();
+  for (const [id, parts] of Object.entries(rx.combinations)) {
+    const key = [...parts].sort().join(' ');
+    candidates.set(key, candidates.has(key) ? '' : id);
+  }
+  return candidates;
+}
 
 /** Of two rows with the same number, the one that says more of the strength. */
 const fuller = (a: Drug, b: Drug) => (squeeze(b.strength).length > squeeze(a.strength).length ? b : a);
 export const numberOf = (reg: string) => squeeze(reg);
 
 /** `withdrawn`: what an earlier list had and `rows` has not. */
-export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], rx: RxNorm, asOf: string, same: Same = new Map(), withdrawn: Iterable<Drug> = []): Product[] {
+export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], rx: RxNorm, asOf: string, same: Same = new Map(), withdrawn: Iterable<Drug> = [], forNameRepairs = rx): Product[] {
   const corrected = new Map(corrections.map((one) => [one.reg.toLowerCase(), one]));
   const byNumber = new Map<string, { drug: Drug; twice: boolean }>();
   for (const drug of rows) {
@@ -272,7 +279,7 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
       brand = correction.brand;
       issues.push('corrected');
     }
-    const whole = correction?.generic || correction?.issue ? undefined : rejoined(drug.generic, drug.strength, rx);
+    const whole = correction?.generic || correction?.issue ? undefined : rejoined(drug.generic, drug.strength, forNameRepairs);
     if (whole) {
       generic = whole;
       if (!issues.includes('corrected')) issues.push('corrected');

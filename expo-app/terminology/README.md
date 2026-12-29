@@ -43,7 +43,13 @@ An answer has at most 1000 codes. Without `count`, a larger one is refused as `t
 
 ## The whole list
 
-`https://rxbuilder.vercel.app/fhir/files/latest.json` names the files of the version in use, with their size and SHA-256. The file of a version never changes. An app that asks a lot should keep its own copy and look at `latest.json` for a new version. The `.json` addresses are sent packed (`Content-Encoding: gzip`), which browsers and most libraries undo by themselves: with curl, add `--compressed`.
+`https://rxbuilder.vercel.app/fhir/files/latest.json` lists both FDA code systems and all three ConceptMaps as versioned downloads, with their size and SHA-256. It also records the RxNorm and CVX source downloads. The file of a version never changes. An app that asks a lot should keep its own copy and look at `latest.json` for a new version. The `.json` addresses are sent packed (`Content-Encoding: gzip`), which browsers and most libraries undo by themselves: with curl, add `--compressed`.
+
+## Standard codes and FDA identity
+
+Use the FDA code system and registration number to identify the product. The `ingredient` property supplies versioned RxNorm ingredient codes where the names can be resolved. The `vaccine` property supplies a versioned CVX code for the vaccine type. The FDA ConceptMaps describe these as broader mappings. An RxNorm ingredient does not carry a product's strength, form, or brand. A broad CVX code can describe an unspecified vaccine formulation. Keep the registration code when saving either kind of tag.
+
+The terminology build reads two local indexes. `rxnorm-release.json` uses exact names and base-ingredient relationships from NLM's [Current Prescribable Content](https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html). The existing RxNav cache supplies aliases and additional ingredients. Reviewed overrides still apply. An unresolved ingredient keeps its local generic code. `cvx.json` supplies official code labels and status from the [CDC CVX flat file](https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx); its snapshot version is the newest update date in that file. CVX status describes the CDC code, while registration status comes from the Philippine FDA.
 
 ## What was cleaned
 
@@ -57,8 +63,9 @@ An answer has at most 1000 codes. Without `count`, a larger one is refused as `t
 
 ## A new list, or another way of cleaning
 
-1. After a new FDA list, put the rows that left it into `retired.tsv`, and run `node scripts/fetch-rxnorm.mts` for the new names.
-2. After another change of the data, put generic codes that are gone into `retired-generics.tsv` and raise `REVISION` in `src/terminology/build.ts`.
-3. `node scripts/build-terminology.mts` stops and says what to put into `published.json`. The same version can never have two contents.
+1. After a new FDA list, put the rows that left it into `retired.tsv`. Existing caches are used automatically. Use `node scripts/fetch-rxnorm.mts` when reviewing names that the bulk release cannot match.
+2. To refresh the standard vocabularies, save the dated NLM Current Prescribable Content ZIP and CDC CVX flat file in a local folder such as `terminology/.cache/`. Copy the MD5 checksum from the NLM release page. From `expo-app`, run `node scripts/cache-terminologies.mts <rxnorm-zip> <nlm-md5> <cvx-file>`. Review the generated index changes and the resulting FDA mappings, including overrides that need review if a target left the release.
+3. After another change of the data, put generic codes that are gone into `retired-generics.tsv` and raise `REVISION` in `src/terminology/build.ts`.
+4. `node scripts/build-terminology.mts` stops and says what to put into `published.json`. The same version can never have two contents.
 
 It is closed, without touching the app, by setting `TERMINOLOGY_OFF` on the host and publishing again.

@@ -228,7 +228,8 @@ export function service(table: Table) {
   const mappings = maps(table);
   const byGeneric = new Map(table.generics.map((one) => [one.code, one]));
   /** Too large to send from here. They are files of the website. */
-  const LARGE = new Set(['ph-fda', 'ph-generic', 'ph-fda-to-rxnorm']);
+  const largeSystems = ['ph-fda', 'ph-generic'];
+  const LARGE = new Set([...largeSystems, 'ph-fda-to-rxnorm']);
   const fileOf = (id: string) => `${BASE}/files/${id}-${table.version}.json`;
 
   const sameVersion = (wanted: string | undefined, own: string | undefined) => !wanted || wanted === own;
@@ -598,7 +599,7 @@ export function service(table: Table) {
         if (!reverse && from === mapping.source) {
           const at = source.find(code!);
           const found = at === undefined ? undefined : target(mapping, at);
-          if (found) add(found.equivalence, mapping.target, undefined, found.to);
+          if (found) add(found.equivalence, mapping.target, mapping.targetVersion, found.to);
         } else if (reverse && from === mapping.target) {
           spend(source.size);
           for (let at = 0; at < source.size && match.length < LARGEST_PAGE; at++) {
@@ -626,7 +627,7 @@ export function service(table: Table) {
       const found = target(mapping, at);
       return found && { code: source.code(at), display: source.display(at), target: [{ code: found.to.code, display: found.to.display, equivalence: found.equivalence }] };
     }).filter((one) => one !== undefined);
-    return { ...mapping.resource, group: [{ source: mapping.source, sourceVersion: table.version, target: mapping.target, element }] };
+    return { ...mapping.resource, group: [{ source: mapping.source, sourceVersion: table.version, target: mapping.target, targetVersion: mapping.targetVersion, element }] };
   }
 
   // ---- What there is ----
@@ -718,7 +719,7 @@ export function service(table: Table) {
     name: 'RxBuilderTerminologyCapabilities',
     title: 'Terminology capabilities of Rx Builder',
     ...kept,
-    description: `Built with RxNorm of ${table.rxnorm}.`,
+    description: `Built with RxNorm ${table.rxnorm} and CDC CVX ${table.cvx}.`,
     implementation: { description: 'Rx Builder', url: BASE },
     lockedDate: false,
     codeSystem: systems.map(({ url, about }) => ({
@@ -818,7 +819,7 @@ export function service(table: Table) {
     work = 0;
     return respond(asked);
   };
-  return { respond: answer, whole, version: table.version, large: [...LARGE] };
+  return { respond: answer, whole, version: table.version, downloads: [...largeSystems, ...mappings.map(({ id }) => id)] };
 }
 
 export const decode = (path: string) => {

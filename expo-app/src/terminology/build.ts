@@ -1,10 +1,11 @@
 /** Puts the cleaned list into the table the service reads. */
 import type { Drug } from '../drugs/pack';
+import { CVX_VERSION } from '../fhir/cvx';
 import { cleanProducts, combinationsBy, displayOf, genericCode, genericKey, ingredientsOf, sameOf, type Code, type Correction, type Ingredient, type Product, type RxNorm } from './clean';
 import { pack, type Generic, type Table } from './table';
 
 /** Counts the ways of cleaning. It goes up with every change of the data that is not a new list of the FDA. */
-export const REVISION = 1;
+export const REVISION = 2;
 
 export interface Sources {
   /** As 2026.12.10.0810. */
@@ -12,6 +13,8 @@ export interface Sources {
   drugs: Iterable<Drug>;
   corrections: Correction[];
   rxnorm: RxNorm;
+  /** Preserve the existing evidence used for registry text repairs. */
+  forNameRepairs?: RxNorm;
   shorthand: { generic: string; also: string; broader: string }[];
   same: { name: string; same: string }[];
   /** Products as an earlier list had them, and generics of an earlier version. Old records keep pointing to them. */
@@ -19,10 +22,10 @@ export interface Sources {
   retiredGenerics: Code[];
 }
 
-export function buildTable({ listVersion, drugs, corrections, rxnorm, shorthand, same: sameRows, retired, retiredGenerics }: Sources): Table {
+export function buildTable({ listVersion, drugs, corrections, rxnorm, forNameRepairs = rxnorm, shorthand, same: sameRows, retired, retiredGenerics }: Sources): Table {
   const date = listVersion.split('.').slice(0, 3).join('-');
   const same = sameOf(sameRows);
-  const products = cleanProducts(drugs, corrections, rxnorm, date, same, retired);
+  const products = cleanProducts(drugs, corrections, rxnorm, date, same, retired, forNameRepairs);
   const concepts: Record<string, string> = {};
   const together = combinationsBy(rxnorm);
   const generics = new Map<string, Generic>();
@@ -102,6 +105,7 @@ export function buildTable({ listVersion, drugs, corrections, rxnorm, shorthand,
     version: `${listVersion}-r${REVISION}`,
     date,
     rxnorm: rxnorm.version,
+    cvx: CVX_VERSION,
     count: rows.length,
     columns: pack(rows),
     generics: [...generics.values()].sort((a, b) => (a.code < b.code ? -1 : 1)),

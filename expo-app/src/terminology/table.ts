@@ -23,6 +23,7 @@ export interface Table {
   /** The day the list was read, on which an expired registration is judged. */
   date: string;
   rxnorm: string;
+  cvx: string;
   count: number;
   columns: Record<string, Column>;
   /** Ingredients and combinations of RxNorm that the list uses. */

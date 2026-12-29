@@ -2,9 +2,11 @@
 import type { Bundle, CodeSystem, ConceptMap, OperationOutcome, Parameters, ValueSet } from 'fhir/r4';
 
 import type { Drug } from '../src/drugs/pack';
-import { buildTable, type Sources } from '../src/terminology/build';
+import { CVX_VERSION } from '../src/fhir/cvx';
+import { buildTable, REVISION, type Sources } from '../src/terminology/build';
 import { classify, displayOf, cleanProducts, genericCode, genericKey, isoDate, readAmount, type RxNorm } from '../src/terminology/clean';
 import { partsOf } from '../src/terminology/ingredients';
+import { withRxNormRelease } from '../src/terminology/rxnorm-release';
 import { LARGEST_PAGE, service } from '../src/terminology/service';
 import { handle } from '../src/terminology/web';
 
@@ -64,6 +66,26 @@ const property = (said: Parameters, code: string) => out(said, 'property').filte
 const lookup = (code: string, more: Record<string, string | string[]> = {}) => ask<Parameters>('/CodeSystem/$lookup', { system: PRODUCTS, code, ...more }).body;
 
 describe('cleaning', () => {
+  test('the offline release fills gaps and keeps valid aliases without reusing outdated targets', () => {
+    const cached: RxNorm = {
+      ...rxnorm,
+      concepts: { ...rxnorm.concepts, '100': 'old ingredient' },
+      names: { old: '=100', paracetamol: '=161', amoxicillin: '=100', excluded: '' },
+    };
+    const release = { ...rxnorm, version: '2027 fixture', names: { amoxicillin: '=723', acetaminophen: '=161' } };
+    expect(withRxNormRelease(release, cached).names).toEqual({ amoxicillin: '=723', acetaminophen: '=161', paracetamol: '=161' });
+    expect(withRxNormRelease({ ...release, version: cached.version }, cached).names.old).toBe('=100');
+  });
+
+  test('a new terminology match adds a tag while keeping the FDA product and generic identity', () => {
+    const row = drug('DR-500', 'Exampleine', 'Fixture', '50 mg', 'Tablet');
+    const [before] = cleanProducts([row], [], rxnorm, '2026-12-10');
+    const release = { ...rxnorm, concepts: { ...rxnorm.concepts, '90000': 'exampleine' }, names: { exampleine: '=90000' } };
+    const [after] = cleanProducts([row], [], withRxNormRelease(release, rxnorm), '2026-12-10');
+    expect(after).toMatchObject({ code: before!.code, generic: before!.generic, genericCode: before!.genericCode, fda: before!.fda });
+    expect(after?.rxnorm).toEqual({ code: '90000', display: 'exampleine' });
+  });
+
   test.each([
     ['500 mg', { value: 500, unit: 'mg' }], ['1,000 IU', { value: 1000, unit: '[iU]' }], ['50mcg', { value: 50, unit: 'ug' }],
     ['250 mg/5 mL', { value: 250, unit: 'mg', perValue: 5, perUnit: 'mL' }], ['10 mg/g (1% w/w)', { value: 10, unit: 'mg', perValue: 1, perUnit: 'g' }],
@@ -99,9 +121,9 @@ describe('$lookup', () => {
   test('tells everything about a product', () => {
     const said = lookup('dr-2');
     expect(out(said, 'code')[0]!.valueCode).toBe('DR-2');
-    expect(out(said, 'version')[0]!.valueString).toBe('2026.12.10.0810-r1');
+    expect(out(said, 'version')[0]!.valueString).toBe(`2026.12.10.0810-r${REVISION}`);
     expect(property(said, 'generic')).toEqual([{ system: GENERICS, code: 'amoxicillin', display: 'Amoxicillin' }]);
-    expect(property(said, 'ingredient')).toEqual([{ system: RXNORM, code: '723', display: 'amoxicillin' }]);
+    expect(property(said, 'ingredient')).toEqual([{ system: RXNORM, code: '723', display: 'amoxicillin', version: rxnorm.version }]);
     expect([property(said, 'strengthValue'), property(said, 'strengthUnit'), property(said, 'strengthPerValue'), property(said, 'strengthPerUnit')]).toEqual([[250], ['mg'], [5], ['mL']]);
     // "None" is no brand.
     expect(property(said, 'brandName')).toEqual([]);
@@ -276,6 +298,7 @@ describe('$translate', () => {
   test('to RxNorm and CVX, and back', () => {
     expect(matches({ system: PRODUCTS, code: 'DR-3', targetsystem: RXNORM })).toEqual([['wider', '19711']]);
     expect(matches({ system: PRODUCTS, code: 'BR-1' })).toEqual([['wider', '90']]);
+    expect(out(ask<Parameters>('/ConceptMap/$translate', { system: PRODUCTS, code: 'BR-1' }).body, 'match')[0]?.part?.[1]?.valueCoding).toMatchObject({ version: CVX_VERSION });
     expect(matches({ system: GENERICS, code: 'amoxicillin-and-clavulanic-acid' })).toEqual([['equivalent', '19711']]);
     // The salt is part of this name and not of the ingredient.
     expect(matches({ system: GENERICS, code: 'amlodipine-besilate' })).toEqual([['wider', '17767']]);
@@ -298,7 +321,9 @@ describe('what there is', () => {
     expect(search('/ValueSet', { 'title:contains': 'vaccines' }).total).toBe(2);
     expect(search('/ValueSet', { url: 'http://nope' })).not.toHaveProperty('entry');
     expect(ask('/CodeSystem/ph-fda')).toMatchObject({ status: 307, location: `${BASE}/files/ph-fda-${table.version}.json` });
-    expect(ask<ConceptMap>('/ConceptMap/ph-fda-to-cvx').body.group![0]!.element).toHaveLength(1);
+    expect(ask<ConceptMap>('/ConceptMap/ph-fda-to-cvx').body.group).toEqual([
+      expect.objectContaining({ sourceVersion: table.version, targetVersion: CVX_VERSION, element: [expect.objectContaining({ code: 'BR-1' })] }),
+    ]);
     expect(ask('/ValueSet/nope').status).toBe(404);
     expect(ask('/Patient').status).toBe(404);
   });
