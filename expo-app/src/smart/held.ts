@@ -6,7 +6,7 @@ import { isDemo } from './address';
 import type { Access, Way } from './client';
 import { detailsFor, isAtAnotherClinic } from './clinician';
 import { isOfAnotherChart, isPatientOf } from './guard';
-import { sameName, type RecordPatient } from './patient';
+import { isApproximate, sameName, type RecordPatient } from './patient';
 
 /** A health record this app is connected to, for the one patient that was open there. */
 export interface Connection extends Access {
@@ -50,12 +50,16 @@ export function putOnForm(record: Connection, startNew: boolean) {
   if (isDemo(record)) return form.update(patientOf(record));
   const earlier = form.get();
   const { patientName, patientAge, patientSex, patientAddress } = patient;
-  if (startNew || isOfAnotherChart(earlier, record)) form.startFor({ ...earlier, patientId: localId, patientName, patientAge, patientSex, patientAddress });
+  const fresh = startNew || isOfAnotherChart(earlier, record);
+  const about = patientAge !== '' && isApproximate(patient.birthDate);
+  // An age that was typed may be the exact one.
+  const typed = !fresh && about && earlier.patientAge.trim() !== '';
+  if (fresh) form.startFor({ ...earlier, patientId: localId, patientName, patientAge, patientSex, patientAddress });
   // What the record does not know, such as the age, stays as it was typed for the same patient.
-  else form.update({ patientId: localId, patientName, patientAge: patientAge || earlier.patientAge, patientSex: patientSex || earlier.patientSex, patientAddress: patientAddress || earlier.patientAddress });
+  else form.update({ patientId: localId, patientName, patientAge: typed ? earlier.patientAge : patientAge || earlier.patientAge, patientSex: patientSex || earlier.patientSex, patientAddress: patientAddress || earlier.patientAddress });
   const details = detailsFor(record.clinician, earlier);
   if (Object.keys(details).length) form.update(details);
   const added = ADDED.filter(([name]) => details[name] && details[name] !== earlier[name]).map(([name, label]) => (name === 'clinicName' ? `${label} (${details[name]})` : label));
   recordSheet.set(undefined);
-  showSnackbar({ text: `The form is for ${patientName}.${added.length ? ` From the record: your ${added.join(', ')}.` : ''}`, tone: 'success', action: { title: 'Undo', onPress: () => form.replace(earlier) } });
+  showSnackbar({ text: `The form is for ${patientName}.${about && !typed ? ` The age, about ${patientAge}, comes from the ${patient.birthDate.length === 4 ? 'year' : 'month'} of birth alone.` : ''}${added.length ? ` From the record: your ${added.join(', ')}.` : ''}`, tone: 'success', action: { title: 'Undo', onPress: () => form.replace(earlier) } });
 }

@@ -62,15 +62,22 @@ function statedAge({ extension }: Patient): string {
   return String(value >= 2 ? Math.floor(value) : value);
 }
 
-/** Days, then months until the second birthday, then years. Nothing without a full birth date, because it could be wrong. */
+/** Whether the record knows only the year or the month of birth. An age worked out from that can be off, see `ageOn`. */
+export const isApproximate = (birthDate: string) => /^\d{4}(-(0[1-9]|1[0-2]))?$/.test(birthDate);
+
+/**
+ * Days, then months until the second birthday, then years. From a year alone it is the difference of the years, and
+ * from a month the difference of the months, as if the birthday of this year or month had passed.
+ */
 export function ageOn(birthDate: string, today: string): string {
-  if (!/^\d{4}-\d\d-\d\d$/.test(birthDate) || birthDate > today) return '';
-  const [year, month, day] = birthDate.split('-').map(Number) as [number, number, number];
+  if (!/^\d{4}(-(0[1-9]|1[0-2])(-\d\d)?)?$/.test(birthDate) || birthDate > today) return '';
+  if (birthDate.length === 4) return String(Number(today.slice(0, 4)) - Number(birthDate));
+  const [year, month, day = 0] = birthDate.split('-').map(Number) as [number, number, number?];
   const [nowYear, nowMonth, nowDay] = today.split('-').map(Number) as [number, number, number];
   const months = (nowYear - year) * 12 + nowMonth - month - (nowDay < day ? 1 : 0);
   if (months >= 24) return String(Math.floor(months / 12));
   const counted = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-  if (months >= 1) return counted(months, 'month');
+  if (months >= 1 || !day) return counted(months, 'month');
   return counted(Math.round((toLocalDate(today).getTime() - toLocalDate(birthDate).getTime()) / 86_400_000), 'day');
 }
 

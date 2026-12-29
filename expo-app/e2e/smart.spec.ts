@@ -642,6 +642,36 @@ for (const [whose, name, ptr, s2] of [['the signed-in doctor', 'Alex Example', '
   });
 }
 
+for (const typed of ['', '57']) {
+  test(`a year of birth gives an approximate age, ${typed ? 'and one that was typed stays' : 'and says so'}`, async ({ page, ehr }) => {
+    const year = new Date().getFullYear() - 58;
+    await page.goto('/#rx');
+    if (typed) {
+      await field(page, 'Patient name').fill('Mia Cruz');
+      await field(page, 'Age').fill(typed);
+    }
+    await page.goto(ehr.launch('mia'));
+    await button(page, 'Continue').click();
+    await allow(page);
+    await expect(sheet(page, 'Patient in the record')).toContainText(`Female · Born ${year}, about 58`);
+    await button(page, 'Put on this form').click();
+    await expect(page.getByText(`The form is for Mia Cruz.${typed ? '' : ' The age, about 58, comes from the year of birth alone.'}`, { exact: true })).toBeVisible();
+    await expect(field(page, 'Age')).toHaveValue(typed || '58');
+    await button(page, 'Custom medicine, not in the list').click();
+    await field(page, 'Generic name 1').fill('Zinc oxide');
+    await button(page, 'Add your details').click();
+    await field(page, 'Prescriber name').fill('Local Example');
+    await button(page, 'Send to the record').click();
+    await expect(sheet(page, 'Send to the record?')).toContainText(`Born ${year}, about 58`);
+    await button(page, 'Confirm local prescriber').click();
+    await button(page, 'Send 1 order').click();
+    await expect(sheet(page, 'Sent to the record')).toBeVisible();
+    // Without the random numbers of the orders, which can hold the same digits.
+    const sent = JSON.stringify(ehr.bundles).replace(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, '');
+    expect(sent).not.toMatch(new RegExp(`birthDate|stated-age|${year}`));
+  });
+}
+
 test('another clinic chosen in the record replaces the one it gave before, after a tap', async ({ page, ehr }) => {
   Object.assign(ehr, { identity: true, licence: '0012345', at: 'North' });
   await page.goto('/#rx');
