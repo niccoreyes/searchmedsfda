@@ -15,6 +15,8 @@ type Json = Record<string, any>;
 
 export const PATIENTS: Record<string, Json> = {
   ana: { resourceType: 'Patient', id: 'ana', gender: 'female', birthDate: '1980-03-04', name: [{ use: 'official', family: 'Santos', given: ['Ana'] }], address: [{ line: ['12 Example Street'], city: 'Manila' }] },
+  /** Another chart of the same name. */
+  ana2: { resourceType: 'Patient', id: 'ana2', gender: 'female', birthDate: '1951-06-07', name: [{ text: 'Ana Santos' }], address: [{ text: '9 Other Street' }] },
   ben: { resourceType: 'Patient', id: 'ben', gender: 'male', birthDate: '1990-01-02', name: [{ text: 'Ben Cruz' }] },
 };
 
@@ -54,6 +56,10 @@ export class SmartServer {
   loseAnswer: false | 'gateway' | 'page' = false;
   /** Writes a second copy, whatever the condition says. */
   ignoresConditions = false;
+  /** Refuses another order under a used identifier. Else it answers as if that were the same one. */
+  conflicts = true;
+  /** Answers every search with nothing. */
+  hides = false;
   /** Milliseconds before any FHIR answer. */
   slow = 0;
   /** Other places than this server for the sign-in page and for the token. */
@@ -193,7 +199,9 @@ export class SmartServer {
       const entry = this.orders
         .filter((order) => order.resourceType === kind && order.subject.reference === `Patient/${url.searchParams.get('patient')}`)
         .filter((order) => wanted.includes(`${order.identifier[0].system}|${order.identifier[0].value}`))
-        .map((resource) => ({ resource }));
+        // As a record gives it back, with what it adds itself.
+        .map((order, at) => ({ resource: { ...order, id: `order-${at}`, meta: { versionId: '1' }, requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } } }))
+        .slice(0, this.hides ? 0 : undefined);
       return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', entry });
     }
     if (request.method !== 'POST' || url.pathname !== '/fhir') return this.json(response, 404, problem('Not found'));
@@ -204,7 +212,8 @@ export class SmartServer {
     const entry = bundle.entry.map(({ resource, request: { url: type, ifNoneExist } }: Json) => {
       if (type === this.refuseType) return { response: { status: '422 Unprocessable Entity', outcome: problem('This clinic takes no such orders.') } };
       const wanted = new URLSearchParams(ifNoneExist);
-      const there = !this.ignoresConditions && this.orders.some((order) => order.subject.reference === wanted.get('subject') && `${order.identifier[0].system}|${order.identifier[0].value}` === wanted.get('identifier'));
+      const there = !this.ignoresConditions && this.orders.find((order) => order.subject.reference === wanted.get('subject') && `${order.identifier[0].system}|${order.identifier[0].value}` === wanted.get('identifier'));
+      if (there && this.conflicts && JSON.stringify(there) !== JSON.stringify(resource)) return { response: { status: '409 Conflict', outcome: problem('This number has another order.') } };
       if (!there) this.orders.push(resource);
       return { response: { status: there ? '200 OK' : '201 Created' } };
     });

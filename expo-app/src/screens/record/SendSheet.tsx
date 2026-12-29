@@ -164,7 +164,8 @@ function Result({ outcome, name }: { outcome: Shown | undefined; name: string })
   if (!outcome) return null;
   const [tone, text] = {
     sent: ['success', 'Sent.'],
-    there: ['success', `Already in ${name}, not written again. A change made here since then is not in it.`],
+    there: ['success', `Already in ${name}, not written again.`],
+    changed: ['danger', `Not sent. ${name} still has an earlier version of this order: change it there.`],
     before: outcome.state === 'before' && outcome.changed ? ['warning', `Sent before, and changed here since. ${name} still has the earlier version: change it there.`] : ['success', 'Sent before.'],
     closed: ['danger', `Cannot be sent: ${name} did not give permission for this kind of order.`],
     refused: ['danger', `Not sent. ${outcome.state === 'refused' ? outcome.reason : ''}`],

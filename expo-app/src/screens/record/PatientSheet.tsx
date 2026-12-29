@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { form } from '../../form';
 import { contentsOf } from '../../save';
 import { putOnForm, recordSheet, type Connection } from '../../smart/connection';
+import { isOfAnotherChart } from '../../smart/guard';
 import { sameName, type RecordPatient } from '../../smart/patient';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
@@ -36,10 +37,14 @@ export function PatientSheet({ record }: { record: Connection }) {
   const written = Boolean(contents || rx.notes.trim() || rx.testNotes.trim());
   const unnamed = !rx.patientName.trim() && !rx.patientAge.trim() && !rx.patientSex && !rx.patientAddress.trim();
   const was = rx.patientId === record.localId;
+  const other = isOfAnotherChart(rx, record);
   const same = was || sameName(rx.patientName, patient.patientName);
   const empty = unnamed && !written;
+  const mayMove = !other && (unnamed || same);
   const rest = contents || (written ? 'notes' : 'nothing else');
-  const about = unnamed
+  const about = other
+    ? `The form belongs to another chart${rx.patientName.trim() && `, of ${rx.patientName.trim()}`}, with ${rest}. It stays with that chart, even if the names are the same. A new form replaces it. To keep it, save it first.`
+    : unnamed
     ? `The form has ${rest} and no patient yet.`
     : was
       ? `The form was for this patient, with ${rest}, but the name on it was changed.`
@@ -54,8 +59,8 @@ export function PatientSheet({ record }: { record: Connection }) {
       onClose={() => recordSheet.set(undefined)}
       footer={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-          {!empty && <Button size="large" title="Start a new form" kind={unnamed || same ? 'secondary' : 'primary'} disabled={!patient.patientName} onPress={() => putOnForm(record, true)} style={GROW} />}
-          {(unnamed || same) && <Button size="large" title="Put on this form" kind="primary" disabled={!patient.patientName} onPress={() => putOnForm(record, false)} style={GROW} />}
+          {(!empty || other) && <Button size="large" title="Start a new form" kind={mayMove ? 'secondary' : 'primary'} disabled={!patient.patientName} onPress={() => putOnForm(record, true)} style={GROW} />}
+          {mayMove && <Button size="large" title="Put on this form" kind="primary" disabled={!patient.patientName} onPress={() => putOnForm(record, false)} style={GROW} />}
         </View>
       }
     >

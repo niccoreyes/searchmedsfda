@@ -2,6 +2,7 @@ import type { Bundle, BundleEntryResponse, MedicationRequest, OperationOutcome, 
 
 import { toFhir, type Request } from '../fhir/map';
 import { medicineName, NO_PRESCRIBER, testLine, type Prescription } from '../prescription';
+import { sameOrder } from './same';
 import { mayWrite, type OrderType } from './scopes';
 
 const URI = 'urn:ietf:rfc:3986';
@@ -16,8 +17,10 @@ export interface Order {
 
 export type Outcome =
   | { state: 'sent' }
-  /** The record had this order before, so nothing was written. */
+  /** The record had this same order before, so nothing was written. */
   | { state: 'there' }
+  /** The record has an order with this identifier that says something else, so nothing was written. */
+  | { state: 'changed' }
   | { state: 'refused'; reason: string }
   /** No answer: it may or may not be in the record. */
   | { state: 'unknown'; reason: string };
@@ -52,14 +55,20 @@ export const lookFor = (orders: Order[], patientId: string) =>
     return `/${kind}?${new URLSearchParams({ patient: patientId, identifier: identifiers.join(',') })}`;
   });
 
-/** Which of the orders are in the answer. Looks for itself, because a server may leave out a condition it does not know. */
-export function found(answer: Bundle | undefined, orders: Order[], patientId: string): string[] {
+/**
+ * Which of the orders are in the answer, and whether they say the same there. Looks for itself, because a server may
+ * leave out a condition it does not know. If the record has several with one identifier, all of them must say the same.
+ */
+export function found(answer: Bundle | undefined, orders: Order[], patientId: string): Map<string, 'there' | 'changed'> {
   const resources = (answer?.resourceType === 'Bundle' ? (answer.entry ?? []) : []).map(({ resource }) => resource as Request | undefined);
-  const isThere = ({ key, type }: Order) =>
-    resources.some(
-      (one) => one?.resourceType === type && one.subject?.reference?.endsWith(`Patient/${patientId}`) && one.identifier?.some(({ value }) => value === nameOf(key)),
-    );
-  return orders.filter(isThere).map(({ key }) => key);
+  return new Map(
+    orders.flatMap(({ key, type, resource }) => {
+      const copies = resources.filter(
+        (one): one is Request => one?.resourceType === type && Boolean(one.subject?.reference?.endsWith(`Patient/${patientId}`) && one.identifier?.some(({ value }) => value === nameOf(key))),
+      );
+      return copies.length ? [[key, copies.every((one) => sameOrder(resource, one)) ? 'there' : 'changed'] as const] : [];
+    }),
+  );
 }
 
 /** A batch, so that one refused order does not hold back the others. */
@@ -85,6 +94,8 @@ function readOutcome(response: BundleEntryResponse | undefined): Outcome {
   const status = Number.parseInt(response?.status ?? '', 10);
   if (status === 201) return { state: 'sent' };
   if (status === 200) return { state: 'there' };
+  // The identifier is taken by an order that says something else.
+  if (status === 409 || status === 412) return { state: 'changed' };
   const reason = reasonOf(response?.outcome as OperationOutcome | undefined);
   if (status >= 400 && status < 500) return { state: 'refused', reason: reason || refusal(status) };
   return { state: 'unknown', reason: reason || UNCLEAR };
