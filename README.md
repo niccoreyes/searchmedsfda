@@ -253,6 +253,8 @@ Load the `ALL_DrugProducts.csv` file locally for complete offline operation. The
 - **Spoken medicines**: names that were said are checked against the substances in [SNOMED CT](https://www.snomed.org) with an ECL query to the same server.
 - **Without the server** the app goes on with the list it has, and says that spoken names were not checked. Shorthand in directions is read inside the app, without the server and without SNOMED CT.
 
+When FHIRLab is down, spoken names are checked on the public [Ontoserver of CSIRO](https://ontoserver.csiro.au) instead. The drug list has no second server: the app keeps the one it has.
+
 No SNOMED CT content is in this repository. SNOMED CT® is a registered trademark of SNOMED International. FHIR® is a registered trademark of Health Level Seven International. This project is not connected with or endorsed by them or FHIRLab.
 
 ## Development

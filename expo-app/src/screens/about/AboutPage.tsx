@@ -101,14 +101,15 @@ function Sources() {
         <TextLink title="CC BY 4.0" url="https://creativecommons.org/licenses/by/4.0/" />
       </Section>
       <Section words title="FHIR, FHIRLab and SNOMED CT">
-        <Text>The FHIRLab server keeps the drug list and, when you add medicines by voice, checks the names against SNOMED CT{CHECKED_WHERE}.</Text>
+        <Text>The FHIRLab server keeps the drug list and, when you add medicines by voice, checks the names against SNOMED CT{CHECKED_WHERE}. When it is down, the names are checked on the Ontoserver of CSIRO, the national science agency of Australia.</Text>
         <Text>Offline, the app uses its own list and says that spoken names were not checked.</Text>
         <Text>
           No SNOMED CT content comes with the app. SNOMED CT® is a registered trademark of SNOMED International. This app is not
-          connected with, or endorsed by, SNOMED International, FHIRLab or HL7. FHIR® is a registered trademark of Health Level Seven
+          connected with, or endorsed by, SNOMED International, FHIRLab, CSIRO or HL7. FHIR® is a registered trademark of Health Level Seven
           International.
         </Text>
         <TextLink title="FHIRLab" url="https://fhirlab.net" />
+        <TextLink title="Ontoserver" url="https://ontoserver.csiro.au" />
         <TextLink title="SNOMED International" url="https://www.snomed.org" />
         <TextLink title="FHIR terminology services" url="https://hl7.org/fhir/terminology-service.html" />
       </Section>
