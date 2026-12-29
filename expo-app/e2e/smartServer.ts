@@ -1,12 +1,15 @@
 /** A small SMART App Launch and FHIR server with invented people. It refuses whatever the specification forbids, and writes down why. */
 import { execFileSync } from 'node:child_process';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomUUID, generateKeyPairSync, sign } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer, type Server } from 'node:https';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const encode = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString('base64url');
 
 type Json = Record<string, any>;
 
@@ -39,6 +42,9 @@ export class SmartServer {
   clientId = 'rx-builder';
   patient = 'ana';
   smart = true;
+  identity = false;
+  badSignature = false;
+  claims: Json = {};
   expiresIn = 3600;
   /** Turns the scopes asked for into those given. */
   grant = (scope: string) => scope;
@@ -118,9 +124,11 @@ export class SmartServer {
         authorization_endpoint: `${this.signInAt || this.origin}/authorize`,
         token_endpoint: `${this.tokenAt || this.signInAt || this.origin}/token`,
         code_challenge_methods_supported: ['S256'],
-        capabilities: ['launch-ehr', 'launch-standalone', 'client-public', 'permission-v2'],
+        ...(this.identity && { jwks_uri: this.origin + '/keys' }),
+        capabilities: [...(this.identity ? ['sso-openid-connect'] : []), 'launch-ehr', 'launch-standalone', 'client-public', 'permission-v2'],
       });
     }
+    if (url.pathname === '/keys') return this.json(response, 200, { keys: [pair.publicKey.export({ format: 'jwk' })] });
     if (url.pathname === '/authorize') return this.authorize(url.searchParams, response);
     if (url.pathname === '/token') return this.token(new URLSearchParams(body), response);
     if (url.pathname.startsWith('/fhir')) await new Promise((resolve) => setTimeout(resolve, this.slow));
@@ -161,7 +169,11 @@ export class SmartServer {
     if (challenge !== given.asked.get('code_challenge')) return this.refuse(response, 'code_verifier');
     const token = `secret-${randomUUID()}`;
     this.tokens.add(token);
+    const now = Math.floor(Date.now() / 1000);
+    const claims = { iss: this.origin, sub: 'account', aud: this.clientId, nonce: given.asked.get('nonce'), iat: now, exp: now + 300, fhirUser: this.iss + '/PractitionerRole/r1', ...this.claims };
+    const input = encode({ alg: 'RS256' }) + '.' + encode(claims);
     this.json(response, 200, {
+      ...(this.identity && { id_token: input + '.' + sign('sha256', Buffer.from(this.badSignature ? 'different' : input), pair.privateKey).toString('base64url') }),
       access_token: token, token_type: 'Bearer', expires_in: this.expiresIn, scope: this.grant(given.asked.get('scope')!),
       ...(given.patient && { patient: given.patient }), encounter: 'visit-1',
     });
@@ -170,6 +182,8 @@ export class SmartServer {
   private fhir(request: IncomingMessage, url: URL, body: string, response: ServerResponse) {
     const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
+    if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, organization: { display: 'Sample Clinic' } });
+    if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', name: [{ text: 'Alex Example' }] });
     const patient = PATIENTS[/^\/fhir\/Patient\/(\w+)$/.exec(url.pathname)?.[1] ?? ''];
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest)$/.exec(url.pathname)?.[1];

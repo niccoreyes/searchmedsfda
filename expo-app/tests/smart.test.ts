@@ -2,6 +2,8 @@ import type { Bundle, MedicationRequest, OperationOutcome, ServiceRequest } from
 
 import { blankPrescription, type Prescription } from '../src/prescription';
 import { DEMO, isDemo, serverAddress } from '../src/smart/address';
+import { matches, resolveClinician } from '../src/smart/clinician';
+import { whyNotToSend } from '../src/smart/guard';
 import { sendOrders } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
 import { found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds } from '../src/smart/orders';
@@ -142,7 +144,7 @@ describe('what may be sent where', () => {
       return { ok: true, status: 200, text: async () => JSON.stringify({ resourceType: 'Bundle', entry: init?.method === 'POST' ? [{ response: { status: '201' } }] : [] }) };
     }) as unknown as typeof fetch;
   });
-  const send = (to: typeof demo, rx: Prescription) => sendOrders(to, rx, ordersFor(rx, to.patientId), () => true);
+  const send = (to: typeof demo, rx: Prescription) => sendOrders(to, rx, ordersFor(rx, to.patientId), () => true, true);
 
   test('a public test server is known by its address, however it is written', () => {
     const addresses = ['https://launch.smarthealthit.org/v/r4/fhir', 'https://r4.smarthealthit.org', serverAddress('LAUNCH.SMARTHEALTHIT.ORG/v/r4/fhir')!, 'https://launch.smarthealthit.org./fhir'];
@@ -169,7 +171,7 @@ describe('what may be sent where', () => {
   test('nothing is written once the app was locked or disconnected, also halfway', async () => {
     const { demo: __, ...mine } = form();
     let on = true;
-    const sending = sendOrders(real, mine, ordersFor(mine, 'ana'), () => on);
+    const sending = sendOrders(real, mine, ordersFor(mine, 'ana'), () => on, true);
     on = false;
     await expect(sending).rejects.toThrow(/has ended/);
     expect(calls.map(([, init]) => init?.method)).not.toContain('POST');
@@ -206,4 +208,27 @@ describe('what may be sent where', () => {
     expect(texts.length).toBeGreaterThan(20);
     expect(texts.filter((text) => !shown.includes(text.toLowerCase()))).toEqual([]);
   });
+});
+
+
+test('only a matching clinician, clinic and licence avoid separate reconciliation', async () => {
+  const iss = 'https://record.example/fhir';
+  const read = jest.fn(async () => ({ resourceType: 'Practitioner', id: 'p', name: [{ given: ['Alex'], family: 'Example' }] }));
+  const direct = await resolveClinician(iss, 'Practitioner/p', read);
+  expect(direct).toEqual({ reference: 'Practitioner/p', name: 'Alex Example', clinic: '', licence: '' });
+  const clinician = { ...direct, clinic: 'Sample Clinic', licence: '01' };
+  const rx = { ...blankPrescription(() => 'id'), patientId: 'local', doctorName: 'Alex Example', clinicName: 'Sample Clinic', doctorLicence: '01' };
+  expect(matches(clinician, rx)).toBe(true);
+  expect(matches(direct, rx)).toBe(false);
+  for (const changes of [{ doctorName: 'Other' }, { clinicName: '' }, { doctorLicence: '02' }]) {
+    expect(matches(clinician, { ...rx, ...changes })).toBe(false);
+  }
+  const record = { iss, clinician, name: 'Record', localId: 'local', patientId: 'pt', patient: readPatient({ resourceType: 'Patient' }, '2026-01-01') };
+  expect(whyNotToSend(record, { ...rx, doctorName: '' }, [])).toMatch(/Confirm/);
+  expect(whyNotToSend({ ...record, clinician: undefined }, { ...rx, doctorName: '' }, [], true)).toMatch(/name/);
+  for (const ref of ['Practitioner/..', 'Practitioner/p?q', 'Patient/p', 'https://record.example/fhir2/Practitioner/p']) {
+    await expect(resolveClinician(iss, ref, read)).rejects.toThrow();
+  }
+  expect(read).toHaveBeenCalledTimes(1);
+  await expect(resolveClinician(iss, 'Practitioner/other', read)).rejects.toThrow();
 });

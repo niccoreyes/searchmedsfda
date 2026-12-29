@@ -1,7 +1,8 @@
 import type { Bundle, OperationOutcome, Patient } from 'fhir/r4';
 
 import type { Server } from './address';
-import { isOver, serverName } from './address';
+import { resolveClinician, type Clinician } from './clinician';
+import { isDemo, isOver, serverName } from './address';
 import type { Prescription } from '../prescription';
 import type { Connection } from './held';
 import { whyNotToSend } from './guard';
@@ -20,6 +21,7 @@ export interface Trip extends Server {
   tokenUrl: string;
   issuer: string;
   fromRecord: boolean;
+  identity?: { nonce: string; keys: string };
 }
 
 export interface Access extends Server {
@@ -30,6 +32,7 @@ export interface Access extends Server {
   expires?: number;
   patientId: string;
   encounterId?: string;
+  clinician?: Clinician;
 }
 
 /** Its message can be shown as it is. */
@@ -73,6 +76,8 @@ interface Discovered {
   token_endpoint?: string;
   issuer?: string;
   capabilities?: string[];
+  scopes_supported?: string[];
+  jwks_uri?: string;
   code_challenge_methods_supported?: string[];
 }
 
@@ -106,11 +111,18 @@ export async function prepareSignIn({ iss, clientId }: Server, { launch, signInA
   if (methods && !methods.includes('S256')) throw new RecordError(`${name} does not offer the safe sign-in this app needs (PKCE with S256).`);
 
   const trip: Trip = { iss, clientId, state: random(), verifier: random(), tokenUrl: says.token_endpoint, issuer: says.issuer ?? '', fromRecord: Boolean(launch) };
+  const identity = says.capabilities?.includes('sso-openid-connect') || ['openid', 'fhirUser'].every(scope => says.scopes_supported?.includes(scope));
+  if (launch && identity && !isDemo(trip)) {
+    if (![trip.issuer, says.jwks_uri].every(url => secure(url) && new URL(url).origin === page.origin))
+      throw new RecordError('The record did not provide trusted sign-in and key addresses.');
+    trip.identity = { nonce: random(), keys: says.jwks_uri! };
+  }
   const wanted = {
+    ...(trip.identity && { nonce: trip.identity.nonce }),
     response_type: 'code',
     client_id: clientId,
     redirect_uri: redirectAddress(),
-    scope: wantedScopes(says.capabilities ?? [], Boolean(launch)),
+    scope: wantedScopes(says.capabilities ?? [], Boolean(launch), !!trip.identity),
     state: trip.state,
     aud: launch?.aud ?? iss,
     code_challenge: base64Url(await sha256(trip.verifier)),
@@ -128,6 +140,7 @@ export function isAnswerTo(trip: Trip, answer: URLSearchParams): boolean {
 }
 
 interface TokenAnswer {
+  id_token?: string;
   access_token?: string;
   token_type?: string;
   expires_in?: number | string;
@@ -156,7 +169,7 @@ export async function finishSignIn(trip: Trip, answer: URLSearchParams): Promise
   if (!given?.access_token || given.token_type?.toLowerCase() !== 'bearer') throw new RecordError(`${name} did not finish the sign-in. Connect again.`);
   if (!isId(given.patient)) throw new RecordError(`${name} did not say which patient this is for. ${trip.fromRecord ? 'Open Rx Builder from a patient’s record.' : 'Connect again and choose a patient there.'}`);
   const seconds = Number(given.expires_in);
-  return {
+  const access: Access = {
     iss,
     clientId,
     name,
@@ -166,6 +179,36 @@ export async function finishSignIn(trip: Trip, answer: URLSearchParams): Promise
     ...(seconds > 0 && { expires: Date.now() + seconds * 1000 }),
     ...(isId(given.encounter) && { encounterId: given.encounter }),
   };
+  if (trip.identity) {
+    const granted = given.scope?.split(/\s+/);
+    if (granted && !['openid', 'fhirUser'].every(scope => granted.includes(scope)))
+      throw new RecordError('Clinician access was denied. Reconnect and allow identity access.');
+    try {
+      if (!given.id_token) throw Error();
+      const keys = await ask(trip.identity.keys, name);
+      if (!keys.ok) throw Error();
+      const { createLocalJWKSet, jwtVerify } = await import('jose');
+      const { payload } = await jwtVerify(given.id_token, createLocalJWKSet(JSON.parse(keys.text)), {
+        issuer: trip.issuer, audience: clientId, algorithms: ['RS256', 'ES256'],
+        requiredClaims: ['exp', 'iat', 'sub'], maxTokenAge: 600,
+        // A device clock that is a little slow must not refuse a sign-in that was just made.
+        clockTolerance: 60,
+      });
+      if (typeof payload.sub !== 'string' || !payload.sub.trim() || payload.nonce !== trip.identity.nonce ||
+          (payload.azp !== undefined && payload.azp !== clientId) ||
+          (Array.isArray(payload.aud) && payload.aud.length !== 1)) throw Error();
+      if (payload.at_hash !== undefined && payload.at_hash !== base64Url((await sha256(access.token)).slice(0, 16))) throw Error();
+      access.expires = Math.min(access.expires ?? Infinity, payload.exp! * 1000);
+      access.clinician = await resolveClinician(iss, payload.fhirUser, async path => {
+        const result = await call(access, path);
+        if (!result.ok) throw Error();
+        return json(result);
+      });
+    } catch {
+      throw new RecordError('Could not verify the signed-in clinician. Reopen the chart or contact the record administrator.');
+    }
+  }
+  return access;
 }
 
 const ended = (name: string) => new RecordError(`The connection to ${name} has ended.`, 'ended');
@@ -196,8 +239,9 @@ async function there(access: Access, orders: Order[]): Promise<Set<string>> {
 }
 
 /** One outcome for each order, in the same order. `still` says whether the connection is the one on screen. Throws only when the connection has ended before anything was taken. */
-export async function sendOrders(access: Connection, rx: Prescription, orders: Order[], still: () => boolean): Promise<Outcome[]> {
-  const why = whyNotToSend(access, rx, orders);
+export async function sendOrders(access: Connection, rx: Prescription, orders: Order[], still: () => boolean, confirmed = false): Promise<Outcome[]> {
+  if (!still()) throw ended(access.name);
+  const why = whyNotToSend(access, rx, orders, confirmed);
   if (why) throw new RecordError(why);
   let known: Set<string>;
   try {

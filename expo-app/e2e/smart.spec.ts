@@ -48,13 +48,17 @@ async function connectFromAbout(page: Page, ehr: SmartServer) {
 const allow = (page: Page) => page.getByRole('link', { name: 'Allow' }).click();
 
 /** Opened from the record of Ana, with one medicine and one lab test on her form. */
-async function writeForAna(page: Page, ehr: SmartServer) {
+async function writeForAna(page: Page, ehr: SmartServer, local = false) {
   await page.goto(ehr.launch('ana'));
   await button(page, 'Continue').click();
   await allow(page);
   await button(page, 'Put on this form').click();
   await button(page, 'Custom medicine, not in the list').click();
   await field(page, 'Generic name 1').fill('Zinc oxide');
+  if (local) {
+    await button(page, 'Add your details').click();
+    await field(page, 'Prescriber name').fill('Local Example');
+  }
 }
 async function addTest(page: Page) {
   await page.evaluate(() => (location.hash = 'labs'));
@@ -144,8 +148,8 @@ test('a record system opens the app: asked about once, then straight on', async 
   expect(ehr.bundles).toEqual([]);
 });
 
-test('sends after one question, says what became of each order and never writes one twice', async ({ page, ehr }) => {
-  await writeForAna(page, ehr);
+test('sends after prescriber confirmation, says what became of each order and never writes one twice', async ({ page, ehr }) => {
+  await writeForAna(page, ehr, true);
   await addTest(page);
   ehr.refuseType = 'ServiceRequest';
   await button(page, 'Send to the record').click();
@@ -158,6 +162,7 @@ test('sends after one question, says what became of each order and never writes 
   expect(ehr.bundles).toEqual([]);
 
   await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
   await button(page, 'Send 2 orders').click();
   const result = sheet(page, 'Not all of it was sent');
   await expect(result.getByText('Sent.', { exact: true })).toHaveCount(1);
@@ -176,17 +181,19 @@ test('sends after one question, says what became of each order and never writes 
   await expect(page.getByRole('button', { name: /^Send \d/ })).toHaveCount(0);
   await page.reload();
   await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
   await button(page, 'Send 2 orders').click();
   await expect(page.getByText(/^Already in localhost:\d+, not written again/)).toHaveCount(2);
   expect(ehr.orders).toHaveLength(2);
 });
 
 for (const lost of ['gateway', 'page'] as const) test(`when the answer is lost (${lost}), trying again writes nothing twice`, async ({ page, ehr }) => {
-  await writeForAna(page, ehr);
+  await writeForAna(page, ehr, true);
   ehr.loseAnswer = lost;
   // Not every server heeds the condition in the request.
   ehr.ignoresConditions = true;
   await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
   await button(page, 'Send 1 order').click();
   await expect(page.getByText(/^Not confirmed\./)).toBeVisible();
   ehr.loseAnswer = false;
@@ -197,19 +204,21 @@ for (const lost of ['gateway', 'page'] as const) test(`when the answer is lost (
 
 test('kinds of orders without permission are not sent', async ({ page, ehr }) => {
   ehr.grant = (scope) => scope.replace('patient/ServiceRequest.cs', 'patient/ServiceRequest.rs');
-  await writeForAna(page, ehr);
+  await writeForAna(page, ehr, true);
   await addTest(page);
   await button(page, 'Send to the record').click();
   await expect(page.getByText(/did not give permission for this kind of order/)).toHaveCount(1);
+  await button(page, 'Confirm local prescriber').click();
   await button(page, 'Send 1 order').click();
   await expect(sheet(page, 'Not all of it was sent')).toBeVisible();
   expect(ehr.orders.map((order) => order.resourceType)).toEqual(['MedicationRequest']);
 });
 
 test('an ended connection is said plainly and the form stays', async ({ page, ehr }) => {
-  await writeForAna(page, ehr);
+  await writeForAna(page, ehr, true);
   ehr.endAccess();
   await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
   await button(page, 'Send 1 order').click();
   await expect(sheet(page, 'Not all of it was sent')).toContainText('has ended. Connect again');
   await button(page, 'Done').click();
@@ -399,9 +408,10 @@ test('a page brought back with the Back button does not write over a newer form'
 });
 
 test('pressing twice, a slow answer and a lost connection send once', async ({ page, ehr, context }) => {
-  await writeForAna(page, ehr);
+  await writeForAna(page, ehr, true);
   ehr.slow = 1500;
   await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
   await button(page, 'Send 1 order').dblclick();
   await expect(button(page, 'Sending…')).toBeDisabled();
   await page.keyboard.press('Escape');
@@ -414,6 +424,7 @@ test('pressing twice, a slow answer and a lost connection send once', async ({ p
   await field(page, 'Generic name 2').fill('Calamine');
   await context.setOffline(true);
   await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
   await button(page, 'Send 1 order').click();
   await expect(page.getByText(/^Not confirmed\..*did not answer/)).toBeVisible();
   await context.setOffline(false);
@@ -430,3 +441,37 @@ test('a patient that cannot be read connects nothing', async ({ page, ehr }) => 
   await expect(connected(page)).toHaveCount(0);
   expect(await page.evaluate(() => sessionStorage.getItem('rx-smart-connection'))).toBeNull();
 });
+
+test('signed chart requester replaces only the outgoing local details after explicit review', async ({ page, ehr }) => {
+  ehr.identity = true;
+  // The record's clock is half a minute ahead of this device's.
+  ehr.claims = { iat: Math.floor(Date.now() / 1000) + 30 };
+  await writeForAna(page, ehr, true);
+  expect(ehr.authorized[0]!.get('scope')).toBe('launch openid fhirUser patient/Patient.r patient/MedicationRequest.cs patient/ServiceRequest.cs');
+  await addTest(page);
+  await button(page, 'Send to the record').click();
+  await expect(sheet(page, 'Send to the record?')).toContainText('Alex Example · Sample Clinic');
+  await expect(button(page, 'Send 2 orders')).toBeDisabled();
+  await shot(page, 'requester');
+  await button(page, 'Use signed-in requester').click();
+  expect(ehr.bundles).toEqual([]);
+  await button(page, 'Send 2 orders').click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  expect(ehr.orders.map(o => o.requester.reference)).toEqual(['PractitionerRole/r1', 'PractitionerRole/r1']);
+  expect(JSON.stringify(ehr.orders)).not.toMatch(/Local Example|prescriber-signature|contained/);
+});
+
+for (const [label, claims] of Object.entries({ signature: {}, issuer: { iss: 'https://other.example' }, nonce: { nonce: 'other' }, expired: { exp: 1 }, audience: { aud: 'other' }, missing: { fhirUser: null }, foreign: { fhirUser: 'https://other.example/Practitioner/p1' }, denied: {} })) {
+  test('rejects clinician identity: ' + label, async ({ page, ehr }) => {
+    ehr.identity = true;
+    ehr.claims = claims;
+    ehr.badSignature = label === 'signature';
+    if (label === 'denied') ehr.grant = s => s.replace('fhirUser', '');
+    await page.goto(ehr.launch('ana'));
+    await button(page, 'Continue').click();
+    await allow(page);
+    await expect(page.getByText(/Could not verify the signed-in clinician|Clinician access was denied/)).toBeVisible();
+    await expect(connected(page)).toHaveCount(0);
+    expect(ehr.bundles).toEqual([]);
+  });
+}

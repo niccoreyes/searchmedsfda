@@ -51,7 +51,15 @@ inside a record system works in browsers only. On phones the redirect address is
   server could send the doctor to the real one's sign-in page and collect the access. A record system must
   therefore also check `aud`, as the specification demands.
 - **Patient.** Shown first. The form changes only after a tap, and a form for somebody else is never overwritten without it.
-- **Sending.** One question, then a FHIR batch. Every order carries an identifier that never changes. The record is searched
+- **Chart requester.** Browser chart launches request `openid fhirUser` when SMART advertises SSO or both scopes.
+  Supply `issuer` and a CORS-readable `jwks_uri` on the sign-in origin. Sign with RS256 or ES256, echo the nonce
+  and grant read access to the named Practitioner or PractitionerRole and its practitioner. Include the role's
+  organization display or allow its Organization read. References must be relative or under the exact FHIR base.
+  Missing or rejected identity ends that sign-in. The earlier of token expiries ends the connection.
+  Both order types use the signed-in reference. A missing or different name, clinic or PRC number requires
+  confirmation for this send only. Standalone connections and servers without identity use an explicitly confirmed
+  local prescriber. Neither path updates a profile.
+- **Sending.** Explicit Send starts a FHIR batch. Every order carries an identifier that never changes. The record is searched
   for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that
   supports neither could. The drawn signature is not sent. Later changes here do not change what was sent.
 - **What is shown before sending.** Where it goes, for whom, and every text in the orders, read from what is sent
@@ -61,7 +69,7 @@ inside a record system works in browsers only. On phones the redirect address is
   waits untouched. `src/smart/guard.ts` is asked right before anything is sent: only a form that was started in the demo, for its
   made-up patient exactly as given, can go there, and it can go nowhere else. Notes, prescriber and signature stay here. Demo
   forms are never kept or saved, saved patients cannot be opened meanwhile, and pages and copied text are marked.
-- **What is kept.** The access and the patient are in `sessionStorage` of that tab, and go with Disconnect, Lock, 15 minutes
+- **What is kept.** The access, clinician and patient are in `sessionStorage` of that tab, and go with Disconnect, Lock, 15 minutes
   without use, or the end of the access. There is no refresh token. `localStorage` holds only the addresses and
   client ids that worked. The one-time code is taken out of the address before anything is drawn. A browser's
   request for `/ehr.html` does carry it to the host of this site, where it is useless without the PKCE key.

@@ -27,7 +27,7 @@ export type Outcome =
  * never changes, so the same order is never written twice. The drawn signature stays here, because a
  * copy could be put under anything. From the demo, neither the notes nor the prescriber go either.
  */
-export function ordersFor(rx: Prescription, patientId: string, encounterId?: string): Order[] {
+export function ordersFor(rx: Prescription, patientId: string, encounterId?: string, requester?: string): Order[] {
   const titles = new Map([...rx.items.map((item) => [item.key, medicineName(item)] as const), ...rx.tests.map((test) => [test.key, testLine(test)] as const)]);
   const sent = rx.demo ? { ...rx, ...NO_PRESCRIBER, notes: '', testNotes: '' } : rx;
   return toFhir({ ...sent, patientId, signature: null }).requests.map(({ id, meta, identifier, ...request }) => ({
@@ -36,6 +36,7 @@ export function ordersFor(rx: Prescription, patientId: string, encounterId?: str
     title: titles.get(id!) ?? '',
     resource: {
       ...request,
+      ...(!rx.demo && requester && { contained: undefined, requester: { reference: requester } }),
       identifier: [{ system: URI, value: nameOf(id!) }],
       ...(encounterId && { encounter: { reference: `Encounter/${encounterId}` } }),
     } as MedicationRequest | ServiceRequest,
