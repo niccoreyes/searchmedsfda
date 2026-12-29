@@ -8,7 +8,7 @@ import type { Connection } from './held';
 import { whyNotToSend } from './guard';
 import { found, lookFor, orderBundle, readOutcomes, reasonOf, refusal, type Order, type Outcome } from './orders';
 import { randomBytes, redirectAddress, sha256, SILENT } from './platform';
-import { wantedScopes } from './scopes';
+import { newerGranted, offeredBy, wantedScopes, type NewerType } from './scopes';
 
 /** SMART App Launch 2.2 as a public client: authorization code with PKCE. */
 
@@ -33,6 +33,10 @@ export interface Access extends Server {
   patientId: string;
   encounterId?: string;
   clinician?: Clinician;
+  /** Newer kinds of resources that it takes. Without them it gets what it always got. */
+  offers?: NewerType[];
+  /** It gave a newer scope and then did not say whether it takes those. */
+  unclear?: boolean;
 }
 
 /** Its message can be shown as it is. */
@@ -122,7 +126,7 @@ export async function prepareSignIn({ iss, clientId }: Server, { launch, signInA
     response_type: 'code',
     client_id: clientId,
     redirect_uri: redirectAddress(),
-    scope: wantedScopes(says.capabilities ?? [], Boolean(launch), !!trip.identity),
+    scope: wantedScopes(says.capabilities ?? [], Boolean(launch), !!trip.identity, says.scopes_supported),
     state: trip.state,
     aud: launch?.aud ?? iss,
     code_challenge: base64Url(await sha256(trip.verifier)),
@@ -208,7 +212,23 @@ export async function finishSignIn(trip: Trip, answer: URLSearchParams): Promise
       throw new RecordError('Could not verify the signed-in clinician. Reopen the chart or contact the record administrator.');
     }
   }
-  return access;
+  const offers = (await offersOf(access)) ?? (await offersOf(access));
+  if (!offers) return { ...access, unclear: true };
+  return offers.length ? { ...access, offers } : access;
+}
+
+/** Asked only where a newer scope was given. Nothing if there was no clear answer: what was sent before in a newer form could then be sent again in the older one. */
+async function offersOf(access: Access): Promise<NewerType[] | undefined> {
+  if (isDemo(access) || !newerGranted(access.scope).length) return [];
+  try {
+    const response = await call(access, '/metadata');
+    // A server without this address never got anything in a newer form. One that refuses to answer may have.
+    if (!response.ok) return [404, 405, 410, 501].includes(response.status) ? [] : undefined;
+    const says = json<{ resourceType?: string } & Parameters<typeof offeredBy>[1]>(response);
+    return says?.resourceType === 'CapabilityStatement' ? offeredBy(access.scope, says) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const ended = (name: string) => new RecordError(`The connection to ${name} has ended.`, 'ended');
@@ -235,7 +255,10 @@ async function there(access: Access, orders: Order[]): Promise<ReturnType<typeof
       return response.ok ? [...found(json<Bundle>(response), orders, access.patientId)] : [];
     }),
   );
-  return new Map(answers.flat());
+  // A device is looked for as two kinds. If one of them says something else, that counts.
+  const known: ReturnType<typeof found> = new Map();
+  for (const [key, state] of answers.flat()) if (known.get(key) !== 'changed') known.set(key, state);
+  return known;
 }
 
 /** One outcome for each order, in the same order. `still` says whether the connection is the one on screen. Throws only when the connection has ended before anything was taken. */

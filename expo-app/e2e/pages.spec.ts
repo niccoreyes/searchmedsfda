@@ -7,7 +7,7 @@ test('the policy and the support page are pages of their own, also once the app 
   const seen = async () => {
     await page.goto('/privacy');
     await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
-    await expect(page.getByText('Effective: 27 December 2026 · Contact: 3D Shed PH')).toBeVisible();
+    await expect(page.getByText('Effective: 29 December 2026 · Contact: 3D Shed PH')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.getByRole('link', { name: 'Support' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Support' })).toBeVisible();

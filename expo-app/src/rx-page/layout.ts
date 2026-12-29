@@ -1,4 +1,5 @@
 import { today } from '../dates';
+import { followUpsIn } from '../followUp';
 import { DEMO_MARK, testLine, type PrescriptionItem, type RequestedTest, type Sheet } from '../prescription';
 import { FONT, SIGNATURE, type Box, type Font, type Page, type TextMark } from './page';
 
@@ -36,6 +37,8 @@ export function layOut(rx: Sheet, signature: { width: number; height: number } |
   const foot = signatureBlock(data);
   // The last line stays clear of the tallest possible signature.
   const lastBaseline = foot.bottom - SIGNATURE.maxHeight - 30;
+  // Written once: not under notes that say this day and no other, and on the prescription if there is one.
+  const followUp = data.followUp && (data.kind === 'labs') === !data.items.length && followUpsIn(data.kind === 'labs' ? data.testNotes : data.notes, data.date).join() !== data.followUp ? `Follow-up: ${printedDate(data.followUp)}` : '';
   const bodies = data.kind === 'labs' ? labPages() : rxBodies();
   return bodies.map((body, index) => ({
     texts: [
@@ -64,6 +67,7 @@ export function layOut(rx: Sheet, signature: { width: number; height: number } |
     const capacity = Math.floor((lastBaseline - firstBaseline) / BODY.pitch) + 1;
     const blocks = data.items.map(medicineBlock).filter(({ lines }) => lines.some((line) => line.text || line.quantity));
     if (data.notes) blocks.push({ title: 'Notes', lines: wrap(`Notes: ${data.notes}`, WIDTH).map((text) => ({ text })) });
+    if (followUp) blocks.push({ title: 'Follow-up', lines: [{ text: followUp }] });
     return paginate(blocks, capacity).map((lines) =>
       lines.flatMap(({ text, quantity, row }): TextMark[] => {
         const mark = { baseline: firstBaseline + row * BODY.pitch, font: FONT.body, size: BODY.size };
@@ -147,6 +151,7 @@ export function layOut(rx: Sheet, signature: { width: number; height: number } |
     if (data.testNotes) {
       wrap(`Notes: ${data.testNotes}`, WIDTH).forEach((text, i) => lines.push({ text, size: BODY.size, above: LABS.pitch * (i ? 1 : 1.5) }));
     }
+    if (followUp) lines.push({ text: followUp, size: BODY.size, above: LABS.pitch * (lines.length ? 1 : 1.5) });
     // Tests with the same preparation share one line.
     const shared = new Map<string, string[]>();
     for (const { name, preparation } of prepared) {

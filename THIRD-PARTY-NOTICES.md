@@ -15,6 +15,8 @@ The medicine, price, benefit and laboratory data come from others. This project 
 | Shop prices | `expo-app/data/prices.tsv` | The public web pages of the pharmacies named in the file. See `expo-app/data/PRICES.md` |
 | Names of laboratory tests and packages | `expo-app/labs/packages.tsv`, `expo-app/labs/directory.tsv`, and the names in `expo-app/labs/tests.tsv` that refer to a provider's guide | The laboratories named there. See `expo-app/labs/README.md` |
 | Laboratory codes | `expo-app/labs/loinc.tsv` | LOINC, see below |
+| Vaccine codes | `expo-app/src/fhir/cvx.ts` | CVX, Centers for Disease Control and Prevention, a product of the United States Government. It does not endorse this project |
+| Words of medical devices | `expo-app/item-kinds/device-words.tsv` | The FDA Philippines list above, device names of openFDA (public domain), and HCPCS Level II, Centers for Medicare & Medicaid Services. See `expo-app/item-kinds/README.md` |
 | Abbreviations and their meanings | `expo-app/sig-shorthand/abbreviations.tsv.gz`, `expo-app/sig-shorthand/ranked.tsv.gz` and the lists built from them | SPECIALIST Lexicon and the Medical Abbreviation and Acronym Meta-Inventory, see below |
 | Names of spoken medicines | Read from a terminology server while the app is used. None of it is in this repository | SNOMED CT, © SNOMED International. Use may need a licence in your country: https://www.snomed.org |
 

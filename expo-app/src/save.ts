@@ -3,6 +3,7 @@ import type { Patient } from 'fhir/r4';
 import { fromLocalDate, today } from './dates';
 import { fromFhir, groupOf, toFhir, type Request } from './fhir/map';
 import { form, refreshDate } from './form';
+import { countKinds } from './kinds';
 import type { Prescription } from './prescription';
 import { store } from './store/store';
 
@@ -35,6 +36,8 @@ export function prescriptions(patient: Patient, requests: Request[]): Prescripti
 }
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-/** "2 medicines and 1 lab test", leaving out what there is none of. */
-export const contentsOf = ({ items, tests }: Prescription) =>
-  [items.length && count(items.length, 'medicine'), tests.length && count(tests.length, 'lab test')].filter(Boolean).join(' and ');
+/** "2 medicines, 1 vaccine and 1 lab test", leaving out what there is none of. */
+export function contentsOf({ items, tests }: Prescription): string {
+  const all = [...countKinds(items), ...(tests.length ? [count(tests.length, 'lab test')] : [])];
+  return all.length < 3 ? all.join(' and ') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+}

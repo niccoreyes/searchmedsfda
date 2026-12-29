@@ -1,0 +1,24 @@
+{
+  "products": {
+    "asked": "Of each of the 57,121 different names in the list, with its brand and form, twice: with the answers in this order and in reverse. The mean counts.",
+    "question": "What kind of product is this?",
+    "answers": {
+      "medicine": "A drug whose active substance treats, prevents, diagnoses or eases a condition. Includes creams, eye drops, skin antiseptics, medical gases, infusions, antivenoms and immunoglobulins",
+      "vaccine": "A vaccine, toxoid or killed or weakened germ, given so that the body builds its own protection against an infection",
+      "device": "An instrument, machine, implant, dressing, supply, software or test kit. Also a fluid or gel that works physically or on equipment: dialysis concentrate, joint or skin filler, lens solution, blood bag solution, disinfectant for instruments",
+      "supplement": "A vitamin, mineral, herbal or nutrition product that adds to the diet"
+    }
+  },
+  "products with a device's number": {
+    "question": "Is this a cream, ointment, drops, nasal or mouth spray, suppository, syrup or tablet that a patient uses on or in their own body at home?",
+    "yes": "A preparation the patient applies, drops, sprays, inserts or swallows at home, such as eye drops for dry eyes or a cream for itch",
+    "no": "An object, a kit, a test, or a substance that a professional uses in a clinic, laboratory or operation, such as a filler, a dental varnish or a dye"
+  },
+  "words": {
+    "asked": "Of each word and pair of words that stands in the names of devices and hardly ever in those of medicines, with up to five names it stands in.",
+    "question": "A doctor writes only these words on a prescription. Is a medical device or supply wanted, and certainly not a medicine?",
+    "yes": "Read by itself it names a finished thing to buy or use: an aid, appliance, instrument, implant, dressing, supply, machine or test, or a brand of such things",
+    "no": "Read by itself it names a substance, medicine, germ, illness, body part, company, place, size, material, quality or action, or it can also be how a medicine is packed or given, or its meaning depends on the words around it",
+    "kept": "Words above 0.70, or above 0.85 if a medicine's name has them too. Pairs above 0.85, if neither word is kept by itself."
+  }
+}

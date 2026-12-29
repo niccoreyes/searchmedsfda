@@ -784,3 +784,82 @@ for (const [label, claims] of Object.entries({ signature: {}, issuer: { iss: 'ht
     expect(ehr.bundles).toEqual([]);
   });
 }
+
+test.describe('a record that takes vaccines, devices, notes and the day to come back', () => {
+  async function writeAll(page: Page) {
+    const custom = button(page, 'Custom medicine, not in the list');
+    await field(page, 'Quantity 1').fill('21');
+    await field(page, 'Sig 1').fill('1 tablet three times a day for 7 days');
+    await custom.click();
+    await field(page, 'Generic name 2').fill('Hepatitis B vaccine');
+    await custom.click();
+    await field(page, 'Generic name 3').fill('Glucose test strips');
+    await field(page, 'Quantity 3').fill('50 strips');
+    await field(page, 'Additional notes').fill('Drink water – “plenty”. Follow up 2030-01-12.');
+    await page.getByRole('button', { name: 'Set follow-up to 12 Jan 2030' }).click();
+  }
+
+  test('gets each as what it is, and only once', async ({ page, ehr }) => {
+    ehr.offers = ['DeviceRequest', 'DocumentReference'];
+    await writeForAna(page, ehr, true);
+    // The year is far ahead only so that the test keeps, and the form is dated near it.
+    await field(page, 'Date').fill('2029-12-29');
+    await writeAll(page);
+    expect(ehr.authorized[0]!.get('scope')).toMatch(/ patient\/DeviceRequest\.cs patient\/DocumentReference\.cs$/);
+    await button(page, 'Send to the record').click();
+    const question = sheet(page, 'Send to the record?');
+    for (const text of ['Vaccine: Hepatitis B vaccine', 'Device: Glucose test strips', 'Prescription notes', 'Drink water – “plenty”.', '12 Jan 2030', 'Vaccine code (CVX): 45', 'Also as data: 1 tablet, 3 times a day, for 7 days']) await expect(question).toContainText(text);
+    await shot(page, 'kinds');
+    await button(page, 'Confirm local prescriber').click();
+    await button(page, 'Send 5 items').click();
+    await expect(sheet(page, 'Sent to the record')).toBeVisible();
+    expect(ehr.orders.map(({ resourceType }) => resourceType)).toEqual(['MedicationRequest', 'MedicationRequest', 'DeviceRequest', 'DocumentReference', 'ServiceRequest']);
+    expect(ehr.orders[4]!.occurrenceDateTime).toBe('2030-01-12');
+    expect(Buffer.from(ehr.orders[3]!.content[0].attachment.data, 'base64').toString()).toBe('Drink water – “plenty”. Follow up 2030-01-12.');
+    await button(page, 'Done').click();
+    // Opened again, nothing here knows that it was sent. The record does.
+    await page.goto(ehr.launch('ana'));
+    await allow(page);
+    await button(page, 'Send to the record').click();
+    await button(page, 'Confirm local prescriber').click();
+    await button(page, 'Send 5 items').click();
+    await expect(page.getByText(/^Already in /)).toHaveCount(5);
+    expect(ehr.orders).toHaveLength(5);
+  });
+
+  for (const status of [503, 403])
+    test(`gets nothing a second time in the older form while it answers ${status} instead of saying what it takes`, async ({ page, ehr }) => {
+      ehr.offers = ['DeviceRequest', 'DocumentReference'];
+      await writeForAna(page, ehr, true);
+      await field(page, 'Date').fill('2029-12-29');
+      await writeAll(page);
+      await button(page, 'Send to the record').click();
+      await button(page, 'Confirm local prescriber').click();
+      await button(page, 'Send 5 items').click();
+      await expect(sheet(page, 'Sent to the record')).toBeVisible();
+      await button(page, 'Done').click();
+      ehr.silentAboutItself = status;
+      await page.goto(ehr.launch('ana'));
+      await allow(page);
+      await button(page, 'Send to the record').click();
+      await button(page, 'Confirm local prescriber').click();
+      await button(page, 'Send 3 orders').click();
+      await expect(page.getByText(/did not say which orders it takes\. Connect again\./)).toHaveCount(3);
+      expect(ehr.orders).toHaveLength(5);
+    });
+
+  test('says so in both places, or gets the older form', async ({ page, ehr }) => {
+    ehr.offers = ['DeviceRequest', 'DocumentReference'];
+    ehr.says = [];
+    await writeForAna(page, ehr, true);
+    await field(page, 'Date').fill('2029-12-29');
+    await writeAll(page);
+    await button(page, 'Send to the record').click();
+    await button(page, 'Confirm local prescriber').click();
+    await button(page, 'Send 3 orders').click();
+    await expect(sheet(page, 'Sent to the record')).toBeVisible();
+    expect(ehr.orders.map(({ resourceType }) => resourceType)).toEqual(['MedicationRequest', 'MedicationRequest', 'MedicationRequest']);
+    expect(ehr.orders.every(({ category, note }) => !category && note[0].text.startsWith('Drink water'))).toBe(true);
+    expect(JSON.stringify(ehr.orders)).not.toMatch(/follow-up|timing/);
+  });
+});

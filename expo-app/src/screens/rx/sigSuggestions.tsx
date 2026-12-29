@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 
+import { meaningOf } from '../../fhir/dosage';
 import { observable } from '../../observable';
 import { nextParts } from '../../sig/parts';
 import { useEarlierSigs } from '../../sig/useEarlierSigs';
@@ -35,6 +36,10 @@ interface SigSuggestionsProps {
   brand: string;
   form: string;
   quantity: QuantityField;
+  /** What the doctor confirmed that the sig says. */
+  meant?: string;
+  /** Not for a device, which has no dose. */
+  onMeant?: (meant: string | undefined) => void;
   onChange: (sig: string) => void;
 }
 
@@ -42,7 +47,7 @@ interface SigSuggestionsProps {
  * Suggestions for the sig and the quantity, in a line of their own under the fields. The typed text never changes by
  * itself: a chip or Enter puts the full words in, and one more chip takes them out again.
  */
-export function useSigSuggestions({ number, sig, generic, brand, form, quantity, onChange }: SigSuggestionsProps) {
+export function useSigSuggestions({ number, sig, generic, brand, form, quantity, meant, onMeant, onChange }: SigSuggestionsProps) {
   // Only what is typed here is read, not a sig that was saved or copied.
   const [typed, setTyped] = useState<string>();
   const [used, setUsed] = useState<Used>();
@@ -120,7 +125,9 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
   const offered = new Set(rows.flatMap(({ choices }) => choices.map(({ text }) => text)));
   const endings = reading?.endings.filter(({ text }) => !offered.has(text)) ?? [];
   const parts = rows.length > 0 || earlier.length > 0 || note !== undefined || undo !== undefined;
-  const any = back !== undefined || full !== undefined || reading?.choices.length || reading?.lookups.length || reading?.picks.length || endings.length || quantities !== null;
+  // Of what is typed here, once typing rests and the shorthand is settled: one question at a time.
+  const asked = meant || (onMeant && own === sig && settled === sig && !full && !reading?.choices.length ? meaningOf(sig, generic || brand, form) : undefined);
+  const any = asked !== undefined || back !== undefined || full !== undefined || reading?.choices.length || reading?.lookups.length || reading?.picks.length || endings.length || quantities !== null;
   const line = (
     <View ref={lineBox} style={any || parts || held ? styles.full : styles.none} onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}>
       {any || parts || held ? (
@@ -144,6 +151,17 @@ export function useSigSuggestions({ number, sig, generic, brand, form, quantity,
             ))}
             {reading?.lookups.map((lookup) => <Lookup key={`${sig} ${lookup.at}`} {...lookup} onPick={(label) => reading.pick(lookup.at, label)} />)}
             {full !== undefined && <SuggestionChip main title={full} label={`Use: ${full}`} onPress={() => use(full)} />}
+            {asked !== undefined && (
+              <SuggestionChip
+                main={Boolean(meant)}
+                title={meant ? asked : `Do you mean: ${asked}?`}
+                label={meant ? `Confirmed: ${asked}. Take back` : `Do you mean: ${asked}?`}
+                onPress={() => {
+                  onMeant?.(meant ? undefined : asked);
+                  announce(meant ? 'Taken back.' : `Confirmed: ${asked}`);
+                }}
+              />
+            )}
             {endings.map(({ label, text }) => <SuggestionChip key={label} title={label} label={`Finish with: ${label}`} onPress={() => type(text)} />)}
             {back !== undefined && <SuggestionChip title={`Back to “${back}”`} onPress={goBack} />}
           </View>

@@ -39,7 +39,7 @@ const README = `Records from Rx Builder
 The files with the ending .ndjson hold one FHIR R4 resource per line, in the file format of the HL7 FHIR Bulk Data Access guide 4.0.0. ${MANIFEST} lists them. They were written by the app itself, not by a server's export operation, so each "url" in ${MANIFEST} is a file name next to it and not a web address.
 
 Patient: name, sex, age as stated, address.
-MedicationRequest: one medicine of a prescription. groupIdentifier holds together what was written at once.
+MedicationRequest: one medicine, vaccine or device of a prescription. The category names a vaccine or a device. groupIdentifier holds together what was written at once.
 ServiceRequest: one test of a lab request. requisition does the same.
 Binary: the picture of a signature. The signature of each request refers to it.
 The prescriber and the clinic are contained in each request, as they were on that day.
@@ -256,6 +256,7 @@ const yes = (value: unknown): boolean => {
 function checked(rx: Prescription): Prescription {
   const { id: own, patientId, patientSex, date, items, tests, printPreparation, signature, ...words } = rx;
   const alone = !items.length && !tests.length;
+  if (rx.followUp !== undefined && !/^\d{4}-\d\d-\d\d$/.test(text(rx.followUp))) throw damaged();
   if (date !== '' && !/^\d{4}(-\d\d(-\d\d)?)?$/.test(text(date))) throw damaged();
   return {
     ...(Object.fromEntries(Object.entries(words).map(([name, value]) => [name, text(value)])) as unknown as typeof words),

@@ -1,0 +1,29 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "item-kind",
+  "url": "https://rxbuilder.vercel.app/fhir/item-kind",
+  "name": "ItemKind",
+  "title": "Kinds of prescribed items of Rx Builder",
+  "version": "1.0.0",
+  "status": "active",
+  "experimental": false,
+  "date": "2026-12-26",
+  "publisher": "Rx Builder",
+  "description": "What the prescriber said a line of the prescription is.",
+  "caseSensitive": true,
+  "content": "complete",
+  "concept": [
+    {
+      "code": "medicine",
+      "display": "Medicine"
+    },
+    {
+      "code": "vaccine",
+      "display": "Vaccine"
+    },
+    {
+      "code": "device",
+      "display": "Device or supply"
+    }
+  ]
+}

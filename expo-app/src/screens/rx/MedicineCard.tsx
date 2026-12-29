@@ -2,7 +2,9 @@ import { memo, useLayoutEffect, useRef, useState, type ComponentRef } from 'reac
 import { useWindowDimensions, View } from 'react-native';
 
 import { form } from '../../form';
+import { kindOf, kindTitle } from '../../kinds';
 import type { PrescriptionItem } from '../../prescription';
+import { Badge } from '../../ui/Badge';
 import { Button, IconButton } from '../../ui/Button';
 import { FieldGroup, fieldRow, GroupLine } from '../../ui/FieldShell';
 import { Text } from '../../ui/Text';
@@ -31,12 +33,13 @@ interface MedicineCardProps {
   onNext: (key: string) => void;
 }
 
-type FieldName = Exclude<keyof PrescriptionItem, 'key' | 'reg'>;
+type FieldName = Exclude<keyof PrescriptionItem, 'key' | 'reg' | 'kind'>;
 
 export const MedicineCard = memo(function MedicineCard({ item, index, count, focusOn, onMove, onDuplicate, onRemove, onFocused, goesOn, onNext }: MedicineCardProps) {
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
   const number = index + 1;
+  const kind = kindOf(item);
   // Open for a medicine typed by hand; after that only the doctor opens and closes it.
   const [editing, setEditing] = useState(() => !item.generic && !item.brand);
   const wanted = target.use((field) => field === `generic-${item.key}`);
@@ -57,6 +60,8 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
     brand: item.brand,
     form: item.form,
     quantity: { value: item.quantity, strength: item.strength, onChange: (quantity) => form.updateItem(item.key, { quantity }) },
+    meant: item.meant,
+    onMeant: kindOf(item) === 'device' ? undefined : (meant) => form.setMeant(item.key, meant),
     onChange: (sig) => form.updateItem(item.key, { sig }),
   });
 
@@ -99,7 +104,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
   );
 
   return (
-    <View ref={card} tabIndex={-1} role="group" aria-label={`Medicine ${number}`} style={styles.card}>
+    <View ref={card} tabIndex={-1} role="group" aria-label={`${kindTitle(kind)} ${number}`} style={styles.card}>
       <FieldGroup>
         <GroupLine style={styles.head}>
           <View style={styles.number}>
@@ -108,6 +113,7 @@ export const MedicineCard = memo(function MedicineCard({ item, index, count, foc
             </Text>
           </View>
           <View style={styles.name}>
+            {kind !== 'medicine' && <Badge text={kindTitle(kind)} tone="info" />}
             <Text variant="strong" tone={item.generic || item.brand ? 'ink' : 'inkFaint'} selectable>
               {item.generic || item.brand || 'New medicine'}
             </Text>

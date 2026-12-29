@@ -2,9 +2,10 @@ import type { Patient } from 'fhir/r4';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
-import { today } from '../../dates';
+import { inWords, today } from '../../dates';
 import { fromFhir, type Request } from '../../fhir/map';
 import { form } from '../../form';
+import { kindOf, kindTitle } from '../../kinds';
 import { forgetPlaces } from '../rx/place';
 import { isDone, medicineName, testLine, type PageKind, type Prescription } from '../../prescription';
 import { prescriptions } from '../../save';
@@ -107,6 +108,7 @@ export function SavedPatient({ patient, onOpen, onDeleted, onSelect }: SavedPati
                 </Text>
                 {rx.items.map((item) => (
                   <Text variant="small" selectable key={item.key}>
+                    {kindOf(item) !== 'medicine' && <Text variant="label">{kindTitle(kindOf(item))}: </Text>}
                     {medicineName(item)}
                   </Text>
                 ))}
@@ -114,6 +116,12 @@ export function SavedPatient({ patient, onOpen, onDeleted, onSelect }: SavedPati
                   <Text variant="small" selectable>
                     <Text variant="label">Request for </Text>
                     {rx.tests.map(testLine).join(', ')}
+                  </Text>
+                ) : null}
+                {rx.followUp ? (
+                  <Text variant="small" selectable>
+                    <Text variant="label">Follow-up </Text>
+                    {inWords(rx.followUp)}
                   </Text>
                 ) : null}
                 {[rx.notes, rx.testNotes].filter(Boolean).map((notes, at) => (

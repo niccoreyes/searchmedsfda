@@ -63,6 +63,12 @@ export class SmartServer {
   /** Turns the scopes asked for into those given. */
   grant = (scope: string) => scope;
   refuseType = '';
+  /** Newer kinds that it names in its discovery document and in its CapabilityStatement. */
+  offers: string[] = [];
+  /** Its CapabilityStatement, where it differs from that. */
+  says?: string[];
+  /** The error it gives instead of saying what it takes. */
+  silentAboutItself = 0;
   /** Stores what comes, but answers as a broken gateway, or with a page and "200 OK". */
   loseAnswer: false | 'gateway' | 'page' = false;
   /** Writes a second copy, whatever the condition says. */
@@ -144,6 +150,7 @@ export class SmartServer {
         code_challenge_methods_supported: ['S256'],
         ...(this.identity && { jwks_uri: this.origin + '/keys' }),
         capabilities: [...(this.identity ? ['sso-openid-connect'] : []), 'launch-ehr', 'launch-standalone', 'client-public', 'permission-v2'],
+        ...(this.offers.length && { scopes_supported: ['launch', ...this.offers.map((type) => `patient/${type}.cs`)] }),
       });
     }
     if (url.pathname === '/keys') return this.json(response, 200, { keys: [pair.publicKey.export({ format: 'jwk' })] });
@@ -200,6 +207,8 @@ export class SmartServer {
   private fhir(request: IncomingMessage, url: URL, body: string, response: ServerResponse) {
     const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
+    if (url.pathname === '/fhir/metadata' && this.silentAboutItself) return this.json(response, this.silentAboutItself, problem('No answer'));
+    if (url.pathname === '/fhir/metadata') return this.json(response, 200, { resourceType: 'CapabilityStatement', rest: [{ mode: 'server', resource: (this.says ?? this.offers).map((type) => ({ type, interaction: [{ code: 'create' }, { code: 'search-type' }] })) }] });
     if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
     if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), identifier: Object.entries({ 'prc-licence': this.licence, ptr: this.ptr, s2: this.s2 }).filter(([, value]) => value).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value })) });
     const [, type, at] = /^\/fhir\/(PractitionerRole\/role|Organization\/clinic)-(\w+)$/.exec(url.pathname) ?? [];
@@ -207,14 +216,14 @@ export class SmartServer {
     if (at) return this.json(response, 200, { resourceType: 'PractitionerRole', id: `role-${at}`, practitioner: { reference: 'Practitioner/p1' }, organization: { reference: `Organization/clinic-${at}`, display: `${at} Clinic` }, specialty: [{ text: 'Cardiology', coding: [{ system: 'http://snomed.info/sct', code: '394579002' }] }, { text: 'Internal Medicine' }] });
     const patient = PATIENTS[/^\/fhir\/Patient\/(\w+)$/.exec(url.pathname)?.[1] ?? ''];
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
-    const kind = /^\/fhir\/(MedicationRequest|ServiceRequest)$/.exec(url.pathname)?.[1];
+    const kind = /^\/fhir\/(MedicationRequest|ServiceRequest|DeviceRequest|DocumentReference)$/.exec(url.pathname)?.[1];
     if (request.method === 'GET' && kind) {
       const wanted = url.searchParams.get('identifier')!.split(',');
       const entry = this.orders
         .filter((order) => order.resourceType === kind && order.subject.reference === `Patient/${url.searchParams.get('patient')}`)
         .filter((order) => wanted.includes(`${order.identifier[0].system}|${order.identifier[0].value}`))
         // As a record gives it back, with what it adds itself.
-        .map((order, at) => ({ resource: { ...order, id: `order-${at}`, meta: { versionId: '1' }, requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } } }))
+        .map((order, at) => ({ resource: { ...order, id: `order-${at}`, meta: { versionId: '1' }, ...(order.requester && { requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } }) } }))
         .slice(0, this.hides ? 0 : undefined);
       return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', entry });
     }

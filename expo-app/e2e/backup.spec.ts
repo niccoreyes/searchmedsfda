@@ -26,8 +26,11 @@ const toSaved = async (page: Page) => {
 
 async function backUp(page: Page) {
   const sheet = dialog(page, 'Backup');
-  await sheet.getByLabel('Backup passphrase', { exact: true }).fill(OWN);
-  await sheet.getByLabel('Backup passphrase again', { exact: true }).fill(OWN);
+  // Filled in the moment the sheet opens, the first field can lose the text again.
+  await expect(async () => {
+    for (const name of ['Backup passphrase', 'Backup passphrase again']) await sheet.getByLabel(name, { exact: true }).fill(OWN);
+    for (const name of ['Backup passphrase', 'Backup passphrase again']) await expect(sheet.getByLabel(name, { exact: true })).toHaveValue(OWN, { timeout: 500 });
+  }).toPass();
   await sheet.getByRole('button', { name: 'Make backup' }).click();
   const download = page.waitForEvent('download');
   await sheet.getByRole('button', { name: 'Save file' }).click();

@@ -1,6 +1,8 @@
 import type { Extension, MedicationRequest, Organization, Patient, Practitioner, PractitionerRole, ServiceRequest, Signature as FhirSignature } from 'fhir/r4';
 
 import { DRUG_SYSTEM } from '../drugs/refresh';
+import { dosageFor, dosageInWords, hasData } from './dosage';
+import { kindOf, kindTitle, type Kind } from '../kinds';
 import { medicineName, specialtyText, type Prescription, type PrescriptionItem, type RequestedTest, type Signature, type Specialty } from '../prescription';
 import { strokesToSvg, svgToStrokes } from '../signature/svg';
 
@@ -20,6 +22,11 @@ const TEST = `${BASE}/lab-test`;
 /** Whether the page of the lab request also prints how the patient prepares. */
 export const PRINTED = `${EXTENSION}/printed-preparation`;
 const OPTIONAL = `${EXTENSION}/optional-test`;
+export const FOLLOW_UP = `${EXTENSION}/follow-up`;
+/** What the doctor said a line is: medicine, vaccine or device. */
+export const KIND = `${BASE}/item-kind`;
+/** Of HL7: "Immunization". */
+export const VACCINE = { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'IMMUNIZ', display: 'Immunization' };
 export const ABSENT = 'http://hl7.org/fhir/StructureDefinition/data-absent-reason';
 const LOINC = 'http://loinc.org';
 /** The LOINC release the codes and names come from. */
@@ -61,17 +68,21 @@ export function toFhir(rx: Prescription, savedAt = new Date().toISOString()): Pr
     requester: { reference: '#prescriber-role' },
     ...(rx.date && { authoredOn: rx.date }),
   });
-  const signed: Extension[] = rx.signature ? [{ url: SIGNATURE, valueSignature: toFhirSignature(rx.signature, savedAt) }] : [];
+  const shared: Extension[] = [
+    ...(rx.signature ? [{ url: SIGNATURE, valueSignature: toFhirSignature(rx.signature, savedAt) }] : []),
+    ...(rx.followUp ? [{ url: FOLLOW_UP, valueDate: rx.followUp }] : []),
+  ];
   const medicines = rx.items.map(
     (item, index): MedicationRequest => ({
       resourceType: 'MedicationRequest',
       ...common(item.key, index),
       groupIdentifier: { system: GROUP, value: rx.id },
+      ...kindToFhir(item),
       medicationCodeableConcept: medication(item),
-      ...(item.sig && { dosageInstruction: [{ text: item.sig }] }),
+      ...(item.sig && { dosageInstruction: [item.meant ? (dosageFor(item) ?? { text: item.sig }) : { text: item.sig }] }),
       ...(item.quantity && { dispenseRequest: { quantity: toQuantity(item.quantity) } }),
       ...(rx.notes && { note: [{ text: rx.notes }] }),
-      ...(signed.length && { extension: signed }),
+      ...(shared.length && { extension: shared }),
     }),
   );
   const tests = rx.tests.map(
@@ -83,7 +94,7 @@ export function toFhir(rx: Prescription, savedAt = new Date().toISOString()): Pr
       ...(test.preparation && { patientInstruction: test.preparation }),
       ...(rx.testNotes && { note: [{ text: rx.testNotes }] }),
       extension: [
-        ...signed,
+        ...shared,
         ...(test.optional ? [{ url: OPTIONAL, valueBoolean: true }] : []),
         ...(rx.printPreparation ? [{ url: PRINTED, valueBoolean: true }] : []),
       ],
@@ -118,6 +129,7 @@ export function fromFhir({ patient, requests }: PrescriptionResources): Prescrip
   const number = (name: keyof typeof NUMBERS) => doctor?.identifier?.find((i) => i.system === NUMBERS[name])?.value ?? '';
   const specialties = readSpecialties(role);
   const age = patient.extension?.find((e) => e.url === AGE);
+  const followUp = first?.extension?.find((e) => e.url === FOLLOW_UP)?.valueDate;
   return {
     id: first ? groupOf(first) : '',
     patientId: patient.id!,
@@ -128,6 +140,7 @@ export function fromFhir({ patient, requests }: PrescriptionResources): Prescrip
     date: first?.authoredOn ?? '',
     notes: medicines[0]?.note?.[0]?.text ?? '',
     testNotes: tests[0]?.note?.[0]?.text ?? '',
+    ...(followUp && { followUp }),
     printPreparation: flag(tests[0], PRINTED),
     doctorName: doctor?.name?.[0]?.text ?? '',
     doctorSpecialty: specialtyText(specialties),
@@ -149,6 +162,9 @@ export function medicineOf(request: MedicationRequest): PrescriptionItem {
   const concept = request.medicationCodeableConcept;
   const named = (name: keyof typeof NAMES) => concept?.extension?.find((e) => e.url === NAMES[name])?.valueString ?? '';
   const quantity = request.dispenseRequest?.quantity;
+  const said = request.category?.flatMap(({ coding }) => coding ?? []).find(({ system }) => system === KIND)?.code;
+  const kind = (['medicine', 'vaccine', 'device'] as const).find((one) => one === said);
+  const dosage = request.dosageInstruction?.[0];
   return {
     key: request.id!,
     reg: concept?.coding?.find((c) => c.system === DRUG_SYSTEM)?.code ?? '',
@@ -157,7 +173,9 @@ export function medicineOf(request: MedicationRequest): PrescriptionItem {
     strength: named('strength'),
     form: named('form'),
     quantity: [quantity?.value, quantity?.unit].filter((v) => v !== undefined).join(' '),
-    sig: request.dosageInstruction?.[0]?.text ?? '',
+    sig: dosage?.text ?? '',
+    ...(hasData(dosage) && { meant: dosageInWords(dosage!) }),
+    ...(kind && { kind }),
   };
 }
 
@@ -197,8 +215,18 @@ function prescriber(rx: Prescription): [PractitionerRole, Practitioner, ...Organ
   return clinic ? [role, practitioner, clinic] : [role, practitioner];
 }
 
+/**
+ * Every line is kept as a MedicationRequest, so that no version of the app loses one. A vaccine or a device says so in
+ * its category. The app's own code is there only when the doctor said it.
+ */
+function kindToFhir(item: PrescriptionItem): Pick<MedicationRequest, 'category'> {
+  const kind: Kind = kindOf(item);
+  const coding = [...(kind === 'vaccine' ? [VACCINE] : []), ...(item.kind ? [{ system: KIND, code: kind }] : [])];
+  return kind === 'medicine' && !item.kind ? {} : { category: [{ ...(coding.length && { coding }), text: kindTitle(kind) }] };
+}
+
 /** A custom or reworded medicine has text only: a code would claim it is a registered product. */
-function medication(item: PrescriptionItem): MedicationRequest['medicationCodeableConcept'] {
+function medication(item: PrescriptionItem): NonNullable<MedicationRequest['medicationCodeableConcept']> {
   const extension = (Object.keys(NAMES) as (keyof typeof NAMES)[])
     .filter((name) => item[name])
     .map((name) => ({ url: NAMES[name], valueString: item[name] }));
@@ -252,7 +280,7 @@ function ageExtension(age: string): Extension {
 const isPlainNumber = (text: string) => /^\d+(\.\d+)?$/.test(text) && String(Number(text)) === text;
 
 /** "30", "30 tablets" and "one bottle" all keep what the prescriber typed. */
-function toQuantity(text: string): { value?: number; unit?: string } {
+export function toQuantity(text: string): { value?: number; unit?: string } {
   const [, value, unit] = /^(\S+)(?: (\S.*))?$/s.exec(text) ?? [];
   return value && isPlainNumber(value) ? { value: Number(value), ...(unit && { unit }) } : { unit: text };
 }

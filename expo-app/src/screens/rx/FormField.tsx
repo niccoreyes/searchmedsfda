@@ -6,7 +6,7 @@ import { fields, focusField } from '../../ui/fields';
 import { TextField, type TextFieldProps, type TextFieldRef } from '../../ui/TextField';
 import { useNeeded } from './lead';
 
-type TextName = Exclude<keyof PrescriptionFields, 'patientSex' | 'date'>;
+type TextName = Exclude<keyof PrescriptionFields, 'patientSex' | 'date' | 'followUp'>;
 type FormFieldProps = Omit<TextFieldProps, 'id' | 'ref' | 'value' | 'onChangeText'> & {
   name: TextName;
   /** Where the keyboard's Next key goes. `items` is the box that adds a medicine or a test. */

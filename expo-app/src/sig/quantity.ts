@@ -93,8 +93,10 @@ const FRACTIONS: Record<string, string> = { '¼': '1/4', '½': '1/2', '¾': '3/4
 const UNREAD = /\b(?:(?:until|till|except|skip|stop|hold|pause|resume|continue|thereafter|afterwards?|double|alternating|alternate(?! days?\b| weeks?\b)|directed|instructed|advised|taper|reduce|decrease|increase|adjust|titrate|unless|depending|repeat|refills?)\b|not? (?:to )?(?!more than|take more than|to exceed|exceed))/;
 
 /** Lower case, numbers as digits, ranges as "4-6", and every pause as " , ". */
-function plain(text: string): string {
+export function plain(text: string): string {
   const words = ` ${text.toLowerCase()} `
+    // One half, or one and a half.
+    .replace(/\bone (?=1\/[2-4]\b)/g, 'unclear ')
     .replace(/[¼½¾⅓⅔]/g, (sign) => ` ${FRACTIONS[sign]}`)
     .replace(/[–—]/g, '-')
     .replace(/(\d),(?=\d{3}\b)/g, '$1')
@@ -138,18 +140,26 @@ interface Duration {
   unit: 'day' | 'week' | 'month' | 'dose';
 }
 /** One dose with its own times: "1 tablet in the morning and 2 at bedtime" has two. */
-interface Part {
+export interface Part {
   dose?: SaidDose;
   once?: boolean;
   perDay?: Range;
+  /** As said in "every 4 to 6 hours", of which `perDay` follows. */
+  hours?: Range;
   /** Days from one dose, or day of doses, to the next. */
   every?: number;
   perWeek?: number;
   daysAWeek?: number;
+  /** Those days, if they are named. */
+  weekdays?: Weekday[];
+  /** "On days 2 to 5": it does not start on the first day. */
+  shifted?: boolean;
   perMonth?: number;
   everyMonths?: number;
   /** Moments of the day, each with the times that name it. */
   moments: { at: Set<string>; joined: string }[];
+  /** The same moments as said, such as "before breakfast". */
+  said?: { side: 'before' | 'after' | 'with' | undefined; time: string; offset?: string }[];
   sites?: number;
   duration?: Duration;
   /** The duration stood before the first dose, so it is for all of them. */
@@ -166,6 +176,8 @@ const N = '(\\d+(?:\\.\\d+)?)(?:-(\\d+(?:\\.\\d+)?))?';
 const A = '(?:a|per|each|every|in a)';
 const DAY = `(?:${A} day|daily|(?:in|every|per) 24 hours)`;
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+const short = (day: string) => day.slice(0, 3) as Weekday;
 const WEEKDAY = `(?:${WEEKDAYS.join('|')})s?`;
 const SINGLE = 'tongue|skin|chest|upper arm|upper back|back|abdomen|cheek|vagina|rectum|affected area';
 const TIMES: [string, string][] = [
@@ -222,9 +234,11 @@ const RULES: Rule[] = [
   rule(`(?:1 time )?every ${N} ?(?:hours?|hourly)`, (part, [, low, high]) => {
     const [from, to] = range(low!, high);
     if (from > 24) return from === to && spaced(part, from / 24);
-    return Number.isInteger(24 / from) && to <= 24 && daily(part, [24 / to, 24 / from]);
+    if (!Number.isInteger(24 / from) || to > 24 || !daily(part, [24 / to, 24 / from])) return false;
+    part.hours = [from, to];
+    return true;
   }),
-  rule('every hour|hourly', (part) => daily(part, [24, 24])),
+  rule('every hour|hourly', (part) => daily(part, [24, 24]) && ((part.hours = [1, 1]), true)),
   rule('(?:1 time )?(?:every (?:other|2nd|second) day|(?:on |every )?alternate days?)', (part) => spaced(part, 2)),
   rule(`(?:1 time )?every (\\d+) (day|week|month)s?`, (part, [, count, unit]) => {
     if (unit === 'month') return part.everyMonths === undefined && ((part.everyMonths = Number(count)), true);
@@ -235,18 +249,18 @@ const RULES: Rule[] = [
   rule('monthly|(?:every|a|per) (?:calendar )?month', (part) => part.perMonth === undefined && ((part.perMonth = 1), true)),
   rule(`(?:(?:on|every|each) )?(${WEEKDAY})(?: through | to )(${WEEKDAY})`, (part, [, from, to]) => {
     const days = WEEKDAYS.indexOf(to!.replace(/s$/, '')) - WEEKDAYS.indexOf(from!.replace(/s$/, '')) + 1;
-    return part.daysAWeek === undefined && days > 0 && ((part.daysAWeek = days), true);
+    return part.daysAWeek === undefined && days > 0 && ((part.daysAWeek = days), (part.weekdays = WEEKDAYS.slice(WEEKDAYS.indexOf(from!.replace(/s$/, '')), days + WEEKDAYS.indexOf(from!.replace(/s$/, ''))).map(short)), true);
   }),
   rule(`(?:(?:on|every|each) )?${WEEKDAY}(?:(?: ,| and| ,? ?and)(?: (?:on|every))? ${WEEKDAY})*`, (part, [found]) => {
     const days = found.match(new RegExp(WEEKDAY, 'g'))!.map((day) => day.replace(/s$/, ''));
-    return part.daysAWeek === undefined && new Set(days).size === days.length && ((part.daysAWeek = days.length), true);
+    return part.daysAWeek === undefined && new Set(days).size === days.length && ((part.daysAWeek = days.length), (part.weekdays = days.map(short)), true);
   }),
   rule('(?:as )?(?:a )?(?:1 )?single dose|1 dose only|1 time only|(?:1 time )?(?:immediately(?! (?:before|after))|now|right away|on day 1)', (part) => ((part.once = true), true)),
-  rule('on days? (\\d+)-(\\d+)', (part, [, from, to]) => part.duration === undefined && ((part.duration = { count: [Number(to) - Number(from) + 1, Number(to) - Number(from) + 1], unit: 'day' }), true)),
+  rule('on days? (\\d+)-(\\d+)', (part, [, from, to]) => part.duration === undefined && ((part.duration = { count: [Number(to) - Number(from) + 1, Number(to) - Number(from) + 1], unit: 'day' }), (part.shifted = from !== '1'), true)),
   // "A day" without "for" is a frequency.
   rule(`(?:for|x) (up to )?a ${LENGTH}(?: only)?`, (part, [, upTo, unit], joined) => lasts(part, [1, 1], unit!, upTo, joined)),
   rule(`(?:(?:for|x) (?:the next |a total of )?)?(up to )?${N} ${LENGTH}(?: only)?`, (part, [, upTo, low, high, unit], joined) => lasts(part, range(low!, high), unit!, upTo, joined)),
-  rule(`(?:(?:${N} (?:minutes?|hours?)|immediately|right|1 time) )?(?:(?:before|after|with|at|in|on|during|every|each|a) )*(?:the )?(?:each |every )?(${TIMES.map(([, words]) => words).join('|')})`, (part, [found, , , time], joined) => {
+  rule(`(?:(?:${N} (minutes?|hours?)|immediately|right|1 time) )?((?:(?:before|after|with|at|in|on|during|every|each|a) )*)(?:the )?(?:each |every )?(${TIMES.map(([, words]) => words).join('|')})`, (part, [found, low, high, unit, before, time], joined) => {
     const at = TIMES.find(([, words]) => new RegExp(`^(?:${words})$`).test(time!))![0];
     const last = part.moments.at(-1);
     // "In the evening after dinner" is one moment, "in the morning and at bedtime" are two.
@@ -255,6 +269,11 @@ const RULES: Rule[] = [
     if (last && joined === 'and' && last.at.has(at)) return false;
     if (last && (!joined || (joined === ',' && last.at.has(at)))) last.at.add(at);
     else part.moments.push({ at: new Set([at]), joined: last ? joined : '' });
+    const side = (['before', 'after', 'with'] as const).find((one) => before!.includes(one));
+    // "After breakfast, lunch and dinner" is after each of them.
+    // "At dinner" after "before breakfast" is not before it.
+    const earlier = joined && !/\b(?:at|in|on|during)\b/.test(before!) && at !== 'bedtime' && /breakfast|lunch|dinner|supper|meal/.test(time!) ? part.said?.at(-1)?.side : undefined;
+    (part.said ??= []).push({ side: side ?? earlier, time: time!, ...(unit && { offset: high ? '?' : String(Number(low) * (unit.startsWith('h') ? 60 : 1)) }) });
     if (at === 'meals' && /meals$|(?:each|every) meal$/.test(found)) part.eachMeal = true;
     return true;
   }),
@@ -276,11 +295,18 @@ const RULES: Rule[] = [
   rule('please|takes?|give|apply|instill?|insert|inhale|inject|use|place|put|spray|chew|dissolve|drink|swallow|administer|nebuli[sz]e|infuse|gargle'),
 ];
 
-/** Reads one step. `undefined` when a word is left over. */
-function readStep(step: string, medicine: { form: string; own: Unit | undefined; before: Unit | undefined }): Part[] | undefined {
+/** Words that may change how much or how often, so that nothing can be read past them. */
+const WEIGHTY = new RegExp(`\\d|^(?:or|if|but|not?|never|without|except|only|other|than|least|more|less|above|below|over|under|max|maximum|minimum|total|start|end|last|first|second|third|next|remaining|finally|gradually|slowly|load|loading|dose|doses|bolus|drip|kg|kilogram|body|weight|minutes?|mins?|hours?|hourly|hrs?|days?|daily|nightly|weeks?|weekly|months?|monthly|years?|times?|every|each|per|am|pm|x|half|quarter|additional|extra|add|plus|minus|missed|instead|q|pc|ac|cc|shift|desired|wkly|wks?|mos?|nn|mn|bi|semi|while|awake|long|lib|omit|unless|whenever|kung|pag|kapag|habang|hanggang|saka|tapos|muna|pagkatapos|sun|mon|tues?|wed|thu(?:rs)?|fri|sat|mwf|tths?|twice|thrice|od|bd|bid|tds|tid|qid|qds|qd|qod|hs|prn|stat|sos|${[...WHOLE, ...MEASURED].map(([, words]) => words).join('|')}|${WEEKDAYS.join('s?|')}s?)$`);
+
+/** Something else to do than taking the medicine. What is said after it may be about that. */
+const ELSE_TO_DO = /^(?:change|check|monitor|measure|record|log|clean|wash|rinse|gargle|remove|rotate|limit|assess|observe|examine?|exam|test|draw|read|flush|call|visit|review|see|buy|supply|return|follow|next|restrict|exercise|massage|compress|soak|care|cbg|bg|fbs|bp|pr|rr|hr|inr|labs?|sugar)$/;
+
+/** Reads one step. `undefined` when a word is left over, or with `past` when that word may matter. */
+function readStep(step: string, medicine: { form: string; own: Unit | undefined; before: Unit | undefined }, past = false): Part[] | undefined {
   const parts: Part[] = [{ moments: [] }];
   let rest = step;
   let joined = '';
+  let aside = false;
   const move = (used: number) => {
     rest = rest.slice(used).trimStart();
     joined = '';
@@ -297,9 +323,11 @@ function readStep(step: string, medicine: { form: string; own: Unit | undefined;
     const part = parts.at(-1)!;
     const time = RULES.map(([words, take]) => ({ found: words.exec(rest), take })).find(({ found }) => found);
     const dose = readDose(rest, medicine, parts.flatMap(({ dose }) => dose?.unit ?? []).at(-1) ?? medicine.before);
+    if (aside && (dose || time)) return undefined;
     if (dose && !(dose.bare && time)) {
       const { used, bare, dose: value } = dose;
       // "Twice a day, 8 in the morning" is a clock, not eight tablets.
+      if (past && bare) return undefined;
       if (bare && parts.some((other) => other.dose && (other.perDay || !joined))) return undefined;
       if (part.dose) parts.push({ moments: [], dose: value });
       else {
@@ -310,13 +338,22 @@ function readStep(step: string, medicine: { form: string; own: Unit | undefined;
       continue;
     }
     if (time) {
+      // "Pap smear 1 month" is no duration.
+      const lasting = part.duration;
       if (!time.take(part, time.found!, joined)) return undefined;
+      if (past && part.duration !== lasting && !/^(?:for|x|on days?)\b/.test(rest)) return undefined;
       move(time.found![0].length);
       continue;
     }
-    const reason = readReason(rest);
-    if (!reason) return undefined;
-    move(reason);
+    const reason = readReason(rest) || (parts.at(-1)!.asNeeded && !joined ? readReason(`for ${rest}`) - 4 : 0);
+    if (reason > 0) {
+      move(reason);
+      continue;
+    }
+    const word = rest.split(' ', 1)[0]!;
+    if (!past || WEIGHTY.test(word)) return undefined;
+    aside ||= ELSE_TO_DO.test(word);
+    move(word.length);
   }
   return parts;
 }
@@ -364,13 +401,28 @@ function readDose(rest: string, medicine: { form: string; own: Unit | undefined 
   }
   const bare = new RegExp(`^${N}(?= |$)`).exec(rest);
   const known = before ?? medicine.own;
-  return bare && known ? { dose: { amount: range(bare[1]!, bare[2]), unit: known }, used: bare[0].length, bare: true } : undefined;
+  // "500 twice a day" and "0.25 daily" leave out mg, not tablets.
+  const likely = bare && [bare[1], bare[2] ?? bare[1]].every((one) => Number(one) <= 20 && Number.isInteger(Number(one) * 2));
+  return bare && likely && known ? { dose: { amount: range(bare[1]!, bare[2]), unit: known }, used: bare[0].length, bare: true } : undefined;
+}
+
+/**
+ * Directions of a single dose, such as "1 tablet twice a day for 7 days". Nothing when any word is left over, or there are
+ * more. With `past`, words that say nothing about the dose are passed over: what comes out is a question for the doctor.
+ */
+export function readOne(words: string, form: string, past = false): Part | undefined {
+  const formText = form.toLowerCase().trim();
+  const own = wholeUnits(formText);
+  const sig = plain(words).replace(/ ,?(?: and)? ?then stop$/, '');
+  if (!sig || UNREAD.test(sig) || /\b(?:then|followed by|total)\b/.test(sig)) return undefined;
+  const parts = readStep(sig, { form: formText, own: own.length === 1 ? own[0] : undefined, before: undefined }, past);
+  return parts?.length === 1 ? parts[0] : undefined;
 }
 
 // ---- From steps to a number ----
 
 /** Doses on a day with doses, or `undefined` when the times of day do not agree with it. */
-function dosesPerDay({ perDay, moments, eachMeal, every, perWeek, daysAWeek, perMonth, everyMonths }: Part): Range | undefined {
+export function dosesPerDay({ perDay, moments, eachMeal, every, perWeek, daysAWeek, perMonth, everyMonths }: Part): Range | undefined {
   const real = moments.filter(({ at }) => !(at.size === 1 && at.has('meals')));
   const meals = moments.length - real.length;
   const mealsAnd = moments.some(({ at, joined }, i) => at.size === 1 && at.has('meals') && (joined === 'and' || moments[i + 1]?.joined === 'and'));

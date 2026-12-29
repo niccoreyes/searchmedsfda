@@ -42,7 +42,7 @@ inside a record system works in browsers only. On phones the redirect address is
 | Kind of client | Public, authorization code with PKCE (S256), no secret |
 | Client id | `rx-builder`, or any other; the doctor can type it |
 | Launch address and redirect address | `https://<this site>/ehr.html`, the same for both |
-| Scopes | `launch` (or `launch/patient`), `patient/Patient.r`, `patient/MedicationRequest.cs`, `patient/ServiceRequest.cs`; their `.read` and `.write` forms on servers without version 2 scopes |
+| Scopes | `launch` (or `launch/patient`), `patient/Patient.r`, `patient/MedicationRequest.cs`, `patient/ServiceRequest.cs`; their `.read` and `.write` forms on servers without version 2 scopes. `patient/DocumentReference.cs` and `patient/DeviceRequest.cs` too, only where `scopes_supported` names them |
 | CORS | This site, for the discovery document, the token address and the FHIR address, with the headers `Authorization` and `Content-Type` |
 | Encryption | `https` addresses only. The sign-in page and the token address must be on the same host |
 
@@ -79,6 +79,15 @@ inside a record system works in browsers only. On phones the redirect address is
   An order the record has already is compared with the one here (`src/smart/same.ts`), by what this app writes only. If it says
   something else, or the record answers 409 or 412, it is shown as not sent, with the advice to change it there. "200" to a
   conditional create is looked up again, because it does not say what the order there says.
+- **Vaccines, devices, notes and the day to come back.** A record gets these as what they are only if it gives the scope and its
+  `/metadata` lists `create` for the resource. Any other gets the form of before: every line as a medicine or a test, with the notes on each.
+  - `DocumentReference` turns on all of this: vaccines are `MedicationRequest` with the category `IMMUNIZ` of `v3-ActCode` and a CVX code
+    where the name is certain, directions are also written as data where they can be read without doubt or the doctor confirmed the reading, the notes are one
+    `DocumentReference` for medicines and one for tests (`text/plain`, the day in `attachment.creation`), and the follow-up day is a
+    `ServiceRequest` with the code `FOLLOWUP` of `v2-0276`.
+  - `DeviceRequest` alone decides whether devices are sent as that.
+  - Notes and follow-up carry the prescription's id under `https://rxbuilder.vercel.app/fhir/prescription/notes`, `/lab-notes` and
+    `/follow-up`, so they too are written once. A line the record has in the earlier form counts as there.
 - **What is shown before sending.** Where it goes, for whom, and every text in the orders, read from what is sent
   (`src/smart/contents.ts`). It is asked each time.
 - **The demo.** About opens the public SMART App Launcher, which anyone can read. A server under `smarthealthit.org` is the
@@ -104,6 +113,10 @@ What remains: if hostile code ever ran inside `/ehr.html`, the browser would not
 another server before that second policy is in place. `script-src 'self'` is what keeps such code out, on every page. If all
 record systems are known one day, list them in place of `https:`.
 
+To check what is sent with the [validator of HL7](https://github.com/hapifhir/org.hl7.fhir.core/releases), run
+`FHIR_EXAMPLES=/tmp/examples.json npx jest kindsSent`. It writes two batches and the stored form of a made-up prescription. Give the
+validator each batch and resource as a file, `-version 4.0.1`, and as `-ig` a folder with the files of `public/fhir` renamed to `.json`.
+
 ## Where things are
 
 - `src/App.tsx`, `src/shell` – the header, tabs and which screens show at which width.
@@ -116,6 +129,11 @@ record systems are known one day, list them in place of `https:`.
 - `src/drugs` – the drug list: packing, search, and the check for a newer list. In browsers it runs in `worker.ts`.
 - `src/sig` – reads shorthand in directions, see `sig-shorthand/README.md`, and works out the quantity. All of it is in the app.
 - `src/market` – the PhilHealth YAKAP GAMOT list, and finding an FDA entry on it.
+- `src/kinds.ts`, `src/followUp.ts` – whether a line is a medicine, a vaccine or a device, and the day to come back in the notes. Both by
+  fixed rules, and the doctor is never asked what a line is. The lists were prepared beforehand, see `item-kinds/README.md`. Every line
+  is stored as a `MedicationRequest`, so that an earlier version loses none.
+- `src/fhir/dosage.ts` – directions as data. What every word is understood of is data by itself. With other words around it, the app shows
+  one chip, "Do you mean: 1 tablet, twice a day?", and only a tap makes it data. The words always stay as the doctor wrote them.
 - `src/fhir` – prescription to FHIR R4 `Patient` and `MedicationRequest`, and back. The prescriber and clinic are contained in the request.
 - `src/smart`, `src/screens/record` – signing in to a health record, reading its patient and sending orders.
 - `src/store` – the only code that saves patients. For browsers: `keys.web.ts` encrypts, `database.web.ts` stores,

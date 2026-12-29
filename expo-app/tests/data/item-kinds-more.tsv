@@ -1,0 +1,419 @@
+kind	typed
+medicine	Cefuroxime 500 mg
+medicine	Augmentin
+medicine	Ventolin
+medicine	Combivent
+medicine	Pulmicort respule
+medicine	Tiotropium respimat
+medicine	Fluticasone nasal spray
+medicine	Oxymetazoline
+medicine	Salinase
+medicine	NovoRapid flexpen
+medicine	Toujeo
+medicine	Trulicity
+medicine	Victoza
+medicine	Denosumab prefilled syringe
+medicine	Prolia
+medicine	Zoledronic acid
+medicine	Fondaparinux syringe 2.5 mg
+medicine	Tranexamic acid ampule
+medicine	Potassium chloride drip
+medicine	D50W vial
+medicine	Mannitol 20%
+medicine	Albumin 25%
+medicine	IVIG
+medicine	Human albumin
+medicine	Snake antivenom
+medicine	Botulism antitoxin
+medicine	Diphtheria antitoxin 20000 IU
+medicine	Buprenorphine patch
+medicine	Estradiol patch
+medicine	Methyl salicylate plaster
+medicine	Salonpas
+medicine	Diclofenac gel
+medicine	Fusidic acid
+medicine	Permethrin lotion
+medicine	Coal tar shampoo
+medicine	Chlorhexidine
+medicine	Alcohol 70%
+medicine	Refresh tears
+medicine	Olopatadine eye drops
+medicine	Timolol drops
+medicine	Carbamide peroxide otic
+medicine	Iron + folic acid
+medicine	Vitamin K
+medicine	Vitamin A 200000 IU
+medicine	Caltrate plus
+medicine	Centrum
+medicine	Enervon
+medicine	Ceelin
+medicine	Myra E
+medicine	Garlic oil
+medicine	Turmeric
+medicine	Protein powder
+medicine	Pediasure
+medicine	Nepro
+medicine	Milk formula
+medicine	Nexplanon
+medicine	Norplant
+medicine	Leuprolide depot
+medicine	Oral contraceptive pills
+medicine	Yasmin
+medicine	Fleet enema
+medicine	Dulcolax suppository
+medicine	Miconazole ovule
+medicine	Tuberculosis fixed dose combination
+medicine	HRZE
+medicine	Rifampicin
+medicine	Peramivir for flu
+medicine	Valacyclovir for shingles
+medicine	Doxycycline for leptospirosis
+medicine	Morphine
+medicine	Lidocaine 2%
+medicine	Bupivacaine heavy
+medicine	Propofol
+medicine	Nitroglycerin spray
+medicine	Isordil sublingual
+medicine	Methotrexate
+medicine	Warfarin
+medicine	Levothyroxine
+medicine	Clopidogrel
+medicine	Rosuvastatin
+medicine	Gaviscon
+medicine	Kremil-S
+medicine	Simethicone drops
+medicine	Tempra syrup
+medicine	Solmux
+medicine	Zinc drops
+medicine	Titanium dioxide sunscreen
+medicine	Cetaphil cleanser
+medicine	Urea cream
+medicine	Hyoscine
+medicine	Contrast iohexol
+medicine	Barium sulfate
+medicine	Lens-safe tears
+medicine	Hemodialysis concentrate bicarbonate
+medicine	Tetracycline
+vaccine	Hep A vaccine
+vaccine	hepatitis b booster
+vaccine	Influenza
+vaccine	flu 2027
+vaccine	Tetanus-diphtheria
+vaccine	T. toxoid
+vaccine	antirabies
+vaccine	ARV day 3
+vaccine	Rabies pre-exposure
+vaccine	Abhayrab
+vaccine	PCV
+vaccine	Pneumo 23
+vaccine	pneumococcal 20
+vaccine	Measles rubella
+vaccine	MR vaccine
+vaccine	chickenpox
+vaccine	Varilrix
+vaccine	HPV 2nd dose
+vaccine	human papillomavirus 9
+vaccine	Cervical cancer vaccine
+vaccine	Shingles vaccine
+vaccine	rota
+vaccine	Oral polio
+vaccine	5-in-1
+vaccine	6 in 1
+vaccine	JE vaccine
+vaccine	Typhoid fever vaccine
+vaccine	Dengue vaccine
+vaccine	MenACWY
+vaccine	Men B
+vaccine	Meningococcemia vaccine
+vaccine	Covid booster
+vaccine	Moderna bivalent
+vaccine	RSV vaccine for pregnant
+vaccine	Fluarix tetra
+vaccine	Priorix Tetra
+vaccine	Cholera vaccine
+vaccine	Zostavax
+vaccine	DPT
+vaccine	Hib
+device	Sugar testing machine
+device	Glucometer with strips
+device	Blood glucose monitor
+device	One Touch strips
+device	Sinocare strips
+device	CGM sensor
+device	Needle and syringe
+device	Tuberculin syringe
+device	Asepto syringe
+device	BD needle 23G
+device	Blood pressure machine
+device	Sphygmomanometer aneroid
+device	Stethoscope
+device	Oximeter
+device	Nebulizer mask pedia
+device	Incentive spirometer
+device	Oxygen mask
+device	Oxygen cylinder
+device	Ambu bag
+device	BiPAP machine
+device	Cotton buds
+device	Cotton
+device	Surgical tape
+device	Transpore
+device	Alginate dressing
+device	Silver foam dressing
+device	Mepilex
+device	Gauze roll
+device	Triangular bandage
+device	Straight catheter
+device	French 14 foley
+device	Leg bag
+device	Stoma bag
+device	Ostomy wafer
+device	PEG tube
+device	Kangaroo feeding set
+device	Commode chair
+device	Rollator
+device	Forearm crutches
+device	Knee immobilizer
+device	Ankle foot orthosis
+device	Hinged knee brace
+device	Lumbosacral corset
+device	Shoulder immobilizer
+device	Thumb spica splint
+device	Foot orthosis
+device	Prosthetic leg
+device	Below knee prosthesis
+device	TED stockings
+device	Heel protector
+device	Donut cushion
+device	Raised toilet seat
+device	Bed rails
+device	Reading glasses
+device	Prescription lenses
+device	Soft contact lenses
+device	Magnifier
+device	Adult diaper large
+device	Sanitary pads
+device	Bed pads
+device	Heating pad
+device	Cold compress
+device	Thermometer
+device	Infant weighing scale
+device	Breast shield
+device	IUD
+device	Diaphragm contraceptive
+device	Male condoms
+device	HIV self test kit
+device	Urine dipstick
+device	Rapid antigen test
+device	IV set
+device	Microset
+device	Extension tubing
+device	Three-way stopcock
+device	Central venous catheter
+device	Dialyzer
+device	AV fistula needle
+device	Drug eluting stent
+device	Hip prosthesis
+device	K-wire
+device	Nylon 4-0 suture
+device	Chromic 2-0
+device	Hernia mesh
+device	Cochlear implant
+device	Pill organizer
+device	Pill cutter
+device	Sharps container
+device	Humidifier
+device	Hospital bed with rails
+medicine	Cetirizine 10 mg
+medicine	Montelukast
+medicine	Fluimucil
+medicine	Duavent neb
+medicine	Budesonide neb
+medicine	Formoterol dry powder inhaler
+medicine	Mometasone
+medicine	Humalog mix 25
+medicine	Basaglar
+medicine	Tresiba
+medicine	Insulin
+medicine	Adalimumab pen
+medicine	Tocilizumab
+medicine	Enoxaparin syringe
+medicine	Pegfilgrastim
+medicine	Zoladex
+medicine	Implanon NXT
+medicine	Medroxyprogesterone
+medicine	Kenalog injection
+medicine	Dexamethasone amp
+medicine	PLR 1L
+medicine	D5 0.3 NaCl
+medicine	Amino acid infusion
+medicine	Whole blood
+medicine	Packed RBC
+medicine	Factor VIII
+medicine	Plasma protein fraction
+medicine	Tetanus immunoglobulin
+medicine	Equine rabies immunoglobulin
+medicine	Varicella zoster immunoglobulin
+medicine	Nitroderm patch
+medicine	Capsaicin cream
+medicine	Efficascent oil
+medicine	Omega pain killer liniment
+medicine	Terramycin ophthalmic
+medicine	Moxifloxacin eye drops
+medicine	Cyclosporine eye emulsion
+medicine	Boric acid
+medicine	Acetic acid otic
+medicine	Magnesium
+medicine	Potassium citrate
+medicine	Sodium bicarbonate tablet
+medicine	Vitamin E
+medicine	Prenatal vitamins
+medicine	Berocca
+medicine	Stresstabs
+medicine	Fern-C
+medicine	Poten-Cee
+medicine	Propan TLC
+medicine	Ginkgo biloba
+medicine	Ashwagandha
+medicine	Spirulina
+medicine	Whey protein
+medicine	Infant formula
+medicine	Fiber supplement
+medicine	Yakult
+medicine	Diane 35
+medicine	Emergency contraceptive pill
+medicine	Glycerin
+medicine	Castor oil
+medicine	Mebendazole
+medicine	Praziquantel
+medicine	Isoniazid
+medicine	Oseltamivir
+medicine	Tramadol + paracetamol
+medicine	Sevoflurane
+medicine	Atracurium
+medicine	Sumatriptan nasal spray
+medicine	Lithium carbonate
+medicine	Colchicine
+medicine	Tacrolimus ointment
+medicine	Salicylic acid
+medicine	Adapalene gel
+medicine	Benzoyl peroxide wash
+medicine	Hydroquinone
+medicine	Tears Naturale
+medicine	Fluoride varnish
+medicine	Gadolinium contrast
+medicine	Technetium
+medicine	Silver nitrate stick
+vaccine	Hepatitis B vaccine pediatric
+vaccine	Hep B adult
+vaccine	Hepa A 1st dose
+vaccine	Influenza vaccine 2026-2027
+vaccine	flu vaccine annual
+vaccine	Tetanus booster
+vaccine	Tdap booster
+vaccine	Rabies vaccine D0
+vaccine	Vaxirab N
+vaccine	PCV15
+vaccine	PPSV23
+vaccine	Pneumococcal conjugate vaccine
+vaccine	Prevnar
+vaccine	Measles
+vaccine	MMR booster
+vaccine	Varicella 2nd dose
+vaccine	HPV vaccine 3rd dose
+vaccine	Gardasil-9
+vaccine	Zoster
+vaccine	Rotavirus vaccine 1st dose
+vaccine	bOPV
+vaccine	Hexa
+vaccine	DTaP-IPV-Hib
+vaccine	Japanese encephalitis vaccine
+vaccine	Typhoid Vi
+vaccine	Dengue
+vaccine	Meningococcal ACWY
+vaccine	MenQuadfi
+vaccine	Covid-19 vaccine
+vaccine	Pfizer COVID vaccine
+vaccine	RSV vaccine
+vaccine	BCG vaccine
+vaccine	Malaria vaccine
+vaccine	Mpox vaccine
+vaccine	Yellow fever vaccine
+vaccine	Hepatitis E vaccine
+device	Blood sugar monitor
+device	Accu-Chek Instant
+device	Glucose sensor
+device	Insulin needles
+device	Syringe 10 cc
+device	Omron digital BP
+device	Automatic blood pressure monitor
+device	Forehead thermometer
+device	Finger pulse oximeter
+device	Portable nebulizer
+device	Nebulizer mask
+device	Valved holding chamber
+device	Peak expiratory flow meter
+device	CPAP
+device	Oxygen tubing
+device	Non-rebreather mask
+device	Portable oxygen concentrator
+device	Surgical mask
+device	Latex gloves
+device	Gauze pads
+device	Adhesive bandage
+device	Compression bandage
+device	Wound dressing
+device	Calcium alginate dressing
+device	Hydrogel dressing
+device	Tegaderm film
+device	Micropore
+device	Foley cath
+device	Silicone foley
+device	Intermittent catheter
+device	Urinal
+device	Bedside commode
+device	NG tube
+device	Gastrostomy tube
+device	Trach collar
+device	Walking stick
+device	Standard walker
+device	Wheel chair
+device	Knee support
+device	Ankle brace
+device	Wrist brace
+device	Back brace
+device	Soft cervical collar
+device	Clavicle strap
+device	Arm cast
+device	Walking boot
+device	Finger splint
+device	AFO
+device	Below the knee compression stockings
+device	Medical shoes
+device	Hearing aid battery
+device	Progressive lenses
+device	Eyeglass frame
+device	Contact lens case
+device	Diapers
+device	Underpad
+device	Air bed
+device	Hoyer lift
+device	Shower chair
+device	Grab bars
+device	Hot pack
+device	Pregnancy test kit
+device	Fecal occult blood test kit
+device	Ovulation test kit
+device	IV catheter
+device	Soluset
+device	IV pole
+device	Chest tube
+device	Suture kit
+device	Skin stapler
+device	Knee implant
+device	Dental implant
+device	Dentures
+device	Orthodontic retainer
+device	Penrose drain
+device	Jackson-Pratt drain
+device	Wound vac

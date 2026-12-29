@@ -1,0 +1,1727 @@
+words	probability	products
+abdominal drain	0.91	3
+aberrometer	0.88	1
+ablation device	0.97	4
+ablation system	0.94	3
+ablator	0.94	2
+abutment	0.89	191
+acces device	0.93	4
+acces needle	0.98	3
+acces port	0.96	5
+acces set	0.93	10
+acclarix	0.87	3
+accu-check	0.87	2
+acetabular component	0.92	3
+acetabular cup	0.95	22
+acetabular insert	0.97	6
+acetabular liner	0.98	6
+acetabular system	0.90	6
+acl tightrope	0.88	3
+acromionizer	0.88	2
+acrylic socket	0.95	2
+acrysof	0.89	11
+actuator syringe	0.94	2
+acuson	0.71	22
+acuvue	0.93	7
+adapter	0.80	50
+adaptometer	0.96	2
+adaptor	0.81	24
+additional cast	0.87	3
+adenotome	0.88	1
+advancing device	0.91	3
+aed	0.92	4
+aerator	0.85	2
+afia	0.73	2
+aggregometer	0.97	2
+aggregrometer	0.93	1
+agilla	0.77	4
+aia-pack hbsag	0.87	3
+aid behind-the-ear	0.92	3
+air optix	0.94	8
+airfit	0.85	8
+airlife	0.75	22
+airmini	0.96	5
+airsense	0.81	8
+airvo	0.92	3
+ajl-ring	0.82	2
+akreo	0.82	2
+alari	0.76	55
+alfapump	0.83	1
+algesimeter	0.97	2
+aliaxin	0.72	2
+aligner	0.79	3
+all-suture anchor	0.98	5
+allevyn	0.94	4
+allofit	0.84	3
+alltest	0.77	6
+alphashot	0.72	3
+amalgamator	0.97	1
+amnioscope	0.98	2
+amniotek	0.81	2
+amniotome	0.91	1
+amplatzer	0.91	18
+amplifier	0.89	15
+anaesthetic workstation	0.98	6
+analyzer	0.88	65
+anchor system	0.86	5
+anchoring device	0.95	4
+anesthesia kit	0.95	42
+anesthesia needle	0.98	7
+anesthesia set	0.96	5
+anesthesia system	0.98	30
+anesthesia workstation	0.99	7
+anethesia workstation	0.97	3
+angio-kit	0.88	5
+angiographic balloon	0.91	2
+angiographic syringe	0.98	4
+angiojet	0.94	7
+angioplasty pack	0.86	3
+angiopointer	0.82	2
+angioscope	0.96	1
+angioway	0.71	3
+aniseikonic len	0.98	2
+ankle gauntlet	0.95	2
+annuloplasty ring	0.99	10
+anomaloscope	0.97	1
+anoscope	0.98	2
+anti-asphyxiation valve	0.94	13
+anti-hb calibrator	0.86	3
+anti-siphon valve	0.94	3
+apache ultrasound	0.87	3
+apollorf	0.73	3
+apparatu	0.82	40
+appliance	0.90	4
+applier	0.71	27
+apto thread	0.92	3
+aquacel	0.94	4
+aquacomfort	0.73	5
+aquamanty	0.89	4
+aquapor	0.86	5
+aquilion	0.86	2
+arch support	0.90	8
+archwire	0.97	3
+arm sleeve	0.91	5
+arm support	0.92	8
+armboard	0.98	1
+armrest	0.88	6
+arterial line	0.91	2
+arthrex tightrope	0.90	7
+arthrometer	0.93	1
+arthroscope	0.99	7
+articulator	0.89	1
+artificial heart	0.89	2
+artificial larynx	0.96	2
+askina	0.81	3
+aspira-axay	0.76	2
+aspiration needle	0.99	13
+aspiration set	0.97	7
+aspirator	0.95	12
+assay kit	0.95	8
+assist device	0.95	15
+ataxiagraph	0.97	2
+atellica	0.88	6
+atherectomy system	0.94	6
+atomizer	0.78	2
+audeo	0.85	4
+audiometer	0.99	12
+aurolen	0.94	3
+aurovue	0.89	3
+auto-disable syringe	0.97	6
+autoclave	0.97	13
+autocon	0.94	3
+autofuser	0.94	4
+autoguard	0.71	5
+autopulse	0.93	2
+autotransfusion system	0.98	4
+autovent	0.76	3
+avansee	0.71	2
+avf needle	0.97	23
+awl	0.82	1
+axiostat	0.87	4
+azurion	0.94	4
+b-wyz	0.71	2
+back cushion	0.93	11
+bagcone	0.94	2
+balloon intra-aortic	0.90	2
+bandage	0.91	38
+bandaging supply	0.92	13
+basechek	0.74	7
+bassinet	0.90	1
+batterie	0.76	18
+battery	0.83	68
+bed	0.83	56
+bedpan	0.98	1
+belt pelvic	0.91	3
+beneheart	0.81	3
+betaplast	0.80	5
+biclamp	0.94	3
+binder	0.81	6
+biofilter	0.76	1
+biolox	0.72	7
+biometer	0.97	4
+biomicroscope	0.99	2
+bionector	0.95	2
+bionet electrocardiograph	0.97	4
+biophotometer	0.95	2
+bioprosthesi	0.96	13
+biopsy kit	0.99	3
+biopsy needle	0.99	21
+biopsy punch	0.98	4
+biopsy system	0.96	4
+biosensor	0.94	3
+bipap	0.75	2
+bipolar eraser	0.91	3
+bispod	0.88	2
+bistoury	0.96	1
+bite block	0.96	5
+bitrac	0.72	2
+blade	0.75	42
+blender	0.74	2
+blood bag	0.94	14
+blood circuit	0.88	6
+blood line	0.86	8
+blood set	0.93	3
+bloodline	0.72	3
+body jacket	0.95	3
+bodysuit	0.83	1
+bone plate	0.98	18
+bonescalpel	0.94	11
+bougie	0.98	9
+bpap	0.87	3
+brace	0.91	10
+bracket	0.91	11
+breathing bag	0.98	4
+breathing circuit	0.99	10
+breathing system	0.88	4
+brief	0.85	1
+broach	0.86	2
+bronchoscope	0.99	16
+brushe	0.79	1
+btl cardiopoint-holter	0.95	3
+bur	0.92	36
+buret	0.85	1
+burette	0.82	38
+burn garment	0.97	12
+burnisher	0.77	1
+burr	0.82	13
+buttres plate	0.98	6
+bvi accu-temp	0.92	4
+bypas system	0.87	3
+c-arm	0.79	10
+cable	0.83	21
+calf band	0.87	3
+calibrator kit	0.94	20
+caliper	0.95	1
+camera	0.73	53
+campimeter	0.93	3
+cane	0.96	2
+canister	0.71	4
+cannula	0.99	407
+cannulae	0.97	13
+canula	0.98	2
+capiox	0.84	2
+capsurefix	0.81	3
+capture device	0.89	2
+cardiocel	0.80	2
+cardiograph	0.96	3
+cardioverter	0.71	71
+carescape	0.79	5
+carestation	0.86	6
+cassette radiographic	0.89	2
+cassette reservoir	0.92	6
+caster assembly	0.93	3
+caster fork	0.89	2
+caster tire	0.92	12
+caster wheel	0.91	2
+cath	0.77	4
+cath-tec	0.74	6
+catheter	0.99	22
+catheterization kit	0.97	4
+catheterization set	0.96	18
+cathula	0.94	4
+celsite	0.82	3
+cementing post	0.90	6
+cenocath	0.95	3
+centralizer	0.83	4
+centrifuge	0.99	1
+cephalometer	0.97	1
+ceraflex	0.71	3
+ceraform	0.74	3
+cereform	0.76	2
+certofix	0.88	10
+cervical cage	0.98	4
+cervical collar	0.98	3
+cervical halo	0.88	3
+cervical plate	0.96	5
+cervoloc	0.71	2
+ces system	0.87	2
+cfloop	0.75	2
+chair	0.73	60
+charger	0.75	24
+check valve	0.86	8
+chest drain	0.93	2
+chest strap	0.94	3
+chest x-ray	0.87	2
+chin cup	0.95	2
+chinstrap	0.94	1
+chisel	0.87	7
+cholangiogram	0.81	1
+cholecystectomy kit	0.98	2
+choledochoscope	0.99	3
+chronaximeter	0.97	1
+circuit breathing	0.91	3
+circuit kit	0.94	2
+clamp	0.81	63
+claria mri	0.86	4
+clavicle plate	0.98	6
+clean-up kit	0.93	3
+clear-therm	0.75	2
+clearsign	0.71	5
+cleartest	0.85	2
+clip	0.81	16
+closure cap	0.90	9
+closure device	0.98	12
+closure system	0.86	10
+co-oximeter	0.97	3
+coagulation device	0.98	5
+coagulator	0.96	9
+coagulator-cutter endoscopic	0.92	2
+coba hbv	0.87	4
+collar occipital	0.87	3
+collection device	0.93	8
+collection kit	0.94	14
+collection needle	0.96	8
+collimator	0.95	7
+colonoscope	0.99	7
+colony counter	0.97	2
+colorimeter	0.98	1
+colpomicroscope	0.98	2
+colposcope	0.99	3
+column plate	0.86	4
+comb	0.74	2
+comen electrocardiograph	0.95	7
+commode	0.89	13
+compression controller	0.91	2
+compression device	0.97	10
+compression garment	0.98	26
+compression gauntlet	0.97	2
+compression palte	0.92	3
+compression plate	0.98	24
+compression system	0.95	4
+compression wrap	0.98	12
+compressor	0.78	45
+condenser	0.77	3
+condom	0.98	6
+condylar plate	0.98	3
+connecter	0.79	2
+connection kit	0.87	5
+connector	0.84	18
+contact len	0.99	115
+continence device	0.97	2
+continent device	0.88	2
+continuum trilogy	0.88	3
+control belt	0.91	2
+control wire	0.92	6
+cool-tip	0.76	4
+cooling device	0.98	3
+coronary balloon	0.89	6
+corset	0.87	4
+coupler	0.76	3
+coverslip	0.96	1
+cpap	0.88	24
+cpr aid	0.92	2
+cpr system	0.96	7
+cpr-d-padz	0.93	2
+cranioclast	0.97	1
+crib	0.90	1
+crimper	0.88	3
+crt-d	0.85	20
+crutch	0.98	16
+crutche	0.99	4
+cryoablation system	0.98	5
+cryoconsole	0.80	5
+cryofuge	0.95	2
+cryopen	0.91	2
+cryostat	0.95	1
+ctlso	0.89	19
+cuiras	0.82	2
+culdoscope	0.97	1
+culture dish	0.96	4
+cup liner	0.90	3
+curette	0.81	18
+curved needle	0.95	3
+cusa	0.87	11
+cushion adjustable	0.90	4
+cushion planar	0.86	2
+custom-molded shoe	0.91	6
+cutimed	0.90	6
+cutter	0.76	77
+cutting accessory	0.87	5
+cutting balloon	0.97	3
+cutting loop	0.93	20
+cuvette	0.93	3
+cycler	0.78	3
+cystometer	0.98	1
+cystoscope	0.99	12
+cystotome	0.97	1
+cyto-set	0.83	5
+cytocentrifuge	0.96	1
+cytology brush	0.99	5
+cytoscope	0.96	4
+d-vapor	0.75	2
+defibrilator	0.98	5
+defibrillation lead	0.98	7
+defibrillator	0.99	163
+definium	0.76	5
+deionizer	0.96	1
+delivery kit	0.92	2
+delivery wire	0.90	3
+delta valve	0.93	4
+demesilk	0.73	3
+densitometer	0.96	6
+dental needle	0.95	4
+dental turbine	0.93	4
+dental unit	0.98	7
+dental x-ray	0.93	7
+denture	0.97	2
+depth gauge	0.98	2
+depth-inlay shoe	0.95	7
+dermabond	0.84	2
+dermanet	0.83	2
+dermatome	0.95	4
+derotation pad	0.97	2
+desiccator	0.79	1
+detachable coil	0.98	6
+detection device	0.93	5
+detection kit	0.92	4
+detection test	0.90	5
+detector	0.78	51
+device kit	0.91	4
+dexcom one	0.93	5
+diaflux	0.78	3
+diagnostic device	0.95	8
+diagnostic kit	0.97	9
+diagnostic screen	0.88	2
+diagnostic system	0.91	11
+diagnostic test	0.87	4
+diagnostic ultrasound	0.87	118
+diagnostic x-ray	0.89	22
+dialyser	0.92	3
+dialysi equipment	0.96	2
+dialysi system	0.95	2
+dialyzer	0.98	63
+diaphanoscope	0.98	1
+diastream	0.80	5
+digitaldiagnost	0.94	2
+digitizer	0.90	3
+dilatation balloon	0.93	3
+dilatation device	0.96	2
+dilatation kit	0.98	6
+dilation device	0.97	2
+dilator	0.96	51
+diluter	0.75	4
+dilyzer	0.77	2
+dipstick	0.90	5
+disarticulation socket	0.94	2
+disinfectant wipe	0.91	3
+disinfector	0.94	5
+dispoflon	0.80	4
+dispolab	0.76	5
+disposable needle	0.99	4
+disposable set	0.88	6
+disposable syringe	0.99	73
+dissection device	0.97	8
+dissector	0.98	18
+distometer	0.92	1
+distraction system	0.92	4
+distractor	0.80	2
+dna-probe kit	0.97	2
+doppler	0.93	44
+dopplex	0.89	3
+dosimeter	0.97	2
+dosing device	0.92	2
+dragersorb	0.74	2
+drainage bag	0.99	16
+drainage bottle	0.98	9
+drainage device	0.98	3
+drainage kit	0.99	6
+drainage set	0.97	4
+drainage system	0.96	17
+drape	0.93	14
+drentech	0.78	2
+dressing	0.93	6
+dressing-swab	0.94	2
+drill	0.75	6
+drillcut-x	0.85	2
+drip chamber	0.90	9
+duodenoscope	0.99	3
+duoflow	0.78	7
+duradiagnost	0.92	2
+durex	0.78	17
+durometer	0.93	4
+dynamometer	0.98	2
+e-catheter	0.98	2
+e-pump	0.82	2
+ear mold	0.87	2
+earloop	0.78	3
+earmold	0.95	1
+earphone	0.91	2
+easyendo	0.81	5
+easyone	0.80	2
+ecg	0.85	28
+echelon flex	0.88	4
+echocardiograph	0.94	1
+echotip	0.87	5
+ecolite	0.89	4
+edan electrocardiograph	0.97	11
+ejector	0.75	1
+elecsy	0.81	31
+electrical device	0.91	2
+electrocardiograph ambulatory	0.93	2
+electrode	0.97	43
+electroencephalograph software	0.86	3
+electromyograph	0.93	2
+electrostimulation device	0.99	3
+electrosurgical pad	0.99	4
+electrosurgical pencil	0.99	10
+electrosurgical system	0.98	8
+electrosurgical unit	0.99	14
+elite electrocardiograph	0.97	3
+eluvia	0.82	2
+embolization device	0.98	4
+embryoscope	0.95	2
+emsculpt	0.90	2
+encephalogram	0.83	1
+endo gia	0.92	8
+endoanchor	0.87	3
+endoeye	0.95	4
+endoflator	0.97	2
+endoilluminator	0.97	2
+endolaser	0.93	2
+endoloop	0.96	2
+endopath	0.86	20
+endoprosthesi	0.97	3
+endoscope	0.99	110
+enema kit	0.87	2
+enseal	0.78	4
+entelliset	0.83	3
+enteroscope	0.98	1
+entico	0.76	2
+eopa	0.76	2
+epilator	0.96	2
+erbejet	0.90	2
+ergometer	0.98	6
+ergoselect	0.71	2
+ergosoelect	0.71	2
+esophagoscope	0.99	4
+esthesiometer	0.98	2
+ethibond	0.86	8
+ethilon	0.91	11
+euthyscope	0.92	2
+evacuation pencil	0.91	3
+evacuation system	0.86	6
+evacuator	0.90	7
+evaporator	0.86	1
+evolut	0.76	6
+excelen	0.87	3
+exchange device	0.95	3
+exchange set	0.88	5
+exchangeable needle	0.92	3
+exercise device	0.97	3
+exerciser	0.95	6
+exhalation valve	0.90	5
+exit-pad	0.88	4
+exoskeletal system	0.91	4
+expressor	0.79	1
+extension line	0.94	26
+extension set	0.98	27
+extension wire	0.98	3
+extention set	0.95	3
+extraction balloon	0.98	7
+eye pad	0.97	2
+eyelid spacer	0.91	2
+eyepiece	0.92	2
+eyewear	0.94	1
+ez-io	0.92	2
+face covering	0.95	2
+facebow	0.96	1
+facemask	0.97	2
+faceplate	0.73	13
+faceshield	0.99	1
+falloposcope	0.97	1
+fasflo	0.79	3
+fast-cath	0.79	2
+favitor	0.77	3
+feeding set	0.95	9
+femoral nail	0.98	23
+femoral plate	0.98	5
+femoral stem	0.90	15
+femti	0.82	3
+femur nail	0.97	4
+femur plate	0.99	3
+fetoscope	0.97	1
+ffr	0.83	1
+fiberloop	0.93	2
+fiberstitch	0.73	2
+fibertak	0.94	10
+fiberwire	0.94	8
+fibrillator	0.85	1
+fibrometer	0.95	1
+fiducial marker	0.98	4
+figolift	0.86	5
+filasilk	0.88	2
+film cassette	0.95	2
+filter	0.77	257
+filterline	0.86	13
+finger cot	0.98	2
+fistula needle	0.99	90
+fistula set	0.98	28
+fixation device	0.98	3
+fixation nail	0.97	3
+fixation sleeve	0.91	4
+fixation system	0.86	43
+fixation system-reline-o	0.95	10
+fixation wire	0.96	12
+fixator	0.93	32
+fixocath	0.94	2
+flex-walk	0.76	1
+flexima	0.81	8
+flexion device	0.94	8
+flexsnare	0.95	2
+flextube	0.88	9
+flos	0.72	1
+flotrac	0.74	2
+flouroscopic x-ray	0.88	3
+flow diverter	0.96	2
+flowerbasket	0.73	2
+flowmeter	0.96	17
+fluobeam	0.94	2
+fluorometer	0.99	3
+fluoroscopy system	0.98	4
+flush bag	0.91	6
+foam pad	0.91	2
+foldable len	0.87	4
+foot insert	0.93	8
+foot rest	0.95	2
+footboard	0.81	4
+footplate	0.91	3
+footrest	0.93	11
+footswitch	0.94	3
+footswithc	0.83	2
+footwear	0.77	11
+forcep	0.99	186
+fornixscope	0.95	1
+fracture cast	0.95	7
+fracture frame	0.94	5
+freego	0.72	2
+freezer	0.88	22
+freshkon	0.81	3
+freshlook	0.90	3
+fta-ab test	0.94	4
+ftrd system	0.93	3
+fusion cage	0.98	3
+fusion device	0.95	6
+fusion set	0.89	5
+g-te	0.79	2
+gait trainer	0.98	3
+gammex	0.76	7
+garter	0.77	1
+gas chromatograph	0.95	2
+gas sampler	0.95	5
+gas-machine	0.84	1
+gasket	0.76	1
+gastroscope	0.99	6
+gastrostomy kit	0.98	2
+gauze ball	0.98	3
+gauze non-impregnated	0.90	9
+gauze pad	0.99	3
+gauze roll	0.98	4
+gelfoam	0.75	2
+gelpoint	0.95	3
+gelweave	0.87	3
+generator	0.81	70
+girdle	0.84	1
+glasse	0.96	5
+glide needle	0.88	3
+glidecath	0.93	3
+glidesheath	0.90	4
+glove	0.96	88
+goniometer	0.98	3
+gonioprism	0.96	2
+gouge	0.79	2
+gown	0.93	2
+grab bar	0.96	4
+graft	0.72	6
+granufoam	0.87	2
+grasper	0.81	16
+grounding plate	0.98	3
+guedel airway	0.99	6
+guide kit	0.86	2
+guide wire	0.99	3
+guidewire	0.99	29
+gustometer	0.96	2
+h-port	0.96	2
+haemostat	0.78	8
+halter	0.86	3
+hanarostent	0.90	5
+handgrip	0.85	3
+handpiece	0.98	3
+handpro	0.79	2
+handrim	0.94	2
+handset	0.75	1
+handyneb	0.73	5
+haploscope	0.89	1
+harnes	0.89	16
+hd-oct	0.79	2
+headband	0.83	3
+headframe	0.86	1
+headgear	0.75	7
+headlamp	0.94	2
+headlight	0.83	2
+headpiece	0.89	1
+headrest	0.94	4
+headset	0.86	1
+healicoil	0.90	2
+healing cap	0.92	12
+hearing aid	0.99	121
+hearing aide	0.98	3
+heartstart	0.88	3
+heat pad	0.96	3
+heat-exchanger	0.90	1
+heater	0.74	1
+heating pad	0.98	2
+heel pad	0.95	2
+heel wedge	0.91	3
+heli-fx	0.71	5
+helmet	0.81	8
+hem-o-lok	0.95	2
+hemaduct	0.93	2
+hemascreen	0.77	2
+hemi-wheelchair	0.97	4
+hemibridge	0.81	1
+hemoclip	0.98	4
+hemocytometer	0.98	1
+hemodiafilter	0.98	2
+hemodialysi equipment	0.98	9
+hemodialysi system	0.95	3
+hemodialyzer	0.98	58
+hemoperfusion cartridge	0.98	4
+hemoseal	0.79	2
+hemostasi valve	0.95	24
+hemostat	0.95	1
+hernia kit	0.95	4
+hexagon kit	0.89	3
+hi-torque pilot	0.86	3
+hip stem	0.90	10
+hip support	0.90	2
+hiscl	0.72	15
+hmef	0.93	9
+holster	0.73	3
+holter	0.73	7
+hook	0.85	3
+hose	0.76	16
+huber needle	0.99	6
+humeral plate	0.97	5
+humeru plate	0.97	5
+humidification chamber	0.98	12
+humidifier	0.98	47
+humidstar	0.88	3
+humidx	0.87	2
+hybridization kit	0.95	4
+hybridknife	0.96	4
+hydrocollator	0.91	2
+hydrodissector	0.98	2
+hydrofilm	0.94	2
+hydromark	0.86	3
+hydrosurgery system	0.98	3
+hygiene kit	0.94	2
+hyperthermia system	0.89	4
+hypodermic needle	0.98	25
+hypodermic syringe	0.99	13
+hysteroscope	0.99	10
+hysteroscopy system	0.98	5
+i-stat	0.87	4
+i-thread	0.83	8
+ibreastexam	0.97	2
+icd lead	0.89	5
+icl	0.76	2
+iii bronchovideoscope	0.89	4
+illuminator	0.93	11
+imager	0.89	6
+imaging device	0.97	3
+imaging processor	0.94	3
+imaging system	0.96	85
+immobilizer	0.83	3
+immunoassay system	0.92	2
+immunospot	0.76	1
+impactor	0.76	1
+implantable lead	0.96	3
+implanter	0.90	1
+improvacuter	0.87	10
+imuflex	0.77	4
+imugard	0.73	3
+inbody	0.86	4
+incontinence supply	0.90	3
+incubator	0.98	30
+indigo system	0.86	10
+inflation device	0.98	6
+infuser	0.90	7
+infusion line	0.95	3
+infusion set	0.97	272
+infusion workstation	0.98	9
+infusomat	0.95	12
+injection needle	0.97	10
+injector	0.81	44
+inno-lia	0.77	3
+inqwire	0.90	2
+inserter	0.83	8
+insertion kit	0.90	3
+insole	0.97	1
+instaflash needle	0.91	3
+instavol	0.77	3
+instrument	0.87	100
+insufflator	0.98	17
+insuflow port	0.94	4
+insulin syringe	0.96	19
+insyte	0.81	3
+insyte-n	0.88	3
+intellivue	0.85	6
+interface liner	0.86	5
+intica hf-t	0.88	4
+intica vr-t	0.91	4
+intracatheter	0.92	1
+intrafix	0.86	4
+intramedullary nail	0.99	11
+intraocular len	0.99	183
+intravaginal device	0.93	2
+intravenou set	0.94	3
+introdrucer	0.94	6
+introducer	0.81	2
+intrument	0.81	3
+intubation set	0.98	3
+invia	0.80	3
+invo	0.86	8
+iol	0.92	53
+iprism	0.79	2
+irradiator	0.93	2
+irrigation kit	0.94	7
+irrigation set	0.98	3
+irrigation syringe	0.99	2
+irrigation system	0.96	6
+irrigation tip	0.96	3
+irrigator	0.93	6
+isolette	0.88	2
+isometer	0.81	1
+itero	0.85	6
+j-plasma	0.77	2
+j-plate	0.94	2
+jackson-pratt	0.89	6
+jagwire	0.86	3
+jalupro	0.80	2
+jbaid	0.78	1
+jejunostomy kit	0.98	2
+k-wire	0.98	6
+kafo	0.79	6
+kaltostat	0.93	2
+kanso	0.80	2
+kendall scd	0.91	3
+keraring	0.95	3
+keratome	0.96	8
+keratoscope	0.98	2
+kit surgical	0.86	2
+knee device	0.95	2
+knee system	0.87	78
+knee-shin system	0.86	30
+knife	0.80	48
+knive	0.80	25
+kyphosi pad	0.97	2
+l-d plate	0.94	3
+l-plate	0.91	6
+labsystem	0.71	6
+labware	0.81	2
+laminated socket	0.86	3
+lamination kit	0.86	2
+lamp	0.82	26
+lancet	0.99	20
+lancing device	0.99	3
+laparoscope	0.99	13
+laparoscopic accessorie	0.93	2
+laryngoscope	0.99	12
+laser	0.77	1
+lc-dcp	0.94	3
+lcp plate	0.98	8
+leg bag	0.96	2
+leg strap	0.95	5
+legrest	0.91	7
+len bifocal	0.87	4
+len contact	0.92	9
+len intraocular	0.97	7
+len scleral	0.92	2
+len trifocal	0.90	3
+lense	0.86	46
+lenti	0.84	7
+lenticular len	0.91	3
+lenticular myodisc	0.89	3
+leukotome	0.90	1
+lifting thread	0.92	6
+ligaclip	0.92	3
+ligafix	0.83	2
+ligasure	0.96	7
+ligator	0.85	8
+light source	0.88	12
+lightbox	0.94	1
+lighttrail	0.72	2
+line set	0.90	7
+linear accelerator	0.97	24
+lion-ht	0.71	4
+lipoplasty system	0.93	2
+liposuction device	0.99	10
+liposurg	0.72	10
+liquefier	0.93	1
+liquiband	0.86	4
+listening device	0.98	18
+lithocrush	0.91	6
+lithotripter	0.99	4
+lithotriptor	0.97	13
+lithovue	0.97	3
+lma	0.76	5
+locking plate	0.92	72
+lockings-plate	0.93	2
+logiq	0.83	8
+lokomat	0.96	2
+lomatuell	0.71	2
+loop holder	0.90	2
+loupe	0.97	3
+lubinu	0.72	3
+luer elbow	0.96	4
+lumfix	0.87	22
+machine	0.77	110
+macroset	0.77	3
+magec	0.85	3
+magnetic retriever	0.94	2
+magnifier	0.95	1
+mallet	0.74	2
+mammographic system	0.97	3
+mammography system	0.99	8
+mammography x-ray	0.94	5
+mammomat	0.90	2
+mammotome	0.94	12
+mandibular support	0.91	3
+manipulation device	0.93	3
+manipulator	0.75	4
+manometer	0.98	7
+manometry	0.75	3
+manoscan	0.90	10
+manoshield	0.85	5
+mask	0.87	15
+masker	0.75	1
+massager	0.97	11
+mastectomy bra	0.98	3
+mattres	0.85	46
+mcdrip	0.83	2
+measurement device	0.97	2
+measurer	0.74	1
+measuring device	0.96	5
+measuring len	0.86	2
+mechanical elbow	0.88	4
+medi-vac	0.77	4
+mediastinoscope	0.99	2
+medila	0.78	2
+megaderm	0.74	2
+megasorb	0.76	2
+melag washer-disinfector	0.98	4
+mepilex	0.98	3
+mesh surgical	0.93	40
+metatarsal bar	0.93	3
+micro plate	0.87	6
+micro-condom	0.97	1
+microcatheter	0.99	36
+microdebrider	0.97	10
+microelectrode	0.94	5
+microfilter	0.87	1
+microinjector	0.95	1
+micromanipulation system	0.96	4
+micrometer	0.73	1
+micronfilter	0.80	6
+microphone	0.80	4
+micropipet	0.96	2
+microsaw	0.95	3
+microscope	0.99	26
+microstream	0.73	33
+microtainer	0.88	7
+microtitrator	0.97	1
+microtome	0.98	8
+microtool	0.74	4
+mindray electrocardiograph	0.99	19
+mini plate	0.95	9
+mini-screw	0.93	2
+mini-sling	0.94	1
+minitape	0.89	3
+mirocam	0.90	2
+mirror	0.79	6
+miru	0.71	8
+mitraclip	0.96	2
+mitri	0.72	3
+mitt	0.72	1
+mixer	0.76	5
+mobile x-ray	0.91	22
+mobilizer	0.74	1
+moisture exchanger	0.98	4
+mold insert	0.93	2
+molded shoe	0.96	3
+molecular test	0.92	2
+monitor	0.85	1
+monitoring device	0.97	4
+monitoring kit	0.90	4
+monocryl	0.78	12
+mopylen	0.73	10
+morcellator	0.98	4
+motomed	0.94	2
+mouthguard	0.98	3
+mouthpiece	0.91	2
+mri-conditional lead	0.93	3
+mrxperion	0.79	3
+mucograft	0.93	2
+mucu extractor	0.98	3
+multi-infusion set	0.97	6
+multi-sample needle	0.98	6
+multicath	0.93	2
+multifiltrate	0.86	4
+multilase	0.81	2
+multiplasma set	0.95	3
+mylab	0.78	3
+naida	0.72	4
+nail system	0.92	9
+nailing rod	0.94	5
+nanobiter	0.81	2
+nanoneedle	0.80	18
+nanoscope	0.89	2
+naslock	0.81	2
+navigation system	0.89	7
+navitor	0.81	2
+ncpap	0.74	3
+nearpoint	0.73	1
+nebulization device	0.95	2
+nebulizer	0.95	174
+needle guide	0.93	2
+needle holder	0.99	7
+needle hypodermic	0.97	3
+needle protector	0.90	4
+needle set	0.98	57
+needle-free valve	0.88	3
+needleholder	0.98	2
+nephelometer	0.97	2
+nephflux	0.81	2
+nephroscope	0.99	4
+nerve locator	0.95	2
+neurostimulator	0.98	14
+newtron	0.86	2
+non-adhesive pad	0.95	3
+non-coring needle	0.98	3
+non-sterile pad	0.91	3
+novaloc	0.89	10
+npwt kit	0.98	4
+nursing pad	0.96	3
+nystagmograph	0.96	1
+obstetrical kit	0.93	2
+obturation kit	0.93	3
+obturator	0.94	38
+occipital plate	0.96	4
+occluder	0.95	37
+occluding balloon	0.94	2
+occlusion balloon	0.94	3
+occlusion device	0.98	3
+ocular len	0.88	5
+off-the-shelf depth-inlay	0.94	7
+olecranon plate	0.99	7
+olympu colonovideoscope	0.99	3
+omnicup	0.89	2
+on-x	0.79	6
+oncometer	0.92	1
+oneq-sl	0.77	3
+opescope	0.72	2
+ophthalmoscope	0.99	9
+opsite	0.93	6
+opticros	0.81	5
+optiflow	0.89	8
+optilene mesh	0.97	3
+optisure	0.75	2
+oral airway	0.86	2
+orchidometer	0.93	1
+orthanchor	0.88	3
+orthocord	0.89	3
+orthopedic equipment	0.86	4
+orthopedic shoe	0.97	18
+orthose	0.96	2
+orthosi	0.97	277
+orthotic	0.97	2
+oscillating saw	0.98	3
+oscillometer	0.98	1
+oscilloscope	0.96	1
+osmometer	0.98	1
+ossix	0.76	3
+ossmem	0.80	2
+osteomesh	0.92	3
+osteopore	0.80	4
+osteotome	0.99	4
+ostomy belt	0.99	2
+otoscope	0.99	1
+overtube	0.98	1
+ovesco ftrd	0.92	4
+oximeter	0.99	52
+oxygen concentrator	0.99	21
+oxygen system	0.89	9
+oxygenator	0.98	7
+oxylog	0.90	4
+oxymixer	0.89	4
+pacemaker	0.99	56
+pacing lead	0.98	17
+pacing system	0.96	4
+pad menstrual	0.88	5
+pagewriter	0.82	2
+panendoscope	0.98	3
+panoptix	0.77	7
+papillotome	0.97	2
+parallelometer	0.93	1
+parietex	0.91	5
+patellar component	0.88	4
+patient lift	0.96	6
+pavlik	0.72	1
+peg kit	0.95	8
+pelvic band	0.87	9
+pelvic belt	0.98	2
+pelvimeter	0.95	2
+pen needle	0.97	13
+perceval	0.86	3
+perciva	0.78	2
+percussor	0.95	3
+perforator	0.96	6
+perfusion kit	0.95	2
+perfusion system	0.96	5
+perfusor	0.87	2
+pericam	0.77	2
+pericardial patch	0.96	2
+perifix	0.80	3
+perimeter	0.86	8
+perimount	0.89	5
+perineometer	0.97	1
+peritoneoscope	0.98	1
+perma-hand	0.75	6
+permatape	0.79	2
+pessary reusable	0.96	2
+pfna	0.88	4
+phaco pack	0.86	4
+phacoemulsification system	0.96	8
+phaseal	0.77	2
+phlebograph	0.88	1
+phonocatheter	0.98	1
+phoropter	0.99	1
+photocoagulator	0.96	5
+photometer	0.98	3
+photorefractor	0.98	1
+photostimulator	0.94	1
+phototherapy device	0.99	2
+phototherapy equipment	0.98	5
+phototherapy system	0.97	3
+phototherapy unit	0.99	3
+piercing device	0.97	2
+pillcam	0.87	2
+pillow	0.77	4
+pin	0.74	14
+pinkcheck	0.91	3
+pipet	0.92	1
+pipette	0.97	13
+piston syringe	0.97	4
+plasmablade	0.96	12
+plaster socket	0.89	4
+plastic collar	0.86	2
+platelet sampler	0.89	3
+plating system	0.96	19
+pledget	0.93	2
+plethysmograph	0.96	7
+plier	0.90	2
+plugger	0.74	1
+pneumatic caster	0.92	4
+pneupac	0.91	3
+pneuton	0.76	3
+pneuview	0.85	4
+point-of-care device	0.96	2
+polarimeter	0.96	1
+polarstem	0.83	4
+polymem	0.96	14
+polypropylene mesh	0.88	8
+polysomnograph	0.96	3
+polysomnography	0.87	2
+poole drain	0.96	3
+port protector	0.95	2
+port-a-cath	0.98	3
+portable concentrator	0.95	4
+portex	0.76	13
+porth-a-cath	0.98	4
+posiflush	0.81	5
+positioner	0.88	7
+positioning device	0.96	6
+positioning system	0.91	7
+post collar	0.96	3
+pouch	0.74	58
+powerloc	0.82	2
+powerpicc	0.95	6
+powerseal	0.84	3
+preamplifier	0.86	3
+precicontrol	0.74	11
+precisionglide needle	0.98	7
+precitotal knee	0.87	4
+precizon	0.81	5
+prefabricated socket	0.92	4
+pregnancy test	0.98	47
+premicath	0.92	2
+premipatch	0.86	2
+pressure pad	0.95	6
+pressure syringe	0.97	7
+pressure wedge	0.90	2
+priming cap	0.90	10
+prismaflex	0.96	3
+probe	0.89	72
+probp	0.71	3
+proctoscope	0.99	1
+profemur	0.86	2
+prognostic test	0.88	3
+projector	0.73	6
+prokera	0.95	3
+prolene	0.83	15
+promu	0.73	5
+propulsion tire	0.91	6
+prosthese	0.95	19
+prosthesi	0.95	338
+prosthetic device	0.97	3
+prosthetic digit	0.95	5
+prosthetic eye	0.95	2
+prosthetic kit	0.98	7
+prosthetic socket	0.98	2
+protaper	0.92	4
+protection device	0.91	2
+protexi	0.78	6
+prothesi	0.85	2
+protractor	0.76	1
+ptca balloon	0.91	29
+puff interface	0.86	2
+pulse-generator	0.91	5
+pulsecath	0.97	3
+pump	0.86	347
+punctometer	0.92	1
+puncture needle	0.98	3
+pupillograph	0.89	1
+pupillometer	0.99	2
+purifier	0.73	5
+purstring	0.86	2
+pushlock	0.79	4
+pushrod	0.91	1
+pyramesh	0.80	3
+q-syte	0.81	5
+quikclot	0.89	2
+radifocu	0.79	9
+radiographic film	0.90	2
+radiographic system	0.97	7
+radiography system	0.98	21
+radiohraphic system	0.96	3
+radioscopy system	0.98	5
+radiu plate	0.97	9
+radixact	0.85	2
+rangefinder	0.84	1
+rapid test	0.87	139
+rapidvac	0.80	4
+rasp	0.77	7
+rayone	0.81	5
+razor	0.89	1
+reagent kit	0.92	26
+reagent strip	0.91	2
+reamer	0.94	3
+rebreather	0.95	2
+reciprocating file	0.97	3
+reconstruction plate	0.99	7
+recorder	0.88	27
+recording system	0.92	7
+reduction device	0.89	4
+refractometer	0.99	5
+refractor	0.96	2
+refrigerator	0.89	5
+rehabilitation system	0.89	6
+reliner	0.72	1
+relyon	0.92	4
+relyongut	0.71	2
+remote joystick	0.89	4
+renalcath	0.94	2
+renasy	0.93	2
+renasys-f	0.93	2
+renuvion	0.82	4
+repair device	0.91	2
+replacement device	0.94	2
+reprocessing system	0.90	2
+resecare resectoscopy	0.89	9
+resector	0.93	6
+resectoscope	0.99	18
+resectoscopy system	0.98	9
+reservoir bag	0.97	9
+resorba	0.71	3
+respirator	0.98	2
+respiratory device	0.96	2
+restrainer	0.89	4
+restraint	0.93	2
+resuscitator	0.98	27
+resynchronization device	0.97	3
+retainer	0.74	5
+retention device	0.95	2
+retilock	0.71	2
+retinomax	0.93	4
+retinoscope	0.99	2
+retraction kit	0.96	2
+retractor	0.99	19
+retrieval bag	0.97	4
+retrieval balloon	0.96	4
+retrieval basket	0.98	7
+retrieval device	0.96	2
+revascularization device	0.97	3
+reveo	0.87	4
+rhinoanemometer	0.84	1
+ringloc	0.81	2
+rongeur	0.98	9
+rotation strap	0.92	2
+rotawire	0.96	2
+router	0.75	3
+rubber dam	0.89	3
+ruler	0.80	1
+ruschelit	0.75	3
+safecath	0.93	5
+safecheck	0.80	2
+safetouch	0.77	7
+safety needle	0.97	18
+safety syringe	0.98	6
+safety-lok	0.81	2
+salient syringe	0.95	4
+salpingeal	0.79	1
+samaritan pad	0.87	3
+sampling kit	0.94	5
+sampling set	0.95	5
+samplix	0.75	7
+sandal	0.73	1
+sapien	0.74	9
+scaler	0.80	8
+scalpel	0.99	24
+scan mri	0.86	4
+scan system	0.94	12
+scanner	0.97	48
+scanning system	0.94	2
+scissor	0.97	39
+scooter	0.74	1
+scope	0.88	37
+scorpion needle	0.96	3
+scraper	0.86	4
+screener	0.84	4
+screening test	0.88	12
+screw	0.92	55
+screwdriver	0.86	6
+sealer	0.72	32
+seat cushion	0.96	15
+seating system	0.91	20
+secuca	0.79	2
+securement device	0.93	4
+self test	0.86	4
+self-test	0.91	1
+senographe	0.94	2
+sensar	0.84	4
+sensight	0.79	4
+sensor	0.75	8
+sentu promri	0.88	4
+separation device	0.96	3
+separator	0.79	21
+serology test	0.94	3
+setscrew	0.94	2
+shaver	0.75	1
+shear	0.86	15
+sheath	0.85	153
+sheepskin pad	0.95	2
+shilohcath	0.93	6
+shim	0.74	2
+shoe insert	0.98	2
+shoulder strap	0.86	22
+shunt	0.86	30
+side rail	0.87	25
+sigmoidoscope	0.99	3
+signal conditioner	0.91	2
+silicone drain	0.95	3
+silku	0.82	2
+siltec	0.83	2
+siltex	0.82	4
+sinodraw	0.85	2
+sinuscope	0.97	5
+site marker	0.90	3
+sizer	0.74	3
+skin processor	0.87	2
+skinpen	0.96	3
+skullplate	0.95	1
+slide	0.75	2
+sling	0.92	49
+slit-lamp	0.97	2
+smartloc	0.81	5
+smartsite	0.82	19
+smoothshot	0.76	3
+snare	0.91	8
+sock	0.86	1
+socket insert	0.92	18
+sodasorb	0.71	2
+soflen	0.96	2
+soft-len	0.93	2
+softcath	0.94	5
+softnav	0.73	10
+sonastar	0.78	2
+sonicaid	0.90	2
+sonicision	0.92	2
+sonometer	0.97	1
+sonoplu	0.81	2
+sonoprobe	0.94	2
+sorbact	0.85	6
+sound processor	0.92	7
+spatula	0.89	13
+speaking valve	0.98	2
+specimen mailer	0.97	4
+spectacle	0.91	12
+spectra optia	0.87	8
+spectrometer	0.95	3
+specula	0.90	2
+speculum	0.98	13
+speech processor	0.91	4
+sphincterotome	0.99	11
+sphygmomanometer blood	0.89	2
+sphyncteroscope	0.98	1
+spin-lock	0.76	2
+spinal needle	0.99	9
+spinal rod	0.96	2
+spine plate	0.88	5
+spinocan	0.75	2
+spirometer	0.99	11
+spirometry	0.79	2
+splashwire	0.90	8
+splint	0.93	21
+sponge	0.77	9
+spreader	0.75	7
+spyscope	0.89	2
+stabilization device	0.90	2
+stand frame	0.88	2
+standard electroencephalograph	0.96	2
+standing frame	0.88	3
+standing system	0.90	2
+staple	0.88	6
+stapler	0.94	88
+statafix	0.85	6
+stealthstation	0.95	2
+stent	0.98	3
+stereoscope	0.97	2
+steriheel	0.93	2
+sterilance	0.85	5
+sterile gauze	0.93	4
+sterile pad	0.95	47
+sterile syringe	0.99	8
+sterilizer	0.91	3
+sterrad	0.92	5
+stethoscope	0.99	7
+stimulating device	0.87	2
+stimulation device	0.98	8
+stimulator	0.94	155
+stirrer	0.71	1
+stirrup	0.90	2
+stocking	0.88	4
+stone basket	0.94	4
+stop cock	0.93	8
+stopcock	0.98	34
+storz choledocho-fiberscope	0.98	3
+straight plate	0.92	3
+stratafix	0.92	6
+stretcher	0.97	4
+stroller	0.72	1
+strykeflow	0.93	3
+strykflow	0.82	2
+stylet	0.93	2
+subselector	0.73	2
+sucker	0.88	1
+suction elevator	0.97	3
+suction handle	0.98	8
+suction kit	0.98	2
+suction line	0.94	3
+suction set	0.98	17
+suction socket	0.93	2
+suction system	0.96	2
+suction unit	0.98	8
+sunglasse	0.98	1
+sunlamp	0.92	3
+supination device	0.95	2
+supinator	0.71	7
+supporter	0.72	1
+supraglottic airway	0.91	3
+suprasorb	0.87	13
+surflo	0.92	4
+surgery system	0.89	3
+surgi-orc	0.86	8
+surgical apparel	0.94	2
+surgical boot	0.95	4
+surgical gauze	0.90	6
+surgical kit	0.97	8
+surgical mesh	0.99	7
+surgical needle	0.98	3
+surgical system	0.89	26
+surgicel	0.91	5
+surgipro	0.92	2
+surgispon	0.93	8
+surguard	0.90	9
+surplug	0.89	21
+surprasorb	0.85	2
+surshield	0.71	3
+suspension sleeve	0.96	2
+suture	0.96	18
+suturelasso	0.87	2
+suturetak	0.95	2
+swab	0.80	3
+switch pencil	0.95	4
+swivelock	0.80	6
+symani nanowrist	0.87	6
+synchronizer	0.81	2
+synthesizer	0.76	1
+syphicheck	0.95	2
+syphili test	0.89	3
+syringe kit	0.96	7
+syringe luer	0.90	9
+syringe scw	0.90	4
+syringe set	0.98	4
+syringe single	0.89	3
+syringe sterile	0.94	3
+t-connector	0.96	6
+t-locking plate	0.97	4
+t-piece	0.84	6
+t-plate	0.95	12
+t-tube	0.93	2
+tacticath	0.93	4
+tampon	0.87	4
+tecni	0.79	20
+tegaderm	0.94	2
+tek-len	0.92	2
+telemetry system	0.97	7
+telescope	0.79	1
+ten device	0.98	2
+tenaculum	0.97	3
+tension ring	0.88	2
+teruflex	0.79	10
+terufusion	0.82	29
+terumo runthrough	0.87	3
+terumo syringe	0.99	9
+test card	0.90	12
+test casette	0.92	4
+test cassette	0.95	100
+test device	0.94	17
+test kit	0.97	30
+test strip	0.95	8
+tester	0.81	12
+therapeutic device	0.91	2
+therapy device	0.92	38
+therapy equipment	0.88	7
+therapy unit	0.88	5
+thermocouple	0.82	2
+thermocycler	0.96	1
+thermometer	0.99	116
+thermoscan	0.97	3
+thermoshield	0.75	2
+thermostick	0.93	3
+thrombectomy device	0.99	2
+thrombectomy set	0.95	5
+thrombinator	0.81	2
+thrombolytic device	0.94	4
+thrombotest	0.82	1
+tibia nail	0.97	7
+tibia plate	0.96	12
+tibial component	0.88	8
+tibial insert	0.94	11
+tibial nail	0.98	8
+tibial plate	0.88	5
+tissue expander	0.98	6
+tissue marker	0.91	3
+tissue valve	0.94	3
+tlso	0.74	36
+toggleloc	0.83	2
+toilet seat	0.87	2
+tomograph	0.80	1
+tomography scan	0.88	3
+tomography system	0.97	29
+tong	0.79	1
+tonograph	0.88	1
+tonometer	0.99	12
+tool	0.76	44
+toothbrush	0.97	5
+toothbrushe	0.97	2
+topdraw	0.78	3
+topographer	0.79	4
+toric-vue	0.76	4
+tourniquet	0.97	31
+towel	0.71	1
+trabeculotome	0.98	1
+tracheostoma valve	0.98	5
+tracheostomy kit	0.99	5
+tracheotome	0.95	1
+trachseal	0.98	2
+trackball	0.80	1
+tracoe twist	0.91	5
+traction buck	0.93	2
+traction device	0.99	4
+traction equipment	0.97	3
+traction frame	0.98	3
+traction stand	0.97	3
+transcatheter valve	0.96	2
+transconnector	0.85	2
+transducer	0.95	38
+transeal	0.76	2
+transfer bench	0.98	2
+transfer device	0.87	3
+transfer set	0.95	3
+transfusion kit	0.97	2
+transfusion set	0.98	27
+transmitter	0.74	10
+transmitting coil	0.88	2
+transplanter	0.83	6
+transponder	0.87	1
+transseptal needle	0.99	3
+transvenou lead	0.96	3
+trapeze bar	0.99	3
+tray	0.71	2
+treadmill	0.96	3
+treatment device	0.89	2
+trephine	0.97	6
+trevo	0.80	3
+tri-extension set	0.98	3
+tri-staple	0.73	12
+tri-tome	0.75	2
+tricep pad	0.92	3
+trima	0.75	20
+tro-venocath	0.95	2
+trocar	0.98	99
+trokabone	0.80	2
+trubond	0.78	3
+trucath	0.90	7
+truebeam	0.90	4
+truglyde	0.72	3
+trulon	0.76	2
+trus	0.87	5
+truseal	0.73	3
+trusilk	0.92	2
+trusynth	0.87	4
+tub rail	0.88	2
+tubavent	0.90	2
+tube	0.77	58
+tubeset	0.87	9
+tubing	0.88	8
+tubular plate	0.97	7
+tunneler	0.75	3
+tympanometer	0.99	3
+u-motion	0.73	4
+ulthera	0.83	3
+ultipace	0.78	2
+ultrabutton	0.76	3
+ultrasound needle	0.98	3
+ultrasound system	0.99	209
+underlay	0.75	1
+underpad	0.98	2
+uni-vac	0.79	4
+unitron	0.72	5
+unolok	0.82	4
+ureteroscope	0.99	12
+urethral insert	0.96	2
+urethrometer	0.96	1
+urethroscope	0.99	3
+urethrotome	0.98	1
+urgotul	0.94	2
+urinal	0.95	3
+urine test	0.89	4
+urinometer	0.97	2
+uroflowmeter	0.99	1
+uromaster	0.76	2
+urosheath	0.98	2
+v-loc	0.97	3
+vacuette	0.89	36
+vacutainer	0.95	27
+vacutest	0.81	5
+vacuum extractor	0.98	3
+vaginoscope	0.98	1
+valvulotome	0.99	3
+vaporizer	0.89	10
+varifit niv	0.89	3
+variobase	0.88	31
+variocup	0.90	12
+varioloc stem	0.90	4
+vascu-picc	0.84	2
+vascugraft	0.87	2
+vascular plug	0.98	6
+vein set	0.95	12
+venflon	0.97	7
+ventilator	0.99	195
+ventipro	0.72	14
+ventstar helix	0.91	4
+veraplug	0.89	2
+versajet	0.96	3
+versaloop	0.83	7
+versaport	0.95	7
+versatus-	0.71	2
+versatus-wp	0.84	2
+vibrator	0.95	3
+vicryl	0.80	12
+video processor	0.89	6
+video rhino-laryngoscope	0.99	3
+video system	0.90	4
+videoscope	0.99	14
+vio electrosurgical	0.89	7
+virtuosaph	0.89	2
+visairo	0.81	6
+visali	0.79	3
+viscometer	0.98	2
+vision aid	0.96	2
+visistat	0.75	2
+visumax	0.87	3
+vitrectomy pack	0.95	3
+vitrification system	0.89	7
+volumetric set	0.90	5
+voluson	0.93	13
+vpap	0.75	2
+waist belt	0.93	3
+walker	0.95	22
+walkie-talkie	0.76	1
+walking boot	0.98	5
+wallflex	0.85	5
+wand	0.71	8
+warmer	0.73	33
+warming card	0.87	3
+warming device	0.97	3
+warming unit	0.96	3
+watchpat	0.96	2
+water trap	0.95	8
+waveone	0.85	4
+welder	0.75	2
+wheelchair	0.99	337
+wire guide	0.97	4
+wireclip	0.87	3
+wound cover	0.93	30
+wound drain	0.90	3
+wound protector	0.98	5
+wrist rotator	0.87	3
+wristlet	0.73	1
+x-ray equipment	0.99	13
+x-ray system	0.98	104
+x-ray unit	0.98	5
+x-ray-system	0.94	2
+xeleri	0.84	2
+xgenu	0.75	2
+xience	0.87	4
+y-connector	0.98	16
+y-injection port	0.90	3
+y-knot	0.91	4
+y-piece	0.88	4
+yankauer	0.89	20
+youlaser prime	0.90	3
+zebrascope	0.97	3
+zenition	0.88	8
+zip-pen	0.80	4
+zipwire	0.82	2
