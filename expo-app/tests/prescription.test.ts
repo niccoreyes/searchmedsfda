@@ -2,6 +2,7 @@ import type { MedicationRequest } from 'fhir/r4';
 
 import { fromFhir, toFhir } from '../src/fhir/map';
 import { blankPrescription, editItem, type Prescription } from '../src/prescription';
+import { asNew } from '../src/rxDate';
 
 const rx: Prescription = {
   id: 'rx-1',
@@ -113,6 +114,18 @@ test('lab tests carry LOINC codes, and a line for several tests names each of th
   expect(electrolytes!.orderDetail!.map((detail) => detail.coding![0]!.code)).toEqual(['2951-2', '2823-3']);
   expect(electrolytes!.code!.coding!.some((coding) => coding.system === 'http://loinc.org')).toBe(false);
   expect(typed!.code).toEqual({ text: 'Sample <i>assay</i>' });
+});
+
+test('LDH is ordered by name, an old record keeps its code, and a repeat of it does not', () => {
+  const ldh = { key: 't', test: 'ldh', name: 'LDH', codes: [], preparation: '', optional: false };
+  const [request] = toFhir({ ...rx, items: [], tests: [ldh] }).requests;
+  expect(request).toMatchObject({ resourceType: 'ServiceRequest', code: { text: 'LDH', coding: [{ code: 'ldh' }] } });
+  expect(JSON.stringify(request)).not.toContain('loinc.org');
+
+  const old = { ...rx, items: [], notes: '', tests: [{ ...ldh, codes: [{ code: '2532-0', name: 'Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma' }] }] };
+  expect(fromFhir(toFhir(old))).toEqual(old);
+  expect(asNew(old).tests).toEqual([{ ...ldh, key: expect.any(String) }]);
+  expect(asNew(rx).tests.map(({ codes }) => codes)).toEqual(rx.tests.map(({ codes }) => codes));
 });
 
 test('a lab request without medicines survives too', () => {

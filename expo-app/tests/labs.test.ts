@@ -31,6 +31,15 @@ describe('the list of tests', () => {
     for (const { name, codes } of labs.tests) for (const code of codes) expect([name, code.name]).toEqual([name, expect.stringMatching(/\S/)]);
   });
 
+  it('leaves LDH without a code, because the method is not known', () => {
+    expect(namedTest(labs, 'LDH')).toMatchObject({ id: 'ldh', codes: [] });
+    expect(namedTest(labs, 'lactate dehydrogenase')?.id).toBe('ldh');
+    const all = [...labs.tests.flatMap(({ codes }) => codes), ...labs.others].map(({ code }) => code);
+    expect(all).not.toContain('2532-0');
+    // Either method can still be asked for by its full name.
+    expect(all).toEqual(expect.arrayContaining(['14804-9', '14805-6']));
+  });
+
   it('has no marks left from the source', () => {
     for (const { name, short, preparation, interference, aliases } of labs.tests) {
       expect(`${name} ${short} ${preparation} ${interference} ${aliases.join(' ')}`).not.toMatch(/<\/?\w|[@|]|&\w+;|undefined/);

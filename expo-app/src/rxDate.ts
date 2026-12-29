@@ -1,11 +1,15 @@
 import { today } from './dates';
 import { newId } from './ids';
-import type { Prescription } from './prescription';
+import type { Prescription, RequestedTest } from './prescription';
 
 const copied = <T extends { key: string }>(line: T): T => ({ ...line, key: newId() });
 
+/** LOINC codes the app gave earlier and LOINC now advises against. A saved record keeps them, a new request does not. */
+const RETIRED = new Set(['2532-0']);
+const withoutRetired = (test: RequestedTest): RequestedTest => ({ ...test, codes: test.codes.filter(({ code }) => !RETIRED.has(code)) });
+
 /** The same content as a prescription of its own, so that saving it leaves the earlier record as it was. */
-export const asNew = (rx: Prescription): Prescription => ({ ...rx, id: newId(), items: rx.items.map(copied), tests: rx.tests.map(copied) });
+export const asNew = (rx: Prescription): Prescription => ({ ...rx, id: newId(), items: rx.items.map(copied), tests: rx.tests.map(copied).map(withoutRetired) });
 
 const UUID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 const digits = (day: string) => parseInt(day.replace(/-/g, ''), 16);
@@ -28,7 +32,7 @@ export function onToday(rx: Prescription): Prescription {
   const datePicked = Boolean(rx.datePicked) && !(rx.date <= day && rx.day !== undefined && rx.date > rx.day);
   const { day: before } = rx;
   const moved = <T extends { key: string }>(line: T): T => ({ ...line, key: idOn(line.key, before!, day) });
-  const later = before ? { ...rx, id: idOn(rx.id, before, day), items: rx.items.map(moved), tests: rx.tests.map(moved) } : asNew(rx);
+  const later = before ? { ...rx, id: idOn(rx.id, before, day), items: rx.items.map(moved), tests: rx.tests.map(moved).map(withoutRetired) } : asNew(rx);
   return { ...later, day, datePicked, date: datePicked ? rx.date : day };
 }
 
