@@ -218,26 +218,13 @@ searchmedsfda/
 
 ## Data Sources
 
-### Option 1: FHIR Terminology Server (Online)
+### Option 1: The website of Rx Builder (Online)
 
-The app connects to `tx.fhirlab.net/fhir` (powered by Ontoserver on FHIRLab) to fetch the complete Philippine FDA drug database using FHIR R4 terminology resources.
+Rx Builder hosts the FDA lists itself. The app comes with the list, asks https://rxbuilder.vercel.app/drugs/latest.json for its version when it is opened, and downloads the list only when that is newer.
 
-**Resources:**
-- **CodeSystem** (`TestPHFDACPRCS`): Contains all 34,000+ drug products with properties
-- **ValueSet** (`TestPHFDACPRVS`): Defines the complete set of valid codes
+Other apps can ask the same list as FHIR R4 code systems, value sets and concept maps at `https://rxbuilder.vercel.app/fhir`, or download it whole. See [expo-app/terminology/README.md](expo-app/terminology/README.md).
 
-**Direct Links:**
-- 👉 CodeSystem: https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS
-- 👉 ValueSet: https://tx.fhirlab.net/fhir/ValueSet/TestPHFDACPRVS
-
-**Properties per Concept:**
-- `genericName` - Generic/INN name
-- `brandName` - Brand name
-- `dosageStrength` - Strength/concentration
-- `dosageForm` - Tablet, Injection, etc.
-- `classification` - RX, OTC, etc.
-- `manufacturer` - Drug manufacturer
-- `expiryDate` - Registration expiry
+The older site in the root of this repository still reads an earlier copy, `TestPHFDACPRCS`, from the server of FHIRLab. That copy is not updated any more.
 
 ### Option 2: CSV File (Offline)
 
@@ -249,11 +236,11 @@ Load the `ALL_DrugProducts.csv` file locally for complete offline operation. The
 
 ### How it uses FHIR, FHIRLab and SNOMED CT
 
-- **Drug list**: published as a FHIR R4 `CodeSystem` on the terminology server of [FHIRLab](https://fhirlab.net), which runs Ontoserver. The app asks for its version, and downloads it only when it is newer.
-- **Spoken medicines**: names that were said are checked against the substances in [SNOMED CT](https://www.snomed.org) with an ECL query to the same server.
-- **Without the server** the app goes on with the list it has, and says that spoken names were not checked. Shorthand in directions is read inside the app, without the server and without SNOMED CT.
+- **Drug list**: published by Rx Builder itself as FHIR R4 `CodeSystem`, `ValueSet` and `ConceptMap`. It does not come from another server.
+- **Spoken medicines**: names that were said are checked against the substances in [SNOMED CT](https://www.snomed.org) with an ECL query to the terminology server of [FHIRLab](https://fhirlab.net), which runs Ontoserver.
+- **Without these servers** the app goes on with the list it has, and says that spoken names were not checked. Shorthand in directions is read inside the app, without the server and without SNOMED CT.
 
-When FHIRLab is down, spoken names are checked on the public [Ontoserver of CSIRO](https://ontoserver.csiro.au) instead. The drug list has no second server: the app keeps the one it has.
+When FHIRLab is down, spoken names are checked on the public [Ontoserver of CSIRO](https://ontoserver.csiro.au) instead.
 
 No SNOMED CT content is in this repository. SNOMED CT® is a registered trademark of SNOMED International. FHIR® is a registered trademark of Health Level Seven International. This project is not connected with or endorsed by them or FHIRLab.
 
@@ -355,5 +342,5 @@ There is no warranty. The app helps with writing, and the prescriber stays respo
 ---
 
 **Data Source**: FDA Philippines Drug Products Database
-**FHIR Server**: FHIRLab / tx.fhirlab.net (powered by Ontoserver)
+**FHIR Server**: https://rxbuilder.vercel.app/fhir for the FDA lists; FHIRLab, or CSIRO when it is down, for SNOMED CT
 **Developer**: Thomas Reyes

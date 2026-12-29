@@ -1,6 +1,6 @@
 /**
  * Makes the public terminology service: the cleaned list and its code in `server/`, which `api/fhir.ts` runs, and the whole
- * lists as files in `public/fhir/files/`. `--check` only says what is in it.
+ * lists as files in `public/fhir/files/`. With TERMINOLOGY_OFF set there are no files, as the service is closed.
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -46,6 +46,10 @@ writeFileSync(join(server, 'terminology.json.gz'), packed);
 
 const files = join(root, 'public/fhir/files');
 rmSync(files, { recursive: true, force: true });
+if (process.env.TERMINOLOGY_OFF) {
+  console.log('Terminology: closed, so there are no files.');
+  process.exit();
+}
 mkdirSync(files, { recursive: true });
 const service = load(packed);
 const list = service.large.map((id: string) => {

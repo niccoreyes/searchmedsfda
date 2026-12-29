@@ -21,7 +21,7 @@ export const POLICY: [title: string | undefined, parts: Part[]][] = [
     'Some US states want apps to ask for the age range of the person using them. Only where such a law applies, the phone app asks the App Store or Google Play whether you are 18 or older. It gets a range, never a birth date, uses it once and keeps and sends nothing of it. If you choose not to say, it keeps the day, so that it does not ask again for a month.',
   ]],
   ['What leaves your phone, and when', [
-    { when: 'The app opens with a connection', what: 'A question whether there is a newer medicine list. Nothing about you or a patient', to: 'FHIRLab’s public server' },
+    { when: 'The app opens with a connection', what: 'A question whether there is a newer medicine list. Nothing about you or a patient', to: 'The website of Rx Builder, which Vercel hosts' },
     { when: 'The app or website opens with a connection, at most once an hour', what: 'A request for one small public file: whether the developer is raising money now, and how far that is. Nothing about you or a patient', to: 'The website of Rx Builder, which Vercel hosts' },
     { when: 'You tap Support on Ko-fi', what: 'Your browser opens the page of the fundraiser. The app sends nothing along and does not learn whether you give', to: 'Ko-fi, whose own policy applies' },
     { when: 'You add medicines by voice and allow the online check', what: 'The names of medicines, as the app’s own list writes them. Words the app does not recognise are not sent', to: 'FHIRLab’s public server or, when that is down, the public server of CSIRO, the national science agency of Australia' },

@@ -62,6 +62,14 @@ export function buildTable({ listVersion, drugs, corrections, rxnorm, shorthand,
     generics.set(code, entry);
   }
   for (const one of retiredGenerics) if (!generics.has(one.code)) generics.set(one.code, { code: one.code, display: one.display, inactive: true });
+  // What only products have that left the list is not in use, unless something in use refers to it.
+  const used = new Set(products.filter((one) => !one.issues?.includes('withdrawn')).flatMap((one) => [one.genericCode?.code, ...(one.ingredients ?? []).filter((part) => part.own).map((part) => part.code)]));
+  for (const code of used) {
+    const { parent, ingredients = [] } = generics.get(code ?? '') ?? {};
+    if (parent) used.add(parent);
+    for (const id of ingredients) if (id.startsWith('own:')) used.add(id.slice(4));
+  }
+  for (const one of generics.values()) if (!used.has(one.code)) one.inactive = true;
   const row = (product: Product) => ({
     code: product.code,
     display: displayOf(product),

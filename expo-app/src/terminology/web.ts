@@ -28,13 +28,11 @@ export const load = (packed: Uint8Array): Service => service(JSON.parse(gunzipSy
 /** `path` is what comes after /fhir. */
 export async function handle(request: Request, path: string, query: URLSearchParams, ready: () => Service): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: OPEN });
-  const format = query.get('_format');
-  if (format ? !/json/i.test(format) : wantsOther(request.headers.get('accept'))) return problem(406, 'not-supported', 'Only JSON is offered: application/fhir+json.');
   let body: unknown;
   if (request.method === 'POST') {
     const text = await request.text();
     if (text.length > LARGEST_BODY) return problem(413, 'too-long', 'The body is too large.');
-    if (/x-www-form-urlencoded/i.test(request.headers.get('content-type') ?? '')) new URLSearchParams(text).forEach((value, name) => query.append(name, value));
+    if (/x-www-form-urlencoded/i.test(request.headers.get('content-type') ?? '')) query = new URLSearchParams([...query, ...new URLSearchParams(text)]);
     else if (text.trim()) {
       try {
         body = JSON.parse(text);
@@ -43,6 +41,9 @@ export async function handle(request: Request, path: string, query: URLSearchPar
       }
     }
   }
+  // A form may say the format too.
+  const format = query.get('_format');
+  if (format ? !/json/i.test(format) : wantsOther(request.headers.get('accept'))) return problem(406, 'not-supported', 'Only JSON is offered: application/fhir+json.');
   try {
     const answer = ready().respond({ method: request.method, path: decode(path), query, body });
     const good = answer.status === 200 && request.method !== 'POST';

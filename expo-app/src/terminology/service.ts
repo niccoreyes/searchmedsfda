@@ -25,6 +25,11 @@ export interface Answer {
 /** Codes in one answer. More are got page by page, or with the whole file. */
 export const LARGEST_PAGE = 1000;
 const LARGEST_BATCH = 100;
+/** What one request may take, a batch as a whole: about one for each time a product is looked at. It is a second or two. */
+const MOST_WORK = 40_000_000;
+/** A concept that is written out takes about as much as looking at this many. */
+const WRITTEN = 100;
+const MOST_PARAMETERS = 1000;
 /** Longer texts to look for are cut. */
 const LONGEST_FILTER = 200;
 const ISSUE = 'http://hl7.org/fhir/tools/CodeSystem/tx-issue-type';
@@ -56,8 +61,12 @@ class Given {
       if (typeof one?.name === 'string' && value !== undefined) this.add(one.name, value as Value);
     }
   }
+  private given = 0;
   private add(name: string, value: Value) {
-    this.all.set(name, [...(this.all.get(name) ?? []), value]);
+    if (++this.given > MOST_PARAMETERS) throw new Refusal(422, 'too-costly', `At most ${MOST_PARAMETERS} parameters can be sent.`, 'too-costly');
+    const values = this.all.get(name);
+    if (values) values.push(value);
+    else this.all.set(name, [value]);
   }
   has = (name: string) => this.all.has(name);
   /** Empty texts count as not given, as the specification has it. */
@@ -237,9 +246,16 @@ export function service(table: Table) {
   }
   function setBy(canonical: string, version?: string): ValueSet {
     const [url, own] = split(canonical);
-    const found = sets.find((one) => (one.url === url || `${DRUG_SYSTEM}?fhir_vs` === url && one.url === DRUG_SYSTEM || `${GENERIC_SYSTEM}?fhir_vs` === url && one.id === 'ph-generics') && sameVersion(version ?? own, one.version));
+    const found = sets.find((one) => (one.url === url || `${DRUG_SYSTEM}?fhir_vs` === url && one.id === 'ph-fda-products' || `${GENERIC_SYSTEM}?fhir_vs` === url && one.id === 'ph-generics') && sameVersion(version ?? own, one.version));
     if (!found) throw absent(`Could not find value set ${url}${version ?? own ? ` and version ${version ?? own}` : ''}.`);
     return found;
+  }
+
+  let work = 0;
+  /** Everyone shares this service, so no request may keep it busy for long. */
+  function spend(amount: number) {
+    work += amount;
+    if (work > MOST_WORK) throw new Refusal(422, 'too-costly', 'This takes too much work for one request. Ask for less at a time, or get the whole code system as a file.', 'too-costly');
   }
 
   // ---- What a value set holds ----
@@ -249,29 +265,34 @@ export function service(table: Table) {
   interface Part {
     system: System;
     /** Only these, when they are listed one by one. */
-    listed?: number[];
+    listed?: Set<number>;
     is: Rule;
+    /** How many rules `is` has. */
+    rules: number;
   }
+  const rulesOf = (parts: Part[]) => parts.reduce((sum, part) => sum + part.rules + 1, 0);
   function partOf(include: ValueSetComposeInclude, depth: number): Part[] {
+    spend(1000);
     const inside = (include.valueSet ?? []).map((url) => partsOf(setBy(url), depth + 1));
     if (!include.system) {
       if (!inside.length) throw new Refusal(422, 'processing', 'An include needs a system or a valueSet.', 'vs-invalid');
       const [first, ...rest] = inside;
-      return first!.map((part) => ({ ...part, is: (at) => part.is(at) && rest.every((parts) => parts.some((other) => other.system === part.system && holds(other, at))) }));
+      return first!.map((part) => ({ ...part, rules: part.rules + rulesOf(rest.flat()), is: (at) => part.is(at) && rest.every((parts) => parts.some((other) => other.system === part.system && holds(other, at))) }));
     }
     const system = systemBy(include.system, include.version);
     const rules: Rule[] = (include.filter ?? []).map(({ property, op, value }) => rule(system, property, op, value));
     for (const parts of inside) rules.push((at) => parts.some((other) => other.system === system && holds(other, at)));
     const listed = include.concept?.map(({ code }) => system.find(code)).filter((at) => at !== undefined);
-    return [{ system, ...(listed && { listed }), is: (at) => rules.every((one) => one(at)) }];
+    return [{ system, ...(listed && { listed: new Set(listed) }), rules: (include.filter ?? []).length + rulesOf(inside.flat()), is: (at) => rules.every((one) => one(at)) }];
   }
-  const holds = (part: Part, at: number) => (!part.listed || part.listed.includes(at)) && part.is(at);
+  const holds = (part: Part, at: number) => (!part.listed || part.listed.has(at)) && part.is(at);
   function rule(system: System, property: string, op: string, value: string): Rule {
     if (typeof value !== 'string' || typeof property !== 'string') throw new Refusal(422, 'processing', 'A filter needs a property, an op and a value.', 'vs-invalid');
     if (property === 'concept' || property === 'code') {
       const wanted = value.split(',').map((one) => system.find(one.trim()));
-      if (op === '=' || op === 'in') return (at) => wanted.includes(at);
-      if (op === 'not-in') return (at) => !wanted.includes(at);
+      const any = new Set(wanted);
+      if (op === '=' || op === 'in') return (at) => any.has(at);
+      if (op === 'not-in') return (at) => !any.has(at);
       const under = (at: number) => {
         for (let up = system.above(at), steps = 0; up !== undefined && steps < 20; up = system.above(up), steps++) if (up === wanted[0]) return true;
         return false;
@@ -280,6 +301,8 @@ export function service(table: Table) {
       if (op === 'descendent-of') return under;
     } else {
       const values = new Set(op === 'in' || op === 'not-in' ? value.split(',').map((one) => one.trim()) : [value]);
+      // Every distinct value is judged now.
+      spend(system.size);
       const found = system.having(property, op === 'exists' ? () => true : (one) => values.has(one));
       if (!found) throw new Refusal(422, 'processing', `There is no declared filter called ${property} on code system ${system.url}`, 'vs-invalid');
       if (op === '=' || op === 'in') return found;
@@ -293,9 +316,11 @@ export function service(table: Table) {
     if (!Array.isArray(set.compose?.include) || !set.compose.include.length) throw new Refusal(422, 'processing', 'The value set has no definition (compose.include).', 'vs-invalid');
     const out = (set.compose.exclude ?? []).flatMap((one) => partOf(one, depth));
     const active = set.compose.inactive === false;
-    return set.compose.include.flatMap((one) => partOf(one, depth)).map((part) => {
+    const all = set.compose.include.flatMap((one) => partOf(one, depth));
+    spend(all.length * out.length);
+    return all.map((part) => {
       const less = out.filter((other) => other.system === part.system);
-      return less.length || active ? { ...part, is: (at: number) => part.is(at) && !less.some((other) => holds(other, at)) && !(active && part.system.inactive(at)) } : part;
+      return less.length || active ? { ...part, rules: part.rules + rulesOf(less) + 1, is: (at: number) => part.is(at) && !less.some((other) => holds(other, at)) && !(active && part.system.inactive(at)) } : part;
     });
   }
 
@@ -303,6 +328,8 @@ export function service(table: Table) {
     if (id !== undefined) {
       const found = sets.find((one) => one.id === id);
       if (!found) throw absent(`ValueSet/${id} is not known`);
+      const version = given.text('valueSetVersion');
+      if (version) return setBy(found.url!, version);
       return found;
     }
     const sent = given.object<ValueSet>('valueSet');
@@ -330,7 +357,7 @@ export function service(table: Table) {
       if (systems.some((system) => system.url === url)) systemBy(one);
     }
     const left = given.texts('exclude-system').map((one) => split(one)[0]);
-    const words = wordsIn(filter ?? '');
+    const words = [...new Set(wordsIn(filter ?? ''))];
     // Only signs: nothing can match.
     const never = Boolean(filter?.trim()) && !words.length;
     const parts = partsOf(set).filter((part) => !left.includes(part.system.url));
@@ -349,6 +376,7 @@ export function service(table: Table) {
         found.push({ system, at, rank: !text || !text.startsWith(` ${phrase}`) ? 2 : text.length === phrase.length + 1 || text[phrase.length + 1] === ' ' ? 0 : 1 });
       };
       if (never) continue;
+      spend((part.listed?.size ?? system.size) * (1 + part.rules + words.length));
       if (part.listed) part.listed.forEach(consider);
       else for (let at = 0; at < system.size; at++) consider(at);
     }
@@ -356,6 +384,7 @@ export function service(table: Table) {
     if (asked === undefined && found.length > LARGEST_PAGE) {
       throw new Refusal(422, 'too-costly', `The value set has ${found.length} codes, which is more than fits in one answer. Ask for pages with count (at most ${LARGEST_PAGE}) and offset, narrow it with filter, or get the whole code system as a file: ${BASE}/files/latest.json`, 'too-costly');
     }
+    spend(Math.min(count, Math.max(found.length - offset, 0)) * WRITTEN);
     if (words.length) found.sort((a, b) => a.rank - b.rank);
     const used = [...new Set(parts.map((part) => part.system))];
     const paged = given.has('offset') || given.has('count');
@@ -499,11 +528,14 @@ export function service(table: Table) {
     let asked = codings(given, parts ? 'system' : 'url');
     if (!asked.length || asked.some((one) => typeof one?.code !== 'string' || !one.code)) throw invalid('A code, a coding or a codeableConcept is required.');
     if (!parts) {
-      const url = system ?? given.text('url');
-      asked = asked.map((one) => ({ ...one, system: one.system ?? url }));
+      const [url, version] = split(system ?? given.text('url') ?? '');
+      asked = asked.map((one) => ({ ...one, system: one.system ?? url, version: one.version ?? (!one.system || one.system === url ? given.text('version') ?? version : undefined) }));
       if (asked.some((one) => !one.system)) throw invalid('The url of the code system is required.');
-      if (url && asked.every((one) => one.system !== split(url)[0] && one.system !== url)) throw invalid(`The coding is not of the code system ${url}.`);
+      // A code of another system says nothing about this one.
+      if (url) asked = asked.filter((one) => one.system === url);
+      if (!asked.length) throw invalid(`The coding is not of the code system ${url}.`);
     }
+    spend(asked.length * (WRITTEN + rulesOf(parts ?? [])));
     const verdicts = asked.map((one) => judge(one, parts, named));
     const best = verdicts.find((one) => one.good) ?? verdicts[0]!;
     const message = best.issues.map((one) => one.details!.text).join('; ');
@@ -518,6 +550,8 @@ export function service(table: Table) {
     const b = given.object<Coding>('codingB') ?? { system: given.text('system'), code: given.text('codeB') };
     if (!a.code || !b.code || !a.system || a.system !== b.system) throw invalid('Two codes of one system are required.');
     const system = systemBy(a.system, given.text('version'));
+    // Each may name the version it is of.
+    for (const { version } of [a, b]) if (version) systemBy(a.system, version);
     const [first, second] = [a, b].map(({ code }) => {
       const at = system.find(code!);
       if (at === undefined) throw new Refusal(404, 'not-found', `The code ${code} (${system.url}:${system.about.version}) was not found.`, 'invalid-code');
@@ -542,17 +576,22 @@ export function service(table: Table) {
   }
   const sourceOf = (mapping: Mapping) => systems.find((one) => one.url === mapping.source)!;
   function translate(given: Given, id?: string): Parameters {
-    const [url] = split(given.text('url') ?? '');
-    const wanted = split((given.text('targetsystem') ?? given.text('target') ?? '').replace(/\?fhir_vs$/, ''))[0];
+    const [url, urlVersion] = split(given.text('url') ?? '');
+    const [wanted, wantedVersion] = split((given.text('targetsystem') ?? given.text('target') ?? '').replace(/\?fhir_vs$/, ''));
     const reverse = given.flag('reverse');
     const asked = codings(given);
     if (!asked.length || asked.some((one) => !one.code || !one.system)) throw invalid('Either a code and system, a coding or a codeableConcept are required.');
     let used = mappings.filter((one) => (id === undefined || one.id === id) && (!url || one.resource.url === url));
     if (!used.length) throw absent(`Could not find concept map ${url || id}.`);
+    for (const version of [urlVersion, given.text('conceptMapVersion')]) if (!sameVersion(version, table.version)) throw absent(`Could not find concept map ${url || id || ''} and version ${version}.`);
+    for (const { system, version = given.text('version') } of asked) if (version && systems.some((one) => one.url === system)) systemBy(system!, version);
+    // A value set may take in only some of a code system.
+    const within = wanted && !systems.some((one) => one.url === wanted) && sets.some((one) => one.url === wanted) ? partsOf(setBy(wanted, wantedVersion)) : undefined;
     used = used.filter((one) => !wanted || wanted === (reverse ? one.source : one.target) || sets.some((set) => set.url === wanted && set.compose!.include[0]!.system === (reverse ? one.source : one.target)));
     const match: ParametersParameter[] = [];
     for (const { system: from, code } of asked) {
       for (const mapping of used) {
+        spend(WRITTEN);
         const source = sourceOf(mapping);
         const add = (equivalence: string, system: string, version: string | undefined, to: { code: string; display: string }) =>
           match.push({ name: 'match', part: [{ name: 'equivalence', valueCode: equivalence }, { name: 'concept', valueCoding: { system, ...(version && { version }), code: to.code, display: to.display } }, { name: 'source', valueUri: mapping.resource.url }] });
@@ -561,9 +600,10 @@ export function service(table: Table) {
           const found = at === undefined ? undefined : target(mapping, at);
           if (found) add(found.equivalence, mapping.target, undefined, found.to);
         } else if (reverse && from === mapping.target) {
+          spend(source.size);
           for (let at = 0; at < source.size && match.length < LARGEST_PAGE; at++) {
             const found = target(mapping, at);
-            if (found && found.to.code === code) add(found.equivalence === 'wider' ? 'narrower' : 'equivalent', mapping.source, source.about.version, { code: source.code(at), display: source.display(at) });
+            if (found && found.to.code === code && (!within || within.some((part) => part.system === source && holds(part, at)))) add(found.equivalence === 'wider' ? 'narrower' : 'equivalent', mapping.source, source.about.version, { code: source.code(at), display: source.display(at) });
           }
         }
       }
@@ -610,6 +650,7 @@ export function service(table: Table) {
     if (!one) throw absent(`${type}/${id} is not known`);
     if (query.get('_summary') === 'true') return { status: 200, body: summary(one) };
     if (LARGE.has(id)) return { status: 307, location: fileOf(id), body: outcome({ severity: 'information', code: 'informational', diagnostics: `The whole of it is at ${fileOf(id)}` }) };
+    if (type === 'ConceptMap') spend(table.count);
     return { status: 200, body: type === 'ConceptMap' ? whole(id)! : one };
   }
   const SEARCH = ['_id', 'url', 'version', 'name', 'title', 'status'] as const;
@@ -772,7 +813,12 @@ export function service(table: Table) {
       return refused(error, asked.body !== undefined);
     }
   }
-  return { respond, whole, version: table.version, large: [...LARGE] };
+  /** One request from outside, with all that is in it. */
+  const answer = (asked: Asked): Answer => {
+    work = 0;
+    return respond(asked);
+  };
+  return { respond: answer, whole, version: table.version, large: [...LARGE] };
 }
 
 export const decode = (path: string) => {

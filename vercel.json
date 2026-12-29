@@ -7,6 +7,7 @@
   "rewrites": [
     { "source": "/support.json", "destination": "/api/goal" },
     { "source": "/fhir/files/:file(.*-r[0-9]+\\.json)", "destination": "/fhir/files/:file.gz" },
+    { "source": "/drugs/:file([0-9.]+\\.pack)", "destination": "/drugs/:file.gz" },
     { "source": "/fhir", "destination": "/api/fhir" },
     { "source": "/fhir/:path*", "destination": "/api/fhir?fhirPath=:path*" }
   ],
@@ -34,6 +35,18 @@
     {
       "source": "/ehr.html",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/drugs/latest\\.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/drugs/([0-9.]+\\.pack)",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Content-Encoding", "value": "gzip" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
     },
     {
       "source": "/fhir/(.*)",

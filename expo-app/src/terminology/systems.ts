@@ -41,7 +41,7 @@ export const PRODUCT_PROPERTIES: Record<string, Known> = {
   pharmacologicCategory: { type: 'string', is: 'Pharmacologic category, as registered.' },
   manufacturer: { type: 'string', is: 'Manufacturer, as registered.' },
   expiryDate: { type: 'dateTime', is: 'Last day of the registration, not of the product in the box.' },
-  note: { type: 'string', is: 'corrected: a name was corrected by hand. listed-twice: two rows of the registry have this number. generic-missing: no generic name is registered. generic-incomplete: an ingredient seems to be left out. withdrawn: an earlier version of the registry had it and this one does not. number-unlikely: this does not look like a registration number. strength-on-label: the registry refers to the paper for the strength. export-only: registered for export only, not to be sold in the Philippines.' },
+  note: { type: 'string', is: 'corrected: a name was corrected, by hand or where a line break had taken the place of the sign between two ingredients. fdaGenericName and fdaBrandName have what the registry says. listed-twice: two rows of the registry have this number. generic-missing: no generic name is registered. generic-incomplete: an ingredient seems to be left out. withdrawn: an earlier version of the registry had it and this one does not. number-unlikely: this does not look like a registration number. strength-on-label: the registry refers to the paper for the strength. export-only: registered for export only, not to be sold in the Philippines.' },
   fdaGenericName: { type: 'string', is: 'What the registry says, where genericName differs.' },
   fdaBrandName: { type: 'string', is: 'What the registry says, where brandName differs.' },
   fdaDosageStrength: { type: 'string', is: 'What the registry says, where dosageStrength differs.' },
@@ -115,6 +115,8 @@ export const genericConcept = (table: Table, { code, display, also = [], parent,
 const about = (table: Table) => ({ version: table.version, status: 'active' as const, experimental: false, date: table.date, publisher: PUBLISHER, contact: [{ telecom: [{ system: 'url' as const, value: 'https://github.com/niccoreyes/searchmedsfda' }] }], jurisdiction: [{ coding: [{ system: 'urn:iso:std:iso:3166', code: 'PH', display: 'Philippines' }] }] });
 const FILTER = { operator: ['=', 'in', 'not-in', 'exists'] as ('=' | 'in' | 'not-in' | 'exists')[], value: 'The value, or values with commas between. For a Coding system#code, system|code, or the code alone.' };
 
+/** All codes of the products. The earlier copy on another server had this address too. */
+const PRODUCT_SET = `${DRUG_SYSTEM}/vs`;
 export const productSystem = (table: Table): CodeSystem => ({
   resourceType: 'CodeSystem',
   id: 'ph-fda',
@@ -125,7 +127,7 @@ export const productSystem = (table: Table): CodeSystem => ({
   description: `Medicines, vaccines and devices by registration number. ${FDA} Text that was cleaned is kept beside as the registry has it, in the properties that begin with fda.`,
   copyright: NLM,
   caseSensitive: false,
-  valueSet: DRUG_SYSTEM,
+  valueSet: PRODUCT_SET,
   compositional: false,
   versionNeeded: false,
   content: 'complete',
@@ -180,7 +182,7 @@ export function valueSets(table: Table): ValueSet[] {
     set('ph-devices', 'PhilippineDevices', 'Medical devices registered in the Philippines', 'For DeviceRequest.code and Device.type. The code is a registration, not the identifier of one device.', of('device'), abroad),
     set('ph-animal-products', 'PhilippineAnimalProducts', 'Products for animals registered in the Philippines', 'Not for prescribing to people.', { system: DRUG_SYSTEM, filter: [{ property: 'species', op: '=', value: 'animal' }] }, abroad),
     set('ph-generics', 'PhilippineGenericNames', 'Generic names of medicines and vaccines registered in the Philippines', 'For prescribing by generic name, without a brand.', { system: GENERIC_SYSTEM }),
-    set('ph-fda-products', 'PhilippineFdaProductsAll', 'All products registered with the FDA of the Philippines', 'Everything in the code system: medicines, vaccines and devices, for people and for animals, also those for export only.', { system: DRUG_SYSTEM }, undefined, DRUG_SYSTEM),
+    set('ph-fda-products', 'PhilippineFdaProductsAll', 'All products registered with the FDA of the Philippines', 'Everything in the code system: medicines, vaccines and devices, for people and for animals, also those for export only.', { system: DRUG_SYSTEM }, undefined, PRODUCT_SET),
   ];
 }
 
@@ -198,7 +200,7 @@ export function maps(table: Table): Mapping[] {
     resource: { resourceType: 'ConceptMap', id, url: `${BASE}/ConceptMap/${id}`, ...about(table), name, title, description, copyright: NLM, sourceUri },
   });
   return [
-    map('ph-fda-to-rxnorm', 'PhilippineFdaToRxNorm', 'Registered products to RxNorm ingredients', 'The ingredient of a product, or the combination of its ingredients. The target is wider: it has no strength, form or brand.', DRUG_SYSTEM, DRUG_SYSTEM, RXNORM),
+    map('ph-fda-to-rxnorm', 'PhilippineFdaToRxNorm', 'Registered products to RxNorm ingredients', 'The ingredient of a product, or the combination of its ingredients. The target is wider: it has no strength, form or brand.', DRUG_SYSTEM, PRODUCT_SET, RXNORM),
     map('ph-fda-to-cvx', 'PhilippineFdaToCvx', 'Registered vaccines to CVX', 'The kind of vaccine. The target is wider: it does not name the product.', DRUG_SYSTEM, `${BASE}/ValueSet/ph-vaccines`, CVX),
     map('ph-generic-to-rxnorm', 'PhilippineGenericToRxNorm', 'Generic names to RxNorm ingredients', 'Equivalent where RxNorm has the same ingredient or combination, wider where the generic name also says the salt.', GENERIC_SYSTEM, `${BASE}/ValueSet/ph-generics`, RXNORM),
   ];

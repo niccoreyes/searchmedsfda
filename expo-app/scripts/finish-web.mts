@@ -10,8 +10,8 @@ const HEALTH_RECORD = 'ehr.html';
 const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => relative(dist, join(entry.parentPath, entry.name)))
-  // Link preview pictures, and what the FHIR extensions mean, are only fetched by others.
-  .filter((file) => file !== 'sw.js' && file !== 'metadata.json' && file !== HEALTH_RECORD && !/^(images|fhir)\//.test(file))
+  // Link preview pictures and what is for others under fhir/, and the list for apps that have an older one.
+  .filter((file) => file !== 'sw.js' && file !== 'metadata.json' && file !== HEALTH_RECORD && !/^(images|fhir|drugs)\//.test(file))
   .sort();
 
 // The terms ask to be delivered with the list.

@@ -1,7 +1,7 @@
 import { drugsFromCsv } from '../src/drugs/csv';
 import { DrugEngine } from '../src/drugs/engine';
-import { compareVersions, Pack } from '../src/drugs/pack';
-import { drugsFromCodeSystem, refreshDrugs } from '../src/drugs/refresh';
+import { compareVersions, encodePack, Pack, type Drug } from '../src/drugs/pack';
+import { refreshDrugs } from '../src/drugs/refresh';
 
 test('CSV: note line, quotes, commas and line breaks inside values', () => {
   const header = 'Registration Number,Generic Name,Brand Name,Dosage Strength,Dosage Form,Classification,Pharmacologic Category,Manufacturer,Expiry Date';
@@ -17,31 +17,36 @@ test('versions compare by number', () => {
 });
 
 describe('refresh', () => {
-  const concept = (n: number) => ({ code: `R${n}`, display: `Brand ${n}`, property: [{ code: 'genericName', valueString: 'New Drug' }] });
-  const codeSystem = (version: string, count: number, sent = count - 1) => ({
-    resourceType: 'CodeSystem' as const, status: 'active' as const, content: 'complete' as const, version, count,
-    concept: [{ code: 'ROOT', concept: Array.from({ length: sent }, (_, i) => concept(i)) }],
-  });
-  const answers = (...bodies: unknown[]) => {
+  const drug = (n: number): Drug => ({ reg: `R${n}`, generic: 'New Drug', brand: `Brand ${n}`, strength: '', form: '', classification: '', category: '', manufacturer: '', expiry: '' });
+  const pack = encodePack('2.1', [drug(1), drug(2)]);
+  const answers = (...bodies: (object | string)[]) => {
     const fetchMock = jest.fn();
-    for (const body of bodies) fetchMock.mockResolvedValueOnce({ ok: true, json: async () => body });
+    for (const body of bodies) fetchMock.mockResolvedValueOnce({ ok: true, json: async () => body, text: async () => body });
     global.fetch = fetchMock;
     return fetchMock;
   };
 
-  test('downloads the list only when the server has a newer one', async () => {
-    const same = answers(codeSystem('2.0', 3));
+  test('downloads the list only when our website has a newer one', async () => {
+    const same = answers({ version: '2.0', count: 2 });
     expect(await refreshDrugs('2.0')).toEqual({ status: 'current', version: '2.0' });
-    expect(same).toHaveBeenCalledTimes(1);
+    expect(same.mock.calls.map(([url]) => url)).toEqual(['/drugs/latest.json']);
 
-    answers(codeSystem('2.1', 3), codeSystem('2.1', 3));
+    const newer = answers({ version: '2.1', count: 2 }, pack);
     const outcome = await refreshDrugs('2.0');
     if (outcome.status !== 'updated') throw new Error('expected an update');
+    expect(newer.mock.calls.map(([url]) => url)).toEqual(['/drugs/latest.json', '/drugs/2.1.pack']);
     expect(new DrugEngine(new Pack(outcome.packText)).search('new brand').total).toBe(2);
   });
 
-  test('refuses an incomplete list and passes on server errors', async () => {
-    expect(() => drugsFromCodeSystem(codeSystem('3', 100, 5))).toThrow('Incomplete');
+  test('refuses an incomplete list, another list or another page, and passes on server errors', async () => {
+    answers({ version: '2.1', count: 3 }, pack);
+    await expect(refreshDrugs('2.0')).rejects.toThrow('Incomplete');
+    answers({ version: '2.2', count: 2 }, pack);
+    await expect(refreshDrugs('2.0')).rejects.toThrow('Incomplete');
+    answers({ version: '2.1', count: 2 }, '<!doctype html>');
+    await expect(refreshDrugs('2.0')).rejects.toThrow();
+    answers({ message: 'hello' });
+    await expect(refreshDrugs('2.0')).rejects.toThrow();
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 503 });
     await expect(refreshDrugs('1')).rejects.toThrow('503');
   });

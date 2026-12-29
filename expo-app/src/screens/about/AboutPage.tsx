@@ -68,9 +68,9 @@ function Sources() {
     <>
       <Section words title="Drug list">
         <Text>{listText(info)}</Text>
-        <Text>The list comes with the app, so search works offline. When online, the app asks a FHIR server for a newer one. It runs Ontoserver on FHIRLab, from the SSCP project for digital health standards in Southeast Asia and the Pacific.</Text>
+        <Text>The list comes with the app, so search works offline. When online, the app asks the website of Rx Builder for a newer one. Other health apps can use the same list there, as a FHIR terminology service.</Text>
         <TextLink title="FDA Philippines verification portal" url="https://verification.fda.gov.ph/" />
-        <TextLink title="The list on the terminology server" url="https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS" />
+        <TextLink title="The list for other health apps" url="https://github.com/niccoreyes/searchmedsfda/blob/main/expo-app/terminology/README.md" />
       </Section>
       {gamot && (
         <Section words title="PhilHealth YAKAP GAMOT">
@@ -101,7 +101,7 @@ function Sources() {
         <TextLink title="CC BY 4.0" url="https://creativecommons.org/licenses/by/4.0/" />
       </Section>
       <Section words title="FHIR, FHIRLab and SNOMED CT">
-        <Text>The FHIRLab server keeps the drug list and, when you add medicines by voice, checks the names against SNOMED CT{CHECKED_WHERE}. When it is down, the names are checked on the Ontoserver of CSIRO, the national science agency of Australia.</Text>
+        <Text>When you add medicines by voice, the server of FHIRLab checks the names against SNOMED CT{CHECKED_WHERE}. It is from the SSCP project for digital health standards in Southeast Asia and the Pacific. When it is down, the names are checked on the Ontoserver of CSIRO, the national science agency of Australia.</Text>
         <Text>Offline, the app uses its own list and says that spoken names were not checked.</Text>
         <Text>
           No SNOMED CT content comes with the app. SNOMED CT® is a registered trademark of SNOMED International. This app is not

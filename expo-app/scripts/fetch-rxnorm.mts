@@ -60,6 +60,9 @@ for (const drug of drugsFromCsv(readFileSync(join(root, '../Combined_All_CPR.csv
   if (/medical ?device/i.test(drug.classification) || /\bvaccines?\b/i.test(drug.category)) continue;
   namesOf(drug.generic).forEach((name) => names.add(name));
 }
+// Products that left the list keep their ingredients.
+const [head, ...left] = readFileSync(join(root, 'terminology/retired.tsv'), 'utf8').trimEnd().split('\n').map((line) => line.split('\t'));
+for (const row of left) namesOf(row[head!.indexOf('generic')]!).forEach((name) => names.add(name));
 // What most of the list is made of comes first.
 const waiting = [...names].filter((name) => kept.names[name] === undefined);
 console.log(`${names.size} names, ${waiting.length} to ask, RxNorm ${version}`);

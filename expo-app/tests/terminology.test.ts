@@ -184,7 +184,7 @@ describe('$expand', () => {
     expect(page.expansion).toMatchObject({ total: all.length, offset: 1 });
     expect(find('ph-medicines', { count: '0' }).expansion).not.toHaveProperty('contains', expect.anything());
     expect(find('ph-medicines', { offset: '99' }).expansion).toMatchObject({ total: all.length, offset: 99 });
-    expect(ask('/ValueSet/$expand', { url: PRODUCTS, count: '-1' }).status).toBe(400);
+    expect(ask('/ValueSet/$expand', { url: `${PRODUCTS}/vs`, count: '-1' }).status).toBe(400);
   });
 
   test('expired and withdrawn ones are marked, and can be left out', () => {
@@ -397,5 +397,102 @@ describe('what an app has to know first', () => {
   test('signs and brackets that were left over are gone', () => {
     const [said] = cleaned(drug('BR-1', 'Vaccine', 'For Dogs (&gt;15 Kg)', '[see reverse for formulation]'));
     expect([said!.brand, said!.strength]).toEqual(['For Dogs (>15 Kg)', undefined]);
+  });
+});
+
+describe('a sign that was lost between two ingredients', () => {
+  const name = (generic: string, strength: string) => cleaned(drug('DR-1', generic, '', strength, 'Tablet'))[0]!;
+
+  test('is put back where the strength has an amount for each', () => {
+    expect(name('Paracetamol \tAmlodipine (as besilate)', '500 mg/5 mg')).toMatchObject({ generic: 'Paracetamol + Amlodipine (as besilate)', issues: ['corrected'], fda: { generic: 'Paracetamol Amlodipine (as besilate)' } });
+    expect(name('Paracetamol +\tAmlodipine\nAmoxicillin', '500 mg/5 mg/1 g per 5 mL').generic).toBe('Paracetamol + Amlodipine + Amoxicillin');
+  });
+
+  test.each([
+    ['one amount', 'Paracetamol\tAmlodipine', '500 mg'],
+    ['an ingredient that is not known', 'Paracetamol\tMadeupine', '500 mg/5 mg'],
+    ['a name that only goes on in the next line', 'Amoxicillin (as\tTrihydrate)', '500 mg/5 mg'],
+  ])('is not guessed with %s', (_, generic, strength) => {
+    expect(name(generic, strength)).toMatchObject({ generic: generic.replace('\t', ' ') });
+    expect(name(generic, strength).issues).toBeUndefined();
+  });
+
+  test('a second ingredient in brackets is no salt', () => {
+    expect(genericKey('Amlodipine (as besilate) + Paracetamol')).toBe('amlodipine + paracetamol');
+    expect(genericKey('Amlodipine (as besilate + Paracetamol)')).not.toBe('amlodipine');
+  });
+});
+
+describe('one request cannot keep the service busy', () => {
+  const costly = ({ status, body }: { status: number; body: OperationOutcome }) => [status, body.issue?.[0]!.code];
+  // A list as large as the real one.
+  const large = service(buildTable({ ...sources, drugs: Array.from({ length: 60_000 }, (_, i) => drug(`DR-${i}`, 'Amoxicillin', `Brand ${i}`, '500 mg', 'Capsule')), corrections: [], retired: [] }));
+  const post = (path: string, body: unknown) => large.respond({ method: 'POST', path, query: new URLSearchParams(), body }) as { status: number; body: OperationOutcome };
+  const include = Array.from({ length: 5000 }, () => ({ system: PRODUCTS, filter: [{ property: 'kind', op: '=', value: 'medicine' }] }));
+  const expansion = (compose: object) => inline(compose, { name: 'count', valueInteger: 1 });
+
+  test('a definition with thousands of parts is refused soon', () => {
+    const begun = Date.now();
+    expect(costly(post('/ValueSet/$expand', expansion({ include })))).toEqual([422, 'too-costly']);
+    expect(costly(post('/ValueSet/$expand', expansion({ include: include.slice(0, 1), exclude: include })))).toEqual([422, 'too-costly']);
+    expect(Date.now() - begun).toBeLessThan(8000);
+    expect(post('/ValueSet/$expand', expansion({ include: include.slice(0, 3) })).status).toBe(200);
+  });
+
+  test('a batch counts as one request, and the next starts anew', () => {
+    const entry = Array.from({ length: 100 }, () => ({ resource: expansion({ include: include.slice(0, 20) }), request: { method: 'POST', url: 'ValueSet/$expand' } }));
+    const said = post('/', { resourceType: 'Bundle', type: 'batch', entry }).body as unknown as Bundle;
+    const statuses = said.entry!.map((one) => one.response!.status.slice(0, 3));
+    expect([statuses[0], statuses.at(-1)]).toEqual(['200', '422']);
+    expect(post('/ValueSet/$expand', expansion({ include: include.slice(0, 3) })).status).toBe(200);
+  });
+
+  test('thousands of parameters are refused', () => {
+    expect(costly(ask<OperationOutcome>('/CodeSystem/$lookup', { system: PRODUCTS, code: 'DR-1', property: Array.from({ length: 20_000 }, () => 'x') }))).toEqual([422, 'too-costly']);
+  });
+});
+
+describe('what a request names is what is answered', () => {
+  const said = (path: string, query: Record<string, string>) => ask<Parameters & OperationOutcome>(path, query);
+  const result = (path: string, query: Record<string, string>) => out(said(path, query).body, 'result')[0]?.valueBoolean;
+
+  test('a version that is not here is not answered with another', () => {
+    const map = `${BASE}/ConceptMap/ph-fda-to-rxnorm`;
+    const asked = { system: PRODUCTS, code: 'DR-1' };
+    expect(said('/ValueSet/ph-medicines/$expand', { valueSetVersion: '1', count: '1' }).status).toBe(404);
+    expect(result('/ConceptMap/$translate', { ...asked, url: `${map}|${table.version}` })).toBe(true);
+    expect(said('/ConceptMap/$translate', { ...asked, url: `${map}|1` }).status).toBe(404);
+    expect(said('/ConceptMap/$translate', { ...asked, url: map, conceptMapVersion: '1' }).status).toBe(404);
+    expect(said('/ConceptMap/$translate', { ...asked, version: '1' }).status).toBe(404);
+    const codings = (version?: string) => input([{ name: 'codingA', valueCoding: { system: GENERICS, code: 'epoetin' } }, { name: 'codingB', valueCoding: { system: GENERICS, code: 'epoetin-alfa', version } }]);
+    expect(ask('/CodeSystem/$subsumes', {}, codings()).status).toBe(200);
+    expect(ask('/CodeSystem/$subsumes', {}, codings('1')).status).toBe(404);
+  });
+
+  test('a code of another system does not make a code of this one good', () => {
+    const both = (...coding: object[]) => input([{ name: 'url', valueUri: GENERICS }, { name: 'codeableConcept', valueCodeableConcept: { coding } }]);
+    const product = { system: PRODUCTS, code: 'DR-1' };
+    expect(out(ask<Parameters>('/CodeSystem/$validate-code', {}, both(product, { system: GENERICS, code: 'nothing' })).body, 'result')[0]!.valueBoolean).toBe(false);
+    expect(ask('/CodeSystem/$validate-code', {}, both(product)).status).toBe(400);
+  });
+
+  test('back from RxNorm, only what the value set takes in', () => {
+    const back = (target: string) => out(said('/ConceptMap/$translate', { system: RXNORM, code: '723', reverse: 'true', target }).body, 'match').map((one) => one.part!.find(({ name }) => name === 'concept')!.valueCoding!.code);
+    expect(back(PRODUCTS)).toContain('VR-1');
+    const medicines = back(`${BASE}/ValueSet/ph-medicines`);
+    expect(medicines).toContain('DR-1');
+    expect(medicines).not.toContain('VR-1');
+  });
+
+  test('a generic that only withdrawn products have is not active', () => {
+    const old = service(buildTable({ ...sources, retired: [...sources.retired, { ...sources.retired[0]!, reg: 'DR-91', generic: 'Oldamine' }] }));
+    const inactive = (code: string) => property(old.respond({ method: 'GET', path: '/CodeSystem/$lookup', query: new URLSearchParams({ system: GENERICS, code }) }).body as Parameters, 'inactive');
+    expect([inactive('oldamine'), inactive('paracetamol')]).toEqual([[true], [false]]);
+  });
+
+  test('a form may say the format', async () => {
+    const form = (body: string) => handle(new Request(`${BASE}/CodeSystem`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/fhir+xml' }, body }), '/CodeSystem/_search', new URLSearchParams(), () => terminology);
+    expect((await form('_format=json')).status).toBe(200);
+    expect((await form('_format=xml')).status).toBe(406);
   });
 });

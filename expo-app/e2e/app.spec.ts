@@ -12,11 +12,8 @@ const app = join(__dirname, '..');
 const dist = join(app, 'dist');
 /** Today's app, at the root of the repository. */
 const earlier = join(app, '..');
-const SERVER = 'https://tx.fhirlab.net/**';
-const LIST = 'https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS';
 const version = (JSON.parse(readFileSync(join(app, 'app.json'), 'utf8')) as { expo: { version: string } }).expo.version;
 const shipped = JSON.parse(readFileSync(join(app, 'src/drugs/shipped.json'), 'utf8')) as { version: string };
-const summary = { resourceType: 'CodeSystem', status: 'active', content: 'complete', version: shipped.version, count: 65476 };
 
 /** Fails on script errors, console errors and anything the security policy blocks. */
 const test = base.extend<{ watched: string[] }>({
@@ -29,7 +26,7 @@ const test = base.extend<{ watched: string[] }>({
         if (/Content.Security.Policy/i.test(text)) problems.push(text);
         else if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(text)) problems.push(text);
       });
-      await context.route(SERVER, (route) => route.fulfill({ json: summary, headers: { 'Access-Control-Allow-Origin': '*' } }));
+      await context.route('https://tx.fhirlab.net/**', (route) => route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } }));
       await use(problems);
       expect(problems).toEqual([]);
     },
@@ -49,11 +46,11 @@ const types: Record<string, string> = {
 async function site(root: string) {
   const state = { root, drugServer: 'current' as 'current' | 'silent' | 'newer' };
   const server: Server = createServer((request, response) => {
-    const { pathname, searchParams } = new URL(request.url!, 'http://x');
-    if (pathname === '/drug-server') {
+    const { pathname } = new URL(request.url!, 'http://x');
+    if (pathname.startsWith('/drugs/')) {
       if (state.drugServer === 'silent') return;
-      if (state.drugServer === 'newer' && !searchParams.has('_summary')) return;
-      response.end(JSON.stringify(state.drugServer === 'newer' ? { ...summary, version: '2099.1.1.0000' } : summary));
+      if (state.drugServer === 'newer' && !pathname.endsWith('/latest.json')) return;
+      response.end(JSON.stringify({ version: state.drugServer === 'newer' ? '2099.1.1.0000' : shipped.version, count: 65476 }));
       return;
     }
     const named = join(state.root, decodeURIComponent(pathname));
@@ -67,8 +64,7 @@ async function site(root: string) {
         if (new RegExp(`^${rule.source}$`).test(pathname)) for (const { key, value } of rule.headers) response.setHeader(key, value);
       }
     }
-    const bytes = readFileSync(file);
-    response.end(state.root !== earlier && file.endsWith('.js') ? bytes.toString().replaceAll(LIST, '/drug-server') : bytes);
+    response.end(readFileSync(file));
   });
   const port = Number(process.env.PORT ?? 4220) + 1 + test.info().parallelIndex;
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
@@ -168,7 +164,7 @@ test('shares only the address, with a QR code made here', async ({ page, baseURL
   const outside: string[] = [];
   page.on('request', (request) => {
     const { protocol, hostname } = new URL(request.url());
-    if (protocol.startsWith('http') && !['localhost', 'tx.fhirlab.net'].includes(hostname)) outside.push(request.url());
+    if (protocol.startsWith('http') && hostname !== 'localhost') outside.push(request.url());
   });
   await page.addInitScript(() => {
     const sent: unknown[] = [];
@@ -269,17 +265,17 @@ test('the status settles: up to date, offline, updating and no answer', async ({
   const server = await site(dist);
   const status = (name: string) => page.getByRole('banner').getByRole('img', { name: new RegExp(`^${name}\\.`) });
   await page.goto(`${server.url}#about`);
-  await expect(status('FHIR')).toBeVisible({ timeout: 8_000 });
+  await expect(status('Up to date')).toBeVisible({ timeout: 8_000 });
   await context.setOffline(true);
   await expect(status('Offline')).toBeVisible({ timeout: 1_000 });
   await context.setOffline(false);
-  await expect(status('FHIR')).toBeVisible({ timeout: 8_000 });
+  await expect(status('Up to date')).toBeVisible({ timeout: 8_000 });
   server.state.drugServer = 'newer';
   await page.reload();
   await expect(status('Updating')).toBeVisible({ timeout: 8_000 });
   server.state.drugServer = 'silent';
   await page.reload();
-  await expect(status('No server')).toBeVisible({ timeout: 15_000 });
+  await expect(status('No answer')).toBeVisible({ timeout: 15_000 });
   await shot(page, 'no-server');
   server.close();
 });

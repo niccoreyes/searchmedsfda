@@ -12,7 +12,7 @@ import { pickCsv } from './pickCsv';
 
 const SOURCE: Record<DrugListInfo['source'], string> = {
   shipped: 'The list that came with the app',
-  server: 'Downloaded from the terminology server',
+  server: 'Downloaded from the website of Rx Builder',
   file: 'Your own file',
 };
 
@@ -38,7 +38,7 @@ export function DrugListSheet({ visible, onClose }: { visible: boolean; onClose:
 
   const reload = () =>
     work(async () => {
-      setNote({ tone: 'info', text: 'Downloading the list from the server. This can take a few minutes; you can keep searching.' });
+      setNote({ tone: 'info', text: 'Downloading the list from the website of Rx Builder. You can keep searching.' });
       const state = await checkForNewerList(true);
       if (state === 'updated') return { tone: 'success', text: 'The list from the server is now in use.' };
       if (state === 'failed') return { tone: 'danger', text: 'The server could not be reached. The drug list was not changed.' };

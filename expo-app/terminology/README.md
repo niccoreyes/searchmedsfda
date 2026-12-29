@@ -48,7 +48,7 @@ An answer has at most 1000 codes. Without `count`, a larger one is refused as `t
 ## What was cleaned
 
 - Names, strengths and forms are changed only where that is certain. The text of the FDA is then in the property of the same name with `fda` in front, and `note` says what is special.
-- `corrections.tsv` has the corrections by hand, with the reason.
+- `corrections.tsv` has the corrections by hand, with the reason. Where a line break had taken the place of the sign between two ingredients, it is put back if the strength has an amount for each and each is known.
 - A strength is a number with a UCUM unit only for one ingredient with one amount. Otherwise it is text.
 - `same-generic.tsv` has the misspelt and second names that get the code of the usual one.
 - Expired registrations, and products that left the list (`retired.tsv`, as the FDA had them), stay with their names and ingredients and are `inactive`.

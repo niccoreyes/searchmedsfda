@@ -148,8 +148,18 @@ function splitForm(text: string): { strength: string; form: string } | undefined
 /** Something that can be a name: "b6" or "with" cannot. */
 const isName = (key: string) => /[a-z]{3}/.test(key) && !SALE.test(key);
 
-/** The salt in brackets does not make another generic: "Amlodipine (as besilate)". Nor does the number of a vitamin, or how it was made. */
-const withoutSalt = (text: string) => squeeze(text.replace(/\s*[([]\s*(?:(?:as|eq\.?|equivalent to|in the form of)\b[^()[\]]*|vet(?:erinary)?\.?\s*|vit(?:amin|\.)? ?[a-z]?\d{0,2}\s*|r-?dna(?: origin)?\s*|recombinant(?: dna)?(?: origin)?\s*)(?:[)\]]|$)/gi, ''));
+/** The salt in brackets does not make another generic: "Amlodipine (as besilate)". Nor does the number of a vitamin, or how it was made. Brackets with a second ingredient in them stay. */
+const withoutSalt = (text: string) => squeeze(text.replace(/\s*[([]\s*(?:(?:as|eq\.?|equivalent to|in the form of)\b[^()[\]+;&/]*|vet(?:erinary)?\.?\s*|vit(?:amin|\.)? ?[a-z]?\d{0,2}\s*|r-?dna(?: origin)?\s*|recombinant(?: dna)?(?: origin)?\s*)(?:[)\]]|$)/gi, ''));
+const AMOUNTS = new RegExp(`(?:${NUMBER}) ?(?:mg|milligrams?|mcg|µg|μg|ug|micrograms?|g|gm|grams?|i\\.?u\\.?|meq|mmol)(?![a-z])`, 'gi');
+/** "Valsartan", a new line, "Amlodipine": the sign between two ingredients was lost. It is put back where the strength has an amount for each and each is known. */
+function rejoined(generic: string, strength: string, rx: RxNorm): string | undefined {
+  if (!/\S[ \r]*[\n\t]\s*\S/.test(generic)) return undefined;
+  const joined = squeeze(generic.replace(/([^\s+,;/&(-])[ \r]*[\n\t]\s*(?=[^\s+,;/&()-])/g, '$1 + '));
+  const parts = partsOf(joined);
+  const amounts = squeeze(strength).replace(/\([^()]*\)/g, '').replace(/ per .*$/i, '').match(AMOUNTS)?.length;
+  const known = (part: string) => lookupsOf(part).some((name) => rx.names[name] || rx.names[plainly(name)]);
+  return parts.length > partsOf(squeeze(generic)).length && parts.length === amounts && parts.every(known) ? joined : undefined;
+}
 /** Without signs. */
 const plainly = (text: string) => text.replace(/[^a-z0-9%.]+/g, ' ').trim();
 /** The same for every way of writing it: case, spaces, signs and the order of ingredients. */
@@ -261,6 +271,11 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
       generic = correction.generic;
       brand = correction.brand;
       issues.push('corrected');
+    }
+    const whole = correction?.generic || correction?.issue ? undefined : rejoined(drug.generic, drug.strength, rx);
+    if (whole) {
+      generic = whole;
+      if (!issues.includes('corrected')) issues.push('corrected');
     }
     if (correction?.issue) issues.push(correction.issue as Issue);
     if (gone.has(drug)) issues.push('withdrawn');

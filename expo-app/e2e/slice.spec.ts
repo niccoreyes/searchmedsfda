@@ -4,31 +4,26 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import type {} from '../src/bench.web';
+import { encodePack, type Drug } from '../src/drugs/pack';
 import { setPassphrase, unlock } from './passphrase';
 
-const SERVER = 'https://tx.fhirlab.net/**';
 /** A date the doctor chose, unlike the day the tests run on. */
 const PICKED = '2030-01-31';
 const QUERIES = ['para', 'amox', 'amlo exfo', 'losartan 50', 'neozep', 'cefuroxime', 'met', 'insulin', 'zzzz', 'salbutamol neb'];
 
-const summary = (version: string, count: number) => ({
-  resourceType: 'CodeSystem', status: 'active', content: 'complete', version, count,
-});
-
 /** Fails on script errors and on any request to a place the app has no business with. */
 const test = base.extend<{ watched: void }>({
   watched: [
-    async ({ page, context }, use) => {
+    async ({ page }, use) => {
       const problems: string[] = [];
       page.on('pageerror', (error) => !/ResizeObserver loop/.test(String(error)) && problems.push(String(error)));
       page.on('console', (message) => {
-        if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(message.text())) problems.push(message.text());
+        if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed|cannot load \S+\/drugs\/latest\.json/i.test(message.text())) problems.push(message.text());
       });
       page.on('request', (request) => {
         const { protocol, hostname } = new URL(request.url());
-        if (protocol.startsWith('http') && !['localhost', 'tx.fhirlab.net'].includes(hostname)) problems.push(request.url());
+        if (protocol.startsWith('http') && hostname !== 'localhost') problems.push(request.url());
       });
-      await context.route(SERVER, (route) => route.fulfill({ json: summary('2026.12.10.0810', 65476), headers: { 'Access-Control-Allow-Origin': '*' } }));
       await use();
       expect(problems).toEqual([]);
     },
@@ -79,7 +74,7 @@ async function fill(page: Page) {
   })) await page.getByLabel(label, { exact: true }).fill(value);
   await page.getByRole('radio', { name: 'Female' }).check();
   await expect(page.getByRole('radio', { name: 'Female' })).toBeChecked();
-  await page.getByLabel('Date').fill(PICKED);
+  await page.getByLabel('Date', { exact: true }).fill(PICKED);
   await sign(page);
 }
 
@@ -147,7 +142,7 @@ test('searches, writes, saves, prints and exports a prescription', async ({ page
   await expect(page.getByText('Maria Santos Patiño')).toBeVisible();
   await page.getByRole('button', { name: /^Repeat Maria Santos Patiño/ }).click();
   await expect(page.getByLabel('Sig 1', { exact: true })).toHaveValue('1 tablet once a day');
-  await expect(page.getByLabel('Date')).toHaveValue(today);
+  await expect(page.getByLabel('Date', { exact: true })).toHaveValue(today);
   await expect(page.getByText('Example Clinic · PRC 0012345')).toBeVisible();
   await page.getByRole('button', { name: 'Edit prescriber' }).click();
   await expect(page.getByLabel('Prescriber name')).toHaveValue('Juan Dela Cruz, MD');
@@ -301,13 +296,15 @@ test('large text, dark appearance and the keyboard all work', async ({ page }) =
   await expect(page.getByRole('radio', { name: 'Male', exact: true })).toBeChecked();
 });
 
-/** The app with its drug server swapped for one under test control, since WebKit cannot intercept a worker's requests. */
-async function serveWithDrugServer(answer: (summaryOnly: boolean) => object | undefined | Promise<object>) {
+const made = (reg: string, brand: string, generic: string): Drug => ({ reg, brand, generic, strength: '', form: '', classification: '', category: '', manufacturer: '', expiry: '' });
+
+/** The app with a drug list under test control, since WebKit cannot intercept a worker's requests. */
+async function serveWithDrugServer(answer: (versionOnly: boolean) => object | string | undefined | Promise<object | string>) {
   const server = createServer(async (request, response) => {
-    const { pathname, searchParams } = new URL(request.url!, 'http://x');
-    if (pathname === '/drug-server') {
-      const body = await answer(searchParams.has('_summary'));
-      response.writeHead(body ? 200 : 503).end(JSON.stringify(body ?? {}));
+    const { pathname } = new URL(request.url!, 'http://x');
+    if (pathname.startsWith('/drugs/')) {
+      const body = await answer(pathname.endsWith('/latest.json'));
+      response.writeHead(body ? 200 : 503).end(typeof body === 'string' ? body : JSON.stringify(body ?? {}));
       return;
     }
     const named = `dist${pathname}`;
@@ -315,12 +312,7 @@ async function serveWithDrugServer(answer: (summaryOnly: boolean) => object | un
     if (file.includes('..') || !existsSync(file)) return void response.writeHead(404).end();
     const type = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.html') ? 'text/html' : 'application/octet-stream';
     response.setHeader('Content-Type', type);
-    const bytes = readFileSync(file);
-    response.end(
-      file.endsWith('.js')
-        ? bytes.toString().replaceAll('https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS', '/drug-server')
-        : bytes,
-    );
+    response.end(readFileSync(file));
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
@@ -328,12 +320,10 @@ async function serveWithDrugServer(answer: (summaryOnly: boolean) => object | un
 }
 
 test('takes a newer drug list and keeps the old one when that fails', async ({ page }) => {
-  const concept = [{ code: 'ROOT', concept: [{ code: 'NEW-1', display: 'Newbrand', property: [{ code: 'genericName', valueString: 'Newdrug' }] }] }];
   let state: 'cut off' | 'complete' | 'down' = 'cut off';
-  const site = await serveWithDrugServer((summaryOnly) => {
+  const site = await serveWithDrugServer((versionOnly) => {
     if (state === 'down') return undefined;
-    if (summaryOnly || state === 'complete') return { ...summary('2027.1.1.0000', 2), ...(!summaryOnly && { concept }) };
-    return { ...summary('2027.1.1.0000', 900), concept };
+    return versionOnly ? { version: '2027.1.1.0000', count: state === 'complete' ? 1 : 900 } : encodePack('2027.1.1.0000', [made('NEW-1', 'Newbrand', 'Newdrug')]);
   });
   await page.addInitScript(() => localStorage.setItem('rx-expo-tour', 'seen'));
   await page.goto(site.url);
@@ -401,13 +391,11 @@ test('the browser’s Print command prints the form as it is at that moment', as
 });
 
 test('a newer list never puts another medicine under the highlight of quick add', async ({ page }) => {
-  const property = [{ code: 'genericName', valueString: 'Losartan Other' }];
-  const concept = [{ code: 'ROOT', concept: [{ code: 'NEW-1', display: 'Newbrand', property }, { code: 'NEW-2', display: 'Newerbrand', property }] }];
   let release = () => {};
   const typed = new Promise<void>((resolve) => (release = resolve));
-  const site = await serveWithDrugServer(async (summaryOnly) => {
+  const site = await serveWithDrugServer(async (versionOnly) => {
     await typed;
-    return { ...summary('2027.1.1.0000', 3), ...(!summaryOnly && { concept }) };
+    return versionOnly ? { version: '2027.1.1.0000', count: 2 } : encodePack('2027.1.1.0000', [made('NEW-1', 'Newbrand', 'Losartan Other'), made('NEW-2', 'Newerbrand', 'Losartan Other')]);
   });
   await page.goto(`${site.url}#rx`);
   const box = page.getByRole('combobox', { name: 'Find by name' });
