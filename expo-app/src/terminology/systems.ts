@@ -23,7 +23,7 @@ interface Known {
 }
 /** Names that the earlier version of this code system already had are kept. */
 export const PRODUCT_PROPERTIES: Record<string, Known> = {
-  inactive: { type: 'boolean', uri: 'http://hl7.org/fhir/concept-properties#inactive', is: 'The registration had expired on the date of this version. The product may still be in use.' },
+  inactive: { type: 'boolean', uri: 'http://hl7.org/fhir/concept-properties#inactive', is: 'The registration had expired on the date of this version. The product may still be in use. Also what left the registry, see note.' },
   kind: { type: 'string', is: 'medicine, vaccine or device.' },
   species: { type: 'string', is: 'human or animal.' },
   genericName: { type: 'string', is: 'Generic name, corrected where the registry had it in the wrong place.' },
@@ -41,7 +41,7 @@ export const PRODUCT_PROPERTIES: Record<string, Known> = {
   pharmacologicCategory: { type: 'string', is: 'Pharmacologic category, as registered.' },
   manufacturer: { type: 'string', is: 'Manufacturer, as registered.' },
   expiryDate: { type: 'dateTime', is: 'Last day of the registration, not of the product in the box.' },
-  note: { type: 'string', is: 'corrected: a name was corrected by hand. listed-twice: two rows of the registry have this number. generic-missing: no generic name is registered. generic-incomplete: an ingredient seems to be left out. withdrawn: an earlier version of the registry had it and this one does not. number-unlikely: this does not look like a registration number. strength-on-label: the registry refers to the paper for the strength.' },
+  note: { type: 'string', is: 'corrected: a name was corrected by hand. listed-twice: two rows of the registry have this number. generic-missing: no generic name is registered. generic-incomplete: an ingredient seems to be left out. withdrawn: an earlier version of the registry had it and this one does not. number-unlikely: this does not look like a registration number. strength-on-label: the registry refers to the paper for the strength. export-only: registered for export only, not to be sold in the Philippines.' },
   fdaGenericName: { type: 'string', is: 'What the registry says, where genericName differs.' },
   fdaBrandName: { type: 'string', is: 'What the registry says, where brandName differs.' },
   fdaDosageStrength: { type: 'string', is: 'What the registry says, where dosageStrength differs.' },
@@ -171,15 +171,16 @@ export const kindSystem = (): CodeSystem => ({
 });
 
 export function valueSets(table: Table): ValueSet[] {
-  const set = (id: string, name: string, title: string, description: string, include: ValueSetComposeInclude, url = `${BASE}/ValueSet/${id}`): ValueSet => ({ resourceType: 'ValueSet', id, url, ...about(table), name, title, description, compose: { include: [include] } });
+  const set = (id: string, name: string, title: string, description: string, include: ValueSetComposeInclude, exclude?: ValueSetComposeInclude, url = `${BASE}/ValueSet/${id}`): ValueSet => ({ resourceType: 'ValueSet', id, url, ...about(table), name, title, description, compose: { include: [include], ...(exclude && { exclude: [exclude] }) } });
   const of = (kind: string, species = 'human'): ValueSetComposeInclude => ({ system: DRUG_SYSTEM, filter: [{ property: 'kind', op: '=', value: kind }, { property: 'species', op: '=', value: species }] });
+  const abroad: ValueSetComposeInclude = { system: DRUG_SYSTEM, filter: [{ property: 'note', op: '=', value: 'export-only' }] };
   return [
-    set('ph-medicines', 'PhilippineMedicines', 'Medicines for people registered in the Philippines', 'For Medication.code and for medication[x] of MedicationRequest, MedicationStatement, MedicationAdministration and MedicationDispense.', of('medicine')),
-    set('ph-vaccines', 'PhilippineVaccines', 'Vaccines for people registered in the Philippines', 'For Immunization.vaccineCode and ImmunizationRecommendation.recommendation.vaccineCode. The map ph-fda-to-cvx gives the CVX code to send beside it.', of('vaccine')),
-    set('ph-devices', 'PhilippineDevices', 'Medical devices registered in the Philippines', 'For DeviceRequest.code and Device.type. The code is a registration, not the identifier of one device.', of('device')),
-    set('ph-animal-products', 'PhilippineAnimalProducts', 'Products for animals registered in the Philippines', 'Not for prescribing to people.', { system: DRUG_SYSTEM, filter: [{ property: 'species', op: '=', value: 'animal' }] }),
+    set('ph-medicines', 'PhilippineMedicines', 'Medicines for people registered in the Philippines', 'For Medication.code and for medication[x] of MedicationRequest, MedicationStatement, MedicationAdministration and MedicationDispense.', of('medicine'), abroad),
+    set('ph-vaccines', 'PhilippineVaccines', 'Vaccines for people registered in the Philippines', 'For Immunization.vaccineCode and ImmunizationRecommendation.recommendation.vaccineCode. The map ph-fda-to-cvx gives the CVX code to send beside it.', of('vaccine'), abroad),
+    set('ph-devices', 'PhilippineDevices', 'Medical devices registered in the Philippines', 'For DeviceRequest.code and Device.type. The code is a registration, not the identifier of one device.', of('device'), abroad),
+    set('ph-animal-products', 'PhilippineAnimalProducts', 'Products for animals registered in the Philippines', 'Not for prescribing to people.', { system: DRUG_SYSTEM, filter: [{ property: 'species', op: '=', value: 'animal' }] }, abroad),
     set('ph-generics', 'PhilippineGenericNames', 'Generic names of medicines and vaccines registered in the Philippines', 'For prescribing by generic name, without a brand.', { system: GENERIC_SYSTEM }),
-    set('ph-fda-products', 'PhilippineFdaProductsAll', 'All products registered with the FDA of the Philippines', 'Everything in the code system: medicines, vaccines and devices, for people and for animals.', { system: DRUG_SYSTEM }, DRUG_SYSTEM),
+    set('ph-fda-products', 'PhilippineFdaProductsAll', 'All products registered with the FDA of the Philippines', 'Everything in the code system: medicines, vaccines and devices, for people and for animals, also those for export only.', { system: DRUG_SYSTEM }, undefined, DRUG_SYSTEM),
   ];
 }
 

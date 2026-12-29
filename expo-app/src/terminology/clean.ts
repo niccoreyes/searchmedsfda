@@ -17,7 +17,7 @@ export interface Ingredient extends Code {
 }
 export type Classification = 'prescription' | 'over-the-counter' | 'household-remedy' | 'supplement' | 'medical-device';
 /** What an app should know before it relies on a product. */
-export type Issue = 'corrected' | 'listed-twice' | 'generic-missing' | 'generic-incomplete' | 'number-unlikely' | 'strength-on-label';
+export type Issue = 'corrected' | 'listed-twice' | 'generic-missing' | 'generic-incomplete' | 'number-unlikely' | 'strength-on-label' | 'export-only' | 'withdrawn';
 
 export interface Product {
   code: string;
@@ -59,15 +59,21 @@ export interface RxNorm {
   combinations: Record<string, string[]>;
   names: Record<string, string>;
 }
+/** Other ways of writing an ingredient, each checked by hand, with the one its code is made from. */
+export type Same = Map<string, string>;
 /** A correction by registration number, each checked by hand. An empty text empties the field. */
 export type Correction = { reg: string; generic: string; brand: string; issue: string };
 
-const squeeze = (text: string) => text.replace(/\s+/g, ' ').trim();
+const SIGNS: Record<string, string> = { amp: '&', lt: '<', gt: '>', '#39': "'" };
+/** In one line, and with the signs that the registry has as in a web page. */
+const squeeze = (text: string) => text.replace(/&(amp|lt|gt|#39);/g, (_, name: string) => SIGNS[name]!).replace(/\s+/g, ' ').trim();
 const NOTHING = /^(?:n\.?\/?a\.?|none|nil|not applicable|-+|\.+)$/i;
 const filled = (text: string) => (NOTHING.test(text) ? '' : text);
 
 /** "(see reverse for formulation)" and the like, which only makes sense on the paper. */
-const ELSEWHERE = /\(?\s*\b(?:please )?see (?:the )?(?:formulation|reverse|back|below|attach|other side|unit dose|insert|label)[^()]*\)?\.?/i;
+const ELSEWHERE = /[([]?\s*\b(?:please )?see (?:the )?(?:formulation|reverse|back|below|attach|other side|unit dose|insert|label)[^()[\]]*[)\]]?\.?/i;
+/** Said in any of the fields, the number included. */
+const EXPORT = /[\s(["-]*\bfor export\b(?: (?:market|use)\b)?(?: only\b)?[\s)\]"]*/i;
 
 /** What supplements have to say on the box, which is not a name. */
 const DISCLAIMER = /\*?\s*\(?\s*(?:registered|reg\.) as [^()]*?(?:supplement|product)[^()]*?(?:\)|$)|\(?\s*no approved therapeutic claims?\s*\)?/gi;
@@ -142,12 +148,14 @@ function splitForm(text: string): { strength: string; form: string } | undefined
 /** Something that can be a name: "b6" or "with" cannot. */
 const isName = (key: string) => /[a-z]{3}/.test(key) && !SALE.test(key);
 
-/** The salt in brackets does not make another generic: "Amlodipine (as besilate)". */
-const withoutSalt = (text: string) => squeeze(text.replace(/\(vet(?:erinary)?\.?\)/gi, '').replace(/\s*[([](?:as|eq\.?|equivalent to|in the form of)\b[^()[\]]*[)\]]/gi, ''));
+/** The salt in brackets does not make another generic: "Amlodipine (as besilate)". Nor does the number of a vitamin, or how it was made. */
+const withoutSalt = (text: string) => squeeze(text.replace(/\s*[([]\s*(?:(?:as|eq\.?|equivalent to|in the form of)\b[^()[\]]*|vet(?:erinary)?\.?\s*|vit(?:amin|\.)? ?[a-z]?\d{0,2}\s*|r-?dna(?: origin)?\s*|recombinant(?: dna)?(?: origin)?\s*)(?:[)\]]|$)/gi, ''));
 /** Without signs. */
 const plainly = (text: string) => text.replace(/[^a-z0-9%.]+/g, ' ').trim();
 /** The same for every way of writing it: case, spaces, signs and the order of ingredients. */
-export const genericKey = (generic: string) => partsOf(withoutSalt(generic)).map(plainly).filter(Boolean).sort().join(' + ');
+export const genericKey = (generic: string, same?: Same) =>
+  partsOf(withoutSalt(generic)).map(plainly).filter(Boolean).map((part) => same?.get(part) ?? part).sort().join(' + ');
+export const sameOf = (rows: { name: string; same: string }[]): Same => new Map(rows.map((one) => [genericKey(one.name), genericKey(one.same)]));
 
 /** Reads the same from the same text on every device. */
 function hash(text: string): string {
@@ -162,7 +170,7 @@ export const genericCode = (key: string) => {
 };
 
 /** The codes of a generic name. `whole` is there only when every ingredient is known to RxNorm. */
-export function ingredientsOf(generic: string, rx: RxNorm, together: Map<string, string>): { ingredients: Ingredient[]; whole?: Code; exact: boolean } | undefined {
+export function ingredientsOf(generic: string, rx: RxNorm, together: Map<string, string>, same?: Same): { ingredients: Ingredient[]; whole?: Code; exact: boolean } | undefined {
   const named = (id: string): Code => ({ code: id, display: rx.concepts[id]! });
   const find = (text: string) => lookupsOf(text).flatMap((name) => [rx.names[name], rx.names[plainly(name)]]).find(Boolean);
   const whole = find(wordsOf(generic));
@@ -173,7 +181,7 @@ export function ingredientsOf(generic: string, rx: RxNorm, together: Map<string,
   const parts = partsOf(generic);
   const found = parts.map(find);
   if (!found.some(Boolean) && parts.length < 2) {
-    const key = genericKey(generic);
+    const key = genericKey(generic, same);
     return isName(key) ? { ingredients: [{ code: genericCode(key), display: key, own: true }], exact: false } : undefined;
   }
   if (found.some((one) => !one)) {
@@ -182,7 +190,7 @@ export function ingredientsOf(generic: string, rx: RxNorm, together: Map<string,
     const all = parts.flatMap((part, i): Ingredient[] => {
       const id = found[i]?.slice(1);
       if (id) return (rx.combinations[id] ?? [id]).map(named);
-      const key = genericKey(part);
+      const key = genericKey(part, same);
       return [{ code: genericCode(key), display: key, own: true }];
     });
     return { ingredients: [...new Map(all.map((one) => [one.code, one])).values()], exact: false };
@@ -220,7 +228,8 @@ export const combinationsBy = (rx: RxNorm) => new Map(Object.entries(rx.combinat
 const fuller = (a: Drug, b: Drug) => (squeeze(b.strength).length > squeeze(a.strength).length ? b : a);
 export const numberOf = (reg: string) => squeeze(reg);
 
-export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], rx: RxNorm, asOf: string): Product[] {
+/** `withdrawn`: what an earlier list had and `rows` has not. */
+export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], rx: RxNorm, asOf: string, same: Same = new Map(), withdrawn: Iterable<Drug> = []): Product[] {
   const corrected = new Map(corrections.map((one) => [one.reg.toLowerCase(), one]));
   const byNumber = new Map<string, { drug: Drug; twice: boolean }>();
   for (const drug of rows) {
@@ -229,6 +238,13 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
     // Two rows of one number are the same product written twice. Another product under it would need a decision.
     if (known && genericKey(known.drug.generic.replace(ELSEWHERE, ' ')) !== genericKey(drug.generic.replace(ELSEWHERE, ' '))) throw new Error(`${drug.reg} is the number of two products.`);
     byNumber.set(key, known ? { drug: fuller(known.drug, drug), twice: true } : { drug, twice: false });
+  }
+  const gone = new Set<Drug>();
+  for (const drug of withdrawn) {
+    const key = numberOf(drug.reg).toLowerCase();
+    if (byNumber.has(key)) continue;
+    gone.add(drug);
+    byNumber.set(key, { drug, twice: false });
   }
   const together = combinationsBy(rx);
   const codes = new Map<string, ReturnType<typeof ingredientsOf>>();
@@ -247,6 +263,10 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
       issues.push('corrected');
     }
     if (correction?.issue) issues.push(correction.issue as Issue);
+    if (gone.has(drug)) issues.push('withdrawn');
+    if ([code, fda.generic, fda.brand, fda.strength, fda.form].some((text) => EXPORT.test(text))) issues.push('export-only');
+    generic = squeeze(generic.replace(EXPORT, ' '));
+    brand = squeeze(brand.replace(EXPORT, ' ').replace(/^\[([^[\]]*)\]$/, '$1'));
     const kind = kindInList({ ...drug, generic, brand });
     generic = squeeze(generic.replace(ELSEWHERE, ' ').replace(DISCLAIMER, ' '));
     if (!generic) issues.push('generic-missing');
@@ -259,7 +279,7 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
     // The amount of a combination, or of a device, is not that of one ingredient. "10 mg/1 g" of a tablet is two of them.
     const read = kind === 'device' || partsOf(generic).length !== 1 || issues.includes('generic-incomplete') ? undefined : readAmount(strength);
     const amount = read?.perUnit === 'g' && /tablet|capsule|caplet/i.test(form) ? undefined : read;
-    const animal = /^v(?:r|bpr)/i.test(code) || /\(vet/i.test(fda.generic);
+    const animal = /^v(?:r|bpr)/i.test(code) || /[([]\s*vet/i.test(fda.generic);
     const product: Product = { code, kind, species: animal ? 'animal' : 'human', inactive: false, fda: {} };
     if (generic) product.generic = generic;
     if (brand) product.brand = brand;
@@ -274,7 +294,7 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
     if (manufacturer) product.manufacturer = manufacturer;
     const expires = isoDate(drug.expiry);
     if (expires) product.expires = expires;
-    product.inactive = Boolean(expires && expires < asOf);
+    product.inactive = gone.has(drug) || Boolean(expires && expires < asOf);
     if (issues.length) product.issues = issues;
     for (const [name, now] of [['generic', generic], ['brand', brand], ['strength', strength], ['form', form], ['classification', classification ? fda.classification : '']] as const) if (fda[name] && fda[name] !== now) product.fda[name] = fda[name];
     if (kind === 'vaccine') {
@@ -282,15 +302,16 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
       if (cvx) product.cvx = cvx;
     }
     if (kind !== 'device' && generic) {
-      const key = genericKey(generic);
-      if (kind === 'medicine' && !codes.has(generic)) codes.set(generic, ingredientsOf(generic, rx, together));
+      const key = genericKey(generic, same);
+      if (kind === 'medicine' && !codes.has(generic)) codes.set(generic, ingredientsOf(generic, rx, together, same));
       const found = codes.get(generic);
       // The names of supplements are mostly those of the sale. They are generics only where every part is known.
       const known = classification !== 'supplement' || Boolean(found?.ingredients.every((one) => !one.own));
       if (known && isName(key)) {
         const spelt = withoutSalt(generic);
         const counts = spellings.get(key) ?? new Map<string, number>();
-        spellings.set(key, counts.set(spelt, (counts.get(spelt) ?? 0) + 1));
+        // The name of an entry is written as the one its code is made from, where a product has that.
+        spellings.set(key, counts.set(spelt, (counts.get(spelt) ?? 0) + (genericKey(generic) === key ? 1 : 0)));
         product.genericCode = { code: genericCode(key), display: key };
       }
       if (known && found) {
@@ -302,7 +323,7 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
   }
   // The spelling most rows have, and of two the one that is not all capitals.
   const loud = (text: string) => Number(text === text.toUpperCase());
-  const best = new Map([...spellings].map(([key, counts]) => [key, [...counts].sort(([a, m], [b, n]) => loud(a) - loud(b) || n - m || (a < b ? -1 : 1))[0]![0]]));
+  const best = new Map([...spellings].map(([key, counts]) => [key, [...counts].sort(([a, m], [b, n]) => Number(!m) - Number(!n) || loud(a) - loud(b) || n - m || (a < b ? -1 : 1))[0]![0]]));
   for (const product of products) if (product.genericCode) product.genericCode = { code: product.genericCode.code, display: best.get(product.genericCode.display)! };
   return products;
 }

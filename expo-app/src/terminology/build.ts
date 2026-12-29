@@ -1,6 +1,6 @@
 /** Puts the cleaned list into the table the service reads. */
 import type { Drug } from '../drugs/pack';
-import { cleanProducts, combinationsBy, displayOf, genericCode, genericKey, ingredientsOf, type Correction, type Ingredient, type Product, type RxNorm } from './clean';
+import { cleanProducts, combinationsBy, displayOf, genericCode, genericKey, ingredientsOf, sameOf, type Code, type Correction, type Ingredient, type Product, type RxNorm } from './clean';
 import { pack, type Generic, type Table } from './table';
 
 /** Counts the ways of cleaning. It goes up with every change of the data that is not a new list of the FDA. */
@@ -13,15 +13,16 @@ export interface Sources {
   corrections: Correction[];
   rxnorm: RxNorm;
   shorthand: { generic: string; also: string; broader: string }[];
-  /** Products and generics that an earlier version had. Old records keep pointing to them. */
-  retired: { system: string; code: string; display: string; kind: string; species: string }[];
+  same: { name: string; same: string }[];
+  /** Products as an earlier list had them, and generics of an earlier version. Old records keep pointing to them. */
+  retired: Drug[];
+  retiredGenerics: Code[];
 }
 
-export function buildTable({ listVersion, drugs, corrections, rxnorm, shorthand, retired }: Sources): Table {
+export function buildTable({ listVersion, drugs, corrections, rxnorm, shorthand, same: sameRows, retired, retiredGenerics }: Sources): Table {
   const date = listVersion.split('.').slice(0, 3).join('-');
-  const products = cleanProducts(drugs, corrections, rxnorm, date);
-  const listed = new Set(products.map((one) => one.code.toLowerCase()));
-  const gone = retired.filter((one) => one.system === 'ph-fda' && !listed.has(one.code.toLowerCase()));
+  const same = sameOf(sameRows);
+  const products = cleanProducts(drugs, corrections, rxnorm, date, same, retired);
   const concepts: Record<string, string> = {};
   const together = combinationsBy(rxnorm);
   const generics = new Map<string, Generic>();
@@ -34,7 +35,7 @@ export function buildTable({ listVersion, drugs, corrections, rxnorm, shorthand,
   };
   for (const { genericCode: code, kind } of products) {
     if (!code || generics.get(code.code)?.ingredients) continue;
-    const found = kind === 'medicine' ? ingredientsOf(code.display, rxnorm, together) : undefined;
+    const found = kind === 'medicine' ? ingredientsOf(code.display, rxnorm, together, same) : undefined;
     const generic: Generic = { ...code, ...(found && { ingredients: found.ingredients.map(refer) }) };
     if (found?.whole) {
       concepts[found.whole.code] = found.whole.display;
@@ -60,7 +61,7 @@ export function buildTable({ listVersion, drugs, corrections, rxnorm, shorthand,
     if (broader) entry.parent = genericCode(genericKey(broader));
     generics.set(code, entry);
   }
-  for (const one of retired) if (one.system === 'ph-generic' && !generics.has(one.code)) generics.set(one.code, { code: one.code, display: one.display, inactive: true });
+  for (const one of retiredGenerics) if (!generics.has(one.code)) generics.set(one.code, { code: one.code, display: one.display, inactive: true });
   const row = (product: Product) => ({
     code: product.code,
     display: displayOf(product),
@@ -88,7 +89,7 @@ export function buildTable({ listVersion, drugs, corrections, rxnorm, shorthand,
     fdaForm: product.fda.form,
     fdaClassification: product.fda.classification,
   });
-  const rows = [...products.map(row), ...gone.map(({ code, display, kind, species }) => ({ code, display, kind, species, inactive: true, issues: ['withdrawn'] }))];
+  const rows = products.map(row);
   return {
     version: `${listVersion}-r${REVISION}`,
     date,

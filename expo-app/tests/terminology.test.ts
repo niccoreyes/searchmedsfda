@@ -43,8 +43,11 @@ const sources: Sources = {
   rxnorm,
   corrections: [{ reg: 'DR-5', generic: 'Etoricoxib', brand: 'Myox', issue: '' }, { reg: 'DR-8', generic: '', brand: '', issue: 'generic-incomplete' }],
   shorthand: [{ generic: 'epoetin', also: 'EPO; erythropoietin', broader: '' }, { generic: 'epoetin alfa', also: 'EPO', broader: 'epoetin' }, { generic: 'paracetamol', also: 'APAP', broader: '' }],
-  retired: [{ system: 'ph-fda', code: 'DR-OLD', display: 'Ranitidine 150 mg Tablet', kind: 'medicine', species: 'human' }, { system: 'ph-generic', code: 'ranitidine', display: 'Ranitidine', kind: '', species: '' }],
+  same: [{ name: 'epoetin alfa (recombinant human erythropoietin)', same: 'epoetin alfa' }],
+  retired: [{ reg: 'DR-90', generic: 'Paracetamol', brand: '', strength: '150 mg', form: 'Tablet', classification: 'Prescription Drug (Rx)', category: '', manufacturer: '', expiry: '10 December 2026' }],
+  retiredGenerics: [{ code: 'ranitidine', display: 'Ranitidine' }],
 };
+const cleaned = (...rows: Drug[]) => cleanProducts(rows, [], rxnorm, '2026-12-10', new Map([['epoetin alfa recombinant human erythropoietin', 'epoetin alfa']]));
 const table = buildTable(sources);
 const terminology = service(table);
 
@@ -107,7 +110,7 @@ describe('$lookup', () => {
 
   test('a number that is listed twice is one product, with the fuller row', () => {
     const said = lookup('DR-6 (for export only)');
-    expect(property(said, 'note')).toEqual(['listed-twice']);
+    expect(property(said, 'note')).toEqual(['listed-twice', 'export-only']);
     expect(property(said, 'dosageStrength')).toEqual(['10 mg/g (1%)']);
   });
 
@@ -162,7 +165,7 @@ describe('$expand', () => {
   test('every word has to begin a word, in any order, in the name, the brand, shorthand or the number', () => {
     expect(codes(find('ph-medicines', { filter: '500 amox' }))).toEqual(['DR-1', 'DR-3']);
     expect(codes(find('ph-medicines', { filter: 'biogesic' }))).toEqual(['DR-4']);
-    expect(codes(find('ph-medicines', { filter: 'acetaminophen' }))).toEqual(['DR-4']);
+    expect(codes(find('ph-medicines', { filter: 'acetaminophen' }))).toEqual(['DR-4', 'DR-90']);
     expect(codes(find('ph-medicines', { filter: 'EPO' }))).toEqual(['BR-2']);
     expect(codes(find('ph-medicines', { filter: 'dr-4' }))).toEqual(['DR-4']);
     for (const filter of ['oxil', '***']) expect(find('ph-medicines', { filter }).expansion).toMatchObject({ total: 0 });
@@ -186,7 +189,7 @@ describe('$expand', () => {
 
   test('expired and withdrawn ones are marked, and can be left out', () => {
     const { contains } = find('ph-medicines').expansion!;
-    expect(contains!.filter((one) => one.inactive).map((one) => one.code)).toEqual(['DR-4', 'DR-OLD']);
+    expect(contains!.filter((one) => one.inactive).map((one) => one.code)).toEqual(['DR-4', 'DR-90']);
     expect(codes(find('ph-medicines', { activeOnly: 'true' }))).not.toContain('DR-4');
   });
 
@@ -194,8 +197,8 @@ describe('$expand', () => {
     const products = (...filter: [string, string, string][]) => codes(ask<ValueSet>('/ValueSet/$expand', {}, inline({ include: [{ system: PRODUCTS, filter: filter.map(([name, op, value]) => ({ property: name, op, value })) }] })).body);
     expect(products(['ingredient', '=', '723'])).toEqual(['DR-1', 'DR-2', 'DR-3', 'VR-1']);
     expect(products(['ingredient', '=', `${RXNORM}|723`], ['species', '=', 'human'], ['brandName', 'exists', 'false'])).toEqual(['DR-2']);
-    expect(products(['ingredient', '=', `${RXNORM}#161`])).toEqual(['DR-4']);
-    expect(products(['ingredient', 'in', '161,17767'])).toEqual(['DR-4', 'DR-7']);
+    expect(products(['ingredient', '=', `${RXNORM}#161`])).toEqual(['DR-4', 'DR-90']);
+    expect(products(['ingredient', 'in', '161,17767'])).toEqual(['DR-4', 'DR-7', 'DR-90']);
     expect(products(['generic', '=', 'multivitamins'])).toEqual(['DRHR-1']);
     expect(products(['strengthValue', '=', '500'])).toEqual(['DR-1', 'DR-4']);
   });
@@ -246,7 +249,7 @@ describe('$validate-code', () => {
   test('warns about one that has expired or is gone', () => {
     const said = check({ code: 'DR-4' });
     expect([result(said), out(said, 'inactive')[0]!.valueBoolean]).toEqual([true, true]);
-    expect(out(check({ code: 'DR-OLD' }), 'message')[0]!.valueString).toMatch(/not in the registry any more/);
+    expect(out(check({ code: 'DR-90' }), 'message')[0]!.valueString).toMatch(/not in the registry any more/);
   });
 
   test('says whether a code is in a value set', () => {
@@ -276,7 +279,7 @@ describe('$translate', () => {
     expect(matches({ system: GENERICS, code: 'amoxicillin-and-clavulanic-acid' })).toEqual([['equivalent', '19711']]);
     // The salt is part of this name and not of the ingredient.
     expect(matches({ system: GENERICS, code: 'amlodipine-besilate' })).toEqual([['wider', '17767']]);
-    expect(matches({ url: `${BASE}/ConceptMap/ph-fda-to-rxnorm`, system: RXNORM, code: '161', reverse: 'true' })).toEqual([['narrower', 'DR-4']]);
+    expect(matches({ url: `${BASE}/ConceptMap/ph-fda-to-rxnorm`, system: RXNORM, code: '161', reverse: 'true' })).toEqual([['narrower', 'DR-4'], ['narrower', 'DR-90']]);
     expect(matches({ system: PRODUCTS, code: 'DR-8' })).toEqual([]);
     expect(ask('/ConceptMap/$translate', { url: 'http://nope', system: PRODUCTS, code: 'DR-1' }).status).toBe(404);
   });
@@ -345,5 +348,54 @@ describe('over the web', () => {
   test('a form can be sent to search', async () => {
     const said = await send('/CodeSystem/_search', { method: 'POST', body: new URLSearchParams({ url: PRODUCTS }) });
     expect(((await said.json()) as Bundle).total).toBe(1);
+  });
+});
+
+describe('one thing under one code', () => {
+  test.each([
+    ['Amlodipine (as besilate)', 'Amlodipine ( as besilate )'],
+    ['Cefepime (as hydrochloride)', 'Cefepime (as hydrochloride'],
+    ['Ascorbic Acid', 'Ascorbic Acid (Vitamin C)'],
+    ['Dexamethasone (Vet.)', 'Dexamethasone ( Vet.)'],
+    ['Epoetin Alfa', 'Epoetin Alfa (Recombinant Human Erythropoietin)'],
+  ])('%s and %s', (one, other) => {
+    const [a, b] = cleaned(drug('DR-1', one), drug('DR-2', other));
+    expect(b!.genericCode).toEqual(a!.genericCode);
+  });
+
+  test('another substance in brackets, or another salt, stays another generic', () => {
+    const [a, b, c] = cleaned(drug('DR-1', 'Insulin'), drug('DR-2', 'Insulin (Costus igneus)'), drug('DR-3', 'Insulin Lispro'));
+    expect(new Set([a, b, c].map((one) => one!.genericCode!.code)).size).toBe(3);
+  });
+
+  test('an animal product is known also with a space in the brackets', () => {
+    expect(cleaned(drug('DR-1', 'Ivermectin ( Vet.)'))[0]!.species).toBe('animal');
+  });
+});
+
+describe('what an app has to know first', () => {
+  test('a product for export only says so and is not offered as a medicine', () => {
+    const [said] = cleaned(drug('DR-1', 'Ibuprofen (For Export Only)', 'Alaxan Fr "For Export Only"'));
+    expect([said!.generic, said!.brand, said!.issues]).toEqual(['Ibuprofen', 'Alaxan Fr', ['export-only']]);
+    expect(cleaned(drug('FR-1', 'COLLAGEN - FOR EXPORT'), drug('FR-2', 'GLUCAN (FOR LOCAL AND EXPORT MARKET)')).map((one) => one.issues)).toEqual([['export-only'], undefined]);
+    const offered = ask<ValueSet>('/ValueSet/ph-medicines/$expand', { filter: 'clotrimazole' });
+    expect(codes(offered.body)).toEqual([]);
+    expect(codes(ask<ValueSet>('/ValueSet/ph-fda-products/$expand', { filter: 'clotrimazole' }).body)).toHaveLength(1);
+  });
+
+  test('a product that left the registry keeps its names and its ingredient', () => {
+    const said = ask<Parameters>('/CodeSystem/$lookup', { system: 'https://thomasreyes.vercel.app/ph-fda', code: 'DR-90' }).body;
+    expect(property(said, 'note')).toEqual(['withdrawn']);
+    expect(property(said, 'genericName')).toEqual(['Paracetamol']);
+    expect(JSON.stringify(said)).toContain('"161"');
+  });
+
+  test.each(['00', '1193768', 'Ampicillin Sodium'])('%s is no registration number', (reg) => {
+    expect(cleaned(drug(reg, 'Ampicillin'))[0]!.issues).toContain('number-unlikely');
+  });
+
+  test('signs and brackets that were left over are gone', () => {
+    const [said] = cleaned(drug('BR-1', 'Vaccine', 'For Dogs (&gt;15 Kg)', '[see reverse for formulation]'));
+    expect([said!.brand, said!.strength]).toEqual(['For Dogs (>15 Kg)', undefined]);
   });
 });

@@ -29,7 +29,9 @@ const table = buildTable({
   corrections: rows('terminology/corrections.tsv'),
   rxnorm: trusted(JSON.parse(read('terminology/rxnorm.json')), rows('terminology/rxnorm-by-hand.tsv')),
   shorthand: rows('terminology/shorthand.tsv'),
+  same: rows('terminology/same-generic.tsv'),
   retired: rows('terminology/retired.tsv'),
+  retiredGenerics: rows('terminology/retired-generics.tsv'),
 });
 const text = JSON.stringify(table);
 // The same version always has the same content. What was published under it is known by this.
