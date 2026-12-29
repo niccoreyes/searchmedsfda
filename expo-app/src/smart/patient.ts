@@ -63,14 +63,14 @@ function statedAge({ extension }: Patient): string {
 }
 
 /** Whether the record knows only the year or the month of birth. An age worked out from that can be off, see `ageOn`. */
-export const isApproximate = (birthDate: string) => /^\d{4}(-\d\d)?$/.test(birthDate);
+export const isApproximate = (birthDate: string) => /^\d{4}(-(0[1-9]|1[0-2]))?$/.test(birthDate);
 
 /**
  * Days, then months until the second birthday, then years. From a year alone it is the difference of the years, and
  * from a month the difference of the months, as if the birthday of this year or month had passed.
  */
 export function ageOn(birthDate: string, today: string): string {
-  if (!/^\d{4}(-\d\d(-\d\d)?)?$/.test(birthDate) || birthDate > today) return '';
+  if (!/^\d{4}(-(0[1-9]|1[0-2])(-\d\d)?)?$/.test(birthDate) || birthDate > today) return '';
   if (birthDate.length === 4) return String(Number(today.slice(0, 4)) - Number(birthDate));
   const [year, month, day = 0] = birthDate.split('-').map(Number) as [number, number, number?];
   const [nowYear, nowMonth, nowDay] = today.split('-').map(Number) as [number, number, number];

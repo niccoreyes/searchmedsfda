@@ -666,7 +666,9 @@ for (const typed of ['', '57']) {
     await button(page, 'Confirm local prescriber').click();
     await button(page, 'Send 1 order').click();
     await expect(sheet(page, 'Sent to the record')).toBeVisible();
-    expect(JSON.stringify(ehr.bundles)).not.toMatch(new RegExp(`birthDate|stated-age|${year}`));
+    // Without the random numbers of the orders, which can hold the same digits.
+    const sent = JSON.stringify(ehr.bundles).replace(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, '');
+    expect(sent).not.toMatch(new RegExp(`birthDate|stated-age|${year}`));
   });
 }
 
