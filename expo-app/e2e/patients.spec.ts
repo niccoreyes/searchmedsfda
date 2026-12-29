@@ -62,6 +62,9 @@ async function saveFirst(page: Page, name = 'Maria Santos') {
   await expect(page.getByText(`Saved on this device. ${name}, 1 medicine.`)).toBeVisible();
 }
 
+/** A change after saving: the form is unfinished again. */
+const change = (page: Page) => field(page, 'Patient address').fill('12 Example Street, corrected');
+
 /** Every place where this site can store something, searched for each text. Returns where it was found. */
 const findStored = (page: Page, texts: string[]) =>
   page.evaluate(async (wanted) => {
@@ -168,6 +171,27 @@ test('the first Save explains the passphrase, checks it and then finishes the sa
   await shot(page, '3-list');
 });
 
+test('a form kept earlier goes by itself only when all of it is saved', async ({ page }) => {
+  await saveFirst(page);
+  const lockAndUnlock = async () => {
+    await button(page, 'Lock saved patients').click();
+    await button(page, 'Saved patients').click();
+    await unlock(page);
+  };
+  // A changed address was not saved, so the form comes back with it.
+  await change(page);
+  await lockAndUnlock();
+  await button(page, 'Back to the form').click();
+  await expect(field(page, 'Patient address')).toHaveValue('12 Example Street, corrected');
+  // Typed back as it was saved, it is the same as the saved one.
+  await field(page, 'Patient address').fill('12 Example Street');
+  await lockAndUnlock();
+  await expect(page.getByText('1 patient, last saved first')).toBeVisible();
+  await expect(page.getByText(/not saved$/)).toHaveCount(0);
+  await button(page, 'Back to the form').click();
+  await expect(field(page, 'Patient name')).toHaveValue('');
+});
+
 test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings the form back', async ({ page, context }) => {
   await saveFirst(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -198,18 +222,22 @@ test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings
 
   // A new patient written meanwhile is not replaced.
   await write(page, 'Pedro Reyes', 'Cetirizine');
-  await button(page, 'Unlock').click();
+  // Nothing is said about the other one while this one is written. It is under Saved.
+  await expect(page.getByText(/unfinished form/)).toHaveCount(0);
+  await button(page, 'Saved patients').click();
   await unlock(page);
-  await expect(page.getByText('An unfinished form for Maria Santos was locked away earlier.').first()).toBeVisible();
-  await expect(field(page, 'Patient name')).toHaveValue('Pedro Reyes');
+  await expect(page.getByText(/^\d forms? not saved$/)).toBeVisible();
+  await button(page, 'Show forms not saved').click();
   await shot(page, '5-waiting');
-  await page.getByRole('button', { name: /^Show it/ }).click();
+  await page.getByRole('button', { name: /^Open the form for Maria Santos/ }).last().click();
   await expect(field(page, 'Patient name')).toHaveValue('Maria Santos');
   await expect(field(page, 'Generic name 1').or(page.getByText('Zinc oxide').first())).toBeVisible();
-  await expect(page.getByText('An unfinished form for Pedro Reyes was locked away earlier.')).toBeVisible();
-  await button(page, 'Discard').click();
+  await button(page, 'Saved patients').click();
+  await button(page, 'Show forms not saved').click();
+  await page.getByRole('button', { name: /^Discard the form for Pedro Reyes/ }).click();
   await page.getByRole('button', { name: 'Discard form' }).click();
-  await expect(page.getByText(/An unfinished form for Pedro/)).toHaveCount(0);
+  await expect(page.getByText('Pedro Reyes')).toHaveCount(0);
+  await button(page, 'Back to the form').click();
 
   // With an empty form it comes straight back, on the date that was picked.
   await field(page, 'Date').fill('2030-01-31');
@@ -222,6 +250,53 @@ test('Lock leaves no readable patient anywhere, in any tab, and unlocking brings
 });
 
 const MINUTE = 60_000;
+
+test('a form that was saved or printed is over: no reminder, and only what has no copy is kept', async ({ page }) => {
+  await page.clock.install();
+  await saveFirst(page);
+  const reminder = page.getByText(/unfinished form/);
+  await page.clock.runFor(16 * MINUTE);
+  await expect(field(page, 'Patient name')).toHaveValue('');
+  await expect(reminder).toHaveCount(0);
+
+  // Printed only. "New" asks nothing, and the form is kept without a word.
+  await page.keyboard.press('Shift');
+  await write(page, 'Pedro Reyes', 'Cetirizine');
+  await countPrints(page);
+  await button(page, 'View page').click();
+  await button(page, 'Print').click();
+  const anyway = page.getByRole('button', { name: 'Print anyway' });
+  await anyway.click();
+  await expect.poll(() => prints(page)).toBe(1);
+  await button(page, 'Back to the form').click();
+  await button(page, 'New prescription').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(field(page, 'Patient name')).toHaveValue('');
+  await expect(reminder).toHaveCount(0);
+
+  // Interrupted work is brought up, for a day.
+  await write(page, 'Jose Rizal', 'Losartan');
+  await page.clock.runFor(16 * MINUTE);
+  await expect(reminder).toBeVisible();
+  await shot(page, 'reminder');
+  await page.keyboard.press('Shift');
+  await field(page, 'Patient name').fill('Next');
+  await expect(reminder).toHaveCount(0);
+  await field(page, 'Patient name').fill('');
+  await expect(reminder).toBeVisible();
+  await page.getByRole('button', { name: /^Not now/ }).click();
+  await expect(reminder).toHaveCount(0);
+
+  await button(page, 'Saved patients').click();
+  await unlock(page);
+  await expect(page.getByText('2 forms not saved')).toBeVisible();
+  await button(page, 'Show forms not saved').click();
+  await expect(page.getByRole('button', { name: /^Open the form for / })).toHaveCount(2);
+  await button(page, 'Discard all forms not saved').click();
+  await button(page, 'Discard all').click();
+  await expect(page.getByText(/not saved$/)).toHaveCount(0);
+  await expect(page.getByText('1 patient, last saved first')).toBeVisible();
+});
 
 /** Files under `folder` that hold any of `texts`, in either of the encodings browsers use. */
 function findOnDisk(folder: string, texts: string[]): string[] {
@@ -250,6 +325,7 @@ test('the browser’s own files hold no saved patient', async ({ playwright, bro
     });
     db.close();
   });
+  await field(page, 'Patient address').fill('12 Example Street, changed');
   await button(page, 'Lock saved patients').click();
   await expect(page.getByText('An unfinished form is locked away.')).toBeVisible();
   await context.close();
@@ -288,7 +364,7 @@ test('locks after 15 minutes without use, in the open and in a closed app', asyn
   const again = await context.newPage();
   await again.clock.install({ time: Date.now() + 120 * MINUTE });
   await toForm(again);
-  await expect(again.getByText('3 unfinished forms are locked away.')).toBeVisible();
+  await expect(again.getByText('An unfinished form is locked away.')).toBeVisible();
   await expect(field(again, 'Patient name')).toHaveValue('');
   expect((await findStored(again, SECRETS)).found).toEqual([]);
   await button(again, 'Unlock').click();
@@ -352,7 +428,6 @@ test('the passphrase can be changed, and a forgotten one means starting again', 
   await page.keyboard.press('Escape');
   await toForm(page);
   await button(page, 'New prescription').click();
-  await page.getByRole('button', { name: 'Clear and start new' }).click();
   await write(page, 'Pedro Reyes');
   await button(page, 'Save').click();
   await button(page, 'Forgot the passphrase?').click();
@@ -385,6 +460,7 @@ test('saving on a later day leaves the record of the first day as it was', async
   // A correction on the same day stays one record.
   await button(page, 'Save').click();
   await expect(page.getByText('Saved on this device. Maria Santos, 2 medicines.')).toBeVisible();
+  await change(page);
 
   await wait(page, 24);
   await expect(field(page, 'Patient name')).toHaveValue('');
@@ -436,6 +512,7 @@ test('a record saved the day before under today’s date is not replaced either'
 test('a form closed in the evening is dated afresh the next day, unless its date was picked', async ({ page, context }) => {
   await page.clock.install({ time: december(1, 20) });
   await saveFirst(page);
+  await change(page);
   await page.close();
   const next = await context.newPage();
   await next.clock.install({ time: december(2) });
@@ -464,6 +541,7 @@ test('a form closed in the evening is dated afresh the next day, unless its date
 test('two tabs asleep over midnight bring one form back, not two', async ({ page, context }) => {
   await context.clock.install({ time: december(1) });
   await saveFirst(page);
+  await change(page);
   const other = await context.newPage();
   await toForm(other);
   await expect(field(other, 'Patient name')).toHaveValue('Maria Santos');
@@ -499,6 +577,7 @@ test('two tabs open at midnight save one prescription of the new day, not two', 
 test('a tab that wakes up after the other leaves nothing to settle there', async ({ page, context }) => {
   await context.clock.install({ time: december(1) });
   await saveFirst(page);
+  await change(page);
   const other = await context.newPage();
   // This one notices the new day a second later.
   await other.addInitScript(() => {
@@ -598,6 +677,7 @@ for (const [route, title] of [['page', 'The prescription is locked away'], ['lab
   test(`a locked page cannot be printed, and is unlocked in place: ${route}`, async ({ page }) => {
     await page.clock.install({ time: december(1) });
     await saveFirst(page);
+    await change(page);
     await page.goto(`/#${route}`);
     await expect(sheetText(page).getByText('Maria Santos')).toBeVisible();
     await countPrints(page);
@@ -626,6 +706,17 @@ for (const [route, title] of [['page', 'The prescription is locked away'], ['lab
     await expect.poll(() => prints(page)).toBe(1);
   });
 }
+
+test('a finished form is not on the page any more once the app locks, and no empty page can be printed', async ({ page }) => {
+  await page.clock.install({ time: december(1) });
+  await saveFirst(page);
+  await page.goto('/#page');
+  await expect(sheetText(page).getByText('Maria Santos')).toBeVisible();
+  await page.clock.runFor(16 * MINUTE);
+  await expect(page.getByText('Nothing on this form')).toBeVisible();
+  await expect(page.locator('svg.rx-page')).toHaveCount(0);
+  await expect(button(page, 'Print')).toBeDisabled();
+});
 
 test('the Print command on a locked form does not print an empty prescription', async ({ page }) => {
   await saveFirst(page);

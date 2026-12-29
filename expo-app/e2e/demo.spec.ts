@@ -184,13 +184,13 @@ test('saved patients cannot be opened in the demo and are the same after it', as
   await expect(page.getByText(/^Saved on this device\. Maria Reyes/)).toBeVisible();
   for (const name of ['Jose Reyes', 'Niña Reyes']) {
     await button(page, 'New prescription').click();
-    await button(page, 'Clear and start new').click();
     await field(page, 'Patient name').fill(name);
     await button(page, 'Custom medicine, not in the list').click();
     await field(page, 'Generic name 1').fill('Losartan');
     await button(page, 'Save').click();
     await expect(page.getByText(`Saved on this device. ${name}, 1 medicine.`)).toBeVisible();
   }
+  await field(page, 'Patient address').fill('1 Sample Road');
   await button(page, 'Lock saved patients').click();
   await expect(page.getByText(/unfinished form is locked away/)).toBeVisible();
   const before = await stored(page);

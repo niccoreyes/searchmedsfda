@@ -59,7 +59,10 @@ export function PageActions({ kind, onForm, locked }: { kind: PageKind; onForm: 
       const text = await work(now === current ? sheet : { ...now, kind });
       if (text) showSnackbar({ text, tone: 'success' });
       // Android tells that its print window opened, not whether anything was printed.
-      if (work !== PRINT.work || Platform.OS !== 'android') finished(now);
+      if (work !== PRINT.work || Platform.OS !== 'android') {
+        form.finish(now, { pages: [kind] });
+        finished(now);
+      }
     } catch (error) {
       showSnackbar({ text: error instanceof Error ? error.message : 'That did not work.', tone: 'danger' });
     } finally {

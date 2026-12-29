@@ -1,11 +1,15 @@
 import { View } from 'react-native';
 
 import { form } from '../../form';
+import { isDone, type Prescription } from '../../prescription';
 import { contentsOf } from '../../save';
 import { isAtAnotherClinic } from '../../smart/clinician';
 import { isForPatient, putOnForm, recordSheet, type Connection } from '../../smart/connection';
 import { isOfAnotherChart } from '../../smart/guard';
 import { isApproximate, sameName, type RecordPatient } from '../../smart/patient';
+import { setAside } from '../../store/keeping';
+import { fateOf } from '../../store/patientPart';
+import { vaultState } from '../../store/vault';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
@@ -41,10 +45,15 @@ export function PatientSheet({ record }: { record: Connection }) {
   const was = rx.patientId === record.localId;
   const other = isOfAnotherChart(rx, record);
   const same = was || sameName(rx.patientName, patient.patientName);
-  const empty = unnamed && !written;
-  const mayMove = !other && (unnamed || same);
+  // A finished form, or one that only names a patient, has done its work and gives way without a question.
+  const over = isDone(rx) || fateOf(rx) === 'drop';
+  const kept = vaultState.use((state) => state !== 'none');
+  const empty = over || (unnamed && !written);
+  const mayMove = !over && !other && (unnamed || same);
   const rest = contents || (written ? 'notes' : 'nothing else');
-  const about = other
+  const about = kept && !mayMove
+    ? `The form for ${rx.patientName.trim() || 'someone else'} is not finished.${other && sameName(rx.patientName, patient.patientName) ? ' It belongs to another chart of that name.' : ''} A new form keeps it under Saved.`
+    : other
     ? `The form belongs to another chart${rx.patientName.trim() && `, of ${rx.patientName.trim()}`}, with ${rest}. It stays with that chart, even if the names are the same. A new form replaces it. To keep it, save it first.`
     : unnamed
     ? `The form has ${rest} and no patient yet.`
@@ -55,6 +64,10 @@ export function PatientSheet({ record }: { record: Connection }) {
     : same
       ? `The form is already for a patient of this name, with ${rest}. Two people can have the same name.`
       : `The form is for ${rx.patientName.trim() || 'someone else'}, with ${rest}. A new form replaces it. To keep it, save it first.`;
+  const replace = (earlier: Prescription) => {
+    putOnForm(record, true);
+    setAside(earlier).catch(() => {});
+  };
   return (
     <Sheet
       visible
@@ -63,7 +76,7 @@ export function PatientSheet({ record }: { record: Connection }) {
       onClose={() => recordSheet.set(undefined)}
       footer={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-          {(!empty || other) && <Button size="large" title="Start a new form" kind={mayMove ? 'secondary' : 'primary'} disabled={!patient.patientName} onPress={() => putOnForm(record, true)} style={GROW} />}
+          {(!empty || other || over) && <Button size="large" title="Start a new form" kind={mayMove ? 'secondary' : 'primary'} disabled={!patient.patientName} onPress={() => replace(rx)} style={GROW} />}
           {mayMove && <Button size="large" title="Put on this form" kind="primary" disabled={!patient.patientName} onPress={() => putOnForm(record, false)} style={GROW} />}
         </View>
       }

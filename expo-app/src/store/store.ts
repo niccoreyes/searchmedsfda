@@ -6,7 +6,8 @@ import { newId } from '../ids';
 import { observable } from '../observable';
 import { blankPrescription, hasPatient } from '../prescription';
 import { deviceFile } from './database';
-import { patientPart, type PatientPart } from './patientPart';
+import { awayPart, fateOf, patientPart, type PatientPart } from './patientPart';
+import { remindOfUnfinished } from './reminder';
 import { shareSignatures } from './signatures';
 import { ChangedMeanwhile, patientReference, type FhirStore, type KeptForm } from './types';
 import { putSealedAway, sealed, unsealed, vaultState, withRecords } from './vault';
@@ -17,6 +18,8 @@ const noteWritten = () => written.set(written.get() + 1);
 /** The unfinished form as it lies on the phone. Once there is a lock, the part about the patient is sealed. */
 interface Draft extends KeptForm {
   sealed?: string;
+  /** Written beside it, because it is needed at the start, while the patient cannot be read. */
+  fate?: ReturnType<typeof fateOf>;
 }
 
 let last: Promise<unknown> = Promise.resolve();
@@ -156,7 +159,7 @@ export const store: FhirStore = {
   writeDraft: ({ rx, changed }) =>
     inTurn(async () => {
       const away = hasPatient(rx) ? await sealed(patientPart(rx)) : undefined;
-      const draft: Draft = away ? { rx: blankPrescription(newId, rx), changed, sealed: away } : { rx, changed };
+      const draft: Draft = away ? { rx: { ...blankPrescription(newId, rx), ...(rx.done && { done: rx.done }) }, changed, sealed: away, fate: fateOf(rx) } : { rx, changed };
       await (await deviceFile()).runAsync('INSERT OR REPLACE INTO draft VALUES (1, ?)', JSON.stringify(draft));
     }),
 };
@@ -170,10 +173,11 @@ export const putDraftAway = () =>
     const db = await deviceFile();
     const row = await db.getFirstAsync<{ body: string }>('SELECT body FROM draft');
     if (!row) return;
-    const { rx, changed, sealed: away } = JSON.parse(row.body) as Draft;
+    const { rx, changed, sealed: away, fate = away ? 'remind' : fateOf(rx) } = JSON.parse(row.body) as Draft;
     // Not sealed yet when it was written just before the lock was set up.
-    const body = away ?? (hasPatient(rx) ? await sealed(patientPart({ ...rx, day: rx.day ?? rx.date })) : undefined);
+    const body = away ?? (hasPatient(rx) ? await sealed(awayPart({ ...rx, day: rx.day ?? rx.date })) : undefined);
     if (!body) return;
-    await putSealedAway([body]);
+    if (fate !== 'drop') await putSealedAway([body]);
+    if (fate === 'remind') remindOfUnfinished();
     await db.runAsync('INSERT OR REPLACE INTO draft VALUES (1, ?)', JSON.stringify({ rx: blankPrescription(newId, rx), changed } satisfies Draft));
   });

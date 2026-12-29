@@ -1,5 +1,6 @@
 import { expect, test as base, type Page } from '@playwright/test';
 
+import { setPassphrase, unlock } from './passphrase';
 import { SmartServer } from './smartServer';
 
 const test = base.extend<{ ehr: SmartServer; blocked: { expected: boolean }; others: { expected: boolean } }>({
@@ -140,7 +141,8 @@ test('a record system opens the app: asked about once, then straight on', async 
   await allow(page);
   const who = sheet(page, 'Patient in the record');
   await expect(who).toContainText('Ben Cruz');
-  await expect(who).toContainText('The form belongs to another chart, of Ana Santos');
+  // Nothing was written for her yet, so there is nothing to say about it.
+  await expect(who).not.toContainText('Ana Santos');
   await expect(button(page, 'Put on this form')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(field(page, 'Patient name')).toHaveValue('Ana Santos');
@@ -333,6 +335,57 @@ test('a form typed by hand may be put on a chart of that name, after the warning
   await allow(page);
   await expect(sheet(page, 'Patient in the record')).toContainText('The form belongs to another chart');
   await expect(button(page, 'Put on this form')).toHaveCount(0);
+});
+
+test('from one patient of the record to the next: a sent form is over, an unfinished one is kept without questions', async ({ page, ehr }) => {
+  const next = async (patient: string) => {
+    await page.goto(ehr.launch(patient));
+    await allow(page);
+  };
+  const who = sheet(page, 'Patient in the record');
+  const reminder = page.getByText(/unfinished form|not saved/);
+  await writeForAna(page, ehr, true);
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 1 order').click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  await button(page, 'Done').click();
+
+  await next('ben');
+  await expect(who).toContainText('Ben Cruz');
+  await expect(who).not.toContainText(/Ana Santos|medicine|save/);
+  await expect(button(page, 'Put on this form')).toHaveCount(0);
+  await button(page, 'Start a new form').click();
+  await expect(field(page, 'Patient name')).toHaveValue('Ben Cruz');
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).toHaveCount(0);
+
+  // Opened and nothing written: over as well.
+  await next('ana');
+  await expect(who).not.toContainText('Ben Cruz');
+  await button(page, 'Start a new form').click();
+  await button(page, 'Custom medicine, not in the list').click();
+  await field(page, 'Generic name 1').fill('Zinc oxide');
+  await button(page, 'Save').click();
+  await setPassphrase(page);
+  await expect(page.getByText(/^Saved on this device\. Ana Santos/)).toBeVisible();
+  await button(page, 'Custom medicine, not in the list').click();
+  await field(page, 'Generic name 2').fill('Calamine');
+
+  // Unfinished, and the app is locked by now.
+  await next('ben');
+  await expect(who).toContainText('The form for Ana Santos is not finished. A new form keeps it under Saved.');
+  await shot(page, 'unfinished');
+  await button(page, 'Start a new form').click();
+  await expect(field(page, 'Patient name')).toHaveValue('Ben Cruz');
+  await expect(reminder).toHaveCount(0);
+  await button(page, 'Disconnect from the health record').click();
+  await expect(reminder).toHaveCount(0);
+  await button(page, 'Saved patients').click();
+  await unlock(page);
+  await expect(page.getByText('1 form not saved')).toBeVisible();
+  await button(page, 'Show forms not saved').click();
+  await page.getByRole('button', { name: /^Open the form for Ana Santos/ }).click();
+  await expect(page.getByRole('group', { name: 'Medicine 2' })).toContainText('Calamine');
 });
 
 test('kinds of orders without permission are not sent', async ({ page, ehr }) => {

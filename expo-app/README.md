@@ -233,6 +233,17 @@ passphrase; the first Save asks for one.
 
 While the form is locked away, its page shows an Unlock button and cannot be printed.
 
+A form that leaves the screen, by the lock or for another patient, is one of three (`fateOf` in `src/store/patientPart.ts`):
+
+- **Over.** It was saved, all of it was sent to the health record, or it only names a patient of the record. There is a
+  copy, so it is dropped. Any change after saving or sending makes it unfinished again.
+- **Printed, sent as a page or saved as a picture, but not saved.** It is kept without a reminder.
+- **Interrupted.** One line offers to unlock it, for a day, and only while no patient is on the form and no record is
+  open. That it exists is noted as a time in the open. If the doctor starts on another patient, it is kept without a reminder.
+
+What is kept is listed under Saved as "not saved", in one folded line, to open or discard. Nothing there is deleted by
+itself, except a form whose content is saved for the same patient.
+
 What is not protected in browsers:
 
 - **The unfinished form while it is being written.** It is in localStorage, readable, so that it survives a
