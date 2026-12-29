@@ -39,7 +39,7 @@ export const isForPatient = (rx: Prescription, record: Connection | undefined) =
 
 export const patientOf = ({ patient: { patientName, patientAge, patientSex, patientAddress }, localId }: Connection) => ({ patientId: localId, patientName, patientAge, patientSex, patientAddress });
 
-const ADDED = [['doctorSpecialty', 'specialty'], ['clinicName', 'clinic'], ['clinicAddress', 'clinic address'], ['doctorPtr', 'PTR number'], ['doctorS2', 'S2 number']] as const;
+const ADDED = [['doctorSpecialty', 'specialty'], ['clinicName', 'clinic'], ['clinicAddress', 'clinic address'], ['doctorPtr', 'PTR number'], ['doctorS2', 'S2 number'], ['doctorEmail', 'work email'], ['doctorPhone', 'work phone']] as const;
 
 /** Whether to ask about the form first: it is for somebody else, or another clinic was chosen in the record since. */
 export const needsAnswer = (rx: Prescription, record: Connection) => !isForPatient(rx, record) || isAtAnotherClinic(record.clinician, rx);
