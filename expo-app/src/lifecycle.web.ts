@@ -103,9 +103,11 @@ function switchVersion() {
   }
   flushDraft();
   const waiting = registration?.waiting;
-  if (!waiting) return location.reload();
+  if (waiting?.state !== 'installed') return location.reload();
   asked = true;
   waiting.postMessage('activate');
+  // It may have taken over just before this tap, and then nothing more is heard of it.
+  setTimeout(() => location.reload(), 3000);
 }
 
 /** Returns a function that switches to a newly downloaded app version, when there is one. */
