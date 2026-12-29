@@ -6,6 +6,8 @@ import { createServer, type Server } from 'node:http';
 import { extname, join, relative } from 'node:path';
 import jsQR from 'jsqr';
 
+import { listDate } from '../src/screens/about/listDate';
+
 const app = join(__dirname, '..');
 const dist = join(app, 'dist');
 /** Today's app, at the root of the repository. */
@@ -13,7 +15,8 @@ const earlier = join(app, '..');
 const SERVER = 'https://tx.fhirlab.net/**';
 const LIST = 'https://tx.fhirlab.net/fhir/CodeSystem/TestPHFDACPRCS';
 const version = (JSON.parse(readFileSync(join(app, 'app.json'), 'utf8')) as { expo: { version: string } }).expo.version;
-const summary = { resourceType: 'CodeSystem', status: 'active', content: 'complete', version: '2026.12.10.0810', count: 65476 };
+const shipped = JSON.parse(readFileSync(join(app, 'src/drugs/shipped.json'), 'utf8')) as { version: string };
+const summary = { resourceType: 'CodeSystem', status: 'active', content: 'complete', version: shipped.version, count: 65476 };
 
 /** Fails on script errors, console errors and anything the security policy blocks. */
 const test = base.extend<{ watched: string[] }>({
@@ -131,7 +134,7 @@ test('About says what the app does, where the list comes from and which version 
   await expect(page.getByText(/Saved patients are encrypted/)).toBeVisible();
   await close();
   await open('Sources');
-  await expect(page.getByText(/^6\d,\d{3} drugs from the FDA Philippines drug products database, list 2026\.12\.10\.0810 of 10 December 2026\.$/)).toBeVisible();
+  await expect(page.getByText(new RegExp(`^6\\d,\\d{3} drugs from the FDA Philippines drug products database, list ${shipped.version.replaceAll('.', '\\.')} of ${listDate(shipped.version)}\\.$`))).toBeVisible();
   await expect(page.getByRole('link', { name: 'FDA Philippines verification portal' })).toHaveAttribute('href', 'https://verification.fda.gov.ph/');
   await close();
   await page.emulateMedia({ colorScheme: 'dark' });
