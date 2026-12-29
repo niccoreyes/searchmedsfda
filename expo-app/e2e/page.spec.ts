@@ -573,7 +573,7 @@ test('a long patient address stays readable on two lines', async ({ page }) => {
 
 test('the date, age and contacts are written as on paper', async ({ page }) => {
   await open(page, { patientAge: '34', patientSex: 'female', doctorEmail: 'sample@example.com' });
-  await page.getByLabel('Date').fill('2026-01-01');
+  await page.getByLabel('Date', { exact: true }).fill('2026-01-01');
   await toPage(page);
   const all = (await texts(page)).map((text) => text.text);
   expect(all).toEqual(expect.arrayContaining(['01/01/2026', '34 / F', 'sample@example.com', 'LIC NO:  0000001', 'PTR: 0000002']));

@@ -141,7 +141,7 @@ const read = () => {
 
 export const dictation: Dictation | undefined = {
   create,
-  note: 'Your phone turns speech into text by itself, and the sound does not leave it. To check the spelling, only the medicine names are sent to a terminology server run by FHIRLab. Say medicines and directions only, never the patient’s name.',
+  note: 'Your phone turns speech into text by itself, and the sound does not leave it. To check the spelling, only the medicine names are sent to a terminology server run by FHIRLab or, when that is down, by CSIRO in Australia. Say medicines and directions only, never the patient’s name.',
   agreed: read,
   agree: () => {
     // When that fails, it is asked again next time.

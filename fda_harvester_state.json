@@ -1,19 +1,19 @@
 {
-  "harvestedAt": "2026-12-09T23:57:02.524Z",
-  "source": "snapshot:.cache/fda_registry_snapshot.json",
-  "query": null,
+  "harvestedAt": "2026-12-29T14:28:05.492Z",
+  "source": "bulk",
+  "query": "%%%",
   "apiCounts": {
-    "cdrr": 39809,
-    "cpr_cdrrhr": 16698,
-    "fdafoodproducts": 153318
+    "cdrr": 40026,
+    "cpr_cdrrhr": 16693,
+    "fdafoodproducts": 155075
   },
   "kept": {
-    "drugs": 39809,
-    "devices": 16698,
-    "supplements": 8460,
-    "noRegNumber": 0,
-    "duplicates": 498
+    "drugs": 40025,
+    "devices": 16693,
+    "supplements": 8551,
+    "noRegNumber": 1,
+    "duplicates": 499
   },
-  "uniqueRegistrations": 64469,
+  "uniqueRegistrations": 64770,
   "csvFile": "fda_harvested_products.csv"
 }

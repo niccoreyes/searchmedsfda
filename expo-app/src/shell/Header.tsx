@@ -68,7 +68,7 @@ function useCheckWhenBack() {
   }, [online]);
 }
 
-/** How the drug list stands with the terminology server, in one or two words. */
+/** How the drug list stands with the one on our website, in one or two words. */
 function ListStatus() {
   const styles = useStyles();
   const { info, refresh, failed } = useDrugList();
@@ -82,12 +82,12 @@ function ListStatus() {
         : !online
           ? ['Offline', 'No connection. The drug list on this device is used']
           : answered
-            ? ['FHIR', 'The FHIR server has no newer drug list']
+            ? ['Up to date', 'This is the newest drug list']
             : refresh === 'updating'
               ? ['Updating', 'A newer drug list is downloading']
               : refresh === 'failed'
-                ? ['No server', 'The FHIR server did not answer. The drug list on this device is used']
-                : ['Checking', 'Asking the FHIR server for a newer drug list'];
+                ? ['No answer', 'The website of Rx Builder did not answer. The drug list on this device is used']
+                : ['Checking', 'Asking the website of Rx Builder for a newer drug list'];
   const green = answered && info?.source !== 'file';
   return (
     <View role="img" aria-label={`${text}. ${meaning}.`} style={[styles.pill, green && styles.online]}>

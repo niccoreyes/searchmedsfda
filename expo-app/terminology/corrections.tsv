@@ -1,0 +1,74 @@
+reg	generic	brand	issue	why
+BRP-014	Insulin Glargine	Lantus Solostar		names exchanged
+DR-XY48277	Etoricoxib	Myox		names exchanged
+DR-XY49453	Gliclazide	GLY 4PAR MR-60		names exchanged
+DR-XY49454	Gliclazide	GLY4PAR MR-30		names exchanged
+DR-XY49740	Multivitamins + Minerals + DHA + EPA	Elevit Breastfeeding		names exchanged
+DRHR-1817	Povidone-Iodine	Stardine		names exchanged
+DRHR-2573	Menthol + Methyl Salicylate + Camphor			generic name was in the brand
+DRHR-2580	Isopropyl Alcohol	Detro Derm		names exchanged
+DRP-10076	Lansoprazole	Aprevaz		names exchanged
+DRP-11341	Omeprazole	Omevex-1		names exchanged
+DRP-12210	Telmisartan	Micajub		names exchanged
+DRP-13085	Febuxostat	Xuric 80		names exchanged
+DRP-14762	Mirtazapine	Novazapine-30		names exchanged
+DRP-15134	Losartan Potassium	Natrasol		names exchanged
+DRP-16930	Levetiracetam	Luzelacetam		names exchanged
+DRP-17011	Ibuprofen	Ibufam 200		names exchanged
+DRP-17012	Ibuprofen	Ibufam 400		names exchanged
+DRP-17850	Potassium Chloride	Klorate		names exchanged
+DRP-17877	Potassium Chloride	Klorate		names exchanged
+DRP-3555-05	Piperacillin (as Sodium) + Tazobactam (as Sodium)	Tazbac		names exchanged
+DRP-6512	Metformin Hydrochloride	Glucophage		names exchanged
+DRP-9220	Ascorbic Acid	Saphcee-OD		names exchanged
+DRP-9825	Bisacodyl	Saphcodyl-T5		names exchanged
+DRMO-121	Medical Grade Oxygen			generic name was in the brand
+DRP-16933			generic-incomplete	brand and strength (10mg/1g) name a second ingredient that the generic name leaves out
+DR-XY48234	Rosuvastatin (as Calcium) + Fenofibrate	Rosufen		a bracket was left open
+DR-XY48235	Rosuvastatin (as Calcium) + Fenofibrate	Rosufen		a bracket was left open
+DR-XY48832	Amlodipine (as Besilate) + Olmesartan Medoxomil	Olmesar-Am 5/20		a bracket was left open
+DRP-12111	Ascorbic Acid (as Sodium Ascorbate) + Zinc + Colecalciferol (Vitamin D3)	Corbizee + D		a bracket was left open
+DRP-6803	Amlodipine (as besilate) + Valsartan + Hydrochlorothiazide	Exforge HCT		valsartan was left out, the strength has all three
+DRP-6804	Amlodipine (as besilate) + Valsartan + Hydrochlorothiazide	Exforge HCT		valsartan was left out, the strength has all three
+DRP-6805	Amlodipine (as besilate) + Valsartan + Hydrochlorothiazide	Exforge HCT		valsartan was left out, the strength has all three
+DRP-6806	Amlodipine (as besilate) + Valsartan + Hydrochlorothiazide	Exforge HCT		valsartan was left out, the strength has all three
+DRP-6807	Amlodipine (as besilate) + Valsartan + Hydrochlorothiazide	Exforge HCT		valsartan was left out, the strength has all three
+DR-XY28136	Polymyxin B Sulfate + Neomycin Sulfate + Dexamethasone	Unbranded		the sign between two ingredients was missing
+DR-XY44143			generic-incomplete	the strength has more ingredients than the name
+DR-XY46194	Irbesartan + Hydrochlorothiazide	Co-Alvoprel		the sign between two ingredients was missing
+DR-XY46949	Diosmin + Hesperidin	Hemo Rid CT		the sign between two ingredients was missing
+DR-XY48918	Tegafur + Gimeracil + Oteracil potassium	S-1 20		the sign between two ingredients was missing
+DR-XY48982	Eicosapentaenoic acid (EPA) Ethyl Ester + Docosahexaenoic acid (DHA) Ethyl Ester	Romega		the sign between two ingredients was missing
+DR-XY49219			generic-incomplete	the strength has more ingredients than the name
+DRP-11860	Isoniazid + Pyridoxine Hydrochloride	Isosaph-100		the sign between two ingredients was missing
+DRP-12712	Diosmin + Hesperidin	Hesminsaph-500		the sign between two ingredients was missing
+DRP-14228			generic-incomplete	the strength has more ingredients than the name
+DRP-14363			generic-incomplete	the strength has more ingredients than the name
+DRP-14457	Diosmin + Hesperidin	Hemorfen		the sign between two ingredients was missing
+DRP-14541	Diosmin + Hesperidin	Venotion		the sign between two ingredients was missing
+DRP-14953	Diosmin + Hesperidin	Hemosdin		the sign between two ingredients was missing
+DRP-15284	Valsartan + Amlodipine (as besilate)	Rovalpin		the sign between two ingredients was missing
+DRP-15287	Irbesartan + Hydrochlorothiazide	Berzide 25		the sign between two ingredients was missing
+DRP-15306	Iron + Folic Acid (Vitamin B9)	Fefolife		the sign between two ingredients was missing
+DRP-15336-12			generic-incomplete	the strength has more ingredients than the name
+DRP-15338	Diosmin + Hesperidin	Dioslife-500		the sign between two ingredients was missing
+DRP-15478	Vildagliptin + Metformin Hydrochloride	Vildariv-M		the sign between two ingredients was missing
+DRP-15556	Diosmin + Hesperidin	Venomirin		the sign between two ingredients was missing
+DRP-16260	Dapagliflozin (as propanediol monohydrate) + Metformin hydrochloride (in extended-release form)	Catania Plus		the sign between two ingredients was missing
+DRP-16286	Pregabalin + Methylcobalamin	Neumeth		the sign between two ingredients was missing
+DRP-16328	Diosmin + Hesperidin	Diosrin		the sign between two ingredients was missing
+DRP-16406	Paracetamol + Chlorpheniramine Maleate	Saphcolgen	generic-incomplete	the sign between two ingredients was missing
+DRP-16809	Latanoprost + Timolol (as maleate)	Ocupres Plus		the sign between two ingredients was missing
+DRP-16894			generic-incomplete	the strength has more ingredients than the name
+DRP-16935			generic-incomplete	the strength has more ingredients than the name
+DRP-16965	Diosmin + Hesperidin	Hemorfen		the sign between two ingredients was missing
+DRP-17013	Diosmin + Hesperidin	Hemonid		the sign between two ingredients was missing
+DRP-17013-01	Diosmin + Hesperidin	Diosperin		the sign between two ingredients was missing
+DRP-18226			generic-incomplete	the strength has more ingredients than the name
+DRP-5447	Cotrimoxazole	Cotrimaxol		the flavour is no part of the name
+DRP-5447-01	Cotrimoxazole	Moxatrim		the flavour is no part of the name
+DRP-7137			generic-incomplete	the strength has more ingredients than the name
+DRP-8461-01			generic-incomplete	the strength has more ingredients than the name
+DX-XY35002	Pioglitazone + Metformin (as hydrochloride)	Actosmet		the sign between two ingredients was missing
+VR-3555	Phenoxymethyl Penicillin Potassium + Sulfamethazine + Sulfadiazine + Sulfamerazine (Vet.)	Laking V-22 Sakit Buster		names exchanged
+VRP-127			generic-incomplete	the strength has more ingredients than the name

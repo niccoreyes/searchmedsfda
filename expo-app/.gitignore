@@ -62,3 +62,10 @@ yarn-error.*
 /snomed-local/
 /sig-shorthand/snomed.tsv
 modules/*/android/build/
+
+# the public terminology service, made by scripts/build-terminology.mts
+/server/
+/public/fhir/files/
+
+# the drug list for apps that came with an older one, made by scripts/build-drug-data.mts
+/public/drugs/

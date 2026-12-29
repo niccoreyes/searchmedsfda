@@ -1,8 +1,9 @@
 import { expect, test as base, type Page } from '@playwright/test';
 
 import type {} from '../src/bench.web';
+import { encodePack } from '../src/drugs/pack';
 
-const SERVER = 'https://tx.fhirlab.net/**';
+const LIST = '**/drugs/*';
 const HEADER = 'Registration Number,Generic Name,Brand Name,Dosage Strength,Dosage Form,Classification,Pharmacologic Category,Manufacturer,Expiry Date';
 const CSV = [
   HEADER,
@@ -10,17 +11,15 @@ const CSV = [
   'T-2,Othergeneric,None,5 mg,Capsule,Household Remedy,Sample,Example Maker,02 January 2099',
 ].join('\n');
 const file = (name: string, text: string) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
-const version = { resourceType: 'CodeSystem', status: 'active', content: 'complete', version: '2026.12.10.0810', count: 2 };
 
 const test = base.extend<{ watched: void }>({
   watched: [
-    async ({ page, context }, use) => {
+    async ({ page }, use) => {
       const problems: string[] = [];
       page.on('pageerror', (error) => !/ResizeObserver loop/.test(String(error)) && problems.push(String(error)));
       page.on('console', (message) => {
         if (message.type() === 'error' && !/ERR_|Failed to load resource|access.control|Load failed/i.test(message.text())) problems.push(message.text());
       });
-      await context.route(SERVER, (route) => route.fulfill({ json: version, headers: { 'Access-Control-Allow-Origin': '*' } }));
       await use();
       expect(problems).toEqual([]);
     },
@@ -433,19 +432,22 @@ test('takes a file dropped on the page', async ({ page }) => {
   await expect(page.getByText('1 drug from your file dropped.csv')).toBeVisible();
 });
 
-test('reload takes the list from the server', async ({ page, context, browserName }) => {
+test.describe(() => {
+test.use({ serviceWorkers: 'block' });
+test('reload takes the list from our website', async ({ page, context, browserName }) => {
   test.skip(browserName === 'webkit', 'Playwright cannot answer a worker request in WebKit');
   await open(page);
-  const concept = [{ code: 'ROOT', concept: [{ code: 'S-1', display: 'Serverbrand' }] }];
-  await context.route(SERVER, (route) => route.fulfill({ json: { ...version, concept }, headers: { 'Access-Control-Allow-Origin': '*' } }));
+  const list = encodePack('2027.1.1.0000', [{ reg: 'S-1', brand: 'Serverbrand', generic: 'Servergeneric', strength: '', form: '', classification: '', category: '', manufacturer: '', expiry: '' }]);
+  await context.route(LIST, (route) => (route.request().url().endsWith('/latest.json') ? route.fulfill({ json: { version: '2027.1.1.0000', count: 1 } }) : route.fulfill({ body: list, contentType: 'text/plain; charset=utf-8' })));
   await page.getByRole('button', { name: 'Drug list' }).click();
   const sheet = page.getByRole('dialog', { name: 'Drug list' });
   await sheet.getByRole('button', { name: 'Reload from the server' }).click();
   await expect(sheet.getByText('The list from the server is now in use.')).toBeVisible();
-  await expect(sheet.getByText('Source: Downloaded from the terminology server')).toBeVisible();
-  await context.route(SERVER, (route) => route.abort());
+  await expect(sheet.getByText('Source: Downloaded from the website of Rx Builder')).toBeVisible();
+  await context.route(LIST, (route) => route.abort());
   await sheet.getByRole('button', { name: 'Reload from the server' }).click();
   await expect(sheet.getByText(/could not be reached.*was not changed/)).toBeVisible();
+});
 });
 
 test('common searches answer within 50 ms', async ({ page }) => {
