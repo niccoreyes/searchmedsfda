@@ -128,6 +128,13 @@ test('LDH is ordered by name, an old record keeps its code, and a repeat of it d
   expect(asNew(rx).tests.map(({ codes }) => codes)).toEqual(rx.tests.map(({ codes }) => codes));
 });
 
+test('a repeat asks for a test with the code for ordering it, and keeps the others in their order', () => {
+  const coombs = { key: 't', test: 'coombs', name: 'Coombs (DAT/IAT)', codes: [{ code: '1007-4', name: 'Direct' }, { code: '1008-2', name: 'Indirect' }], preparation: '', optional: false };
+  const old = { ...rx, items: [], notes: '', tests: [coombs] };
+  expect(fromFhir(toFhir(old))).toEqual(old);
+  expect(asNew(old).tests[0]!.codes.map(({ code }) => code)).toEqual(['1007-4', '50959-6']);
+});
+
 test('a lab request without medicines survives too', () => {
   const labs = { ...rx, items: [], notes: '' };
   expect(fromFhir(toFhir(labs))).toEqual(labs);

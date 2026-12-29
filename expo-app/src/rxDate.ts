@@ -1,12 +1,24 @@
 import { today } from './dates';
 import { newId } from './ids';
-import type { Prescription, RequestedTest } from './prescription';
+import type { LoincCode, Prescription, RequestedTest } from './prescription';
 
 const copied = <T extends { key: string }>(line: T): T => ({ ...line, key: newId() });
 
-/** LOINC codes the app gave earlier and LOINC now advises against. A saved record keeps them, a new request does not. */
-const RETIRED = new Set(['2532-0']);
-const withoutRetired = (test: RequestedTest): RequestedTest => ({ ...test, codes: test.codes.filter(({ code }) => !RETIRED.has(code)) });
+/**
+ * LOINC codes the app gave earlier that are advised against or mean results only, and what is ordered instead, if
+ * anything surely fits. A saved record keeps them, a new request does not. See labs/README.md.
+ */
+export const RETIRED = new Map<string, LoincCode[]>([
+  ['2532-0', []],
+  ['1008-2', [{ code: '50959-6', name: 'Indirect antiglobulin test.unspecified reagent [Presence] in Serum or Plasma' }]],
+  ['89579-7', [{ code: '89577-1', name: 'Troponin I.cardiac panel - Serum or Plasma by High sensitivity method' }]],
+  ['1759-0', []],
+  ['101256-6', []],
+  ['1755-8', []],
+  ['97150-7', []],
+  ['81459-0', []],
+]);
+const withoutRetired = (test: RequestedTest): RequestedTest => ({ ...test, codes: test.codes.flatMap((one) => RETIRED.get(one.code) ?? [one]) });
 
 /** The same content as a prescription of its own, so that saving it leaves the earlier record as it was. */
 export const asNew = (rx: Prescription): Prescription => ({ ...rx, id: newId(), items: rx.items.map(copied), tests: rx.tests.map(copied).map(withoutRetired) });

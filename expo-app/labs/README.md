@@ -19,7 +19,10 @@ Tables behind the lab request. `npm run data` packs them into `assets/data/labs.
 - "Most requested" is worked out by `scripts/build-lab-data.mts` from the packages and from the order of `loinc.tsv`. On the device, what the doctor asks for often comes first.
 - A test without a LOINC code has none that fits exactly. It is saved with its name only. Never guess a code.
 - LDH has none on purpose. LOINC 2.83 discourages 2532-0, because the normal ranges of the two methods differ threefold, and lists 14804-9 (lactate to pyruvate) and 14805-6 (pyruvate to lactate) instead. The laboratory only says "kinetic", which does not tell the direction. Both can still be chosen by name. Records saved with 2532-0 keep it; a new request made from one does not take it over.
-- `scripts/extract-loinc.mts` stops when a code used here is not active in the release, and names codes that LOINC means for results only.
+- Only codes that LOINC means for orders are used (`ORDER_OBS` is Order or Both), and only active ones. `scripts/extract-loinc.mts` stops at any other.
+- Ordered by name for that reason, because no code for ordering surely fits: Silica Clotting Time (the others are ratios), 24-hour urine albumin (the others are concentrations, or microalbumin with a detection limit), PSA Health Index (its panel, 53764-7, already means free with total PSA) and Spirometry (18759-1 is named a spirometry study, but its component in 2.83 is polysomnography).
+- The A/G ratio has no code in TPAG: it is worked out from the albumin and globulin that are ordered.
+- A code that is taken out here also goes into `RETIRED` in `src/rxDate.ts`, so that a repeated request does not bring it back.
 - Left out of `directory.tsv`: stains and markers that only pathologists request, tests marked unavailable, paternity, animal and water tests, and research kits.
 - The packages can change at any time. The app suggests one and never states a price.
 

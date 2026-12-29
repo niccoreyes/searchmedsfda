@@ -7,7 +7,7 @@ esr	ESR		erythrocyte sedimentation rate;sed rate;ESR (Automated)	30341-2			ESR (
 retic	Reticulocyte count	Retic count	retic	17849-1			Reticulocyte Count	
 pbs	Peripheral blood smear	PBS	PBS;blood film	5909-7			Peripheral Blood Smear (PBS)	
 blood-type	Blood typing and Rh	ABO/Rh typing	ABO Rh;blood type;blood group;Blood & Rh Typing;Blood typing	882-1			Blood Typing & Rh Typing	
-coombs	Coombs test (Direct and Indirect)	Coombs (DAT/IAT)	DAT;IAT;antiglobulin	1007-4 1008-2			Coombs Test (Direct and Indirect)	
+coombs	Coombs test (Direct and Indirect)	Coombs (DAT/IAT)	DAT;IAT;antiglobulin	1007-4 50959-6			Coombs Test (Direct and Indirect)	
 ferritin	Ferritin			2276-4	No alcohol before.	Radioactive medicines from the last 3–4 days	Ferritin (CMIA)	
 iron	Serum Iron	Iron	Fe	2498-4	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	Iron (Direct w/FerroZine)	
 tibc	TIBC with Iron	TIBC w/ Iron	~iron studies;TIBC + Fe;~iron panel;TIBC	50190-8	Draw in the morning, before any iron medicine. Wait several days after a blood transfusion.	Oxytetracycline	TIBC with Iron	tibc iron
@@ -28,7 +28,7 @@ factor-8	Factor VIII		Factor 8;~hemophilia a	3209-4			Factor 8
 factor-9	Factor IX		factor 9;~hemophilia b	3187-2			Factor 9	
 vwf-ag	Von Willebrand Factor Antigen	vWF Ag	vWF	27816-8			Von Willebrand Factor Antigen	
 vwf-act	Von Willebrand Activity	vWF activity	ristocetin;Von Wilbrand Activity	6014-5	Bring the ABO blood type result. The laboratory has a form to fill in.		Von Willebrand Activity	
-sct	Silica Clotting Time	SCT	SCT	101256-6	No fatty meal before.		Silica Clotting Time (SCT)	
+sct	Silica Clotting Time	SCT	SCT		No fatty meal before.		Silica Clotting Time (SCT)	
 nlr	Neutrophil/Lymphocyte Ratio	NLR	NLR				Neutrophil/Lymphocyte Ratio	
 bma	Bone marrow smear		bone marrow aspirate	10355-6			Bone Marrow Smear	
 # Sugar and diabetes
@@ -79,7 +79,7 @@ apoa1	Apolipoprotein A1	Apo A1	ApoA1;Apo A1	1869-7	No smoking for 4 hours before
 sdldl	Small Dense LDL	sdLDL	sdLDL	90364-1	Fast 10–12 hours, water allowed.		Small Dense LDL (sdLDL)	
 hscrp	High-sensitivity CRP	hsCRP	hsCRP;hs-CRP	30522-7			High Sensitive CRP	
 homocysteine	Homocysteine			13965-9		Methotrexate, carbamazepine, phenytoin, nitrous oxide, S-adenosylmethionine	Homocysteine (CMIA)	
-trop-i	Troponin I (High-sensitivity)	hs-Trop I	Trop I;hsTnI	89579-7			High Sensitive Troponin-I	
+trop-i	Troponin I (High-sensitivity)	hs-Trop I	Trop I;hsTnI	89577-1			High Sensitive Troponin-I	
 trop-i-q	Troponin I (Qualitative)	Trop I (Quali)	Trop I quali;Troponin I (Quali)	76399-5			Troponin I (Qualitative)	
 trop-t	Troponin T (Quantitative)	Trop T (Quanti)	Trop T	6598-7	No biotin (vitamin B7) for 8 hours before.		Troponin T (Quantitative)	
 trop-t-q	Troponin T (Qualitative)	Trop T (Quali)	Trop T quali;Troponin T (Quali)	33204-9	No biotin (vitamin B7) for 8 hours before.		Troponin T (Qualitative)	
@@ -97,7 +97,7 @@ alp	Alkaline Phosphatase	ALP	ALP;alk phos;alkphos;~liver;~LFT;~liver function;~l
 ggt	GGT		Gamma GT;GGTP;~liver;~LFT;~liver function;~liver function test	2324-2	No alcohol for 24 hours before.		GGT (ENZYMATIC)	
 bilirubin	Bilirubin (B1B2)	B1B2	TB DB IB;~tbili;direct indirect bilirubin;~total bilirubin;~liver;~LFT;~liver function;~liver function test	34543-9	Fast 4 hours if possible, water allowed. Limit yellow food such as carrots and pumpkin for 3–4 days, no alcohol. Wait 24 hours after a radioactive scan.	Theophylline, vitamin C, aspirin, morphine, phenylbutazone	Bilirubin (DIAZO)	
 albumin	Albumin		ALB	1751-7			Albumin (COLORIMETRIC)	
-tpag	Total Protein with A/G Ratio	TPAG	TPAG;TP AG;protein albumin globulin;Total Protein A/G Ratio;~liver;~LFT;~liver function;~liver function test	2885-2 1751-7 10834-0 1759-0			Total Protein/ALB/GLOB	total-protein albumin
+tpag	Total Protein with A/G Ratio	TPAG	TPAG;TP AG;protein albumin globulin;Total Protein A/G Ratio;~liver;~LFT;~liver function;~liver function test	2885-2 1751-7 10834-0			Total Protein/ALB/GLOB	total-protein albumin
 total-protein	Total Protein	Total Protein	TP	2885-2			T. Protein (COLORIMETRIC)	
 ammonia	Ammonia	NH3	NH3	16362-6	No smoking for 8–12 hours before. No hard exercise.	Temozolomide, sulfasalazine	Ammonia (NH3)	
 amylase	Amylase			1798-8	No alcohol for 24 hours before.	Icodextrin, used in peritoneal dialysis	Amylase (ENZYMATIC)	
@@ -117,7 +117,7 @@ uacr	Urine Microalbumin/Creatinine Ratio	UACR	UACR;ACR;~albumin creatinine;~micr
 microalbumin	Urine Microalbumin	Urine microalb	micral;~albuminuria;Urine Microalbumin/MICRAL	14957-5	First morning or midstream clean-catch urine. After menstruation, wait 3 full days.		Urine Microalbumin/MICRAL	
 upcr	Urine Protein/Creatinine Ratio	UPCR	UPCR;~PCR;protein/crea ratio;Protein/Creatinine Ratio	2890-2	No heavy meat or hard exercise for 8–12 hours before. First morning or midstream clean-catch urine. After menstruation, wait 3 full days.	Within 8 hours: levodopa, calcium dobesilate, etamsylate, paracetamol, metamizole	Protein/Creatinine Ratio	
 u24-protein	24-hour Urine Protein	24h urine protein	24h urine;24 hr	2889-4	Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Levodopa, methyldopa, cefoxitin, calcium dobesilate, phenazopyridine	24H Urine Protein	
-u24-albumin	24-hour Urine Albumin	24h urine albumin	24h urine;24 hr	1755-8	Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24 Hour Urine Albumin	
+u24-albumin	24-hour Urine Albumin	24h urine albumin	24h urine;24 hr		Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24 Hour Urine Albumin	
 u24-crcl	24-hour Urine Creatinine Clearance	24h urine CrCl	CrCl;~creatinine clearance;~24h;24 hour Urine Creatinine Clearance	2164-2	Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.	Levodopa, methyldopa, rifampicin, calcium dobesilate, etamsylate, phenindione, paracetamol, metamizole	24H Creatinine Clearance	
 u24-calcium	24-hour Urine Calcium	24h urine Ca	24h urine;~stones	6874-2	Get a container with preservative from the laboratory first. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24H Urine Calcium	
 u24-uric	24-hour Urine Uric Acid	24h urine uric acid	24h urine;~stones	3087-4	Get a container with preservative from the laboratory first. Discard the first urine, then collect all urine for 24 hours, the last one included. Keep on ice. Write the start and end times on the container.		24H Urine Uric Acid	
@@ -287,7 +287,7 @@ ca125	CA 125		~Ovarian CA	10334-1	No biotin (vitamin B7) for 8 hours before.		CA
 ca153	CA 15-3		~Breast CA	6875-9	No biotin (vitamin B7) for 8 hours before.		CA 15-3 (Breast CA) ECLIA	
 psa	PSA		~Prostate CA;PSA (Prosatic Ca)	2857-1	No biotin (vitamin B7) for 8 hours before. No ejaculation, bicycle riding or prostate examination for 24 hours before. Draw before a prostate biopsy or surgery.		PSA (ECLIA)	
 free-psa	Free PSA with Total PSA	Free/Total PSA	fPSA;~Prostate CA;Free PSA w/Total PSA	53764-7	No biotin (vitamin B7) for 8 hours before. No ejaculation, bicycle riding or prostate examination for 24 hours before. Draw before a prostate biopsy or surgery.		Free Prostatic Antigen	free-psa psa
-phi	PSA Health Index	PHI	PHI	97150-7			PSA Health Index	
+phi	PSA Health Index	PHI	PHI				PSA Health Index	
 acp	Total ACP and Prostatic ACP	ACP + Prostatic ACP	acid phosphatase;Total ACP & Prostatic ACP	1715-2 1714-5	Wait 3 days after a rectal or prostate examination or a urinary catheter.	Within 48 hours: methyldopa, doxycycline, cefoxitin	Total ACP & Prostatic ACP	
 he4	HE4		~Ovarian CA;HE Protein 4 (Ovarian CA)	55180-4	No biotin (vitamin B7) for 8 hours before.		HE- Protein 4(Ovarian CA)	
 roma	ROMA		~Ovarian CA;risk of ovarian malignancy	104551-7	No biotin (vitamin B7) for 8 hours before.		ROMA	
@@ -378,7 +378,7 @@ ct-abd	CT Scan, Whole Abdomen (Plain)	WAB CT (plain)	WAB CT	36952-0	Fast at leas
 ct-abd-c	CT Scan, Whole Abdomen with Contrast	WAB CT w/ contrast	WAB CT	36813-4	Fast 6 hours. Full bladder needed. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Whole Abdomen with Contrast	
 ct-stono	CT Stonogram		~kidney stone;KUB CT	115638-9	Full bladder needed, within any fluid limit. Rule out pregnancy. Bring earlier CT films and results.		CT Stonogram	
 ct-uro	CT Urogram		~IVP;~hematuria	87866-0	Full bladder needed. Fast 4 hours. Creatinine result within the last 14 days needed. Check for allergies and pregnancy. Bring earlier CT films and results.		CT Urogram	
-spirometry	Spirometry		PFT;pulmonary function	81459-0	No heavy meal before. No smoking or hard exercise on the day. Inhalers: hold or continue, as ordered. Loose clothes.		Spirometry	
+spirometry	Spirometry		PFT;pulmonary function		No heavy meal before. No smoking or hard exercise on the day. Inhalers: hold or continue, as ordered. Loose clothes.		Spirometry	
 sleep	Sleep Study		PSG;polysomnography;~apnea	28633-6	Remove rings and nail polish. Keep a charged phone within 5 metres and other devices off.		Sleep Apnea Test	
 nst	Non-stress Test	NST	NST;~fetal				NST (Non-Stress Test)	
 uroflow	Uroflowmetry			80521-8	Drink plenty of water and come with a full bladder.		Uroflowmetry	

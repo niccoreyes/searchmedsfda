@@ -23,6 +23,8 @@ const [code, name, status, order, rank, kind, notice, reason] = [
   'LOINC_NUM', 'LONG_COMMON_NAME', 'STATUS', 'ORDER_OBS', 'COMMON_TEST_RANK', 'CLASSTYPE', 'EXTERNAL_COPYRIGHT_NOTICE', 'STATUS_TEXT',
 ].map(at) as [number, number, number, number, number, number, number, number];
 
+const isOrder = (row: string[]) => row[order] === 'Order' || row[order] === 'Both';
+
 const used = new Set(
   ['tests.tsv', 'directory.tsv'].flatMap((file) => readFileSync(join(labs, file), 'utf8').split('\n').flatMap((line) => (line.startsWith('#') ? [] : (line.split('\t')[4] ?? '').split(' ').filter(Boolean)))),
 );
@@ -39,15 +41,19 @@ if (stale.length) {
   });
   throw new Error(`${said.join('\n')}\nUse another code only if it surely fits. Otherwise leave the test without one.`);
 }
+// One that LOINC means for results only does not say what is asked for.
+const notOrders = named.filter((row) => !isOrder(row));
+if (notOrders.length) {
+  const said = notOrders.map((row) => `${row[code]} ${row[name]} (${row[order] || 'not said'})`);
+  throw new Error(`Not meant for orders by LOINC:\n${said.join('\n')}\nUse a code for ordering it only if it surely fits. Otherwise leave the test without one.`);
+}
 // A code owned by somebody else needs that owner's notice beside it.
 const owned = named.filter((row) => row[notice]);
 if (owned.length) throw new Error(`Has a copyright notice of its own: ${owned.map((row) => row[code]).join(' ')}`);
 
 const common = rows
-  .filter((row) => row[status] === 'ACTIVE' && row[order] !== 'Observation' && row[order] && Number(row[rank]) > 0 && /^[12]$/.test(row[kind]!) && !row[notice])
+  .filter((row) => row[status] === 'ACTIVE' && isOrder(row) && Number(row[rank]) > 0 && /^[12]$/.test(row[kind]!) && !row[notice])
   .sort((a, b) => Number(a[rank]) - Number(b[rank]));
 const lines = [...common, ...named.filter((row) => !common.includes(row))].map((row) => `${row[code]}\t${row[name]}`);
 writeFileSync(join(labs, 'loinc.tsv'), `${lines.join('\n')}\n`);
-const notOrders = named.filter((row) => row[order] !== 'Order' && row[order] !== 'Both');
-if (notOrders.length) console.warn(`Not meant for orders by LOINC, to review: ${notOrders.map((row) => `${row[code]} (${row[order] || 'not said'})`).join(', ')}`);
 console.log(`${lines.length} LOINC codes, ${named.length} of them used by the tests`);
