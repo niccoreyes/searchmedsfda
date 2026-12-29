@@ -5,6 +5,7 @@ import { askFor, askLoinc, plainName, readPack } from '../src/labs/catalogue';
 import { matchPackage, onRequest } from '../src/labs/packages';
 import { ask, countUse, mostRequested, rememberNote, renamed, setFullNames } from '../src/labs/prefs';
 import { doubtAbout, namedTest, readLines, readList, searchLabs, splitLines } from '../src/labs/search';
+import { RETIRED } from '../src/rxDate';
 
 const labs = readPack(JSON.parse(readFileSync(join(__dirname, '../assets/data/labs.pack'), 'utf8')));
 
@@ -38,6 +39,22 @@ describe('the list of tests', () => {
     expect(all).not.toContain('2532-0');
     // Either method can still be asked for by its full name.
     expect(all).toEqual(expect.arrayContaining(['14804-9', '14805-6']));
+  });
+
+  it('gives a code only where one for ordering surely fits', () => {
+    const codesOf = (id: string) => labs.tests.find((test) => test.id === id)!.codes.map(({ code }) => code);
+    expect(codesOf('trop-i')).toEqual(['89577-1']);
+    expect(codesOf('coombs')).toEqual(['1007-4', '50959-6']);
+    expect(codesOf('tpag')).toEqual(['2885-2', '1751-7', '10834-0']);
+    for (const id of ['sct', 'u24-albumin', 'phi', 'spirometry']) expect([id, codesOf(id)]).toEqual([id, []]);
+  });
+
+  it('offers no code that was taken out, and puts only its own codes in their place', () => {
+    const all = new Map([...labs.tests.flatMap(({ codes }) => codes), ...labs.others].map(({ code, name }) => [code, name]));
+    for (const [code, instead] of RETIRED) {
+      expect(all.has(code)).toBe(false);
+      for (const one of instead) expect(all.get(one.code)).toBe(one.name);
+    }
   });
 
   it('has no marks left from the source', () => {
