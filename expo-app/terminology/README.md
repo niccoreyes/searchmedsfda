@@ -51,7 +51,7 @@ An answer has at most 1000 codes. Without `count`, a larger one is refused as `t
 - `corrections.tsv` has the corrections by hand, with the reason.
 - A strength is a number with a UCUM unit only for one ingredient with one amount. Otherwise it is text.
 - Expired registrations, and codes that left the list (`retired.tsv`), stay and are `inactive`.
-- `ingredient` has the RxNorm code only where the National Library of Medicine itself knows the name, and otherwise the code of the generic here. `shorthand.tsv` adds names such as EPO.
+- `ingredient` has the RxNorm code only where the National Library of Medicine itself knows the name, and otherwise the code of the generic here. `rxnorm-by-hand.tsv` has the names set by hand, and those where its answer would be a different substance. `shorthand.tsv` adds names such as EPO.
 
 ## A new list, or another way of cleaning
 
