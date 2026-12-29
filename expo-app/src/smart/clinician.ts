@@ -14,6 +14,8 @@ export interface Clinician {
   specialties?: Specialty[];
   ptr?: string;
   s2?: string;
+  email?: string;
+  phone?: string;
 }
 
 // Parse references as data. Never resolve a supplied URL against the bearer token.
@@ -43,13 +45,21 @@ export async function resolveClinician(base: string, claim: unknown, read: (path
   const licence = number(NUMBERS.doctorLicence);
   const ptr = number(NUMBERS.doctorPtr);
   const s2 = number(NUMBERS.doctorS2);
-  return { reference: user.resourceType + '/' + user.id, name, ...(org && { clinic }), ...(clinicAddress && { clinicAddress }), ...(specialties.length && { specialties }), licence: licence || '', ...(ptr && { ptr }), ...(s2 && { s2 }) };
+  const telecom = user.resourceType === 'PractitionerRole' && Array.isArray(user.telecom) ? user.telecom : [];
+  const contact = (system: 'email' | 'phone') => {
+    const available = telecom.filter((point) => point?.system === system && typeof point.value === 'string' && point.value.trim());
+    const work = available.find(({ use }) => use === 'work');
+    return (work ?? available.find(({ use }) => use === undefined))?.value?.trim();
+  };
+  const email = contact('email');
+  const phone = contact('phone');
+  return { reference: user.resourceType + '/' + user.id, name, ...(org && { clinic }), ...(clinicAddress && { clinicAddress }), ...(specialties.length && { specialties }), licence: licence || '', ...(ptr && { ptr }), ...(s2 && { s2 }), ...(email && { email }), ...(phone && { phone }) };
 }
 
 const isSamePerson = (user: Clinician, rx: Prescription) =>
   Boolean(user.name && sameName(user.name, rx.doctorName) && user.licence && user.licence === rx.doctorLicence);
 
-type Details = Partial<Pick<Prescription, 'doctorPtr' | 'doctorS2' | 'doctorSpecialty' | 'specialties' | 'clinicName' | 'clinicAddress' | 'recordClinic'>>;
+type Details = Partial<Pick<Prescription, 'doctorPtr' | 'doctorS2' | 'doctorEmail' | 'doctorPhone' | 'doctorSpecialty' | 'specialties' | 'clinicName' | 'clinicAddress' | 'recordClinic'>>;
 
 /**
  * What the record adds to the prescriber on the form. Nothing for a form of another prescriber, and what was typed stays.
@@ -62,6 +72,8 @@ export function detailsFor(user: Clinician | undefined, rx: Prescription): Detai
   return {
     ...(user.ptr && !rx.doctorPtr.trim() && { doctorPtr: user.ptr }),
     ...(user.s2 && !rx.doctorS2.trim() && { doctorS2: user.s2 }),
+    ...(user.email && !rx.doctorEmail.trim() && { doctorEmail: user.email }),
+    ...(user.phone && !rx.doctorPhone.trim() && { doctorPhone: user.phone }),
     ...(specialty && (!typed || typed === specialty) && { doctorSpecialty: specialty, specialties: user.specialties }),
     ...clinicFor(user, rx),
   };

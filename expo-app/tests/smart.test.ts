@@ -390,6 +390,27 @@ describe('the clinic and the specialty of the role', () => {
     expect(detailsFor(await at(clinic('a'), () => undefined), first)).toMatchObject({ clinicAddress: 'a Road' });
   });
 
+  test('fills blank prescriber contact with work contact from the verified role', async () => {
+    const email = 'clinic@example.com';
+    const phone = '+63 2 555 0100';
+    const typed = 'other@example.com';
+    const user = await at({
+      telecom: [
+        { system: 'email', use: 'home', value: 'personal@example.com' },
+        { system: 'email', value: 'office@example.com' },
+        { system: 'email', use: 'work', value: ' ' + email + ' ' },
+        { system: 'phone', value: phone },
+        { system: 'fax', use: 'work', value: '555 0111' },
+      ],
+    });
+    expect(user).toMatchObject({ email, phone });
+    expect(detailsFor(user, rx)).toEqual({ doctorEmail: email, doctorPhone: phone });
+    expect(detailsFor(user, { ...rx, doctorEmail: typed })).toEqual({ doctorPhone: phone });
+    expect(detailsFor(user, { ...rx, doctorPhone: phone })).toEqual({ doctorEmail: email });
+    expect(detailsFor(user, { ...rx, doctorName: 'Another Example' })).toEqual({});
+    expect(detailsFor(await at({ telecom: [{ system: 'phone', use: 'home', value: phone }] }), rx)).toEqual({});
+  });
+
   test('all specialties are joined, and their codes are written while the text stays', async () => {
     const user = await at({ specialty: [{ text: 'Cardiology', coding }, { text: ' Internal Medicine ' }, { coding }] });
     const filled = { ...rx, ...detailsFor(user, rx), date: '2026-12-29', items: [{ key: 'k', reg: '', generic: 'Zinc oxide', brand: '', strength: '', form: '', quantity: '', sig: '' }] };

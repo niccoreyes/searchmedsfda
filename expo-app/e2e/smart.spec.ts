@@ -695,6 +695,37 @@ for (const [whose, name, ptr, s2] of [['the signed-in doctor', 'Alex Example', '
   });
 }
 
+test('prefills blank work contact on an Rx form for the matching prescriber', async ({ page, ehr }, info) => {
+  Object.assign(ehr, {
+    identity: true,
+    licence: '0012345',
+    telecom: [
+      { system: 'email', use: 'work', value: 'clinic@example.com' },
+      { system: 'phone', use: 'work', value: '+63 2 555 0100' },
+    ],
+  });
+  await page.goto('/#rx');
+  await button(page, 'Add your details').click();
+  await field(page, 'Prescriber name').fill('Alex Example');
+  await field(page, 'PRC number').fill('0012345');
+  await field(page, 'Email').fill('typed@example.com');
+
+  await page.goto(ehr.launch('leo'));
+  await button(page, 'Continue').click();
+  await allow(page);
+  await button(page, 'Put on this form').click();
+  await expect(page.getByText(/From the record: your clinic .* work phone/)).toBeVisible();
+  await button(page, 'Edit prescriber').click();
+  await expect(field(page, 'Email')).toHaveValue('typed@example.com');
+  await expect(field(page, 'Phone')).toHaveValue('+63 2 555 0100');
+  await field(page, 'Phone').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('rx-builder-work-contact.png') });
+  await button(page, 'Undo').click();
+  await expect(field(page, 'Phone')).toHaveValue('');
+  await expect(field(page, 'Email')).toHaveValue('typed@example.com');
+  expect(ehr.bundles).toHaveLength(0);
+});
+
 for (const typed of ['', '57']) {
   test(`a year of birth gives an approximate age, ${typed ? 'and one that was typed stays' : 'and says so'}`, async ({ page, ehr }) => {
     const year = new Date().getFullYear() - 58;

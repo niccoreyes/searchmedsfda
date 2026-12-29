@@ -58,6 +58,7 @@ export class SmartServer {
   licence = '';
   ptr = '';
   s2 = '';
+  telecom: { system: 'phone' | 'email'; use: 'work'; value: string }[] = [];
   claims: Json = {};
   expiresIn = 3600;
   /** Turns the scopes asked for into those given. */
@@ -209,7 +210,7 @@ export class SmartServer {
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
     if (url.pathname === '/fhir/metadata' && this.silentAboutItself) return this.json(response, this.silentAboutItself, problem('No answer'));
     if (url.pathname === '/fhir/metadata') return this.json(response, 200, { resourceType: 'CapabilityStatement', rest: [{ mode: 'server', resource: (this.says ?? this.offers).map((type) => ({ type, interaction: [{ code: 'create' }, { code: 'search-type' }] })) }] });
-    if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
+    if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.telecom.length && { telecom: this.telecom }), ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
     if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), identifier: Object.entries({ 'prc-licence': this.licence, ptr: this.ptr, s2: this.s2 }).filter(([, value]) => value).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value })) });
     const [, type, at] = /^\/fhir\/(PractitionerRole\/role|Organization\/clinic)-(\w+)$/.exec(url.pathname) ?? [];
     if (at && type!.startsWith('Organization')) return this.json(response, 200, { resourceType: 'Organization', id: `clinic-${at}`, name: `${at} Clinic`, address: [{ text: `1 ${at} Road` }] });
