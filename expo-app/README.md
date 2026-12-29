@@ -64,9 +64,12 @@ inside a record system works in browsers only. On phones the redirect address is
   differs from the one the record gives, requires confirmation for this send only. A role without `organization` is a
   clinician without a fixed clinic: then the clinic is neither shown nor compared. Standalone connections and servers without identity use an explicitly confirmed
   local prescriber. Neither path updates a profile when it sends.
-  The Practitioner may also carry identifiers of the systems `https://rxbuilder.vercel.app/fhir/ptr` and `/fhir/s2`. When
-  the patient is put on a form whose name and PRC number are the clinician's, they fill the PTR and S2 numbers that are
-  empty there, and the message says so and offers Undo. A typed number stays, and neither is compared before sending.
+  When the patient is put on a form whose name and PRC number are the clinician's, the record fills what is empty there:
+  the PTR and S2 numbers (Practitioner identifiers of the systems `https://rxbuilder.vercel.app/fhir/ptr` and `/fhir/s2`),
+  the specialty (the `text` of every `specialty` of the role, with its codings kept while the text stays the same) and the
+  clinic with its address (the Organization, whose address is optional). The message says so and offers Undo. What was typed
+  stays. A clinic that came from the record gives way when another one is chosen there: `fhirUser` may be another role each
+  time, and it is never compared with `sub`.
 - **Sending.** Explicit Send starts a FHIR batch. Every order carries an identifier that never changes. The record is searched
   for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that
   supports neither could. The drawn signature is not sent. Later changes here do not change what was sent.

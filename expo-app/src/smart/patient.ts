@@ -36,7 +36,7 @@ export function nameOf(names: HumanName[]): string {
 /** Philippine profiles keep the barangay, city or municipality, province and region in extensions of the address. */
 const PLACES = ['barangay', 'city-municipality', 'province', 'region'] as const;
 
-function addressOf(addresses: Address[]): string {
+export function addressOf(addresses: Address[]): string {
   const address = pick(addresses, 'home');
   if (!address) return '';
   if (address.text) return tidy(address.text);

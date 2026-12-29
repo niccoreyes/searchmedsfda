@@ -51,6 +51,8 @@ export class SmartServer {
   nameless = false;
   /** Whether the clinician has a clinic in the record. */
   clinic = true;
+  /** Another role, at a clinic with an address, is signed in when this is set. */
+  at = '';
   licence = '';
   ptr = '';
   s2 = '';
@@ -184,7 +186,7 @@ export class SmartServer {
     const token = `secret-${randomUUID()}`;
     this.tokens.add(token);
     const now = Math.floor(Date.now() / 1000);
-    const claims = { iss: this.origin, sub: 'account', aud: this.clientId, nonce: given.asked.get('nonce'), iat: now, exp: now + 300, fhirUser: this.iss + '/PractitionerRole/r1', ...this.claims };
+    const claims = { iss: this.origin, sub: 'account', aud: this.clientId, nonce: given.asked.get('nonce'), iat: now, exp: now + 300, fhirUser: this.iss + `/PractitionerRole/${this.at ? `role-${this.at}` : 'r1'}`, ...this.claims };
     const input = encode({ alg: 'RS256' }) + '.' + encode(claims);
     this.json(response, 200, {
       ...(this.identity && { id_token: input + '.' + sign('sha256', Buffer.from(this.badSignature ? 'different' : input), pair.privateKey).toString('base64url') }),
@@ -198,6 +200,9 @@ export class SmartServer {
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
     if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
     if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), identifier: Object.entries({ 'prc-licence': this.licence, ptr: this.ptr, s2: this.s2 }).filter(([, value]) => value).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value })) });
+    const [, type, at] = /^\/fhir\/(PractitionerRole\/role|Organization\/clinic)-(\w+)$/.exec(url.pathname) ?? [];
+    if (at && type!.startsWith('Organization')) return this.json(response, 200, { resourceType: 'Organization', id: `clinic-${at}`, name: `${at} Clinic`, address: [{ text: `1 ${at} Road` }] });
+    if (at) return this.json(response, 200, { resourceType: 'PractitionerRole', id: `role-${at}`, practitioner: { reference: 'Practitioner/p1' }, organization: { reference: `Organization/clinic-${at}`, display: `${at} Clinic` }, specialty: [{ text: 'Cardiology', coding: [{ system: 'http://snomed.info/sct', code: '394579002' }] }, { text: 'Internal Medicine' }] });
     const patient = PATIENTS[/^\/fhir\/Patient\/(\w+)$/.exec(url.pathname)?.[1] ?? ''];
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest)$/.exec(url.pathname)?.[1];

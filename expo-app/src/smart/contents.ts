@@ -29,7 +29,7 @@ export function contentsOfAll([order]: Order[]): string[] {
   const clinic = find<Organization>('Organization');
   const numbers = (doctor?.identifier ?? []).map(({ system = '', value }) => `${{ 'prc-licence': 'PRC', ptr: 'PTR', s2: 'S2' }[system.split('/').at(-1)!] ?? 'Number'} ${value}`);
   const parts = [
-    ['Prescriber', [doctor?.name?.[0]?.text, role?.specialty?.[0]?.text, ...numbers]],
+    ['Prescriber', [doctor?.name?.[0]?.text, ...new Set((role?.specialty ?? []).flatMap(({ text, coding }) => [text, ...(coding ?? []).map(({ display }) => display)])), ...numbers]],
     ['Contact', (role?.telecom ?? []).map(({ value }) => value)],
     ['Clinic', [clinic?.name, clinic?.address?.[0]?.text]],
     ['Date', [authoredOn]],

@@ -2,7 +2,8 @@ import { View } from 'react-native';
 
 import { form } from '../../form';
 import { contentsOf } from '../../save';
-import { putOnForm, recordSheet, type Connection } from '../../smart/connection';
+import { isAtAnotherClinic } from '../../smart/clinician';
+import { isForPatient, putOnForm, recordSheet, type Connection } from '../../smart/connection';
 import { isOfAnotherChart } from '../../smart/guard';
 import { sameName, type RecordPatient } from '../../smart/patient';
 import { Banner } from '../../ui/Banner';
@@ -46,6 +47,8 @@ export function PatientSheet({ record }: { record: Connection }) {
     ? `The form belongs to another chart${rx.patientName.trim() && `, of ${rx.patientName.trim()}`}, with ${rest}. It stays with that chart, even if the names are the same. A new form replaces it. To keep it, save it first.`
     : unnamed
     ? `The form has ${rest} and no patient yet.`
+    : isForPatient(rx, record) && isAtAnotherClinic(record.clinician, rx)
+      ? `The form is already for this patient, with ${rest}. Its clinic is ${rx.clinicName.trim()}, and in the record you now chose ${record.clinician!.clinic}.`
     : was
       ? `The form was for this patient, with ${rest}, but the name on it was changed.`
     : same

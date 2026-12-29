@@ -35,6 +35,13 @@ export interface RequestedTest {
   unsure?: boolean;
 }
 
+/** A specialty as a health record gives it. */
+export interface Specialty {
+  text: string;
+  coding?: { system?: string; code?: string; display?: string }[];
+}
+export const specialtyText = (all: Specialty[]) => all.map(({ text }) => text).join(', ');
+
 export interface PrescriberFields {
   doctorName: string;
   doctorSpecialty: string;
@@ -78,6 +85,10 @@ export interface Prescription extends PrescriptionFields {
   /** Whether the lab request also prints how the patient prepares. */
   printPreparation: boolean;
   signature: Signature | null;
+  /** What `doctorSpecialty` was filled from. It counts only while that text is the same. */
+  specialties?: Specialty[];
+  /** The clinic a health record gave last. While the form still says the same, another clinic chosen there may take its place. */
+  recordClinic?: Pick<PrescriberFields, 'clinicName' | 'clinicAddress'>;
   /** The day an unfinished form is of. On a later day it becomes a prescription of its own, see `rxDate.ts`. */
   day?: string;
   /** The doctor picked a date other than today's, so it stays on a later day. */
@@ -115,12 +126,14 @@ export const NO_PRESCRIBER: PrescriberFields & { signature: null } = {
 };
 
 /** An empty prescription dated today. Pass an earlier one to keep its prescriber and signature. */
-export function blankPrescription(newId: () => string, earlier: PrescriberFields & Pick<Prescription, 'signature'> = NO_PRESCRIBER): Prescription {
+export function blankPrescription(newId: () => string, earlier: PrescriberFields & Pick<Prescription, 'signature' | 'specialties' | 'recordClinic'> = NO_PRESCRIBER): Prescription {
   const prescriber = Object.fromEntries(
     Object.keys(NO_PRESCRIBER).map((name) => [name, earlier[name as keyof typeof NO_PRESCRIBER]]),
   ) as unknown as typeof NO_PRESCRIBER;
   return {
     ...prescriber,
+    ...(earlier.specialties && { specialties: earlier.specialties }),
+    ...(earlier.recordClinic && { recordClinic: earlier.recordClinic }),
     id: newId(),
     patientId: newId(),
     patientName: '',
