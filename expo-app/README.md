@@ -58,8 +58,9 @@ inside a record system works in browsers only. On phones the redirect address is
   and grant read access to the named Practitioner or PractitionerRole and its practitioner. Include the role's
   organization display or allow its Organization read. References must be relative or under the exact FHIR base.
   Missing or rejected identity ends that sign-in. The earlier of token expiries ends the connection.
-  Both order types use the signed-in reference. A missing or different name, clinic or PRC number requires
-  confirmation for this send only. Standalone connections and servers without identity use an explicitly confirmed
+  Both order types use the signed-in reference. A missing or different name or PRC number, or a clinic that
+  differs from the one the record gives, requires confirmation for this send only. A role without `organization` is a
+  clinician without a fixed clinic: then the clinic is neither shown nor compared. Standalone connections and servers without identity use an explicitly confirmed
   local prescriber. Neither path updates a profile.
 - **Sending.** Explicit Send starts a FHIR batch. Every order carries an identifier that never changes. The record is searched
   for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that

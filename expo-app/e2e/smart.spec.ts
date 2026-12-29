@@ -594,6 +594,30 @@ test('signed chart requester replaces only the outgoing local details after expl
   expect(JSON.stringify(ehr.orders)).not.toMatch(/Local Example|prescriber-signature|contained/);
 });
 
+for (const clinic of [false, true]) {
+  test(`the clinic on the form ${clinic ? 'must be the one the record gives' : 'does not matter when the record gives none'}`, async ({ page, ehr }) => {
+    ehr.identity = true;
+    ehr.licence = '0012345';
+    ehr.clinic = clinic;
+    await writeForAna(page, ehr, true);
+    await field(page, 'Prescriber name').fill('Alex Example');
+    await field(page, 'PRC number').fill('0012345');
+    await field(page, 'Clinic name').fill('Another Clinic');
+    await button(page, 'Send to the record').click();
+    const question = sheet(page, 'Send to the record?');
+    await expect(question).toContainText(clinic ? 'Alex Example · Sample Clinic · PractitionerRole/r1 · PRC 0012345' : 'Alex Example · PractitionerRole/r1 · PRC 0012345');
+    await expect(question).not.toContainText('Clinic unavailable');
+    if (clinic) {
+      await expect(button(page, 'Send 1 order')).toBeDisabled();
+      await button(page, 'Use signed-in requester').click();
+    } else await expect(button(page, 'Use signed-in requester')).toHaveCount(0);
+    await button(page, 'Send 1 order').click();
+    await expect(sheet(page, 'Sent to the record')).toBeVisible();
+    expect(ehr.orders[0]!.requester).toEqual({ reference: 'PractitionerRole/r1' });
+    expect(JSON.stringify(ehr.orders)).not.toContain('Another Clinic');
+  });
+}
+
 test('a clinician whom the record gives no name is confirmed before sending', async ({ page, ehr }) => {
   ehr.identity = true;
   ehr.nameless = true;
