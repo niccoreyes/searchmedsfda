@@ -23,7 +23,6 @@ export async function resolveClinician(base: string, claim: unknown, read: (path
   const user = await resource<Practitioner | PractitionerRole>(claim, ['Practitioner', 'PractitionerRole']);
   const doctor = user.resourceType === 'Practitioner' ? user : await resource<Practitioner>(user.practitioner?.reference, ['Practitioner']);
   const name = nameOf(doctor.name ?? []);
-  if (!name) throw Error();
   const org = user.resourceType === 'PractitionerRole' ? user.organization : undefined;
   const clinic = org?.display?.trim() || (org?.reference ? (await resource<Organization>(org.reference, ['Organization'])).name?.trim() : '');
   const licence = doctor.identifier?.find(i => i.system === 'https://rxbuilder.vercel.app/fhir/prc-licence')?.value;
@@ -31,6 +30,6 @@ export async function resolveClinician(base: string, claim: unknown, read: (path
 }
 
 export function matches(user: Clinician | undefined, rx: Prescription) {
-  return Boolean(user && user.clinic && sameName(user.name, rx.doctorName) && sameName(user.clinic, rx.clinicName)
+  return Boolean(user && user.name && user.clinic && sameName(user.name, rx.doctorName) && sameName(user.clinic, rx.clinicName)
     && user.licence && user.licence === rx.doctorLicence);
 }

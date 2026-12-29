@@ -461,6 +461,19 @@ test('signed chart requester replaces only the outgoing local details after expl
   expect(JSON.stringify(ehr.orders)).not.toMatch(/Local Example|prescriber-signature|contained/);
 });
 
+test('a clinician whom the record gives no name is confirmed before sending', async ({ page, ehr }) => {
+  ehr.identity = true;
+  ehr.nameless = true;
+  await writeForAna(page, ehr, true);
+  await button(page, 'Send to the record').click();
+  await expect(sheet(page, 'Send to the record?')).toContainText('Name unavailable · Sample Clinic');
+  await expect(button(page, 'Send 1 order')).toBeDisabled();
+  await button(page, 'Use signed-in requester').click();
+  await button(page, 'Send 1 order').click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  expect(ehr.orders[0]!.requester).toEqual({ reference: 'PractitionerRole/r1' });
+});
+
 for (const [label, claims] of Object.entries({ signature: {}, issuer: { iss: 'https://other.example' }, nonce: { nonce: 'other' }, expired: { exp: 1 }, audience: { aud: 'other' }, missing: { fhirUser: null }, foreign: { fhirUser: 'https://other.example/Practitioner/p1' }, denied: {} })) {
   test('rejects clinician identity: ' + label, async ({ page, ehr }) => {
     ehr.identity = true;
