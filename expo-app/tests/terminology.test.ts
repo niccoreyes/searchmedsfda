@@ -1,0 +1,348 @@
+/** @jest-environment node */
+import type { Bundle, CodeSystem, ConceptMap, OperationOutcome, Parameters, ValueSet } from 'fhir/r4';
+
+import type { Drug } from '../src/drugs/pack';
+import { buildTable, type Sources } from '../src/terminology/build';
+import { classify, displayOf, cleanProducts, genericCode, genericKey, isoDate, readAmount, type RxNorm } from '../src/terminology/clean';
+import { partsOf } from '../src/terminology/ingredients';
+import { LARGEST_PAGE, service } from '../src/terminology/service';
+import { handle } from '../src/terminology/web';
+
+const PRODUCTS = 'https://thomasreyes.vercel.app/ph-fda';
+const BASE = 'https://rxbuilder.vercel.app/fhir';
+const GENERICS = `${BASE}/CodeSystem/ph-generic`;
+const RXNORM = 'http://www.nlm.nih.gov/research/umls/rxnorm';
+
+const drug = (reg: string, generic: string, brand = '', strength = '', form = '', more: Partial<Drug> = {}): Drug => ({ reg, generic, brand, strength, form, classification: 'Prescription Drug (Rx)', category: '', manufacturer: 'Made Up Laboratories', expiry: '05 November 2030', ...more });
+const rxnorm: RxNorm = {
+  version: '07-Dec-2026',
+  concepts: { '161': 'acetaminophen', '723': 'amoxicillin', '48203': 'clavulanate', '19711': 'amoxicillin / clavulanate', '17767': 'amlodipine', '105694': 'epoetin alfa' },
+  combinations: { '19711': ['48203', '723'] },
+  names: { paracetamol: '=161', amoxicillin: '=723', 'clavulanic acid': '=48203', amlodipine: '=17767', 'amlodipine besilate': '>17767', 'epoetin alfa': '=105694', multivitamins: '' },
+};
+const drugs = [
+  drug('DR-1', 'Amoxicillin', 'Amoxil', '500 mg', 'Capsule'),
+  drug('DR-2', 'AMOXICILLIN (as Trihydrate)', 'None', '250 mg/5 mL', 'Powder for Suspension', { classification: 'Prescription (Rx) Drug' }),
+  drug('DR-3', 'Amoxicillin (as Trihydrate) + Clavulanic Acid (as Potassium)', 'Clavuxel', '500 mg/125 mg', 'Film-Coated Tablet'),
+  drug('DR-4', 'Paracetamol', 'Biogesic', '500 mg', 'Tablet', { classification: 'Over-the-Counter (OTC) Drug', expiry: '01 December 2026' }),
+  drug('DR-5', 'Myox', 'Etoricoxib', '120 mg', 'Film-Coated Tablet'),
+  drug('DR-6 (FOR EXPORT ONLY)', 'Clotrimazole', 'Grille', '0.01', 'Cream'),
+  drug('DR-6 (For Export Only)', 'Clotrimazole', 'Grille', '10 mg/g (1%)', 'Cream'),
+  drug('DR-7', 'Amlodipine Besilate', '', '5 mg Tablet', ''),
+  drug('DR-8', 'Dapagliflozin M', 'Dapagliflozin', '10mg/1g', 'Film-Coated Tablet'),
+  drug('BR-1', 'Rabies Vaccine', 'Verorab', '2.5 IU', 'Powder for Injection'),
+  drug('BR-2', 'Epoetin Alfa', 'Eprex', '4000 IU/0.4 mL', 'Solution for Injection'),
+  drug('VR-1', 'Amoxicillin (Vet.)', 'Barnyard', '150 mg/mL', 'Suspension for Injection'),
+  drug('MDR-1', 'Insulin Syringe', 'Pointy', '', '', { classification: 'Medical Device' }),
+  drug('FR-1', 'GLOW UP FOOD SUPPLEMENT CAPSULE (Registered as Food Supplement with NO APPROVED THERAPEUTIC CLAIMS)', '', '', '', { classification: 'Supplement' }),
+  drug('DRHR-1', 'Multivitamins', '', '(see reverse for formulation)', 'Capsule'),
+];
+const sources: Sources = {
+  listVersion: '2026.12.10.0810',
+  drugs,
+  rxnorm,
+  corrections: [{ reg: 'DR-5', generic: 'Etoricoxib', brand: 'Myox', issue: '' }, { reg: 'DR-8', generic: '', brand: '', issue: 'generic-incomplete' }],
+  shorthand: [{ generic: 'epoetin', also: 'EPO; erythropoietin', broader: '' }, { generic: 'epoetin alfa', also: 'EPO', broader: 'epoetin' }, { generic: 'paracetamol', also: 'APAP', broader: '' }],
+  retired: [{ system: 'ph-fda', code: 'DR-OLD', display: 'Ranitidine 150 mg Tablet', kind: 'medicine', species: 'human' }, { system: 'ph-generic', code: 'ranitidine', display: 'Ranitidine', kind: '', species: '' }],
+};
+const table = buildTable(sources);
+const terminology = service(table);
+
+function ask<T>(path: string, query: Record<string, string | string[]> = {}, body?: unknown, method = body === undefined ? 'GET' : 'POST') {
+  const search = new URLSearchParams(Object.entries(query).flatMap(([name, value]) => [value].flat().map((one) => [name, one])));
+  const { status, body: said, location } = terminology.respond({ method, path, query: search, body });
+  return { status, location, body: said as T };
+}
+const input = (parameter: object[]) => ({ resourceType: 'Parameters', parameter });
+const inline = (compose: object, ...more: object[]) => input([{ name: 'valueSet', resource: { resourceType: 'ValueSet', status: 'draft', compose } }, ...more]);
+const codes = (set: ValueSet) => (set.expansion!.contains ?? []).map((one) => one.code);
+const out = (said: Parameters, name: string) => said.parameter!.filter((one) => one.name === name);
+const property = (said: Parameters, code: string) => out(said, 'property').filter((one) => one.part![0]!.valueCode === code).map(({ part }) => Object.entries(part![1]!).find(([key]) => key.startsWith('value'))![1]);
+const lookup = (code: string, more: Record<string, string | string[]> = {}) => ask<Parameters>('/CodeSystem/$lookup', { system: PRODUCTS, code, ...more }).body;
+
+describe('cleaning', () => {
+  test.each([
+    ['500 mg', { value: 500, unit: 'mg' }], ['1,000 IU', { value: 1000, unit: '[iU]' }], ['50mcg', { value: 50, unit: 'ug' }],
+    ['250 mg/5 mL', { value: 250, unit: 'mg', perValue: 5, perUnit: 'mL' }], ['10 mg/g (1% w/w)', { value: 10, unit: 'mg', perValue: 1, perUnit: 'g' }],
+    ['50 mg/mL (500 mg/10 mL)', { value: 50, unit: 'mg', perValue: 1, perUnit: 'mL' }], ['100 mcg/actuation', { value: 100, unit: 'ug', perValue: 1, perUnit: '{actuation}' }],
+  ])('the amount in %s', (text, amount) => expect(readAmount(text)).toEqual(amount));
+  test.each(['500 mg/125 mg', '1 g/200 mg', '50 mg/mL (100 mg/mL)', '20 mg (equivalent to 25 mg salt)', '0.01', '', '0 mg', '1-2 mg'])('no single amount in "%s"', (text) => expect(readAmount(text)).toBeUndefined());
+
+  test.each([['Prescription (Rx) Dug', 'prescription'], ['Over-the-Couter (OTC) Drug', 'over-the-counter'], ['Hone Remedy (HR)', 'household-remedy'], ['Supplement', 'supplement'], ['Medical Device', 'medical-device'], ['Prescription Drug (OTC)', undefined], ['', undefined]])('%s is %s', (text, is) => expect(classify(text)).toBe(is));
+
+  test('a date is written so that it sorts', () => {
+    expect(isoDate('05 November 2030')).toBe('2030-11-05');
+    expect(isoDate('soon')).toBeUndefined();
+  });
+
+  test('ways of writing the same generic are one', () => {
+    const ways = ['Amoxicillin (as Trihydrate) + Clavulanic Acid', 'CLAVULANIC ACID+AMOXICILLIN', 'amoxicillin and clavulanic  acid (as potassium)'];
+    expect(new Set(ways.map((one) => genericCode(genericKey(one))))).toEqual(new Set(['amoxicillin-and-clavulanic-acid']));
+    expect(partsOf('Iron (as Fumarate + Sulfate) + Folic Acid')).toEqual(['iron (as fumarate + sulfate)', 'folic acid']);
+  });
+
+  test('two products under one number are not published', () => {
+    expect(() => buildTable({ ...sources, drugs: [drug('DR-1', 'Amoxicillin'), drug('dr-1', 'Ibuprofen')] })).toThrow('two products');
+  });
+
+  test('what the FDA wrote stays beside what was changed', () => {
+    const [swapped] = cleanProducts([drugs[4]!], sources.corrections, rxnorm, '2026-12-10');
+    expect(swapped).toMatchObject({ generic: 'Etoricoxib', brand: 'Myox', issues: ['corrected'], fda: { generic: 'Myox', brand: 'Etoricoxib' } });
+    expect(displayOf(swapped!)).toBe('Etoricoxib 120 mg Film-Coated Tablet [Myox]');
+  });
+});
+
+describe('$lookup', () => {
+  test('tells everything about a product', () => {
+    const said = lookup('dr-2');
+    expect(out(said, 'code')[0]!.valueCode).toBe('DR-2');
+    expect(out(said, 'version')[0]!.valueString).toBe('2026.12.10.0810-r1');
+    expect(property(said, 'generic')).toEqual([{ system: GENERICS, code: 'amoxicillin', display: 'Amoxicillin' }]);
+    expect(property(said, 'ingredient')).toEqual([{ system: RXNORM, code: '723', display: 'amoxicillin' }]);
+    expect([property(said, 'strengthValue'), property(said, 'strengthUnit'), property(said, 'strengthPerValue'), property(said, 'strengthPerUnit')]).toEqual([[250], ['mg'], [5], ['mL']]);
+    // "None" is no brand.
+    expect(property(said, 'brandName')).toEqual([]);
+    expect(property(said, 'fdaBrandName')).toEqual(['None']);
+  });
+
+  test('a number that is listed twice is one product, with the fuller row', () => {
+    const said = lookup('DR-6 (for export only)');
+    expect(property(said, 'note')).toEqual(['listed-twice']);
+    expect(property(said, 'dosageStrength')).toEqual(['10 mg/g (1%)']);
+  });
+
+  test('every ingredient has a code, that of RxNorm only where it is certain', () => {
+    expect(property(lookup('DR-3'), 'ingredient').map((one) => (one as { code: string }).code).sort()).toEqual(['48203', '723']);
+    expect(property(lookup('DRHR-1'), 'ingredient')).toEqual([{ system: GENERICS, code: 'multivitamins', display: 'Multivitamins' }]);
+    // The name on the box of a supplement is no generic.
+    expect([property(lookup('FR-1'), 'ingredient'), property(lookup('FR-1'), 'generic')]).toEqual([[], []]);
+  });
+
+  test('the strength of a combination, or of a name that leaves something out, is not one number', () => {
+    expect(property(lookup('DR-3'), 'strengthValue')).toEqual([]);
+    expect(property(lookup('DR-8'), 'strengthValue')).toEqual([]);
+    expect(property(lookup('DR-8'), 'note')).toEqual(['generic-incomplete']);
+    expect(property(lookup('DRHR-1'), 'note')).toEqual(['strength-on-label']);
+  });
+
+  test('the form is found where it is written with the strength', () => {
+    expect([property(lookup('DR-7'), 'dosageStrength'), property(lookup('DR-7'), 'dosageForm'), property(lookup('DR-7'), 'fdaDosageStrength')]).toEqual([['5 mg'], ['Tablet'], ['5 mg Tablet']]);
+  });
+
+  test('gives only the properties that are asked for', () => {
+    expect(out(lookup('DR-1', { property: ['brandName', 'inactive'] }), 'property')).toHaveLength(2);
+    expect(out(lookup('DR-1', { property: 'brandName' }), 'designation')).toEqual([]);
+  });
+
+  test('takes a coding with POST', () => {
+    const { body } = ask<Parameters>('/CodeSystem/$lookup', {}, input([{ name: 'coding', valueCoding: { system: PRODUCTS, code: 'DR-1' } }]));
+    expect(out(body, 'display')[0]!.valueString).toBe('Amoxicillin 500 mg Capsule [Amoxil]');
+  });
+
+  test.each([
+    [{ system: PRODUCTS, code: 'NOPE' }, 404, 'invalid-code'], [{ system: 'http://nope', code: '1' }, 404, 'not-found'], [{ system: PRODUCTS, code: 'DR-1', version: '1' }, 404, 'not-found'], [{ code: 'DR-1' }, 400, 'invalid-data'],
+  ])('%j is refused', (query, status, kind) => {
+    const said = ask<OperationOutcome>('/CodeSystem/$lookup', query);
+    expect(said.status).toBe(status);
+    expect(said.body.issue[0]!.details!.coding![0]!.code).toBe(kind);
+  });
+});
+
+describe('$expand', () => {
+  const find = (id: string, query: Record<string, string> = {}) => ask<ValueSet>('/ValueSet/$expand', { url: `${BASE}/ValueSet/${id}`, ...query }).body;
+
+  test('each kind has its value set, without what is for animals', () => {
+    expect(codes(find('ph-vaccines'))).toEqual(['BR-1']);
+    expect(codes(find('ph-devices'))).toEqual(['MDR-1']);
+    expect(codes(find('ph-animal-products'))).toEqual(['VR-1']);
+    expect(codes(find('ph-medicines'))).not.toContain('VR-1');
+    expect(ask<ValueSet>('/ValueSet/ph-vaccines/$expand').body.expansion!.total).toBe(1);
+  });
+
+  test('every word has to begin a word, in any order, in the name, the brand, shorthand or the number', () => {
+    expect(codes(find('ph-medicines', { filter: '500 amox' }))).toEqual(['DR-1', 'DR-3']);
+    expect(codes(find('ph-medicines', { filter: 'biogesic' }))).toEqual(['DR-4']);
+    expect(codes(find('ph-medicines', { filter: 'acetaminophen' }))).toEqual(['DR-4']);
+    expect(codes(find('ph-medicines', { filter: 'EPO' }))).toEqual(['BR-2']);
+    expect(codes(find('ph-medicines', { filter: 'dr-4' }))).toEqual(['DR-4']);
+    for (const filter of ['oxil', '***']) expect(find('ph-medicines', { filter }).expansion).toMatchObject({ total: 0 });
+  });
+
+  test('epoetin is there without its kind', () => {
+    const { contains } = find('ph-generics', { filter: 'epo', includeDesignations: 'true' }).expansion!;
+    expect(contains!.map((one) => [one.code, one.display])).toEqual([['epoetin', 'Epoetin'], ['epoetin-alfa', 'Epoetin Alfa']]);
+    expect(contains![0]!.designation!.map((one) => one.value)).toEqual(['EPO', 'erythropoietin']);
+  });
+
+  test('gives pages', () => {
+    const all = codes(find('ph-medicines'));
+    const page = find('ph-medicines', { count: '2', offset: '1' });
+    expect(codes(page)).toEqual(all.slice(1, 3));
+    expect(page.expansion).toMatchObject({ total: all.length, offset: 1 });
+    expect(find('ph-medicines', { count: '0' }).expansion).not.toHaveProperty('contains', expect.anything());
+    expect(find('ph-medicines', { offset: '99' }).expansion).toMatchObject({ total: all.length, offset: 99 });
+    expect(ask('/ValueSet/$expand', { url: PRODUCTS, count: '-1' }).status).toBe(400);
+  });
+
+  test('expired and withdrawn ones are marked, and can be left out', () => {
+    const { contains } = find('ph-medicines').expansion!;
+    expect(contains!.filter((one) => one.inactive).map((one) => one.code)).toEqual(['DR-4', 'DR-OLD']);
+    expect(codes(find('ph-medicines', { activeOnly: 'true' }))).not.toContain('DR-4');
+  });
+
+  test('a definition that is sent finds the products of an ingredient, and those without a brand', () => {
+    const products = (...filter: [string, string, string][]) => codes(ask<ValueSet>('/ValueSet/$expand', {}, inline({ include: [{ system: PRODUCTS, filter: filter.map(([name, op, value]) => ({ property: name, op, value })) }] })).body);
+    expect(products(['ingredient', '=', '723'])).toEqual(['DR-1', 'DR-2', 'DR-3', 'VR-1']);
+    expect(products(['ingredient', '=', `${RXNORM}|723`], ['species', '=', 'human'], ['brandName', 'exists', 'false'])).toEqual(['DR-2']);
+    expect(products(['ingredient', 'in', '161,17767'])).toEqual(['DR-4', 'DR-7']);
+    expect(products(['generic', '=', 'multivitamins'])).toEqual(['DRHR-1']);
+    expect(products(['strengthValue', '=', '500'])).toEqual(['DR-1', 'DR-4']);
+  });
+
+  test('takes lists, exclusions, other value sets and what is below a generic', () => {
+    const expand = (compose: object, ...more: object[]) => codes(ask<ValueSet>('/ValueSet/$expand', {}, inline(compose, ...more)).body);
+    expect(expand({ include: [{ system: PRODUCTS, concept: [{ code: 'DR-4' }, { code: 'NOPE' }, { code: 'DR-1' }, { code: 'DR-1' }] }] })).toEqual(['DR-4', 'DR-1']);
+    expect(expand({ include: [{ valueSet: [`${BASE}/ValueSet/ph-vaccines`] }, { system: PRODUCTS, concept: [{ code: 'DR-1' }] }] })).toEqual(['BR-1', 'DR-1']);
+    expect(expand({ include: [{ system: PRODUCTS, filter: [{ property: 'ingredient', op: '=', value: '723' }] }], exclude: [{ system: PRODUCTS, filter: [{ property: 'species', op: '=', value: 'animal' }] }] })).toEqual(['DR-1', 'DR-2', 'DR-3']);
+    expect(expand({ include: [{ system: GENERICS, filter: [{ property: 'concept', op: 'is-a', value: 'epoetin' }] }] })).toEqual(['epoetin', 'epoetin-alfa']);
+    expect(expand({ include: [{ system: GENERICS, filter: [{ property: 'concept', op: 'descendent-of', value: 'epoetin' }] }] })).toEqual(['epoetin-alfa']);
+  });
+
+  test('gives the properties and names that are asked for', () => {
+    const [first] = find('ph-medicines', { filter: 'amoxil', property: 'brandName', includeDesignations: 'true' }).expansion!.contains!;
+    expect(first!.extension![0]!.extension).toEqual([{ url: 'code', valueCode: 'brandName' }, { url: 'value', valueString: 'Amoxil' }]);
+    expect(first!.designation).toEqual([{ language: 'en', value: 'Amoxicillin' }, { language: 'en', value: 'Amoxil' }]);
+  });
+
+  test('says so instead of sending too much, or something else than was asked', () => {
+    const many = service(buildTable({ ...sources, drugs: Array.from({ length: LARGEST_PAGE + 1 }, (_, i) => drug(`DR-${i}`, 'Amoxicillin')) }));
+    const expand = (query: string) => many.respond({ method: 'GET', path: '/ValueSet/ph-medicines/$expand', query: new URLSearchParams(query) });
+    expect(expand('')).toMatchObject({ status: 422, body: { issue: [{ code: 'too-costly' }] } });
+    expect((expand('count=5000').body as ValueSet).expansion!.contains).toHaveLength(LARGEST_PAGE);
+    expect(ask('/ValueSet/$expand', { url: 'http://nope' }).status).toBe(404);
+    expect(ask('/ValueSet/$expand').status).toBe(400);
+    expect(ask('/ValueSet/$expand', { url: PRODUCTS, date: '2020' }).status).toBe(422);
+    expect(ask('/ValueSet/$expand', {}, inline({ include: [{ system: PRODUCTS, filter: [{ property: 'nope', op: '=', value: '1' }] }] })).status).toBe(422);
+    expect(ask('/ValueSet/$expand', {}, inline({ include: [{ system: PRODUCTS, filter: [{ property: 'brandName', op: 'regex', value: '(a+)+$' }] }] })).status).toBe(422);
+    for (const compose of [{}, { include: [] }, { include: [{}] }, { include: [null] }, { include: [{ system: PRODUCTS, filter: [{}] }] }, { include: 'x' }]) expect([400, 422]).toContain(ask('/ValueSet/$expand', {}, inline(compose)).status);
+  });
+});
+
+describe('$validate-code', () => {
+  const result = (said: Parameters) => out(said, 'result')[0]!.valueBoolean;
+  const check = (query: Record<string, string>) => ask<Parameters>('/CodeSystem/$validate-code', { url: PRODUCTS, ...query }).body;
+
+  test('knows a code and its names', () => {
+    expect(result(check({ code: 'DR-1' }))).toBe(true);
+    for (const display of ['amoxil', 'Amoxicillin', 'Amoxicillin 500 mg  Capsule [AMOXIL]']) expect(result(check({ code: 'DR-1', display }))).toBe(true);
+    const wrong = check({ code: 'DR-1', display: 'Ibuprofen' });
+    expect(result(wrong)).toBe(false);
+    expect((out(wrong, 'issues')[0]!.resource as OperationOutcome).issue[0]!.details!.coding![0]!.code).toBe('invalid-display');
+    expect(result(check({ code: 'NOPE' }))).toBe(false);
+    expect(result(check({ url: 'http://nope', code: '1' }))).toBe(false);
+  });
+
+  test('warns about one that has expired or is gone', () => {
+    const said = check({ code: 'DR-4' });
+    expect([result(said), out(said, 'inactive')[0]!.valueBoolean]).toEqual([true, true]);
+    expect(out(check({ code: 'DR-OLD' }), 'message')[0]!.valueString).toMatch(/not in the registry any more/);
+  });
+
+  test('says whether a code is in a value set', () => {
+    const inside = (query: Record<string, string>) => ask<Parameters>('/ValueSet/$validate-code', { url: `${BASE}/ValueSet/ph-vaccines`, ...query }).body;
+    expect(result(inside({ system: PRODUCTS, code: 'BR-1' }))).toBe(true);
+    expect(result(inside({ code: 'BR-1' }))).toBe(true);
+    expect(result(inside({ system: PRODUCTS, code: 'DR-1' }))).toBe(false);
+    const concept = input([{ name: 'url', valueUri: `${BASE}/ValueSet/ph-vaccines` }, { name: 'codeableConcept', valueCodeableConcept: { coding: [{ system: 'http://nope', code: '1' }, { system: PRODUCTS, code: 'BR-1' }] } }]);
+    expect(result(ask<Parameters>('/ValueSet/$validate-code', {}, concept).body)).toBe(true);
+  });
+});
+
+test('$subsumes', () => {
+  const outcome = (codeA: string, codeB: string) => ask<Parameters>('/CodeSystem/$subsumes', { system: GENERICS, codeA, codeB }).body.parameter![0]!.valueCode;
+  expect([outcome('epoetin', 'epoetin'), outcome('epoetin', 'epoetin-alfa'), outcome('epoetin-alfa', 'epoetin'), outcome('epoetin', 'amoxicillin')]).toEqual(['equivalent', 'subsumes', 'subsumed-by', 'not-subsumed']);
+});
+
+describe('$translate', () => {
+  const matches = (query: Record<string, string>) => {
+    const { body } = ask<Parameters>('/ConceptMap/$translate', query);
+    expect(out(body, 'result')[0]!.valueBoolean).toBe(out(body, 'match').length > 0);
+    return out(body, 'match').map(({ part }) => [part![0]!.valueCode, part![1]!.valueCoding!.code]);
+  };
+  test('to RxNorm and CVX, and back', () => {
+    expect(matches({ system: PRODUCTS, code: 'DR-3', targetsystem: RXNORM })).toEqual([['wider', '19711']]);
+    expect(matches({ system: PRODUCTS, code: 'BR-1' })).toEqual([['wider', '90']]);
+    expect(matches({ system: GENERICS, code: 'amoxicillin-and-clavulanic-acid' })).toEqual([['equivalent', '19711']]);
+    // The salt is part of this name and not of the ingredient.
+    expect(matches({ system: GENERICS, code: 'amlodipine-besilate' })).toEqual([['wider', '17767']]);
+    expect(matches({ url: `${BASE}/ConceptMap/ph-fda-to-rxnorm`, system: RXNORM, code: '161', reverse: 'true' })).toEqual([['narrower', 'DR-4']]);
+    expect(matches({ system: PRODUCTS, code: 'DR-8' })).toEqual([]);
+    expect(ask('/ConceptMap/$translate', { url: 'http://nope', system: PRODUCTS, code: 'DR-1' }).status).toBe(404);
+  });
+});
+
+describe('what there is', () => {
+  test('the statements name what is answered', () => {
+    const said = ask<{ rest: { resource: { type: string; operation: { name: string }[] }[] }[] }>('/metadata').body;
+    expect(said.rest[0]!.resource.map((one) => [one.type, one.operation.map(({ name }) => name)])).toEqual([['CodeSystem', ['lookup', 'validate-code', 'subsumes']], ['ValueSet', ['expand', 'validate-code']], ['ConceptMap', ['translate']]]);
+    expect(ask<{ resourceType: string }>('/metadata', { mode: 'terminology' }).body.resourceType).toBe('TerminologyCapabilities');
+  });
+
+  test('search and read', () => {
+    const search = (path: string, query: Record<string, string>) => ask<Bundle>(path, query).body;
+    expect(search('/CodeSystem', { url: PRODUCTS, _summary: 'true' })).toMatchObject({ total: 1, entry: [{ resource: { id: 'ph-fda', meta: { tag: [{ code: 'SUBSETTED' }] } } }] });
+    expect(search('/ValueSet', { 'title:contains': 'vaccines' }).total).toBe(2);
+    expect(search('/ValueSet', { url: 'http://nope' })).not.toHaveProperty('entry');
+    expect(ask('/CodeSystem/ph-fda')).toMatchObject({ status: 307, location: `${BASE}/files/ph-fda-${table.version}.json` });
+    expect(ask<ConceptMap>('/ConceptMap/ph-fda-to-cvx').body.group![0]!.element).toHaveLength(1);
+    expect(ask('/ValueSet/nope').status).toBe(404);
+    expect(ask('/Patient').status).toBe(404);
+  });
+
+  test('nothing can be written', () => {
+    for (const method of ['PUT', 'DELETE', 'PATCH']) expect(ask('/CodeSystem/ph-fda', {}, {}, method).status).toBe(405);
+    expect(ask('/CodeSystem', {}, { resourceType: 'CodeSystem' }).status).toBe(405);
+  });
+
+  test('the whole list has every property that it declares, and no other', () => {
+    const whole = terminology.whole('ph-fda') as CodeSystem;
+    expect(whole.concept).toHaveLength(whole.count!);
+    const declared = new Set(whole.property!.map((one) => one.code));
+    for (const one of whole.concept!.flatMap((concept) => concept.property!)) expect(declared).toContain(one.code);
+    expect(new Set(whole.concept!.map((one) => one.code.toLowerCase())).size).toBe(whole.count);
+    expect(whole.concept!.every((one) => one.display)).toBe(true);
+  });
+
+  test('a batch answers each question by itself', () => {
+    const entry = [`CodeSystem/$lookup?system=${encodeURIComponent(PRODUCTS)}&code=DR-1`, 'CodeSystem/$lookup?code=x', 'http://elsewhere/x', ''].map((url) => ({ request: { method: 'GET', url } }));
+    const { status, body } = ask<Bundle>('/', {}, { resourceType: 'Bundle', type: 'batch', entry });
+    expect(status).toBe(200);
+    expect(body.entry!.map((one) => one.response!.status)).toEqual(['200', '400', '400', '400']);
+    expect(ask('/', {}, { resourceType: 'Bundle', type: 'transaction', entry: [] }).status).toBe(400);
+  });
+});
+
+describe('over the web', () => {
+  const send = (address: string, init: RequestInit = {}) => {
+    const url = new URL(`${BASE}${address}`);
+    return handle(new Request(url, init), url.pathname.slice('/fhir'.length), url.searchParams, () => terminology);
+  };
+  test('answers are open to every page and are kept by the network', async () => {
+    const said = await send('/metadata');
+    expect(said.headers.get('content-type')).toMatch('application/fhir+json');
+    expect(said.headers.get('access-control-allow-origin')).toBe('*');
+    expect(said.headers.get('cdn-cache-control')).toMatch('max-age=31536000');
+    expect((await send('/CodeSystem/$lookup?code=1')).headers.get('cache-control')).toBe('no-store');
+    expect((await send('/metadata', { method: 'OPTIONS' })).status).toBe(204);
+  });
+  test('refuses what it cannot give or read', async () => {
+    expect((await send('/metadata', { headers: { Accept: 'application/fhir+xml' } })).status).toBe(406);
+    expect((await send('/metadata?_format=xml')).status).toBe(406);
+    expect((await send('/ValueSet/$expand', { method: 'POST', body: '{' })).status).toBe(400);
+    expect((await send('/ValueSet/$expand', { method: 'POST', body: 'x'.repeat(1_000_001) })).status).toBe(413);
+  });
+  test('a form can be sent to search', async () => {
+    const said = await send('/CodeSystem/_search', { method: 'POST', body: new URLSearchParams({ url: PRODUCTS }) });
+    expect(((await said.json()) as Bundle).total).toBe(1);
+  });
+});

@@ -1,0 +1,26 @@
+reg	generic	brand	issue	why
+BRP-014	Insulin Glargine	Lantus Solostar		names exchanged
+DR-XY48277	Etoricoxib	Myox		names exchanged
+DR-XY49453	Gliclazide	GLY 4PAR MR-60		names exchanged
+DR-XY49454	Gliclazide	GLY4PAR MR-30		names exchanged
+DR-XY49740	Multivitamins + Minerals + DHA + EPA	Elevit Breastfeeding		names exchanged
+DRHR-1817	Povidone-Iodine	Stardine		names exchanged
+DRHR-2573	Menthol + Methyl Salicylate + Camphor			generic name was in the brand
+DRHR-2580	Isopropyl Alcohol	Detro Derm		names exchanged
+DRP-10076	Lansoprazole	Aprevaz		names exchanged
+DRP-11341	Omeprazole	Omevex-1		names exchanged
+DRP-12210	Telmisartan	Micajub		names exchanged
+DRP-13085	Febuxostat	Xuric 80		names exchanged
+DRP-14762	Mirtazapine	Novazapine-30		names exchanged
+DRP-15134	Losartan Potassium	Natrasol		names exchanged
+DRP-16930	Levetiracetam	Luzelacetam		names exchanged
+DRP-17011	Ibuprofen	Ibufam 200		names exchanged
+DRP-17012	Ibuprofen	Ibufam 400		names exchanged
+DRP-17850	Potassium Chloride	Klorate		names exchanged
+DRP-17877	Potassium Chloride	Klorate		names exchanged
+DRP-3555-05	Piperacillin (as Sodium) + Tazobactam (as Sodium)	Tazbac		names exchanged
+DRP-6512	Metformin Hydrochloride	Glucophage		names exchanged
+DRP-9220	Ascorbic Acid	Saphcee-OD		names exchanged
+DRP-9825	Bisacodyl	Saphcodyl-T5		names exchanged
+DRMO-121	Medical Grade Oxygen			generic name was in the brand
+DRP-16933			generic-incomplete	brand and strength (10mg/1g) name a second ingredient that the generic name leaves out

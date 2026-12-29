@@ -3,7 +3,13 @@
   "installCommand": "cd expo-app && npm ci",
   "buildCommand": "cd expo-app && npm run build:web",
   "outputDirectory": "expo-app/dist",
-  "rewrites": [{ "source": "/support.json", "destination": "/api/goal" }],
+  "functions": { "api/fhir.ts": { "includeFiles": "expo-app/server/**", "maxDuration": 15 } },
+  "rewrites": [
+    { "source": "/support.json", "destination": "/api/goal" },
+    { "source": "/fhir/files/:file(.*-r[0-9]+\\.json)", "destination": "/fhir/files/:file.gz" },
+    { "source": "/fhir", "destination": "/api/fhir" },
+    { "source": "/fhir/:path*", "destination": "/api/fhir?fhirPath=:path*" }
+  ],
   "headers": [
     {
       "source": "/support.json",
@@ -34,6 +40,20 @@
       "headers": [
         { "key": "Content-Type", "value": "application/fhir+json; charset=utf-8" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/fhir/files/(.*-r[0-9]+\\.json)",
+      "headers": [
+        { "key": "Content-Encoding", "value": "gzip" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/fhir/files/(.*\\.json\\.gz)",
+      "headers": [
+        { "key": "Content-Type", "value": "application/gzip" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
     {

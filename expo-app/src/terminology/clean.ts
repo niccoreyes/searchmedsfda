@@ -1,0 +1,288 @@
+/**
+ * Turns the rows of the FDA list into products with one way of writing each thing. Nothing is guessed: what cannot be read
+ * with certainty stays as the FDA wrote it, and what was changed is kept beside the new text.
+ */
+import type { Drug } from '../drugs/pack';
+import { cvxOf } from '../fhir/cvx';
+import { kindInList, type Kind } from '../kinds';
+import { lookupsOf, partsOf, SALE, wordsOf } from './ingredients';
+
+export interface Code {
+  code: string;
+  display: string;
+}
+/** `own`: the code is one of the generics of this service. */
+export interface Ingredient extends Code {
+  own?: true;
+}
+export type Classification = 'prescription' | 'over-the-counter' | 'household-remedy' | 'supplement' | 'medical-device';
+/** What an app should know before it relies on a product. */
+export type Issue = 'corrected' | 'listed-twice' | 'generic-missing' | 'generic-incomplete' | 'number-unlikely' | 'strength-on-label';
+
+export interface Product {
+  code: string;
+  kind: Kind;
+  species: 'human' | 'animal';
+  generic?: string;
+  genericCode?: Code;
+  /** Every ingredient the generic name says, each with the code of RxNorm or, where that is not certain, its own code as a generic. */
+  ingredients?: Ingredient[];
+  /** The combination, or the only ingredient. */
+  rxnorm?: Code;
+  cvx?: Code;
+  brand?: string;
+  strength?: string;
+  amount?: Amount;
+  form?: string;
+  classification?: Classification;
+  category?: string;
+  manufacturer?: string;
+  /** As 2030-11-05. */
+  expires?: string;
+  inactive: boolean;
+  issues?: Issue[];
+  /** The text of the FDA, where it differs from the one above. */
+  fda: { generic?: string; brand?: string; strength?: string; form?: string; classification?: string };
+}
+
+/** An amount with its UCUM units: 250 mg per 5 mL. */
+export interface Amount {
+  value: number;
+  unit: string;
+  perValue?: number;
+  perUnit?: string;
+}
+
+export interface RxNorm {
+  version: string;
+  concepts: Record<string, string>;
+  combinations: Record<string, string[]>;
+  names: Record<string, string>;
+}
+/** A correction by registration number, each checked by hand. An empty text empties the field. */
+export type Correction = { reg: string; generic: string; brand: string; issue: string };
+
+const squeeze = (text: string) => text.replace(/\s+/g, ' ').trim();
+const NOTHING = /^(?:n\.?\/?a\.?|none|nil|not applicable|-+|\.+)$/i;
+const filled = (text: string) => (NOTHING.test(text) ? '' : text);
+
+/** "(see reverse for formulation)" and the like, which only makes sense on the paper. */
+const ELSEWHERE = /\(?\s*\b(?:please )?see (?:the )?(?:formulation|reverse|back|below|attach|other side|unit dose|insert|label)[^()]*\)?\.?/i;
+
+/** What supplements have to say on the box, which is not a name. */
+const DISCLAIMER = /\*?\s*\(?\s*(?:registered|reg\.) as [^()]*?(?:supplement|product)[^()]*?(?:\)|$)|\(?\s*no approved therapeutic claims?\s*\)?/gi;
+
+export function classify(text: string): Classification | undefined {
+  const words = text.toLowerCase();
+  const otc = /over[- ]?the[- ]?cou|\botc\b/.test(words);
+  const rx = /prescri|\brx\b/.test(words);
+  // One row says both.
+  if (otc !== rx) return otc ? 'over-the-counter' : 'prescription';
+  if (/remedy/.test(words)) return 'household-remedy';
+  if (/supplement/.test(words)) return 'supplement';
+  return /medical ?device/.test(words) ? 'medical-device' : undefined;
+}
+
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+export function isoDate(text: string): string | undefined {
+  const [, day, month, year] = /^(\d{1,2}) ([a-z]+) (\d{4})$/i.exec(squeeze(text)) ?? [];
+  const at = MONTHS.indexOf(month?.toLowerCase() ?? '') + 1;
+  return at && Number(day) <= 31 ? `${year}-${String(at).padStart(2, '0')}-${day!.padStart(2, '0')}` : undefined;
+}
+
+const UNITS: [string, string][] = [
+  ['mg|milligrams?', 'mg'], ['mcg|µg|μg|ug|micrograms?', 'ug'], ['g|gm|grams?', 'g'], ['kg', 'kg'], ['ng', 'ng'], ['ml|cc|milliliters?', 'mL'], ['l|liters?|litres?', 'L'],
+  ['i\\.?u\\.?|international units?', '[iU]'], ['meq', 'meq'], ['mmol', 'mmol'], ['%', '%'],
+];
+const NUMBER = '\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?|\\.\\d+';
+const UNIT = UNITS.map(([words]) => words).join('|');
+const number = (text: string) => Number(text.replaceAll(',', ''));
+const ucum = (text: string) => UNITS.find(([words]) => new RegExp(`^(?:${words})$`, 'i').test(text))![1];
+const AMOUNT = new RegExp(`^(${NUMBER}) ?(${UNIT})(?:(?: ?/ ?| per )(${NUMBER})? ?(mg|g|gm|grams?|ml|cc|milliliters?|l|liters?|dose|actuation|puff|spray|tablet|capsule|sachet|vial|ampoule|ampule))?$`, 'i');
+const COUNTED = /^(?:dose|actuation|puff|spray|tablet|capsule|sachet|vial|ampoule|ampule)$/i;
+
+/** One amount, with what it is in. More than one, or anything beside it that is not the same amount again, is not read. */
+export function readAmount(text: string): Amount | undefined {
+  const [, first, again] = /^([^()]*?)(?: ?\(([^()]*)\))?$/.exec(squeeze(text)) ?? [];
+  const found = first === undefined ? null : AMOUNT.exec(first);
+  if (!found) return undefined;
+  const [, value, unit, perValue, perUnit] = found;
+  const amount: Amount = { value: number(value!), unit: ucum(unit!) };
+  if (!amount.value) return undefined;
+  if (perUnit) {
+    // "20 mg/10 mg" is two ingredients.
+    if (/^mg$/i.test(perUnit) || (/^(?:g|gm|grams?)$/i.test(perUnit) && amount.unit === 'g')) return undefined;
+    amount.perValue = perValue ? number(perValue) : 1;
+    amount.perUnit = COUNTED.test(perUnit) ? `{${perUnit.toLowerCase()}}` : ucum(perUnit);
+    if (!amount.perValue) return undefined;
+  }
+  if (again !== undefined) {
+    if (/^[\d.,]+ ?% ?(?:\(?[wv] ?\/ ?[wv]\)?)?$/i.test(again)) return amount;
+    const other = AMOUNT.exec(again);
+    const ratio = (one: Amount) => one.value / (one.perValue ?? 1);
+    const second = other && /^[^()]*$/.test(again) ? readAmount(again) : undefined;
+    const thousand: Record<string, number> = { g: 1e6, mg: 1e3, ug: 1 };
+    const scale = (one: Amount) => ratio(one) * (thousand[one.unit] ?? 1);
+    const comparable = second && second.perUnit === amount.perUnit && (second.unit === amount.unit || (thousand[second.unit] && thousand[amount.unit]));
+    if (!comparable || Math.abs(scale(second) / scale(amount) - 1) > 0.02) return undefined;
+  }
+  return amount;
+}
+
+const FORM = '(?:(?:film|sugar|enteric|chewable|softgel|soft|hard|gelatin|orally|disintegrating|modified|extended|sustained|delayed|prolonged|controlled|release|effervescent|dispersible|coated|topical|vaginal|rectal|oral|ophthalmic|nasal|lyophilized|dry)[ -])*(?:tablets?|capsules?|caplets?|softgels?|syrup|suspension|cream|ointment|gel|lotion|suppository|lozenge|elixir|powder for (?:oral )?(?:suspension|injection|solution for injection)|solution for (?:injection|infusion))(?: ?\\([^()\\d]*\\))?';
+/** Where the form is empty and the strength is an amount and a form, or a form alone. Forms of more words stay together. */
+function splitForm(text: string): { strength: string; form: string } | undefined {
+  const after = new RegExp(`^(.*?\\d.*?) (${FORM})$`, 'i').exec(text);
+  if (after && readAmount(after[1]!)) return { strength: after[1]!, form: after[2]! };
+  const before = new RegExp(`^(${FORM}) (.*\\d.*)$`, 'i').exec(text);
+  if (before && readAmount(before[2]!)) return { strength: before[2]!, form: before[1]! };
+  return new RegExp(`^${FORM}$`, 'i').test(text) ? { strength: '', form: text } : undefined;
+}
+
+/** Something that can be a name: "b6" or "with" cannot. */
+const isName = (key: string) => /[a-z]{3}/.test(key) && !SALE.test(key);
+
+/** The salt in brackets does not make another generic: "Amlodipine (as besilate)". */
+const withoutSalt = (text: string) => squeeze(text.replace(/\(vet(?:erinary)?\.?\)/gi, '').replace(/\s*[([](?:as|eq\.?|equivalent to|in the form of)\b[^()[\]]*[)\]]/gi, ''));
+/** The same for every way of writing it: case, spaces, signs and the order of ingredients. */
+export const genericKey = (generic: string) => partsOf(withoutSalt(generic)).map((part) => part.replace(/[^a-z0-9%.]+/g, ' ').trim()).filter(Boolean).sort().join(' + ');
+
+/** Reads the same from the same text on every device. */
+function hash(text: string): string {
+  let value = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return value.toString(36);
+}
+const LONGEST = 80;
+export const genericCode = (key: string) => {
+  const slug = key.replace(/\+/g, 'and').replace(/%/g, ' percent').replace(/\./g, '-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return slug.length <= LONGEST ? slug : `${slug.slice(0, LONGEST - 8).replace(/-$/, '')}-${hash(key)}`;
+};
+
+/** The codes of a generic name. `whole` is there only when every ingredient is known to RxNorm. */
+export function ingredientsOf(generic: string, rx: RxNorm, together: Map<string, string>): { ingredients: Ingredient[]; whole?: Code; exact: boolean } | undefined {
+  const named = (id: string): Code => ({ code: id, display: rx.concepts[id]! });
+  const find = (text: string) => lookupsOf(text).map((name) => rx.names[name]).find(Boolean);
+  const whole = find(wordsOf(generic));
+  if (whole) {
+    const id = whole.slice(1);
+    return { ingredients: (rx.combinations[id] ?? [id]).map(named), whole: named(id), exact: whole[0] === '=' };
+  }
+  const parts = partsOf(generic);
+  const found = parts.map(find);
+  if (!found.some(Boolean) && parts.length < 2) {
+    const key = genericKey(generic);
+    return isName(key) ? { ingredients: [{ code: genericCode(key), display: key, own: true }], exact: false } : undefined;
+  }
+  if (found.some((one) => !one)) {
+    // Not all of it is read, so nothing is told.
+    if (parts.some((part, i) => !found[i] && !isName(genericKey(part)))) return undefined;
+    const all = parts.flatMap((part, i): Ingredient[] => {
+      const id = found[i]?.slice(1);
+      if (id) return (rx.combinations[id] ?? [id]).map(named);
+      const key = genericKey(part);
+      return [{ code: genericCode(key), display: key, own: true }];
+    });
+    return { ingredients: [...new Map(all.map((one) => [one.code, one])).values()], exact: false };
+  }
+  const ids = [...new Set(found.flatMap((one) => rx.combinations[one!.slice(1)] ?? [one!.slice(1)]))].sort();
+  const id = ids.length === 1 ? ids[0] : together.get(ids.join(' '));
+  return { ingredients: ids.map(named), ...(id && { whole: named(id) }), exact: found.every((one) => one![0] === '=') };
+}
+
+export const combinationsBy = (rx: RxNorm) => new Map(Object.entries(rx.combinations).map(([id, parts]) => [[...parts].sort().join(' '), id]));
+
+/** Of two rows with the same number, the one that says more of the strength. */
+const fuller = (a: Drug, b: Drug) => (squeeze(b.strength).length > squeeze(a.strength).length ? b : a);
+export const numberOf = (reg: string) => squeeze(reg);
+
+export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], rx: RxNorm, asOf: string): Product[] {
+  const corrected = new Map(corrections.map((one) => [one.reg.toLowerCase(), one]));
+  const byNumber = new Map<string, { drug: Drug; twice: boolean }>();
+  for (const drug of rows) {
+    const key = numberOf(drug.reg).toLowerCase();
+    const known = byNumber.get(key);
+    // Two rows of one number are the same product written twice. Another product under it would need a decision.
+    if (known && genericKey(known.drug.generic.replace(ELSEWHERE, ' ')) !== genericKey(drug.generic.replace(ELSEWHERE, ' '))) throw new Error(`${drug.reg} is the number of two products.`);
+    byNumber.set(key, known ? { drug: fuller(known.drug, drug), twice: true } : { drug, twice: false });
+  }
+  const together = combinationsBy(rx);
+  const codes = new Map<string, ReturnType<typeof ingredientsOf>>();
+  const spellings = new Map<string, Map<string, number>>();
+  const products: Product[] = [];
+  for (const { drug, twice } of byNumber.values()) {
+    const fda = { generic: squeeze(drug.generic), brand: squeeze(drug.brand), strength: squeeze(drug.strength), form: squeeze(drug.form), classification: squeeze(drug.classification) };
+    const code = numberOf(drug.reg);
+    const issues: Issue[] = twice ? ['listed-twice'] : [];
+    const correction = corrected.get(code.toLowerCase());
+    let generic = filled(fda.generic);
+    let brand = filled(fda.brand);
+    if (correction && (correction.generic || correction.brand)) {
+      generic = correction.generic;
+      brand = correction.brand;
+      issues.push('corrected');
+    }
+    if (correction?.issue) issues.push(correction.issue as Issue);
+    const kind = kindInList({ ...drug, generic, brand });
+    generic = squeeze(generic.replace(ELSEWHERE, ' ').replace(DISCLAIMER, ' '));
+    if (!generic) issues.push('generic-missing');
+    if (!/\d/.test(code)) issues.push('number-unlikely');
+    let strength = squeeze(filled(fda.strength).replace(ELSEWHERE, ' '));
+    let form = squeeze(filled(fda.form).replace(ELSEWHERE, ' '));
+    if (strength !== fda.strength && !strength && fda.strength && !NOTHING.test(fda.strength)) issues.push('strength-on-label');
+    const split = !form && strength && kind !== 'device' ? splitForm(strength) : undefined;
+    if (split) ({ strength, form } = split);
+    // The amount of a combination, or of a device, is not that of one ingredient. "10 mg/1 g" of a tablet is two of them.
+    const read = kind === 'device' || partsOf(generic).length !== 1 || issues.includes('generic-incomplete') ? undefined : readAmount(strength);
+    const amount = read?.perUnit === 'g' && /tablet|capsule|caplet/i.test(form) ? undefined : read;
+    const animal = /^v(?:r|bpr)/i.test(code) || /\(vet/i.test(fda.generic);
+    const product: Product = { code, kind, species: animal ? 'animal' : 'human', inactive: false, fda: {} };
+    if (generic) product.generic = generic;
+    if (brand) product.brand = brand;
+    if (strength) product.strength = strength;
+    if (amount) product.amount = amount;
+    if (form) product.form = form;
+    const classification = classify(fda.classification);
+    if (classification) product.classification = classification;
+    const category = filled(squeeze(drug.category));
+    if (category) product.category = category;
+    const manufacturer = filled(squeeze(drug.manufacturer));
+    if (manufacturer) product.manufacturer = manufacturer;
+    const expires = isoDate(drug.expiry);
+    if (expires) product.expires = expires;
+    product.inactive = Boolean(expires && expires < asOf);
+    if (issues.length) product.issues = issues;
+    for (const [name, now] of [['generic', generic], ['brand', brand], ['strength', strength], ['form', form], ['classification', classification ? fda.classification : '']] as const) if (fda[name] && fda[name] !== now) product.fda[name] = fda[name];
+    if (kind === 'vaccine') {
+      const cvx = cvxOf({ reg: code, generic, brand, kind });
+      if (cvx) product.cvx = cvx;
+    }
+    if (kind !== 'device' && generic) {
+      const key = genericKey(generic);
+      if (kind === 'medicine' && !codes.has(generic)) codes.set(generic, ingredientsOf(generic, rx, together));
+      const found = codes.get(generic);
+      // The names of supplements are mostly those of the sale. They are generics only where every part is known.
+      const known = classification !== 'supplement' || Boolean(found?.ingredients.every((one) => !one.own));
+      if (known && isName(key)) {
+        const spelt = withoutSalt(generic);
+        const counts = spellings.get(key) ?? new Map<string, number>();
+        spellings.set(key, counts.set(spelt, (counts.get(spelt) ?? 0) + 1));
+        product.genericCode = { code: genericCode(key), display: key };
+      }
+      if (known && found) {
+        product.ingredients = found.ingredients;
+        if (found.whole && !issues.includes('generic-incomplete')) product.rxnorm = found.whole;
+      }
+    }
+    products.push(product);
+  }
+  // The spelling most rows have, and of two the one that is not all capitals.
+  const loud = (text: string) => Number(text === text.toUpperCase());
+  const best = new Map([...spellings].map(([key, counts]) => [key, [...counts].sort(([a, m], [b, n]) => loud(a) - loud(b) || n - m || (a < b ? -1 : 1))[0]![0]]));
+  for (const product of products) if (product.genericCode) product.genericCode = { code: product.genericCode.code, display: best.get(product.genericCode.display)! };
+  return products;
+}
+
+/** As RxNorm writes a product: what it is, how much, the form, and the brand in square brackets. */
+export const displayOf = (product: Product): string =>
+  [product.generic ?? product.brand ?? product.code, product.strength, product.form, product.generic && product.brand && `[${product.brand}]`].filter(Boolean).join(' ');
