@@ -1,4 +1,5 @@
 import type { Practitioner, PractitionerRole, Organization } from 'fhir/r4';
+import { NUMBERS } from '../fhir/map';
 import type { Prescription } from '../prescription';
 import { nameOf, sameName } from './patient';
 
@@ -8,6 +9,9 @@ export interface Clinician {
   /** Not there when the record gives the clinician no clinic. Empty when it has one but not its name. */
   clinic?: string;
   licence: string;
+  /** Only there when the record gives them. */
+  ptr?: string;
+  s2?: string;
 }
 
 // Parse references as data. Never resolve a supplied URL against the bearer token.
@@ -26,13 +30,27 @@ export async function resolveClinician(base: string, claim: unknown, read: (path
   const name = nameOf(doctor.name ?? []);
   const org = user.resourceType === 'PractitionerRole' ? user.organization : undefined;
   const clinic = org?.display?.trim() || (org?.reference ? (await resource<Organization>(org.reference, ['Organization'])).name?.trim() : '') || '';
-  const licence = doctor.identifier?.find(i => i.system === 'https://rxbuilder.vercel.app/fhir/prc-licence')?.value;
-  return { reference: user.resourceType + '/' + user.id, name, ...(org && { clinic }), licence: licence || '' };
+  const number = (system: string) => doctor.identifier?.find(i => i.system === system)?.value?.trim();
+  const licence = number(NUMBERS.doctorLicence);
+  const ptr = number(NUMBERS.doctorPtr);
+  const s2 = number(NUMBERS.doctorS2);
+  return { reference: user.resourceType + '/' + user.id, name, ...(org && { clinic }), licence: licence || '', ...(ptr && { ptr }), ...(s2 && { s2 }) };
+}
+
+const isSamePerson = (user: Clinician, rx: Prescription) =>
+  Boolean(user.name && sameName(user.name, rx.doctorName) && user.licence && user.licence === rx.doctorLicence);
+
+/** The PTR and S2 numbers that the form lacks and the record gives. None for a form of another prescriber, and what was typed stays. */
+export function missingNumbers(user: Clinician | undefined, rx: Prescription): Partial<Pick<Prescription, 'doctorPtr' | 'doctorS2'>> {
+  if (!user || !isSamePerson(user, rx)) return {};
+  return {
+    ...(user.ptr && !rx.doctorPtr.trim() && { doctorPtr: user.ptr }),
+    ...(user.s2 && !rx.doctorS2.trim() && { doctorS2: user.s2 }),
+  };
 }
 
 /** Whether the form names the same clinician. A clinician may practise without a fixed clinic, so only one that the record gives is compared. */
 export function matches(user: Clinician | undefined, rx: Prescription) {
-  return Boolean(user && user.name && sameName(user.name, rx.doctorName)
-    && (user.clinic === undefined || (user.clinic && sameName(user.clinic, rx.clinicName)))
-    && user.licence && user.licence === rx.doctorLicence);
+  return Boolean(user && isSamePerson(user, rx)
+    && (user.clinic === undefined || (user.clinic && sameName(user.clinic, rx.clinicName))));
 }

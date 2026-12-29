@@ -618,6 +618,30 @@ for (const clinic of [false, true]) {
   });
 }
 
+for (const [whose, name, ptr, s2] of [['the signed-in doctor', 'Alex Example', '7654321', 'S2-88'], ['another doctor', 'Other Example', '7654321', '']] as const) {
+  test(`the stated age and the missing numbers of the record go on a form of ${whose}`, async ({ page, ehr }) => {
+    Object.assign(ehr, { identity: true, licence: '0012345', ptr: '1111111', s2: 'S2-88' });
+    await page.goto('/#rx');
+    await button(page, 'Add your details').click();
+    await field(page, 'Prescriber name').fill(name);
+    await field(page, 'PRC number').fill('0012345');
+    await field(page, 'PTR number').fill(ptr);
+    await page.goto(ehr.launch('leo'));
+    await button(page, 'Continue').click();
+    await allow(page);
+    await expect(sheet(page, 'Patient in the record')).toContainText('Male · Age 52 · Birth date not recorded');
+    await button(page, 'Put on this form').click();
+    await expect(page.getByText(`The form is for Leo Cruz.${s2 && ' Your S2 number came from the record.'}`, { exact: true })).toBeVisible();
+    await expect(field(page, 'Age')).toHaveValue('52');
+    await button(page, 'Edit prescriber').click();
+    await expect(field(page, 'PTR number')).toHaveValue(ptr);
+    await expect(field(page, 'S2 number')).toHaveValue(s2);
+    if (!s2) return;
+    await button(page, 'Undo').click();
+    await expect(field(page, 'S2 number')).toHaveValue('');
+  });
+}
+
 test('a clinician whom the record gives no name is confirmed before sending', async ({ page, ehr }) => {
   ehr.identity = true;
   ehr.nameless = true;

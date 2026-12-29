@@ -4,6 +4,7 @@ import type { Prescription } from '../prescription';
 import { showSnackbar } from '../ui/Snackbar';
 import { isDemo } from './address';
 import type { Access, Way } from './client';
+import { missingNumbers } from './clinician';
 import { isOfAnotherChart, isPatientOf } from './guard';
 import { sameName, type RecordPatient } from './patient';
 
@@ -47,6 +48,9 @@ export function putOnForm(record: Connection, startNew: boolean) {
   if (startNew || isOfAnotherChart(earlier, record)) form.startFor({ ...earlier, patientId: localId, patientName, patientAge, patientSex, patientAddress });
   // What the record does not know, such as the age, stays as it was typed for the same patient.
   else form.update({ patientId: localId, patientName, patientAge: patientAge || earlier.patientAge, patientSex: patientSex || earlier.patientSex, patientAddress: patientAddress || earlier.patientAddress });
+  const numbers = missingNumbers(record.clinician, earlier);
+  const added = [numbers.doctorPtr && 'PTR', numbers.doctorS2 && 'S2'].filter(Boolean).join(' and ');
+  if (added) form.update(numbers);
   recordSheet.set(undefined);
-  showSnackbar({ text: `The form is for ${patientName}.`, tone: 'success', action: { title: 'Undo', onPress: () => form.replace(earlier) } });
+  showSnackbar({ text: `The form is for ${patientName}.${added && ` Your ${added} number${numbers.doctorPtr && numbers.doctorS2 ? 's' : ''} came from the record.`}`, tone: 'success', action: { title: 'Undo', onPress: () => form.replace(earlier) } });
 }

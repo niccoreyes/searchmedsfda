@@ -53,6 +53,8 @@ inside a record system works in browsers only. On phones the redirect address is
 - **Patient.** Shown first. The form changes only after a tap, and a form for somebody else is never overwritten without it.
   A form that was written for one chart never moves to another, also when the names are the same (`isOfAnotherChart` in
   `src/smart/guard.ts`). Only a form that was typed by hand can be put on a chart.
+  Without a `birthDate`, the age is read from the extension `https://rxbuilder.vercel.app/fhir/StructureDefinition/stated-age`:
+  a `valueAge` in years (UCUM `a`), which the record has counted on to today.
 - **Chart requester.** Browser chart launches request `openid fhirUser` when SMART advertises SSO or both scopes.
   Supply `issuer` and a CORS-readable `jwks_uri` on the sign-in origin. Sign with RS256 or ES256, echo the nonce
   and grant read access to the named Practitioner or PractitionerRole and its practitioner. Include the role's
@@ -61,7 +63,10 @@ inside a record system works in browsers only. On phones the redirect address is
   Both order types use the signed-in reference. A missing or different name or PRC number, or a clinic that
   differs from the one the record gives, requires confirmation for this send only. A role without `organization` is a
   clinician without a fixed clinic: then the clinic is neither shown nor compared. Standalone connections and servers without identity use an explicitly confirmed
-  local prescriber. Neither path updates a profile.
+  local prescriber. Neither path updates a profile when it sends.
+  The Practitioner may also carry identifiers of the systems `https://rxbuilder.vercel.app/fhir/ptr` and `/fhir/s2`. When
+  the patient is put on a form whose name and PRC number are the clinician's, they fill the PTR and S2 numbers that are
+  empty there, and the message says so and offers Undo. A typed number stays, and neither is compared before sending.
 - **Sending.** Explicit Send starts a FHIR batch. Every order carries an identifier that never changes. The record is searched
   for it first and each entry is a conditional create, so trying again does not write it twice. Only a server that
   supports neither could. The drawn signature is not sent. Later changes here do not change what was sent.

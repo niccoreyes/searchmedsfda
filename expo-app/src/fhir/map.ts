@@ -7,7 +7,7 @@ import { strokesToSvg, svgToStrokes } from '../signature/svg';
 const BASE = 'https://rxbuilder.vercel.app/fhir';
 export const EXTENSION = `${BASE}/StructureDefinition`;
 /** R4 Patient holds a birth date, not an age, and a birth date must not be guessed from one. */
-const AGE = `${EXTENSION}/stated-age`;
+export const AGE = `${EXTENSION}/stated-age`;
 export const SIGNATURE = `${EXTENSION}/prescriber-signature`;
 const NAMES = {
   generic: `${EXTENSION}/generic-name`,
@@ -26,7 +26,7 @@ const LOINC = 'http://loinc.org';
 export const LOINC_VERSION = '2.83';
 const GROUP = `${BASE}/prescription`;
 const LINE = `${GROUP}/line`;
-const NUMBERS = { doctorLicence: `${BASE}/prc-licence`, doctorPtr: `${BASE}/ptr`, doctorS2: `${BASE}/s2` } as const;
+export const NUMBERS = { doctorLicence: `${BASE}/prc-licence`, doctorPtr: `${BASE}/ptr`, doctorS2: `${BASE}/s2` } as const;
 
 /** One medicine or one lab test. */
 export type Request = MedicationRequest | ServiceRequest;

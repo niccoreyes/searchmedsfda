@@ -5,7 +5,7 @@ import type { Bundle, MedicationRequest, OperationOutcome, ServiceRequest } from
 
 import { blankPrescription, type Prescription } from '../src/prescription';
 import { DEMO, isDemo, serverAddress } from '../src/smart/address';
-import { matches, resolveClinician } from '../src/smart/clinician';
+import { matches, missingNumbers, resolveClinician } from '../src/smart/clinician';
 import { isOfAnotherChart, whyNotToSend } from '../src/smart/guard';
 import { localPatientId, sendOrders } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
@@ -68,6 +68,18 @@ test('reads a patient with the address written the Philippine way', () => {
     patientName: '', patientAge: '', patientSex: '', patientAddress: '', birthDate: '', deceased: false,
   });
   expect(sameName(' ana  SANTOS', 'Ana Santos')).toBe(true);
+});
+
+test('the stated age counts only without a birth date, and only in years', () => {
+  const years = { value: 46, unit: 'years', system: 'http://unitsofmeasure.org', code: 'a' };
+  const age = (valueAge: object, birthDate?: string) =>
+    readPatient({ resourceType: 'Patient', birthDate, extension: [{ url: 'https://rxbuilder.vercel.app/fhir/StructureDefinition/stated-age', valueAge }] }, '2026-12-25').patientAge;
+  expect(age(years)).toBe('46');
+  expect(age({ ...years, value: 46.9 })).toBe('46');
+  expect(age({ ...years, value: 0 })).toBe('0');
+  expect(age(years, '1990-01-02')).toBe('36');
+  expect(age(years, '1990')).toBe('');
+  for (const other of [{ ...years, code: 'mo' }, { ...years, system: undefined }, { ...years, comparator: '<' }, { ...years, value: -1 }, { ...years, value: undefined }]) expect(age(other)).toBe('');
 });
 
 const rx = {
@@ -312,6 +324,21 @@ describe('what may be sent where', () => {
   });
 });
 
+
+test('PTR and S2 numbers of the record fill only what the same prescriber left empty', async () => {
+  const identifier = Object.entries({ 'prc-licence': '01', ptr: ' 77 ', s2: 'S2-88' }).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value }));
+  const user = await resolveClinician('https://record.example/fhir', 'Practitioner/p', async () => ({ resourceType: 'Practitioner', id: 'p', name: [{ text: 'Alex Example' }], identifier }));
+  expect(user).toEqual({ reference: 'Practitioner/p', name: 'Alex Example', licence: '01', ptr: '77', s2: 'S2-88' });
+  const rx = { ...blankPrescription(() => 'id'), doctorName: 'Alex Example', doctorLicence: '01' };
+  expect(missingNumbers(user, rx)).toEqual({ doctorPtr: '77', doctorS2: 'S2-88' });
+  expect(missingNumbers(user, { ...rx, doctorPtr: '99' })).toEqual({ doctorS2: 'S2-88' });
+  expect(missingNumbers({ ...user, s2: undefined }, rx)).toEqual({ doctorPtr: '77' });
+  for (const other of [{ doctorName: 'Other' }, { doctorLicence: '02' }, { doctorName: '', doctorLicence: '' }]) expect(missingNumbers(user, { ...rx, ...other })).toEqual({});
+  expect(missingNumbers(undefined, rx)).toEqual({});
+  // Neither number decides whether the requester is confirmed.
+  for (const doctorPtr of ['', '77', '99']) expect(matches(user, { ...rx, doctorPtr })).toBe(true);
+  expect(matches({ ...user, ptr: undefined, s2: undefined }, { ...rx, doctorPtr: '99' })).toBe(true);
+});
 
 test('only a matching clinician, clinic and licence avoid separate reconciliation', async () => {
   const iss = 'https://record.example/fhir';

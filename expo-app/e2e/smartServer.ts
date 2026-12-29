@@ -17,6 +17,8 @@ export const PATIENTS: Record<string, Json> = {
   ana: { resourceType: 'Patient', id: 'ana', gender: 'female', birthDate: '1980-03-04', name: [{ use: 'official', family: 'Santos', given: ['Ana'] }], address: [{ line: ['12 Example Street'], city: 'Manila' }] },
   /** Another chart of the same name. */
   ana2: { resourceType: 'Patient', id: 'ana2', gender: 'female', birthDate: '1951-06-07', name: [{ text: 'Ana Santos' }], address: [{ text: '9 Other Street' }] },
+  /** Knows an age, but no birth date. */
+  leo: { resourceType: 'Patient', id: 'leo', gender: 'male', name: [{ text: 'Leo Cruz' }], address: [{ text: '3 Sample Road' }], extension: [{ url: 'https://rxbuilder.vercel.app/fhir/StructureDefinition/stated-age', valueAge: { value: 52, unit: 'years', system: 'http://unitsofmeasure.org', code: 'a' } }] },
   ben: { resourceType: 'Patient', id: 'ben', gender: 'male', birthDate: '1990-01-02', name: [{ text: 'Ben Cruz' }] },
 };
 
@@ -50,6 +52,8 @@ export class SmartServer {
   /** Whether the clinician has a clinic in the record. */
   clinic = true;
   licence = '';
+  ptr = '';
+  s2 = '';
   claims: Json = {};
   expiresIn = 3600;
   /** Turns the scopes asked for into those given. */
@@ -193,7 +197,7 @@ export class SmartServer {
     const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
     if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
-    if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), ...(this.licence && { identifier: [{ system: 'https://rxbuilder.vercel.app/fhir/prc-licence', value: this.licence }] }) });
+    if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), identifier: Object.entries({ 'prc-licence': this.licence, ptr: this.ptr, s2: this.s2 }).filter(([, value]) => value).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value })) });
     const patient = PATIENTS[/^\/fhir\/Patient\/(\w+)$/.exec(url.pathname)?.[1] ?? ''];
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest)$/.exec(url.pathname)?.[1];

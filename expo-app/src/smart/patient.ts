@@ -2,6 +2,7 @@ import type { Address, HumanName, Patient } from 'fhir/r4';
 
 import type { Prescription } from '../prescription';
 import { toLocalDate } from '../dates';
+import { AGE } from '../fhir/map';
 
 /** What the form takes from a patient in a health record. */
 export type RecordPatient = Pick<Prescription, 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress'> & {
@@ -13,7 +14,7 @@ export type RecordPatient = Pick<Prescription, 'patientName' | 'patientAge' | 'p
 export function readPatient(patient: Patient, today: string): RecordPatient {
   return {
     patientName: nameOf(patient.name ?? []),
-    patientAge: ageOn(patient.birthDate ?? '', today),
+    patientAge: patient.birthDate ? ageOn(patient.birthDate, today) : statedAge(patient),
     patientSex: patient.gender === 'male' || patient.gender === 'female' ? patient.gender : '',
     patientAddress: addressOf(patient.address ?? []),
     birthDate: patient.birthDate ?? '',
@@ -52,6 +53,13 @@ function addressOf(addresses: Address[]): string {
     address.postalCode,
   ];
   return [...new Set(parts.map((part) => tidy(part ?? '')).filter(Boolean))].join(', ');
+}
+
+/** The age in years that the record gives when it knows no birth date. The record counts it on to today itself. */
+function statedAge({ extension }: Patient): string {
+  const { value, code, system, comparator } = extension?.find(({ url }) => url === AGE)?.valueAge ?? {};
+  if (typeof value !== 'number' || !(value >= 0) || code !== 'a' || system !== 'http://unitsofmeasure.org' || comparator) return '';
+  return String(value >= 2 ? Math.floor(value) : value);
 }
 
 /** Days, then months until the second birthday, then years. Nothing without a full birth date, because it could be wrong. */
