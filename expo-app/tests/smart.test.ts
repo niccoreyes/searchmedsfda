@@ -144,9 +144,19 @@ describe('an order the record already has', () => {
   const local = (one: Rx) => ordersFor(one, 'pt-1', 'enc-1').map(({ resource }) => resource);
 
   test('every name that is written into an order is compared', () => {
-    const names = (value: unknown): string[] => (value && typeof value === 'object' ? Object.entries(value).flatMap(([name, one]) => [...(Array.isArray(value) ? [] : [name]), ...names(one)]) : []);
-    // `display` and `version` follow from a code or a reference.
-    expect([...new Set(names(local(full)))].filter((name) => !WRITTEN.has(name)).sort()).toEqual(['display', 'version']);
+    const missing = new Set<string>();
+    const walk = (value: unknown, within: string) => {
+      if (Array.isArray(value)) return value.forEach((one) => walk(one, within));
+      if (!value || typeof value !== 'object' || 'reference' in value) return;
+      const place = 'resourceType' in value ? String(value.resourceType) : within;
+      for (const [name, one] of Object.entries(value)) {
+        if (!WRITTEN[place]?.includes(name)) missing.add(`${place}.${name}`);
+        else walk(one, name);
+      }
+    };
+    walk(local(full), '');
+    // The names of a code follow from it, and an order is found by its identifier.
+    expect([...missing].sort()).toEqual(['MedicationRequest.identifier', 'ServiceRequest.identifier', 'coding.display', 'coding.version']);
   });
 
   test('is the same whatever the record added, and in whatever order it keeps the names', () => {
@@ -159,6 +169,10 @@ describe('an order the record already has', () => {
           subject: { reference: `https://ehr.example/fhir/${subject.reference}`, display: 'SANTOS, Ana' },
           requester: { ...requester, display: 'Dr. Example', identifier: { value: '1' } },
           extension: [...(rest.extension ?? []), { url: 'https://ehr.example/added', valueString: 'x' }],
+          ...(rest.dosageInstruction && { dosageInstruction: [{ ...rest.dosageInstruction[0], id: 'd1', sequence: 1 }] }),
+          ...(rest.dispenseRequest && { dispenseRequest: { numberOfRepeatsAllowed: 0, quantity: { ...rest.dispenseRequest.quantity, system: 'http://unitsofmeasure.org', code: '{tbl}' } } }),
+          ...(rest.note && { note: [{ ...rest.note[0], time: '2026-12-29T00:00:00Z' }] }),
+          ...(rest.code && { code: { ...rest.code, id: 'c1' } }),
         } as unknown as typeof order;
         expect(sameOrder(order, kept)).toBe(true);
       }

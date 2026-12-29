@@ -1,14 +1,35 @@
 import { EXTENSION, type Request } from '../fhir/map';
 
+const REQUEST = 'resourceType contained status intent subject requester encounter authoredOn note extension';
 /**
- * Every name this app writes into an order, see src/fhir/map.ts. Anything else in the record's copy was added
- * there. A test checks that none is missing. `encounter` stands apart: the record may add the visit itself.
+ * What this app writes into an order, by the resource or the field it stands in, see src/fhir/map.ts. Anything else
+ * in the record's copy was added there. A test checks that nothing is missing.
  */
-export const WRITTEN = new Set(
-  `resourceType id contained status intent subject requester reference authoredOn extension url valueString valueBoolean
-  medicationCodeableConcept coding system code text dosageInstruction dispenseRequest quantity value unit note
-  groupIdentifier requisition orderDetail patientInstruction encounter
-  identifier name telecom address specialty practitioner organization`.split(/\s+/),
+export const WRITTEN: Record<string, string[]> = Object.fromEntries(
+  Object.entries({
+    MedicationRequest: `${REQUEST} groupIdentifier medicationCodeableConcept dosageInstruction dispenseRequest`,
+    ServiceRequest: `${REQUEST} requisition code orderDetail patientInstruction`,
+    PractitionerRole: 'resourceType id practitioner organization specialty telecom',
+    Practitioner: 'resourceType id name identifier',
+    Organization: 'resourceType id name address',
+    medicationCodeableConcept: 'extension coding text',
+    code: 'coding text',
+    orderDetail: 'coding',
+    dosageInstruction: 'text',
+    dispenseRequest: 'quantity',
+    quantity: 'value unit',
+    note: 'text',
+    extension: 'url valueString valueBoolean',
+    groupIdentifier: 'system value',
+    requisition: 'system value',
+    identifier: 'system value',
+    telecom: 'system value',
+    name: 'text',
+    address: 'text',
+    specialty: 'text',
+    // The names of a code follow from it, and a record may complete them.
+    coding: 'system code',
+  }).map(([place, names]) => [place, names.split(' ')]),
 );
 
 type Fields = Record<string, unknown>;
@@ -27,11 +48,9 @@ function own(value: unknown, within = ''): unknown {
   if (!value || typeof value !== 'object') return value ?? undefined;
   const fields = value as Fields;
   if (typeof fields.reference === 'string') return { reference: shortened(fields.reference) };
-  // The names of a code follow from it, and a record may complete them.
-  if (within === 'coding') return { system: fields.system, code: fields.code };
+  const names = WRITTEN[String(fields.resourceType ?? within)] ?? [];
   const kept = Object.keys(fields)
-    // In a resource, `text` is a page made from it.
-    .filter((name) => WRITTEN.has(name) && !(name === 'text' && 'resourceType' in fields))
+    .filter((name) => names.includes(name))
     .sort()
     .map((name) => [name, own(fields[name], name)] as const)
     .filter(([, one]) => one !== undefined);
