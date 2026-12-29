@@ -1,6 +1,6 @@
 import type { Patient } from 'fhir/r4';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { today } from '../../dates';
 import { fromFhir, type Request } from '../../fhir/map';
@@ -36,9 +36,11 @@ interface SavedPatientProps {
   patient: Patient;
   onOpen: (page: PageKind) => void;
   onDeleted: (ids: string[]) => void;
+  /** Holding the name is a quicker way to begin selecting. There is a button for it too. */
+  onHold?: (() => void) | undefined;
 }
 
-export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) {
+export function SavedPatient({ patient, onOpen, onDeleted, onHold }: SavedPatientProps) {
   const styles = useStyles();
   const [requests, setRequests] = useState<Request[]>();
   const [error, setError] = useState('');
@@ -76,16 +78,14 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
   return (
     <View role="listitem">
       <Card style={styles.card}>
-        <View>
-          <Text variant="strong" selectable>
-            {name}
-          </Text>
+        <Pressable accessible={false} focusable={false} onLongPress={onHold} style={styles.name}>
+          <Text variant="strong" style={styles.hold}>{name}</Text>
           {about ? (
             <Text variant="small" tone="inkMuted">
               {about}
             </Text>
           ) : null}
-        </View>
+        </Pressable>
         {error ? <Banner tone="danger" text={`The prescriptions could not be read. ${error}`} /> : null}
         {requests && !saved.length && (
           <Text variant="small" tone="inkMuted">
@@ -144,6 +144,8 @@ export function SavedPatient({ patient, onOpen, onDeleted }: SavedPatientProps) 
 
 const useStyles = themed((c) => ({
   card: { gap: space.m },
+  hold: { userSelect: 'none' },
+  name: { ...(Platform.OS === 'web' ? ({ cursor: 'auto', WebkitTouchCallout: 'none' } as object) : {}) },
   prescription: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.m, paddingTop: space.m, borderTopWidth: 1, borderColor: c.line },
   lines: { flexGrow: 1, flexShrink: 1, flexBasis: 180, gap: space.xs / 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },

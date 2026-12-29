@@ -219,8 +219,12 @@ test('forms not saved are discarded one, some or all at a time, without a questi
   await page.getByRole('button', { name: /^Discard the form for Dan,/ }).click();
   await expect(page.getByRole('dialog').or(page.getByRole('alertdialog'))).toHaveCount(0);
   await left('Eva', 'Cara', 'Ben', 'Ana');
+  // A second one while Undo is still there adds to it.
+  await page.getByRole('button', { name: /^Discard the form for Ben,/ }).click();
+  await expect(page.getByText('2 forms discarded.')).toBeVisible();
+  await left('Eva', 'Cara', 'Ana');
   await button(page, 'Undo').click();
-  await expect(row('Dan')).toHaveCount(1);
+  await expect(page.getByText('2 forms brought back.')).toBeVisible();
   await left(...names);
 
   // One drag along the boxes and one tap for several. A tap on the box or on the name changes one.
@@ -244,7 +248,8 @@ test('forms not saved are discarded one, some or all at a time, without a questi
   await expect(page.getByText('2 forms discarded.')).toBeVisible();
   await left(order[1]!, order[2]!, order[4]!);
 
-  // All but one, then all.
+  // All but one, then all. Once the message is closed, the next one has an Undo of its own.
+  await button(page, 'Close message').click();
   await page.getByRole('checkbox', { name: 'Select all forms not saved' }).click();
   await row(order[2]!).click();
   await button(page, 'Discard 2 selected forms').click();
@@ -1005,6 +1010,7 @@ test('several saved patients are deleted at once, with one question that names t
   await page.mouse.move(to.x + 10, to.y + to.height / 2, { steps: 8 });
   await page.mouse.up();
   await expect(page.getByText('3 of 8 selected')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Select all saved patients' })).toBeChecked({ indeterminate: true });
   await shot(page, 'select-saved');
 
   // One more that a search finds. The others stay selected.
@@ -1038,6 +1044,65 @@ test('several saved patients are deleted at once, with one question that names t
   await expect(page.getByText('4 patients, last saved first')).toBeVisible();
   await button(page, 'Select patients to delete').click();
   expect(await rows.evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.replace('Select ', '')))).toEqual([names[0], ...names.slice(4, 7)]);
+});
+
+test('selecting: hold a name, Shift for a range, a drag past the edge, and Back or Escape to leave', async ({ page }) => {
+  await saveFirst(page);
+  await page.evaluate(async () => {
+    for (let n = 1; n <= 40; n++) await window.__rxBench!.savePatient(n);
+  });
+  await button(page, 'Saved patients').click();
+  await expect(page.getByText('41 patients, last saved first')).toBeVisible();
+  const count = page.getByText(/^\d+ of 41 selected$/);
+  const row = (n: number) => page.getByRole('checkbox', { name: `Select Synthetic Patient ${n}`, exact: true });
+
+  // Held, a patient further down is selected and stays in view.
+  const name = page.getByText('Synthetic Patient 36', { exact: true });
+  await name.scrollIntoViewIfNeeded();
+  await name.click({ delay: 800 });
+  await expect(row(36)).toBeChecked();
+  await expect(row(36)).toBeInViewport();
+  await expect(count).toHaveText('1 of 41 selected');
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('41 patients, last saved first')).toBeVisible();
+
+  await button(page, 'Select patients to delete').click();
+  await expect(count).toHaveText('0 of 41 selected');
+  // By place: those saved in the same moment have no order of their own.
+  const rows = page.getByRole('listitem').getByRole('checkbox');
+  await rows.nth(1).click();
+  await rows.nth(4).click({ modifiers: ['Shift'] });
+  await expect(count).toHaveText('4 of 41 selected');
+  // Escape in the question only closes that.
+  await button(page, 'Delete 4 patients').click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(count).toHaveText('4 of 41 selected');
+  await button(page, 'Back to saved patients').click();
+  await expect(page.getByRole('heading', { name: 'Saved patients' })).toBeVisible();
+
+  // Held near the bottom, the list goes on by itself.
+  await button(page, 'Select patients to delete').click();
+  const box = (await rows.nth(1).boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + box.height / 4);
+  await page.mouse.down();
+  // Within its own line nothing else is picked, wherever the drag began.
+  await page.mouse.move(box.x + 10, box.y + box.height - 1, { steps: 2 });
+  await page.waitForTimeout(50);
+  await expect(count).toHaveText('1 of 41 selected');
+  await page.mouse.move(box.x + 10, page.viewportSize()!.height - 104, { steps: 6 });
+  // Two moves in one millisecond count as one, and a hand is never quite still.
+  await page.waitForTimeout(50);
+  await page.mouse.move(box.x + 10, page.viewportSize()!.height - 100);
+  await expect(count).toHaveText(/^(2\d|3\d|4\d) of 41/);
+  // No text is selected on the way.
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  const now = await count.textContent();
+  await page.waitForTimeout(300);
+  await expect(count).toHaveText(now!);
 });
 
 /** A real picture: a black line on a transparent ground. */

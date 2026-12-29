@@ -1,6 +1,6 @@
 import type { Patient } from 'fhir/r4';
 import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
-import { FlatList, View } from 'react-native';
+import { BackHandler, FlatList, Platform, View } from 'react-native';
 
 import { backupNote, closeReminder, isDue } from '../../backup/note';
 import { fromLocalDate, inWords } from '../../dates';
@@ -22,7 +22,7 @@ import { askToUnlock, LockButton, PassphraseButton } from '../unlock/unlock';
 import { matchName, plain } from './matchName';
 import { NotSaved } from './NotSaved';
 import { SavedPatient } from './SavedPatient';
-import { SelectAll, SelectLine, useSelection, type Line } from './selection';
+import { SelectAll, SelectLine, useListScroll, useSelection, type Line } from './selection';
 
 type Loaded = Awaited<ReturnType<typeof store.patients>>;
 
@@ -52,6 +52,8 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
   const [query, setQuery] = useState('');
   const [backup, setBackup] = useState<{ Sheet: BackupSheetType; first: 'backup' | 'restore' }>();
   const [selecting, setSelecting] = useState(false);
+  /** The patient whose name was held to begin selecting. */
+  const [held, setHeld] = useState<string>();
   const note = backupNote.use((value) => value);
 
   const load = useCallback(async () => {
@@ -82,14 +84,43 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
 
   const onDeleted = useCallback((ids: string[]) => setLoaded((now) => now && { ...now, patients: now.patients.filter(({ id }) => !ids.includes(id!)) }), []);
 
-  const { picked, set, clear, line } = useSelection(found.map(({ id }) => id!));
+  const scroll = useListScroll<Patient>();
+  const { picked, set, start, line } = useSelection(found.map(({ id }) => id!), scroll);
   // Also those that another search does not show now.
   const chosen = selecting ? named.filter(({ patient }) => picked.has(patient.id!)).map(({ patient }) => patient) : [];
   const shown = found.filter(({ id }) => picked.has(id!)).length;
-  const select = (on: boolean) => {
-    clear();
+  const select = (on: boolean, first?: string) => {
+    start(first ? [first] : []);
     setSelecting(on);
+    setHeld(first);
   };
+  // The lines are shorter than the cards were. They are measured as they come up, so the place of the one that was held is found in steps.
+  const place = held === undefined ? -1 : found.findIndex(({ id }) => id === held);
+  useEffect(() => {
+    if (!selecting || place < 0) return;
+    const show = () => scroll.list.current?.scrollToIndex({ index: place, viewPosition: 0.4, animated: false });
+    const timers = [0, 60, 150, 300].map((after) => setTimeout(show, after));
+    return () => timers.forEach(clearTimeout);
+    // Only when it begins.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selecting, held]);
+  // Back and Escape first end the selecting, and only then leave.
+  useEffect(() => {
+    if (!selecting) return;
+    if (Platform.OS !== 'web') {
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        setSelecting(false);
+        return true;
+      });
+      return () => back.remove();
+    }
+    const escape = (event: KeyboardEvent) => {
+      // A question on the screen takes it for itself.
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[role="alertdialog"]')) setSelecting(false);
+    };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [selecting]);
   const deleteChosen = async () => {
     const many = chosen.length > 1;
     const ids = chosen.map(({ id }) => id!);
@@ -151,15 +182,21 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
   return (
     <>
       <FlatList
+        // Another list, without the heights of the cards.
+        key={selecting ? 'select' : 'cards'}
+        ref={scroll.list}
         role="list"
+        onScroll={scroll.onScroll}
+        scrollEventThrottle={16}
+        onScrollToIndexFailed={({ index, averageItemLength }) => scroll.list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false })}
         data={found}
         keyExtractor={(patient) => patient.id!}
-        renderItem={({ item }) => (selecting ? <SelectPatient patient={item} line={line(item.id!)} /> : <SavedPatient patient={item} onOpen={onOpen} onDeleted={onDeleted} />)}
+        renderItem={({ item }) => (selecting ? <SelectPatient patient={item} line={line(item.id!)} /> : <SavedPatient patient={item} onOpen={onOpen} onDeleted={onDeleted} onHold={total > 1 ? () => select(true, item.id!) : undefined} />)}
         contentContainerStyle={[screenContent, { gap: selecting ? 0 : space.m }]}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={{ gap: space.m }}>
-            <BackHeader title="Saved patients" back="the form" onBack={onBack} />
+            <BackHeader title={selecting ? 'Select patients' : 'Saved patients'} back={selecting ? 'saved patients' : 'the form'} onBack={selecting ? () => select(false) : onBack} />
             {state === 'unlocked' && !selecting && (
               <>
                 <Text variant="small" tone="inkMuted">
@@ -187,7 +224,7 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
                   ))}
               </>
             )}
-            {state === 'unlocked' && !selecting && <NotSaved onOpen={onOpen} />}
+            {state === 'unlocked' && !selecting && <NotSaved onOpen={onOpen} scroll={scroll} />}
             {list?.damaged ? <Banner tone="danger" text={`${list.damaged} saved ${list.damaged === 1 ? 'patient is' : 'patients are'} damaged and cannot be read.`} /> : null}
             {total > 0 && (
               <>
