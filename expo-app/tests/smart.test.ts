@@ -1,11 +1,12 @@
 import { randomUUID, webcrypto } from 'node:crypto';
 import { TextEncoder } from 'node:util';
 
-import type { Bundle, MedicationRequest, OperationOutcome, ServiceRequest } from 'fhir/r4';
+import type { Bundle, MedicationRequest, OperationOutcome, PractitionerRole, ServiceRequest } from 'fhir/r4';
 
+import { fromFhir, toFhir } from '../src/fhir/map';
 import { blankPrescription, type Prescription } from '../src/prescription';
 import { DEMO, isDemo, serverAddress } from '../src/smart/address';
-import { matches, resolveClinician } from '../src/smart/clinician';
+import { detailsFor, isAtAnotherClinic, matches, resolveClinician } from '../src/smart/clinician';
 import { isOfAnotherChart, whyNotToSend } from '../src/smart/guard';
 import { localPatientId, sendOrders } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
@@ -68,6 +69,18 @@ test('reads a patient with the address written the Philippine way', () => {
     patientName: '', patientAge: '', patientSex: '', patientAddress: '', birthDate: '', deceased: false,
   });
   expect(sameName(' ana  SANTOS', 'Ana Santos')).toBe(true);
+});
+
+test('the stated age counts only without a birth date, and only in years', () => {
+  const years = { value: 46, unit: 'years', system: 'http://unitsofmeasure.org', code: 'a' };
+  const age = (valueAge: object, birthDate?: string) =>
+    readPatient({ resourceType: 'Patient', birthDate, extension: [{ url: 'https://rxbuilder.vercel.app/fhir/StructureDefinition/stated-age', valueAge }] }, '2026-12-25').patientAge;
+  expect(age(years)).toBe('46');
+  expect(age({ ...years, value: 46.9 })).toBe('46');
+  expect(age({ ...years, value: 0 })).toBe('0');
+  expect(age(years, '1990-01-02')).toBe('36');
+  expect(age(years, '1990')).toBe('');
+  for (const other of [{ ...years, code: 'mo' }, { ...years, system: undefined }, { ...years, comparator: '<' }, { ...years, value: -1 }, { ...years, value: undefined }]) expect(age(other)).toBe('');
 });
 
 const rx = {
@@ -312,6 +325,81 @@ describe('what may be sent where', () => {
   });
 });
 
+
+test('PTR and S2 numbers of the record fill only what the same prescriber left empty', async () => {
+  const identifier = Object.entries({ 'prc-licence': '01', ptr: ' 77 ', s2: 'S2-88' }).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value }));
+  const user = await resolveClinician('https://record.example/fhir', 'Practitioner/p', async () => ({ resourceType: 'Practitioner', id: 'p', name: [{ text: 'Alex Example' }], identifier }));
+  expect(user).toEqual({ reference: 'Practitioner/p', name: 'Alex Example', licence: '01', ptr: '77', s2: 'S2-88' });
+  const rx = { ...blankPrescription(() => 'id'), doctorName: 'Alex Example', doctorLicence: '01' };
+  expect(detailsFor(user, rx)).toEqual({ doctorPtr: '77', doctorS2: 'S2-88' });
+  expect(detailsFor(user, { ...rx, doctorPtr: '99' })).toEqual({ doctorS2: 'S2-88' });
+  expect(detailsFor({ ...user, s2: undefined }, rx)).toEqual({ doctorPtr: '77' });
+  for (const other of [{ doctorName: 'Other' }, { doctorLicence: '02' }, { doctorName: '', doctorLicence: '' }]) expect(detailsFor(user, { ...rx, ...other })).toEqual({});
+  expect(detailsFor(undefined, rx)).toEqual({});
+  // Neither number decides whether the requester is confirmed.
+  for (const doctorPtr of ['', '77', '99']) expect(matches(user, { ...rx, doctorPtr })).toBe(true);
+  expect(matches({ ...user, ptr: undefined, s2: undefined }, { ...rx, doctorPtr: '99' })).toBe(true);
+});
+
+describe('the clinic and the specialty of the role', () => {
+  const iss = 'https://record.example/fhir';
+  const rx = { ...blankPrescription(() => 'id'), doctorName: 'Alex Example', doctorLicence: '01' };
+  const coding = [{ system: 'http://snomed.info/sct', code: '394579002', display: 'Cardiology' }];
+  const at = (role: object, organization: (id: string) => object | undefined = (id) => ({ name: `Clinic ${id}`, address: [{ text: `${id} Road` }] })) =>
+    resolveClinician(iss, 'PractitionerRole/r', async (path) => {
+      const [, type, id] = path.split('/');
+      if (type === 'PractitionerRole') return { resourceType: type, id, practitioner: { reference: 'Practitioner/p' }, ...role };
+      if (type === 'Practitioner') return { resourceType: type, id, name: [{ text: 'Alex Example' }], identifier: [{ system: 'https://rxbuilder.vercel.app/fhir/prc-licence', value: '01' }] };
+      const found = organization(id!);
+      if (!found) throw Error();
+      return { resourceType: type, id, ...found };
+    });
+  const clinic = (id: string) => ({ organization: { reference: `Organization/${id}`, display: `Clinic ${id}` } });
+
+  test('the address is read also when the role names the clinic, and may be missing', async () => {
+    expect(await at(clinic('a'))).toMatchObject({ clinic: 'Clinic a', clinicAddress: 'a Road' });
+    expect(await at(clinic('a'), () => undefined)).not.toHaveProperty('clinicAddress');
+    expect((await at(clinic('a'), () => undefined)).clinic).toBe('Clinic a');
+    await expect(at({ organization: { reference: 'Organization/a' } }, () => undefined)).rejects.toThrow();
+  });
+
+  test('another clinic chosen in the record takes the place of the last one, not of a typed one', async () => {
+    const [a, b] = [await at(clinic('a')), await at(clinic('b'))];
+    const first = { ...rx, ...detailsFor(a, rx) };
+    expect(first).toMatchObject({ clinicName: 'Clinic a', clinicAddress: 'a Road' });
+    expect(matches(b, first)).toBe(false);
+    expect(isAtAnotherClinic(a, first)).toBe(false);
+    expect(isAtAnotherClinic(b, first)).toBe(true);
+    // The next patient, and a form that was kept, still know where the clinic came from.
+    const next = blankPrescription(() => 'next', JSON.parse(JSON.stringify(first)));
+    const second = { ...next, ...detailsFor(b, next) };
+    expect(second).toMatchObject({ clinicName: 'Clinic b', clinicAddress: 'b Road' });
+    expect(matches(b, second)).toBe(true);
+    // One typed the same as the record has it counts as from there.
+    const same = { ...rx, clinicName: 'Clinic a' };
+    expect(isAtAnotherClinic(b, { ...same, ...detailsFor(a, same) })).toBe(true);
+    for (const typed of [{ ...rx, clinicName: 'Typed' }, { ...first, clinicName: 'Typed' }, { ...first, clinicAddress: 'Typed' }, { ...rx, clinicAddress: 'Typed' }]) {
+      expect(detailsFor(b, typed)).toEqual({});
+      expect(isAtAnotherClinic(b, typed)).toBe(false);
+    }
+    // Without a chosen clinic, or without its address this time, what is there stays.
+    expect(detailsFor(await at({}), first)).toEqual({});
+    expect(detailsFor(await at(clinic('a'), () => undefined), first)).toMatchObject({ clinicAddress: 'a Road' });
+  });
+
+  test('all specialties are joined, and their codes are written while the text stays', async () => {
+    const user = await at({ specialty: [{ text: 'Cardiology', coding }, { text: ' Internal Medicine ' }, { coding }] });
+    const filled = { ...rx, ...detailsFor(user, rx), date: '2026-12-29', items: [{ key: 'k', reg: '', generic: 'Zinc oxide', brand: '', strength: '', form: '', quantity: '', sig: '' }] };
+    expect(filled.doctorSpecialty).toBe('Cardiology, Internal Medicine');
+    const written = (one: Prescription) => (toFhir(one).requests[0]!.contained![0] as PractitionerRole).specialty;
+    expect(written(filled)).toEqual([{ text: 'Cardiology', coding }, { text: 'Internal Medicine' }]);
+    expect(fromFhir(toFhir(filled))).toMatchObject({ doctorSpecialty: filled.doctorSpecialty, specialties: filled.specialties });
+    expect(written({ ...filled, doctorSpecialty: 'Surgery' })).toEqual([{ text: 'Surgery' }]);
+    expect(contentsOfAll(ordersFor(filled, 'pt')).join()).toContain('Cardiology, Internal Medicine');
+    expect(detailsFor(user, { ...rx, doctorSpecialty: 'Surgery' })).toEqual({});
+    expect(detailsFor(user, { ...rx, doctorSpecialty: 'Cardiology, Internal Medicine' }).specialties).toHaveLength(2);
+  });
+});
 
 test('only a matching clinician, clinic and licence avoid separate reconciliation', async () => {
   const iss = 'https://record.example/fhir';

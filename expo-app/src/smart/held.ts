@@ -4,6 +4,7 @@ import type { Prescription } from '../prescription';
 import { showSnackbar } from '../ui/Snackbar';
 import { isDemo } from './address';
 import type { Access, Way } from './client';
+import { detailsFor, isAtAnotherClinic } from './clinician';
 import { isOfAnotherChart, isPatientOf } from './guard';
 import { sameName, type RecordPatient } from './patient';
 
@@ -38,6 +39,11 @@ export const isForPatient = (rx: Prescription, record: Connection | undefined) =
 
 export const patientOf = ({ patient: { patientName, patientAge, patientSex, patientAddress }, localId }: Connection) => ({ patientId: localId, patientName, patientAge, patientSex, patientAddress });
 
+const ADDED = [['doctorSpecialty', 'specialty'], ['clinicName', 'clinic'], ['clinicAddress', 'clinic address'], ['doctorPtr', 'PTR number'], ['doctorS2', 'S2 number']] as const;
+
+/** Whether to ask about the form first: it is for somebody else, or another clinic was chosen in the record since. */
+export const needsAnswer = (rx: Prescription, record: Connection) => !isForPatient(rx, record) || isAtAnotherClinic(record.clinician, rx);
+
 /** Puts the patient on the form that is there, or on a new one with the prescriber's details. A form of another chart always gives way to a new one. */
 export function putOnForm(record: Connection, startNew: boolean) {
   const { patient, localId } = record;
@@ -47,6 +53,9 @@ export function putOnForm(record: Connection, startNew: boolean) {
   if (startNew || isOfAnotherChart(earlier, record)) form.startFor({ ...earlier, patientId: localId, patientName, patientAge, patientSex, patientAddress });
   // What the record does not know, such as the age, stays as it was typed for the same patient.
   else form.update({ patientId: localId, patientName, patientAge: patientAge || earlier.patientAge, patientSex: patientSex || earlier.patientSex, patientAddress: patientAddress || earlier.patientAddress });
+  const details = detailsFor(record.clinician, earlier);
+  if (Object.keys(details).length) form.update(details);
+  const added = ADDED.filter(([name]) => details[name] && details[name] !== earlier[name]).map(([name, label]) => (name === 'clinicName' ? `${label} (${details[name]})` : label));
   recordSheet.set(undefined);
-  showSnackbar({ text: `The form is for ${patientName}.`, tone: 'success', action: { title: 'Undo', onPress: () => form.replace(earlier) } });
+  showSnackbar({ text: `The form is for ${patientName}.${added.length ? ` From the record: your ${added.join(', ')}.` : ''}`, tone: 'success', action: { title: 'Undo', onPress: () => form.replace(earlier) } });
 }

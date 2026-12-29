@@ -618,6 +618,62 @@ for (const clinic of [false, true]) {
   });
 }
 
+for (const [whose, name, ptr, s2] of [['the signed-in doctor', 'Alex Example', '7654321', 'S2-88'], ['another doctor', 'Other Example', '7654321', '']] as const) {
+  test(`the stated age and the missing numbers of the record go on a form of ${whose}`, async ({ page, ehr }) => {
+    Object.assign(ehr, { identity: true, licence: '0012345', ptr: '1111111', s2: 'S2-88' });
+    await page.goto('/#rx');
+    await button(page, 'Add your details').click();
+    await field(page, 'Prescriber name').fill(name);
+    await field(page, 'PRC number').fill('0012345');
+    await field(page, 'PTR number').fill(ptr);
+    await page.goto(ehr.launch('leo'));
+    await button(page, 'Continue').click();
+    await allow(page);
+    await expect(sheet(page, 'Patient in the record')).toContainText('Male · Age 52 · Birth date not recorded');
+    await button(page, 'Put on this form').click();
+    await expect(page.getByText(`The form is for Leo Cruz.${s2 && ' From the record: your clinic (Sample Clinic), S2 number.'}`, { exact: true })).toBeVisible();
+    await expect(field(page, 'Age')).toHaveValue('52');
+    await button(page, 'Edit prescriber').click();
+    await expect(field(page, 'PTR number')).toHaveValue(ptr);
+    await expect(field(page, 'S2 number')).toHaveValue(s2);
+    if (!s2) return;
+    await button(page, 'Undo').click();
+    await expect(field(page, 'S2 number')).toHaveValue('');
+  });
+}
+
+test('another clinic chosen in the record replaces the one it gave before, after a tap', async ({ page, ehr }) => {
+  Object.assign(ehr, { identity: true, licence: '0012345', at: 'North' });
+  await page.goto('/#rx');
+  await button(page, 'Add your details').click();
+  await field(page, 'Prescriber name').fill('Alex Example');
+  await field(page, 'PRC number').fill('0012345');
+  await page.goto(ehr.launch('ana'));
+  await button(page, 'Continue').click();
+  await allow(page);
+  await button(page, 'Put on this form').click();
+  await expect(page.getByText('From the record: your specialty, clinic (North Clinic), clinic address.')).toBeVisible();
+  await button(page, 'Custom medicine, not in the list').click();
+  await field(page, 'Generic name 1').fill('Zinc oxide');
+
+  ehr.at = 'South';
+  await page.goto(ehr.launch('ana'));
+  await allow(page);
+  await expect(sheet(page, 'Patient in the record')).toContainText('Its clinic is North Clinic, and in the record you now chose South Clinic.');
+  await button(page, 'Put on this form').click();
+  await button(page, 'Edit prescriber').click();
+  await expect(field(page, 'Specialty')).toHaveValue('Cardiology, Internal Medicine');
+  await expect(field(page, 'Clinic name')).toHaveValue('South Clinic');
+  await expect(field(page, 'Clinic address')).toHaveValue('1 South Road');
+  await expect(page.getByRole('group', { name: 'Medicine 1' })).toContainText('Zinc oxide');
+  await button(page, 'Send to the record').click();
+  await expect(sheet(page, 'Send to the record?')).toContainText('Alex Example · South Clinic · PractitionerRole/role-South · PRC 0012345');
+  await expect(button(page, 'Use signed-in requester')).toHaveCount(0);
+  await button(page, 'Send 1 order').click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  expect(ehr.orders[0]!.requester).toEqual({ reference: 'PractitionerRole/role-South' });
+});
+
 test('a clinician whom the record gives no name is confirmed before sending', async ({ page, ehr }) => {
   ehr.identity = true;
   ehr.nameless = true;

@@ -7,7 +7,7 @@ import { form } from '../form';
 import { hideSnackbar, showSnackbar } from '../ui/Snackbar';
 import { DEMO_OVER, isDemo, isOver, KNOWN, serverName, type Server } from './address';
 import { fetchPatient, finishSignIn, isAnswerTo, localPatientId, prepareSignIn, type Way } from './client';
-import { connection, isForPatient, lasting, messageOf, patientOf, recordSheet, sent, type Connection } from './held';
+import { connection, lasting, messageOf, needsAnswer, patientOf, recordSheet, sent, type Connection } from './held';
 import { readPatient } from './patient';
 import { redirectAddress } from './platform';
 
@@ -94,8 +94,9 @@ export async function connect({ iss, clientId }: Server, { signInAt }: Way = {})
     if (mine !== attempt) return;
     remember(server);
     hideWaiting();
-    hold({ ...access, patient, localId });
-    if (!isDemo(server) && !isForPatient(form.get(), connection.get())) recordSheet.set({ kind: 'patient' });
+    const record = { ...access, patient, localId };
+    hold(record);
+    if (!isDemo(server) && needsAnswer(form.get(), record)) recordSheet.set({ kind: 'patient' });
   } catch (error) {
     if (mine !== attempt) return;
     hideWaiting();

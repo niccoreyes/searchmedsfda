@@ -1,13 +1,13 @@
 import type { Extension, MedicationRequest, Organization, Patient, Practitioner, PractitionerRole, ServiceRequest, Signature as FhirSignature } from 'fhir/r4';
 
 import { DRUG_SYSTEM } from '../drugs/refresh';
-import { medicineName, type Prescription, type PrescriptionItem, type RequestedTest, type Signature } from '../prescription';
+import { medicineName, specialtyText, type Prescription, type PrescriptionItem, type RequestedTest, type Signature, type Specialty } from '../prescription';
 import { strokesToSvg, svgToStrokes } from '../signature/svg';
 
 const BASE = 'https://rxbuilder.vercel.app/fhir';
 export const EXTENSION = `${BASE}/StructureDefinition`;
 /** R4 Patient holds a birth date, not an age, and a birth date must not be guessed from one. */
-const AGE = `${EXTENSION}/stated-age`;
+export const AGE = `${EXTENSION}/stated-age`;
 export const SIGNATURE = `${EXTENSION}/prescriber-signature`;
 const NAMES = {
   generic: `${EXTENSION}/generic-name`,
@@ -26,7 +26,7 @@ const LOINC = 'http://loinc.org';
 export const LOINC_VERSION = '2.83';
 const GROUP = `${BASE}/prescription`;
 const LINE = `${GROUP}/line`;
-const NUMBERS = { doctorLicence: `${BASE}/prc-licence`, doctorPtr: `${BASE}/ptr`, doctorS2: `${BASE}/s2` } as const;
+export const NUMBERS = { doctorLicence: `${BASE}/prc-licence`, doctorPtr: `${BASE}/ptr`, doctorS2: `${BASE}/s2` } as const;
 
 /** One medicine or one lab test. */
 export type Request = MedicationRequest | ServiceRequest;
@@ -92,6 +92,13 @@ export function toFhir(rx: Prescription, savedAt = new Date().toISOString()): Pr
   return { patient, requests: [...medicines, ...tests.map(({ extension, ...test }) => (extension?.length ? { ...test, extension } : test))] };
 }
 
+export const readSpecialties = (role: PractitionerRole | undefined): Specialty[] =>
+  (role?.specialty ?? []).flatMap(({ text, coding }) => {
+    if (!text?.trim()) return [];
+    const codes = coding?.map(({ system, code, display }) => ({ ...(system && { system }), ...(code && { code }), ...(display && { display }) }));
+    return [{ text: text.trim(), ...(codes?.length && { coding: codes }) }];
+  });
+
 /** Reads one prescription. Given the lines of several, it takes the one saved last. */
 export function fromFhir({ patient, requests }: PrescriptionResources): Prescription {
   const line = (r: Request) => Number(r.identifier?.find((i) => i.system === LINE)?.value ?? 0);
@@ -109,6 +116,7 @@ export function fromFhir({ patient, requests }: PrescriptionResources): Prescrip
   const clinic = within.find((r): r is Organization => r.resourceType === 'Organization');
   const contact = (system: string) => role?.telecom?.find((t) => t.system === system)?.value ?? '';
   const number = (name: keyof typeof NUMBERS) => doctor?.identifier?.find((i) => i.system === NUMBERS[name])?.value ?? '';
+  const specialties = readSpecialties(role);
   const age = patient.extension?.find((e) => e.url === AGE);
   return {
     id: first ? groupOf(first) : '',
@@ -122,7 +130,8 @@ export function fromFhir({ patient, requests }: PrescriptionResources): Prescrip
     testNotes: tests[0]?.note?.[0]?.text ?? '',
     printPreparation: flag(tests[0], PRINTED),
     doctorName: doctor?.name?.[0]?.text ?? '',
-    doctorSpecialty: role?.specialty?.[0]?.text ?? '',
+    doctorSpecialty: specialtyText(specialties),
+    ...((specialties.length > 1 || specialties[0]?.coding) && { specialties }),
     clinicName: clinic?.name ?? '',
     clinicAddress: clinic?.address?.[0]?.text ?? '',
     doctorEmail: contact('email'),
@@ -182,7 +191,7 @@ function prescriber(rx: Prescription): [PractitionerRole, Practitioner, ...Organ
     id: 'prescriber-role',
     practitioner: { reference: '#prescriber' },
     ...(clinic && { organization: { reference: '#clinic' } }),
-    ...(rx.doctorSpecialty && { specialty: [{ text: rx.doctorSpecialty }] }),
+    ...(rx.doctorSpecialty && { specialty: rx.specialties && specialtyText(rx.specialties) === rx.doctorSpecialty.trim() ? rx.specialties : [{ text: rx.doctorSpecialty }] }),
     ...(telecom.length && { telecom }),
   };
   return clinic ? [role, practitioner, clinic] : [role, practitioner];

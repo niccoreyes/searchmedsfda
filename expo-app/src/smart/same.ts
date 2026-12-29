@@ -26,7 +26,7 @@ export const WRITTEN: Record<string, string[]> = Object.fromEntries(
     telecom: 'system value',
     name: 'text',
     address: 'text',
-    specialty: 'text',
+    specialty: 'coding text',
     // The names of a code follow from it, and a record may complete them.
     coding: 'system code',
   }).map(([place, names]) => [place, names.split(' ')]),
