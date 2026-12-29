@@ -250,7 +250,7 @@ export function cleanProducts(rows: Iterable<Drug>, corrections: Correction[], r
     const kind = kindInList({ ...drug, generic, brand });
     generic = squeeze(generic.replace(ELSEWHERE, ' ').replace(DISCLAIMER, ' '));
     if (!generic) issues.push('generic-missing');
-    if (!/\d/.test(code)) issues.push('number-unlikely');
+    if (!/\d/.test(code) || !/[a-z]/i.test(code)) issues.push('number-unlikely');
     let strength = squeeze(filled(fda.strength).replace(ELSEWHERE, ' '));
     let form = squeeze(filled(fda.form).replace(ELSEWHERE, ' '));
     if (strength !== fda.strength && !strength && fda.strength && !NOTHING.test(fda.strength)) issues.push('strength-on-label');
