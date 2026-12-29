@@ -1,10 +1,13 @@
 import type { Prescription } from '../prescription';
 import { isDemo } from './address';
-import type { Order } from './orders';
+import { matches, type Clinician } from './clinician';
+import { ordersFor, type Order } from './orders';
 import type { RecordPatient } from './patient';
 
 interface Target {
   iss: string;
+  clinician?: Clinician;
+  encounterId?: string;
   name: string;
   patientId: string;
   localId: string;
@@ -20,7 +23,7 @@ export const isPatientOf = (rx: Prescription, patient: RecordPatient) => DETAILS
  * before it does, so that no screen can go around it. What is written about a real patient never goes to a public test
  * server, and the demo never writes into a real record.
  */
-export function whyNotToSend(record: Target, rx: Prescription, orders: Order[]): string | undefined {
+export function whyNotToSend(record: Target, rx: Prescription, orders: Order[], confirmed = false): string | undefined {
   const own = new Set([...rx.items, ...rx.tests].map(({ key }) => key));
   if (isDemo(record)) {
     if (!rx.demo) return 'Not sent. This is a public test server, and this form was not started in the demo.';
@@ -29,7 +32,11 @@ export function whyNotToSend(record: Target, rx: Prescription, orders: Order[]):
   } else {
     if (rx.demo) return 'Not sent. This form belongs to the demo.';
     if (rx.patientId !== record.localId) return `Not sent. This form is not for ${record.patient.patientName}.`;
+    if (!record.clinician && !rx.doctorName.trim()) return 'Not sent. Add your prescriber name first.';
+    if (!confirmed && !matches(record.clinician, rx)) return 'Not sent. Confirm the requester first.';
   }
+  const expected = new Map(ordersFor(rx, record.patientId, record.encounterId, record.clinician?.reference).map(o => [o.key, JSON.stringify(o.resource)]));
+  if (orders.some(o => JSON.stringify(o.resource) !== expected.get(o.key))) return 'Not sent. Review the orders again.';
   if (orders.some(({ key, resource }) => !own.has(key) || resource.subject.reference !== `Patient/${record.patientId}`)) return 'Not sent. The form has changed since. Close this and try again.';
   return undefined;
 }

@@ -1,7 +1,7 @@
 /** Everything around the prescription: About, sharing, installing, updates, previews and startup. */
 import { expect, test as base, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { extname, join, relative } from 'node:path';
 import jsQR from 'jsqr';
@@ -85,11 +85,12 @@ function laterBuild(): string {
   rmSync(copy, { recursive: true, force: true });
   cpSync(dist, copy, { recursive: true });
   const folder = join(copy, '_expo/static/js/web');
-  const main = readdirSync(folder).find((file) => /^index-.*\.js$/.test(file))!;
+  const page = join(copy, 'index.html');
+  // A library loaded later may be called index too, so the page says which one is the app.
+  const main = /\/(index-[^"/]*\.js)"/.exec(readFileSync(page, 'utf8'))![1]!;
   const renamed = main.replace('index-', 'index-later');
   renameSync(join(folder, main), join(folder, renamed));
   writeFileSync(join(folder, renamed), `${readFileSync(join(folder, renamed))}\nwindow.__laterBuild=true;\n`);
-  const page = join(copy, 'index.html');
   writeFileSync(page, readFileSync(page, 'utf8').replace(main, renamed));
   execFileSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', 'scripts/finish-web.mts', relative(app, copy)], { cwd: app });
   return copy;

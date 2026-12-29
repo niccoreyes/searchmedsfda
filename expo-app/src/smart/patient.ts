@@ -27,7 +27,7 @@ function pick<T extends { use?: string }>(all: T[], ...uses: string[]): T | unde
   return uses.map((use) => current.find((one) => one.use === use)).find(Boolean) ?? current[0];
 }
 
-function nameOf(names: HumanName[]): string {
+export function nameOf(names: HumanName[]): string {
   const name = pick(names, 'official', 'usual');
   return tidy(name?.text || [...(name?.given ?? []), name?.family, ...(name?.suffix ?? [])].join(' '));
 }

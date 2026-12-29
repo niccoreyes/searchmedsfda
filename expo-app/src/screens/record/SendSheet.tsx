@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { connection, connectionEnded, recordSheet, sent, type Connection, type RecordSheet } from '../../smart/connection';
+import { matches } from '../../smart/clinician';
 import { RecordError, sendOrders } from '../../smart/client';
 import { DEMO_WARNING, isDemo } from '../../smart/address';
 import { contentsOfAll, contentsOfOrder } from '../../smart/contents';
@@ -20,7 +21,11 @@ type Shown = Outcome | { state: 'before'; changed: boolean } | { state: 'closed'
 
 /** The one question before anything is written into the record, and then what became of each order. */
 export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>) {
-  const [orders] = useState(() => ordersFor(rx, record.patientId, record.encounterId));
+  const user = record.clinician;
+  const [confirmed, confirm] = useState(false);
+  const missing = !user && !rx.doctorName.trim();
+  const review = !isDemo(record) && !matches(user, rx) && !confirmed;
+  const [orders] = useState(() => ordersFor(rx, record.patientId, record.encounterId, user?.reference));
   const [outcomes, setOutcomes] = useState<Map<string, Shown>>(() => {
     const closed = refusedKinds(record.scope, orders);
     const known = new Map<string, Shown>();
@@ -41,11 +46,11 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   });
   const close = () => !busy && recordSheet.set(undefined);
 
-  const still = () => connection.get()?.token === record.token;
+  const still = () => connection.get() === record;
   const send = async () => {
     setBusy(true);
     try {
-      const answers = await sendOrders(record, rx, open, still);
+      const answers = await sendOrders(record, rx, open, still, confirmed);
       const next = new Map<string, Shown>(outcomes);
       open.forEach((order, at) => {
         const outcome = answers[at]!;
@@ -93,7 +98,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           <Button size="large" title={tried || !open.length ? 'Done' : 'Cancel'} disabled={busy} onPress={close} style={GROW} />
           {open.length > 0 && !over && (
-            <Button size="large" kind="primary" title={busy ? 'Sending…' : tried ? `Try ${count(open.length)} again` : `Send ${count(open.length)}`} disabled={busy} onPress={send} style={GROW} />
+            <Button size="large" kind="primary" title={busy ? 'Sending…' : tried ? `Try ${count(open.length)} again` : `Send ${count(open.length)}`} disabled={busy || review} onPress={send} style={GROW} />
           )}
         </View>
       }
@@ -107,6 +112,20 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         </Text>
       </View>
       <PatientFacts patient={record.patient} />
+      {!demo && !over && (
+        <View style={{ gap: space.s }}>
+          <Text variant="strong">{user ? 'Signed-in requester' : 'Local prescriber · unverified by the record'}</Text>
+          {user && <Text>{user.name || 'Name unavailable'} · {user.clinic || 'Clinic unavailable'} · {user.reference}{user.licence && ' · PRC ' + user.licence}</Text>}
+          <Text>On this form: {rx.doctorName || 'No prescriber'} · {rx.clinicName || 'No clinic'}{rx.doctorLicence && ' · PRC ' + rx.doctorLicence}</Text>
+          {user && <Text variant="small">Only the record reference will be sent for the requester. Your profile stays unchanged.</Text>}
+          {missing ? <Banner tone="warning" text="Cancel and add your prescriber name on the form first." /> : review ? (
+            <>
+              <Banner tone="warning" text={user ? 'Details differ or are incomplete. Check the signed-in requester before sending.' : 'Check that these local details are yours before sending.'} />
+              <Button title={user ? 'Use signed-in requester' : 'Confirm local prescriber'} onPress={() => confirm(true)} />
+            </>
+          ) : null}
+        </View>
+      )}
       <View role="list" style={{ gap: space.s }}>
         {orders.map((order) => {
           const { key, title, type } = order;

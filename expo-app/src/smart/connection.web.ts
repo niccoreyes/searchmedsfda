@@ -193,6 +193,7 @@ function hold(next: Connection) {
 }
 
 function forget() {
+  sent.clear();
   clearTimeout(timer);
   try {
     sessionStorage.removeItem(KEPT);
@@ -204,8 +205,10 @@ function forget() {
 }
 
 /** The server does not take the access any more. The form stays. */
-export function connectionEnded({ iss, name, token }: Connection) {
-  if (connection.get()?.token !== token) return;
+export function connectionEnded(record: Connection) {
+  if (connection.get() !== record) return;
+  const { iss, name } = record;
+  if (record.clinician) recordSheet.set(undefined);
   forget();
   if (isDemo({ iss })) return lasting(DEMO_OVER);
   lasting(`The connection to ${name} has ended. The form is still here. To send it, connect again.`);
