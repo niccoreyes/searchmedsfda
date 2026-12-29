@@ -30,6 +30,20 @@ test('fills in the page as the doctor typed it', () => {
   expect(words({ items: [medicine({ generic: 'A', quantity: '#5' }), medicine({})] }, 'quantity')).toEqual(['#5']);
 });
 
+test('prints the day to come back once, and not where the notes already say it', () => {
+  const items = [medicine({ generic: 'A' })];
+  const labs = { kind: 'labs' as const, tests: [{ key: 't', test: 'cbc', name: 'CBC', codes: [], preparation: '', optional: false }] };
+  const lines = (fields: Partial<Prescription>, sheet: object = {}) =>
+    layOut({ ...rx({ followUp: '2026-02-14', ...fields }), ...sheet }, INK, measure).flatMap((page) => page.texts).filter((mark) => mark.part === 'line').map((mark) => mark.text);
+  expect(lines({ items })).toEqual(['A', 'Follow-up: 02/14/2026']);
+  expect(lines({ items, notes: 'Drink water.' })).toEqual(['A', 'Notes: Drink water.', 'Follow-up: 02/14/2026']);
+  expect(lines({ items, notes: 'Follow up after 2 weeks.' })).toEqual(['A', 'Notes: Follow up after 2 weeks.']);
+  expect(lines({ items, notes: 'Follow up after 1 week.' })).toContain('Follow-up: 02/14/2026');
+  expect(lines({ items, followUp: undefined })).toEqual(['A']);
+  expect(lines({ items: [] }, labs)).toContain('Follow-up: 02/14/2026');
+  expect(lines({ items }, labs)).not.toContain('Follow-up: 02/14/2026');
+});
+
 test('a clinic name moves everything under it down, and nothing at the foot', () => {
   const [without] = layOut(rx({ doctorName: 'A' }), INK, measure);
   const [with_] = layOut(rx({ doctorName: 'A', clinicName: 'Example Clinic' }), INK, measure);

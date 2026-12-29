@@ -3,11 +3,13 @@ import { isDemo } from './address';
 import { matches, type Clinician } from './clinician';
 import { ordersFor, type Order } from './orders';
 import type { RecordPatient } from './patient';
+import type { NewerType } from './scopes';
 
 interface Target {
   iss: string;
   clinician?: Clinician;
   encounterId?: string;
+  offers?: NewerType[];
   name: string;
   patientId: string;
   localId: string;
@@ -29,7 +31,6 @@ export const isPatientOf = (rx: Prescription, patient: RecordPatient) => DETAILS
  * server, and the demo never writes into a real record.
  */
 export function whyNotToSend(record: Target, rx: Prescription, orders: Order[], confirmed = false): string | undefined {
-  const own = new Set([...rx.items, ...rx.tests].map(({ key }) => key));
   if (isDemo(record)) {
     if (!rx.demo) return 'Not sent. This is a public test server, and this form was not started in the demo.';
     if (rx.patientId !== record.localId || !isPatientOf(rx, record.patient))
@@ -40,8 +41,8 @@ export function whyNotToSend(record: Target, rx: Prescription, orders: Order[], 
     if (!record.clinician && !rx.doctorName.trim()) return 'Not sent. Add your prescriber name first.';
     if (!confirmed && !matches(record.clinician, rx)) return 'Not sent. Confirm the requester first.';
   }
-  const expected = new Map(ordersFor(rx, record.patientId, record.encounterId, record.clinician?.reference).map(o => [o.key, JSON.stringify(o.resource)]));
+  const expected = new Map(ordersFor(rx, record.patientId, record.encounterId, record.clinician?.reference, record.offers).map(o => [o.key, JSON.stringify(o.resource)]));
   if (orders.some(o => JSON.stringify(o.resource) !== expected.get(o.key))) return 'Not sent. Review the orders again.';
-  if (orders.some(({ key, resource }) => !own.has(key) || resource.subject.reference !== `Patient/${record.patientId}`)) return 'Not sent. The form has changed since. Close this and try again.';
+  if (orders.some(({ resource }) => resource.subject?.reference !== `Patient/${record.patientId}`)) return 'Not sent. The form has changed since. Close this and try again.';
   return undefined;
 }

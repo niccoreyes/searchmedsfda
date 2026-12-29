@@ -1,6 +1,6 @@
 import type { Bundle, Extension, FhirResource, Patient, RequestGroup, ServiceRequest } from 'fhir/r4';
 
-import { ABSENT, BASE, EXTENSION, fromFhir, GROUP, PRINTED, toFhir, type Request } from '../fhir/map';
+import { ABSENT, BASE, EXTENSION, FOLLOW_UP, fromFhir, GROUP, PRINTED, toFhir, type Request } from '../fhir/map';
 import { NO_PRESCRIBER } from '../prescription';
 import type { PatientPart } from './patientPart';
 
@@ -57,6 +57,7 @@ function write(part: PatientPart): Bundle {
     // Otherwise each line has them, as in a saved prescription.
     ...(part.notes && !part.items.length ? [{ url: OWN.notes, valueString: part.notes }] : []),
     ...(part.testNotes && !part.tests.length ? [{ url: OWN.testNotes, valueString: part.testNotes }] : []),
+    ...(part.followUp && !drafts.length ? [{ url: FOLLOW_UP, valueDate: part.followUp }] : []),
     ...(part.printPreparation && !part.tests.length ? [{ url: PRINTED, valueBoolean: true }] : []),
     ...(notes ? [{ url: OWN.notesFrom, valueString: notes }] : []),
     ...(testNotes ? [{ url: OWN.testNotesFrom, valueString: testNotes }] : []),
@@ -83,6 +84,7 @@ function read(kept: Bundle): PatientPart {
   const requests = all.filter((one): one is Request => one.resourceType === 'MedicationRequest' || one.resourceType === 'ServiceRequest');
   const own = (url: string) => group.extension?.find((one) => one.url === url);
   const rx = fromFhir({ patient, requests });
+  const followUp = rx.followUp ?? own(FOLLOW_UP)?.valueDate;
   const unclear = new Map(requests.filter((one): one is ServiceRequest => one.resourceType === 'ServiceRequest').map(({ id, extension }) => [id, extension?.find(({ url }) => url === UNCLEAR)?.valueBoolean]));
   const [notes, testNotes] = [own(OWN.notesFrom)?.valueString, own(OWN.testNotesFrom)?.valueString];
   return {
@@ -100,6 +102,7 @@ function read(kept: Bundle): PatientPart {
     date: group.authoredOn ?? '',
     day: own(OWN.day)?.valueDate ?? '',
     datePicked: own(OWN.datePicked)?.valueBoolean ?? false,
+    ...(followUp && { followUp }),
     ...((notes || testNotes) && { notesFrom: { ...(notes && { notes }), ...(testNotes && { testNotes }) } }),
     ...(own(OWN.quiet)?.valueBoolean && { quiet: true }),
   };

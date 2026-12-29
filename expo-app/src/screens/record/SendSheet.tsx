@@ -26,7 +26,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   const [confirmed, confirm] = useState(false);
   const missing = !user && !rx.doctorName.trim();
   const review = !isDemo(record) && !matches(user, rx) && !confirmed;
-  const [orders] = useState(() => ordersFor(rx, record.patientId, record.encounterId, user?.reference));
+  const [orders] = useState(() => ordersFor(rx, record.patientId, record.encounterId, user?.reference, record.offers));
   const [outcomes, setOutcomes] = useState<Map<string, Shown>>(() => {
     const closed = refusedKinds(record.scope, orders);
     const known = new Map<string, Shown>();
@@ -78,7 +78,8 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   };
 
   const demo = isDemo(record);
-  const count = (n: number) => `${n} ${n === 1 ? 'order' : 'orders'}`;
+  const unit = orders.every(({ type, identifier }) => type !== 'DocumentReference' && identifier.system === orders[0]!.identifier.system) ? 'order' : 'item';
+  const count = (n: number) => `${n} ${unit}${n === 1 ? '' : 's'}`;
   const all = orders.map(({ key }) => outcomes.get(key));
   const uncertain = all.some((outcome) => outcome?.state === 'unknown');
   const done = all.every((outcome) => outcome && (outcome.state === 'sent' || outcome.state === 'there' || (outcome.state === 'before' && !outcome.changed)));
@@ -134,10 +135,10 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       )}
       <View role="list" style={{ gap: space.s }}>
         {orders.map((order) => {
-          const { key, title, type } = order;
+          const { key, title, about } = order;
           return (
           <View role="listitem" key={key}>
-            <Text>{type === 'ServiceRequest' ? `Lab test: ${title}` : title}</Text>
+            <Text>{about ? `${about}: ${title}` : title}</Text>
             {!tried &&
               contentsOfOrder(order).map((line) => (
                 <Text key={line} variant="small" tone="inkMuted">
@@ -157,7 +158,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
             </Text>
           ))}
           <Text variant="small" tone="inkMuted">
-            They are written as active orders. {demo ? 'Your notes, your name and your signature are not sent.' : 'Your drawn signature is not sent.'} Rx Builder cannot change or take them back afterwards.
+            {unit === 'item' ? 'The orders are written as active, the notes as documents.' : 'They are written as active orders.'} {demo ? 'Your notes, your name and your signature are not sent.' : 'Your drawn signature is not sent.'} Rx Builder cannot change or take them back afterwards.
           </Text>
         </View>
       )}

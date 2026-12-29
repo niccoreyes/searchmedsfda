@@ -218,7 +218,7 @@ test('quick add works from the keyboard and follows the filters', async ({ page 
   await expect(page.getByText('Nothing was added.')).toBeVisible();
   await expect(medicine(page, 2)).toHaveCount(0);
   await options(page).last().click();
-  await expect(medicine(page, 2)).toContainText('foley catheter');
+  await expect(page.getByRole('group', { name: 'Device 2', exact: true })).toContainText('foley catheter');
 });
 
 test('the plain medicine comes first, and the key never picks between products', async ({ page }) => {

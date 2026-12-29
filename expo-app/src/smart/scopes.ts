@@ -1,17 +1,21 @@
 const TYPES = ['MedicationRequest', 'ServiceRequest'] as const;
-export type OrderType = (typeof TYPES)[number];
+/** Asked for only from a server that names them, because some refuse a sign-in with a scope they do not know. */
+const NEWER = ['DeviceRequest', 'DocumentReference'] as const;
+export type NewerType = (typeof NEWER)[number];
+export type OrderType = (typeof TYPES)[number] | NewerType;
 
 /**
  * One patient's name and address, and writing orders for that patient. Search stands beside create,
  * because the server looks for an order it already has before it writes one.
  */
-export function wantedScopes(capabilities: string[], fromRecord: boolean, identity = false): string {
+export function wantedScopes(capabilities: string[], fromRecord: boolean, identity = false, supported: string[] = []): string {
   const newer = capabilities.includes('permission-v2') || !capabilities.includes('permission-v1');
   return [
     fromRecord ? 'launch' : 'launch/patient',
     ...(identity ? ['openid', 'fhirUser'] : []),
     newer ? 'patient/Patient.r' : 'patient/Patient.read',
     ...TYPES.flatMap((type) => (newer ? [`patient/${type}.cs`] : [`patient/${type}.read`, `patient/${type}.write`])),
+    ...(newer ? NEWER.map((type) => `patient/${type}.cs`).filter((scope) => supported.includes(scope)) : []),
   ].join(' ');
 }
 
@@ -23,3 +27,12 @@ export function mayWrite(granted: string, type: OrderType): boolean {
     return (resource === '*' || resource === type) && (access === '*' || access === 'write' || /^(?=.*c)c?r?u?d?s?$/.test(access ?? ''));
   });
 }
+
+interface Capabilities {
+  rest?: { mode?: string; resource?: { type?: string; interaction?: { code?: string }[] }[] }[];
+}
+
+/** The newer kinds of which the server both gave the scope by name and says that it takes new ones. */
+export const newerGranted = (granted: string) => NEWER.filter((type) => granted.trim() && mayWrite(granted, type));
+export const offeredBy = (granted: string, says: Capabilities | undefined): NewerType[] =>
+  newerGranted(granted).filter((type) => says?.rest?.some(({ mode, resource }) => mode === 'server' && resource?.some((one) => one.type === type && one.interaction?.some(({ code }) => code === 'create'))));

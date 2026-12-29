@@ -1,7 +1,7 @@
 /** The privacy policy. The same text is a page of the website (scripts/build-pages.mts) and a sheet in About. Change its date with it. */
 export const SITE = 'https://rxbuilder.vercel.app';
 export const CONTACT = { name: '3D Shed PH', email: 'niccoreyes@gmail.com' };
-export const EFFECTIVE = '27 December 2026';
+export const EFFECTIVE = '29 December 2026';
 export const SOURCE = 'https://github.com/niccoreyes/searchmedsfda';
 
 /** A paragraph, or what goes out: when, what, and to whom. */
@@ -26,7 +26,7 @@ export const POLICY: [title: string | undefined, parts: Part[]][] = [
     { when: 'You tap Support on Ko-fi', what: 'Your browser opens the page of the fundraiser. The app sends nothing along and does not learn whether you give', to: 'Ko-fi, whose own policy applies' },
     { when: 'You add medicines by voice and allow the online check', what: 'The names of medicines, as the app’s own list writes them. Words the app does not recognise are not sent', to: 'FHIRLab’s public server' },
     { when: 'You connect to a hospital’s record system', what: 'You sign in on that system’s own page. The app then receives the name, birth date, sex and address of the patient you choose', to: 'That hospital’s system, whose own policy applies' },
-    { when: 'You tap Send to that system', what: 'A check whether the record already has these orders, then the orders the app showed you', to: 'That hospital’s system' },
+    { when: 'You tap Send to that system', what: 'A check whether the record already has these orders, then what the app showed you: the orders, and any notes and follow-up day', to: 'That hospital’s system' },
     { when: 'You use the demo record', what: 'A made-up patient and the orders you choose to send. Anyone can read them. The sign-in pages of that server use Google Analytics', to: 'The public test server of SMART Health IT' },
     { when: 'You print, share, back up or export', what: 'The page or file', to: 'Where you choose to put it' },
     'As with any connection, those servers see the internet address of your phone. The address of a hospital system you connected to is remembered on the phone. The access to it is not kept.',

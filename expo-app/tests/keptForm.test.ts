@@ -22,6 +22,8 @@ test.each<[string, Partial<Prescription>]>([
   ['notes without lines', { notes: 'a', testNotes: 'b', printPreparation: true }],
   ['a picked date and copied notes', { date: '2030-01-31', datePicked: true, notes: 'a', notesFrom: { notes: '2026-01-05', testNotes: '2026-01-06' } }],
   ['no date', { date: '' }],
+  ['a vaccine, a device and what the doctor said they are', { items: [item({ generic: 'MMR' }), item({ generic: 'Glucometer' }), item({ generic: 'hepa B', kind: 'vaccine' }), item({ generic: 'MMR', kind: 'medicine' })], followUp: '2027-01-12' }],
+  ['a day to come back and nothing else', { followUp: '2027-01-12' }],
 ])('a form with %s is kept as FHIR and comes back the same', (_, changes) => {
   for (const part of [patientPart(form(changes)), quietPart(form(changes))]) {
     const kept = JSON.parse(JSON.stringify(toKept(part))) as Bundle;

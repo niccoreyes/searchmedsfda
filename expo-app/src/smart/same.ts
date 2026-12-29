@@ -1,4 +1,5 @@
-import { EXTENSION, type Request } from '../fhir/map';
+import { EXTENSION, VACCINE } from '../fhir/map';
+import type { Sendable } from './orders';
 
 const REQUEST = 'resourceType contained status intent subject requester encounter authoredOn note extension';
 /**
@@ -7,15 +8,41 @@ const REQUEST = 'resourceType contained status intent subject requester encounte
  */
 export const WRITTEN: Record<string, string[]> = Object.fromEntries(
   Object.entries({
-    MedicationRequest: `${REQUEST} groupIdentifier medicationCodeableConcept dosageInstruction dispenseRequest`,
-    ServiceRequest: `${REQUEST} requisition code orderDetail patientInstruction`,
+    MedicationRequest: `${REQUEST} groupIdentifier category medicationCodeableConcept dosageInstruction dispenseRequest`,
+    ServiceRequest: `${REQUEST} requisition code orderDetail patientInstruction occurrenceDateTime`,
+    DeviceRequest: `${REQUEST} groupIdentifier codeCodeableConcept parameter`,
+    // Without its day: a record may write that in its own way.
+    DocumentReference: 'resourceType contained status type subject author content context',
     PractitionerRole: 'resourceType id practitioner organization specialty telecom',
     Practitioner: 'resourceType id name identifier',
     Organization: 'resourceType id name address',
     medicationCodeableConcept: 'extension coding text',
+    codeCodeableConcept: 'coding text',
+    category: 'coding text',
     code: 'coding text',
+    type: 'coding text',
+    parameter: 'code valueQuantity',
+    valueQuantity: 'value unit',
+    content: 'attachment',
+    attachment: 'contentType data',
+    context: 'related',
+    related: 'identifier',
     orderDetail: 'coding',
-    dosageInstruction: 'text',
+    dosageInstruction: 'text timing asNeededBoolean site route doseAndRate maxDosePerPeriod',
+    timing: 'repeat',
+    repeat: 'boundsDuration boundsRange count frequency frequencyMax period periodMax periodUnit when offset',
+    boundsDuration: 'value code',
+    boundsRange: 'low high',
+    site: 'text',
+    route: 'text',
+    doseAndRate: 'doseQuantity doseRange',
+    doseQuantity: 'value unit',
+    doseRange: 'low high',
+    low: 'value unit',
+    high: 'value unit',
+    maxDosePerPeriod: 'numerator denominator',
+    numerator: 'value unit',
+    denominator: 'value code',
     dispenseRequest: 'quantity',
     quantity: 'value unit',
     note: 'text',
@@ -57,8 +84,23 @@ function own(value: unknown, within = ''): unknown {
   return kept.length ? Object.fromEntries(kept) : undefined;
 }
 
+/** What a record adds to an order in fields that this app does not always write does not make it another one. */
+function besideOurs(order: Sendable, inRecord: Sendable): Sendable {
+  if (inRecord.resourceType !== 'MedicationRequest') return inRecord;
+  const { category, dosageInstruction, ...rest } = inRecord;
+  const vaccine = category?.some(({ coding }) => coding?.some(({ system, code }) => system === VACCINE.system && code === VACCINE.code));
+  const ours = order.resourceType === 'MedicationRequest' ? order.dosageInstruction : undefined;
+  return {
+    ...rest,
+    ...(vaccine && { category: [{ coding: [VACCINE], text: 'Vaccine' }] }),
+    ...(dosageInstruction && {
+      dosageInstruction: dosageInstruction.map((one, at) => Object.fromEntries(Object.entries(one).filter(([name]) => name === 'text' || (ours?.[at] && name in ours[at]))) as typeof one),
+    }),
+  };
+}
+
 /** Whether the record's copy says what this order says. Only what this app writes counts. */
-export function sameOrder(order: Request, inRecord: Request): boolean {
-  const content = ({ id, identifier, encounter, ...rest }: Request) => JSON.stringify(own({ ...rest, ...(order.encounter && { encounter }) }));
-  return content(order) === content(inRecord);
+export function sameOrder(order: Sendable, inRecord: Sendable): boolean {
+  const content = ({ id, identifier, encounter, ...rest }: Sendable & { encounter?: object }) => JSON.stringify(own({ ...rest, ...('encounter' in order && order.encounter && { encounter }) }));
+  return content(order) === content(besideOurs(order, inRecord));
 }

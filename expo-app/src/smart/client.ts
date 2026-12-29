@@ -8,7 +8,7 @@ import type { Connection } from './held';
 import { whyNotToSend } from './guard';
 import { found, lookFor, orderBundle, readOutcomes, reasonOf, refusal, type Order, type Outcome } from './orders';
 import { randomBytes, redirectAddress, sha256, SILENT } from './platform';
-import { wantedScopes } from './scopes';
+import { newerGranted, offeredBy, wantedScopes, type NewerType } from './scopes';
 
 /** SMART App Launch 2.2 as a public client: authorization code with PKCE. */
 
@@ -33,6 +33,8 @@ export interface Access extends Server {
   patientId: string;
   encounterId?: string;
   clinician?: Clinician;
+  /** Newer kinds of resources that it takes. Without them it gets what it always got. */
+  offers?: NewerType[];
 }
 
 /** Its message can be shown as it is. */
@@ -122,7 +124,7 @@ export async function prepareSignIn({ iss, clientId }: Server, { launch, signInA
     response_type: 'code',
     client_id: clientId,
     redirect_uri: redirectAddress(),
-    scope: wantedScopes(says.capabilities ?? [], Boolean(launch), !!trip.identity),
+    scope: wantedScopes(says.capabilities ?? [], Boolean(launch), !!trip.identity, says.scopes_supported),
     state: trip.state,
     aud: launch?.aud ?? iss,
     code_challenge: base64Url(await sha256(trip.verifier)),
@@ -208,7 +210,19 @@ export async function finishSignIn(trip: Trip, answer: URLSearchParams): Promise
       throw new RecordError('Could not verify the signed-in clinician. Reopen the chart or contact the record administrator.');
     }
   }
-  return access;
+  const offers = await offersOf(access);
+  return offers.length ? { ...access, offers } : access;
+}
+
+/** Asked only where a newer scope was given. No clear answer means none. */
+async function offersOf(access: Access): Promise<NewerType[]> {
+  if (isDemo(access) || !newerGranted(access.scope).length) return [];
+  try {
+    const response = await call(access, '/metadata');
+    return response.ok ? offeredBy(access.scope, json(response)) : [];
+  } catch {
+    return [];
+  }
 }
 
 const ended = (name: string) => new RecordError(`The connection to ${name} has ended.`, 'ended');

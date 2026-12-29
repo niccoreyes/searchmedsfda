@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Compone
 import { AccessibilityInfo, Platform, View } from 'react-native';
 
 import { form, useForm } from '../../form';
+import { countKinds } from '../../kinds';
 import type { PrescriptionItem } from '../../prescription';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Card';
@@ -134,7 +135,7 @@ export function MedicinesSection() {
   const clear = async () => {
     const yes = await confirm({
       title: 'Remove all medicines?',
-      message: `This removes ${count(items.length)}. The patient and your details stay.`,
+      message: `This removes ${countKinds(items).join(', ')}. The patient and your details stay.`,
       confirm: 'Remove all',
     });
     if (!yes) return;

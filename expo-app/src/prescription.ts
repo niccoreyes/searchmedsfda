@@ -1,4 +1,5 @@
 import { today } from './dates';
+import type { Kind } from './kinds';
 
 /** One line of the prescription, in printing order. */
 export interface PrescriptionItem {
@@ -11,6 +12,10 @@ export interface PrescriptionItem {
   form: string;
   quantity: string;
   sig: string;
+  /** What the doctor confirmed that the sig says, where it has other words too. In words that `dosageOf` reads. */
+  meant?: string;
+  /** Only where the list says it of its own product and the words do not. Otherwise `kindOf` in `kinds.ts` works it out. */
+  kind?: Kind;
 }
 
 export interface LoincCode {
@@ -66,6 +71,8 @@ export interface PrescriptionFields extends PrescriberFields {
   notes: string;
   /** Printed under the lab tests, not on the prescription. */
   testNotes: string;
+  /** The day the patient comes back, YYYY-MM-DD. */
+  followUp?: string;
 }
 
 /** x and y in pad units, then milliseconds since the stroke began, from which the pen width follows. */
@@ -115,7 +122,7 @@ export type NotesName = 'notes' | 'testNotes';
 
 /** Whether anything is written that is about a patient. A form kept by an earlier version has no lab request. */
 export const hasPatient = (rx: Prescription) =>
-  Boolean(rx.patientName.trim() || rx.patientAge.trim() || rx.patientSex || rx.patientAddress.trim() || rx.notes.trim() || rx.items.length || rx.testNotes?.trim() || rx.tests?.length);
+  Boolean(rx.patientName.trim() || rx.patientAge.trim() || rx.patientSex || rx.patientAddress.trim() || rx.notes.trim() || rx.items.length || rx.testNotes?.trim() || rx.followUp || rx.tests?.length);
 
 export type PageKind = 'rx' | 'labs';
 /** On everything of the demo that leaves the app. */
@@ -163,9 +170,11 @@ export function blankPrescription(newId: () => string, earlier: PrescriberFields
 
 /** Changes one medicine. New wording drops the registration number, which would name another product. */
 export function editItem(item: PrescriptionItem, patch: Partial<Omit<PrescriptionItem, 'key' | 'reg'>>): PrescriptionItem {
-  const next = { ...item, ...patch };
+  const { meant, ...next } = { ...item, ...patch };
   const same = (['generic', 'brand', 'strength', 'form'] as const).every((name) => next[name].trim() === item[name].trim());
-  return same ? next : { ...next, reg: '' };
+  // What was confirmed was about these very words.
+  const kept = meant && same && next.sig === item.sig ? { ...next, meant } : next;
+  return same ? kept : { ...kept, reg: '' };
 }
 
 /** Changes one test. New wording may mean another test, so its codes and preparation go. */

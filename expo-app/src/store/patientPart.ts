@@ -5,7 +5,7 @@ import { isOfChart } from '../smart/guard';
 /** The part of a form that is about a patient. The rest is the prescriber's own. */
 export type PatientPart = Pick<
   Prescription,
-  'id' | 'patientId' | 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress' | 'items' | 'notes' | 'tests' | 'testNotes' | 'printPreparation' | 'date' | 'datePicked' | 'notesFrom'
+  'id' | 'patientId' | 'patientName' | 'patientAge' | 'patientSex' | 'patientAddress' | 'items' | 'notes' | 'tests' | 'testNotes' | 'printPreparation' | 'followUp' | 'date' | 'datePicked' | 'notesFrom'
 > & {
   /** The day the form is of. An earlier version wrote the day it was put away, and no `datePicked`. */
   day: string;
@@ -16,8 +16,8 @@ export type PatientPart = Pick<
 export function patientPart(rx: Prescription): PatientPart {
   const { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, date, day = today(), datePicked = false, notesFrom } = rx;
   // A form kept by an earlier version has no lab request.
-  const { tests = [], testNotes = '', printPreparation = false } = rx as Partial<Prescription>;
-  return { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, tests, testNotes, printPreparation, date, day, datePicked, ...(notesFrom && { notesFrom }) };
+  const { tests = [], testNotes = '', printPreparation = false, followUp } = rx as Partial<Prescription>;
+  return { id, patientId, patientName, patientAge, patientSex, patientAddress, items, notes, tests, testNotes, printPreparation, date, day, datePicked, ...(followUp && { followUp }), ...(notesFrom && { notesFrom }) };
 }
 
 /** Two tabs showing the same form put it away twice, and each may have moved it on to a later day, which gives it a new id and date. */
@@ -28,8 +28,8 @@ function content(rx: Prescription | PatientPart): string {
   return JSON.stringify({ ...rest, items: bare(items), tests: bare(tests) });
 }
 
-const isWritten = ({ items, tests = [], notes, testNotes = '' }: Prescription) =>
-  Boolean(items.some((item) => medicineName(item) || item.sig || item.quantity) || tests.some(({ name }) => name.trim()) || notes.trim() || testNotes.trim());
+const isWritten = ({ items, tests = [], notes, testNotes = '', followUp }: Prescription) =>
+  Boolean(items.some((item) => medicineName(item) || item.sig || item.quantity) || tests.some(({ name }) => name.trim()) || notes.trim() || testNotes.trim() || followUp);
 
 /**
  * What happens to a form that leaves the screen. `drop`: there is a copy elsewhere, or it only names a patient the

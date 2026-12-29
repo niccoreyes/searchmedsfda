@@ -38,6 +38,7 @@ const EXTENSIONS: Record<string, Own> = {
   'dosage-form': { title: 'Dosage form', description: 'The dosage form as written by the prescriber, such as Capsule.', on: ['CodeableConcept'], value: ['string'] },
   'optional-test': { title: 'Optional test', description: 'True when the prescriber marked this test of a lab request as optional.', on: ['ServiceRequest'], value: ['boolean'] },
   'printed-preparation': { title: 'Preparation printed', description: 'True when the page of the lab request also prints how the patient prepares.', on: ['ServiceRequest', 'RequestGroup'], value: ['boolean'] },
+  'follow-up': { title: 'Follow-up day', description: 'The day the prescriber wants the patient to come back.', on: ['MedicationRequest', 'ServiceRequest', 'RequestGroup'], value: ['date'] },
   'unclear-test': { title: 'Unclear test', description: 'On a draft: true while the prescriber still has to settle which test is meant.', on: ['ServiceRequest'], value: ['boolean'] },
   'form-day': { title: 'Day of the form', description: 'On a draft: the day the form was last worked on.', on: ['RequestGroup'], value: ['date'] },
   'date-picked': { title: 'Date picked', description: 'On a draft: true when the prescriber picked the date, so that it stays on a later day.', on: ['RequestGroup'], value: ['boolean'] },
@@ -91,4 +92,20 @@ write('lab-test', {
   caseSensitive: true,
   content: 'not-present',
 });
-console.log(`${Object.keys(EXTENSIONS).length} extensions and 1 code system`);
+write('item-kind', {
+  resourceType: 'CodeSystem',
+  id: 'item-kind',
+  url: `${BASE}/item-kind`,
+  name: 'ItemKind',
+  title: 'Kinds of prescribed items of Rx Builder',
+  ...common,
+  description: 'What the prescriber said a line of the prescription is.',
+  caseSensitive: true,
+  content: 'complete',
+  concept: [
+    { code: 'medicine', display: 'Medicine' },
+    { code: 'vaccine', display: 'Vaccine' },
+    { code: 'device', display: 'Device or supply' },
+  ],
+});
+console.log(`${Object.keys(EXTENSIONS).length} extensions and 2 code systems`);

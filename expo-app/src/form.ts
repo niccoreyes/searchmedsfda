@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { fromLocalDate, today } from './dates';
 import type { Drug } from './drugs/pack';
 import { newId } from './ids';
+import { kindInList, kindOf, type Kind } from './kinds';
 import { sameTest } from './labs/catalogue';
 import { observable } from './observable';
 import { blankPrescription, editItem, editTest, type Done, type NotesName, type Prescription, type PrescriptionItem, type RequestedTest } from './prescription';
@@ -244,7 +245,8 @@ export const form = {
       quantity: '',
       sig: '',
     };
-    return form.addItems([item]);
+    const kind = kindInList(drug);
+    return form.addItems([kind === kindOf(item) ? item : { ...item, kind }]);
   },
   /** Adds a medicine that is not in the list, and returns its key. */
   addCustom(generic = ''): string {
@@ -269,6 +271,15 @@ export const form = {
         const next = editItem(item, patch);
         if (item.reg && !next.reg) reworded.add(key);
         return next;
+      }),
+    ),
+  /** Keeps, or takes back, what the sig was confirmed to say. */
+  setMeant: (key: string, meant: string | undefined) =>
+    setItems(
+      current.get().items.map((item) => {
+        if (item.key !== key) return item;
+        const { meant: _, ...rest } = item;
+        return meant ? { ...rest, meant } : rest;
       }),
     ),
   wasReworded: (key: string) => reworded.has(key),
