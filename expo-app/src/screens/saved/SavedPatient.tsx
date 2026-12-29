@@ -15,7 +15,9 @@ import { Card } from '../../ui/Card';
 import { confirm } from '../../ui/ConfirmSheet';
 import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
+import { REAL_KEYBOARD } from '../../ui/TextField';
 import { space, themed } from '../../ui/tokens';
+import { byFinger, StartSelecting } from './selection';
 
 /** Puts another prescription in the form, and offers the replaced one back. */
 function replaceForm(change: () => void, onOpen: () => void) {
@@ -36,11 +38,11 @@ interface SavedPatientProps {
   patient: Patient;
   onOpen: (page: PageKind) => void;
   onDeleted: (ids: string[]) => void;
-  /** Holding the name is a quicker way to begin selecting. There is a button for it too. */
-  onHold?: (() => void) | undefined;
+  /** Begins selecting with this patient: by holding the name, or with a mouse by the box beside it. */
+  onSelect?: (() => void) | undefined;
 }
 
-export function SavedPatient({ patient, onOpen, onDeleted, onHold }: SavedPatientProps) {
+export function SavedPatient({ patient, onOpen, onDeleted, onSelect }: SavedPatientProps) {
   const styles = useStyles();
   const [requests, setRequests] = useState<Request[]>();
   const [error, setError] = useState('');
@@ -78,14 +80,17 @@ export function SavedPatient({ patient, onOpen, onDeleted, onHold }: SavedPatien
   return (
     <View role="listitem">
       <Card style={styles.card}>
-        <Pressable accessible={false} focusable={false} onLongPress={onHold} style={styles.name}>
-          <Text variant="strong" style={styles.hold}>{name}</Text>
-          {about ? (
-            <Text variant="small" tone="inkMuted">
-              {about}
-            </Text>
-          ) : null}
-        </Pressable>
+        <View style={styles.head}>
+          {REAL_KEYBOARD && onSelect && <StartSelecting label={`Select ${name}`} onPress={onSelect} />}
+          <Pressable accessible={false} focusable={false} onLongPress={() => byFinger() && onSelect?.()} style={styles.name}>
+            <Text variant="strong" style={!REAL_KEYBOARD && styles.hold}>{name}</Text>
+            {about ? (
+              <Text variant="small" tone="inkMuted">
+                {about}
+              </Text>
+            ) : null}
+          </Pressable>
+        </View>
         {error ? <Banner tone="danger" text={`The prescriptions could not be read. ${error}`} /> : null}
         {requests && !saved.length && (
           <Text variant="small" tone="inkMuted">
@@ -123,8 +128,8 @@ export function SavedPatient({ patient, onOpen, onDeleted, onHold }: SavedPatien
           );
         })}
         <View style={styles.actions}>
-          <Button kind="ghost" size="small" title="New prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('rx'))} />
-          <Button kind="ghost" size="small" title="New lab request" label={`New lab request for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('labs'))} />
+          <Button kind="ghost" size="small" title="Prescription" label={`New prescription for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('rx'))} />
+          <Button kind="ghost" size="small" title="Lab request" label={`New lab request for ${name}`} icon="plus" onPress={() => replaceForm(() => form.startFor(last), () => onOpen('labs'))} />
           {saved.length > 1 && (
             <Button
               kind="ghost"
@@ -135,7 +140,7 @@ export function SavedPatient({ patient, onOpen, onDeleted, onHold }: SavedPatien
               onPress={() => setAll(!all)}
             />
           )}
-          <Button title="Delete patient" label={`Delete patient ${name}`} kind="danger" size="small" onPress={deletePatient} />
+          <Button title="Delete" label={`Delete patient ${name}`} kind="danger" size="small" onPress={deletePatient} />
         </View>
       </Card>
     </View>
@@ -143,10 +148,11 @@ export function SavedPatient({ patient, onOpen, onDeleted, onHold }: SavedPatien
 }
 
 const useStyles = themed((c) => ({
-  card: { gap: space.m },
+  card: { gap: space.s },
+  head: { flexDirection: 'row', alignItems: 'center' },
   hold: { userSelect: 'none' },
-  name: { ...(Platform.OS === 'web' ? ({ cursor: 'auto', WebkitTouchCallout: 'none' } as object) : {}) },
-  prescription: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.m, paddingTop: space.m, borderTopWidth: 1, borderColor: c.line },
-  lines: { flexGrow: 1, flexShrink: 1, flexBasis: 180, gap: space.xs / 2 },
+  name: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space.s, ...(Platform.OS === 'web' ? ({ cursor: 'auto', WebkitTouchCallout: 'none' } as object) : {}) },
+  prescription: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.m, paddingTop: space.s, borderTopWidth: 1, borderColor: c.line },
+  lines: { flexGrow: 1, flexShrink: 1, flexBasis: 140, gap: space.xs / 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
 }));

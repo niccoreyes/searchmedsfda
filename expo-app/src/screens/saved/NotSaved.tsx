@@ -9,10 +9,9 @@ import { Card } from '../../ui/Card';
 import { Icon } from '../../ui/Icon';
 import { showSnackbar, type SnackbarMessage } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
-import { REAL_KEYBOARD } from '../../ui/TextField';
 import { space, themed, TOUCH, useColors } from '../../ui/tokens';
 import { forgetPlaces } from '../rx/place';
-import { SelectAll, SelectLine, useSelection, type Line, type ListScroll } from './selection';
+import { byFinger, SelectAll, SelectLine, useSelection, type Line, type ListScroll } from './selection';
 
 const tell = (error: Error) => showSnackbar({ text: error.message, tone: 'danger' });
 const keyOf = ({ keys }: WaitingForm) => String(keys[0]);
@@ -51,7 +50,7 @@ export function NotSaved({ onOpen, scroll }: { onOpen: (page: PageKind) => void;
   };
   const all = chosen.length === list.length;
   return (
-    <Card style={{ gap: space.s }}>
+    <Card style={{ gap: space.xs, paddingVertical: space.s }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
         <View style={{ flexGrow: 1 }}>
           {open && list.length > 1 ? (
@@ -121,7 +120,7 @@ function Row({ form, line, alone, onOpen, onDiscard }: RowProps) {
     const back = () => Animated.spring(x, { toValue: 0, bounciness: 0, useNativeDriver: false }).start();
     // With a mouse there is the button, and a drag would get in the way of it.
     return PanResponder.create({
-      onMoveShouldSetPanResponderCapture: (_, { dx, dy }) => !REAL_KEYBOARD && dx < -12 && -dx > 2 * Math.abs(dy),
+      onMoveShouldSetPanResponderCapture: (_, { dx, dy }) => byFinger() && dx < -12 && -dx > 2 * Math.abs(dy),
       onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_, { dx }) => {
         x.setValue(Math.min(0, dx));

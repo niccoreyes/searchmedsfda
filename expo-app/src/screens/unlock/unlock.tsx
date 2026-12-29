@@ -66,10 +66,11 @@ const open = () => void askToUnlock('open').catch(tell);
 
 export function LockButton() {
   const unlocked = vaultState.use((state) => state === 'unlocked');
-  return unlocked ? <Button title="Lock" label="Lock saved patients" kind="ghost" size="small" icon="lock-closed" onPress={lockNow} /> : null;
+  return unlocked ? <Button title="Lock" label="Lock saved patients" kind="ghost" icon="lock-closed" onPress={lockNow} /> : null;
 }
 
-export const PassphraseButton = () => <Button title="Unlocking" label={`Unlocking: passphrase, ${words.short()}`} kind="ghost" size="small" onPress={() => void askAboutPassphrase().catch(tell)} />;
+/** What can be changed about unlocking, for a menu. */
+export const unlocking = { about: () => `Passphrase, ${words.short()}`, open: () => void askAboutPassphrase().catch(tell) };
 
 /**
  * Work that was interrupted, such as by the lock or a closed app. Said only while there is nothing else to work on:

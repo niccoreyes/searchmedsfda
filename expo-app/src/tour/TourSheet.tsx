@@ -75,7 +75,7 @@ export const STEPS: Step[] = [
   },
   {
     title: 'Make a backup',
-    text: 'Open Saved, then Backup. You get one encrypted file and choose where it goes. Only its passphrase opens it. Without a backup, a lost device means lost patients.',
+    text: 'Open Saved, then Backup in the menu at the top. You get one encrypted file and choose where it goes. Only its passphrase opens it. Without a backup, a lost device means lost patients.',
     picture: <Card title="Backup" note="One encrypted file" button="Make backup" icon="save" />,
   },
 ];

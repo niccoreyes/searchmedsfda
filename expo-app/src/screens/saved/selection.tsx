@@ -3,6 +3,7 @@ import { Dimensions, PanResponder, Platform, View, type FlatList, type NativeScr
 
 import { Choice } from '../../ui/Choice';
 import { Icon } from '../../ui/Icon';
+import { REAL_KEYBOARD } from '../../ui/TextField';
 import { radius, space, themed, TOUCH, useColors } from '../../ui/tokens';
 
 /** Where the list around the lines is scrolled to, so that a drag can go on past the edge of the screen. */
@@ -27,7 +28,16 @@ const EDGE = { top: 120, bottom: 170 };
 
 /** With a mouse, Shift picks everything since the last one, as in any list on a computer. */
 let shift = false;
-if (Platform.OS === 'web' && typeof document !== 'undefined') document.addEventListener('pointerdown', (event) => void (shift = event.shiftKey), true);
+/** Whether this press came from a finger. A laptop can have a mouse and a touch screen, and a phone can ask for the desktop site. */
+let finger = false;
+export const byFinger = () => !REAL_KEYBOARD || finger;
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  const note = (event: PointerEvent) => {
+    shift = event.shiftKey;
+    finger = event.pointerType !== 'mouse';
+  };
+  document.addEventListener('pointerdown', note, true);
+}
 
 /** Picks lines of a list, given their keys from top to bottom: one by one, all, or by dragging along the boxes. */
 export function useSelection(keys: string[], scroll: ListScroll) {
@@ -161,6 +171,15 @@ export function SelectAll({ label, state, onPress, children }: { label: string; 
     <Choice type="checkbox" label={label} checked={state === 'all'} mixed={state === 'some'} onPress={onPress} style={styles.choice}>
       <Box state={state} />
       {children}
+    </Choice>
+  );
+}
+
+/** With a mouse: a box on what is not a line yet. Pressing it begins the selecting with this one. */
+export function StartSelecting({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Choice type="checkbox" label={label} checked={false} onPress={onPress} height={24} style={{ alignItems: 'center', height: 24 }}>
+      <Box state="none" />
     </Choice>
   );
 }

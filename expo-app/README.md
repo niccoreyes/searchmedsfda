@@ -246,7 +246,8 @@ itself, except a form whose content is saved for the same patient. Discarding as
 tap, or a swipe to the left on a touch screen. For several, tap them or drag down along the boxes, then discard them at once.
 Discarding more while Undo is still shown adds to it.
 
-Saved patients are selected the same way (`src/screens/saved/selection.tsx`), after Select or by holding a name. Deleting them
+Saved patients are selected the same way (`src/screens/saved/selection.tsx`), after Select, by holding a name on a touch
+screen, or by the box beside a name with a mouse. Deleting them
 asks once, with their names, and cannot be undone. Back and Escape end the selecting first. This follows Apple's
 [alerts](https://developer.apple.com/design/human-interface-guidelines/alerts),
 [undo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo) and

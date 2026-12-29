@@ -1,6 +1,6 @@
 import type { Patient } from 'fhir/r4';
 import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
-import { BackHandler, FlatList, Platform, View } from 'react-native';
+import { BackHandler, FlatList, Platform, useWindowDimensions, View } from 'react-native';
 
 import { backupNote, closeReminder, isDue } from '../../backup/note';
 import { fromLocalDate, inWords } from '../../dates';
@@ -11,14 +11,17 @@ import { store } from '../../store/store';
 import { ActionBar } from '../../ui/ActionBar';
 import { BackHeader } from '../../ui/BackHeader';
 import { Banner } from '../../ui/Banner';
-import { Button } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { confirm } from '../../ui/ConfirmSheet';
 import { EmptyState } from '../../ui/EmptyState';
+import { Icon } from '../../ui/Icon';
+import { MenuRow } from '../../ui/Menu';
+import { Sheet } from '../../ui/Sheet';
 import { showSnackbar } from '../../ui/Snackbar';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { screenContent, space, themed, TOUCH } from '../../ui/tokens';
-import { askToUnlock, LockButton, PassphraseButton } from '../unlock/unlock';
+import { breakpoint, inset, screenContent, space, themed, TOUCH, useColors } from '../../ui/tokens';
+import { askToUnlock, LockButton, unlocking } from '../unlock/unlock';
 import { matchName, plain } from './matchName';
 import { NotSaved } from './NotSaved';
 import { SavedPatient } from './SavedPatient';
@@ -52,8 +55,12 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
   const [query, setQuery] = useState('');
   const [backup, setBackup] = useState<{ Sheet: BackupSheetType; first: 'backup' | 'restore' }>();
   const [selecting, setSelecting] = useState(false);
-  /** The patient whose name was held to begin selecting. */
+  /** The patient that the selecting began with. */
   const [held, setHeld] = useState<string>();
+  const [menu, setMenu] = useState(false);
+  const styles = useStyles();
+  const c = useColors();
+  const wide = useWindowDimensions().width >= breakpoint.medium;
   const note = backupNote.use((value) => value);
 
   const load = useCallback(async () => {
@@ -75,6 +82,7 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
     setQuery('');
     setSelecting(false);
     setBackup(undefined);
+    setMenu(false);
   }, [state]);
   const list = state === 'unlocked' ? loaded : undefined;
 
@@ -177,6 +185,12 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
     void load();
   };
   const restoreButton = <Button size="small" title="Restore a backup" onPress={() => void askBackup('restore')} />;
+  const backedUp = note.made ? `Last backup: ${lastBackup(note.made)}` : 'No backup yet';
+  const choose = (work: () => void) => {
+    setMenu(false);
+    // An iPhone shows nothing new until the sheet has gone.
+    setTimeout(work, Platform.OS === 'ios' ? 500 : 0);
+  };
   const due = isDue(note, list?.patients[0]?.meta?.lastUpdated);
 
   return (
@@ -191,47 +205,41 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
         onScrollToIndexFailed={({ index, averageItemLength }) => scroll.list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false })}
         data={found}
         keyExtractor={(patient) => patient.id!}
-        renderItem={({ item }) => (selecting ? <SelectPatient patient={item} line={line(item.id!)} /> : <SavedPatient patient={item} onOpen={onOpen} onDeleted={onDeleted} onHold={total > 1 ? () => select(true, item.id!) : undefined} />)}
-        contentContainerStyle={[screenContent, { gap: selecting ? 0 : space.m }]}
+        renderItem={({ item }) => (selecting ? <SelectPatient patient={item} line={line(item.id!)} /> : <SavedPatient patient={item} onOpen={onOpen} onDeleted={onDeleted} onSelect={total > 1 ? () => select(true, item.id!) : undefined} />)}
+        contentContainerStyle={[screenContent, { paddingTop: space.m, gap: selecting ? 0 : space.s }]}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
-          <View style={{ gap: space.m }}>
-            <BackHeader title={selecting ? 'Select patients' : 'Saved patients'} back={selecting ? 'saved patients' : 'the form'} onBack={selecting ? () => select(false) : onBack} />
-            {state === 'unlocked' && !selecting && (
-              <>
-                <Text variant="small" tone="inkMuted">
-                  Encrypted, on this device only. Each prescription keeps the patient, medicines, lab tests, notes, your details and signature.
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+          <View style={{ gap: space.s }}>
+            <BackHeader title={selecting ? 'Select patients' : 'Saved patients'} back={selecting ? 'saved patients' : 'the form'} onBack={selecting ? () => select(false) : onBack}>
+              {state === 'unlocked' && !selecting && (
+                <>
                   <LockButton />
-                  <PassphraseButton />
-                  {total > 0 && <Button title="Backup" label="Backup and restore" kind="ghost" size="small" icon="save" onPress={() => void askBackup('backup')} />}
-                  {total > 0 && <Button title="Delete all" label="Delete all saved patients" kind="danger" size="small" onPress={deleteAll} />}
-                </View>
-                {total > 0 &&
-                  (due ? (
-                    <Banner
-                      text={note.made ? `The last backup is from ${lastBackup(note.made)}. Patients saved since are only on this device.` : 'There is no backup yet. If this device is lost, so are the saved patients.'}
-                      action={
-                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
-                          <Button size="small" title="Back up" onPress={() => void askBackup('backup')} />
-                          <Button size="small" title="Not now" label="Not now: remind me in 30 days" kind="ghost" onPress={closeReminder} />
-                        </View>
-                      }
-                    />
-                  ) : (
-                    <Text variant="small" tone="inkMuted">{note.made ? `Last backup: ${lastBackup(note.made)}` : 'No backup yet'}</Text>
-                  ))}
-              </>
+                  {wide && total > 0 && !due && <Button title="Backup" label="Backup and restore" kind="ghost" icon="save" onPress={() => void askBackup('backup')} />}
+                  <IconButton icon="more" kind="ghost" label="More about saved patients" onPress={() => setMenu(true)} />
+                </>
+              )}
+            </BackHeader>
+            {state === 'unlocked' && !selecting && total > 0 && due && (
+              <View role="status" style={styles.reminder}>
+                <Icon name="info" size={18} color={c.accent} />
+                <Text variant="small" style={{ flex: 1 }}>{backedUp}</Text>
+                <Button size="small" title="Back up" onPress={() => void askBackup('backup')} />
+                <IconButton size="small" plain kind="ghost" icon="close" label="Not now: remind me in 30 days" onPress={closeReminder} />
+              </View>
             )}
             {state === 'unlocked' && !selecting && <NotSaved onOpen={onOpen} scroll={scroll} />}
             {list?.damaged ? <Banner tone="danger" text={`${list.damaged} saved ${list.damaged === 1 ? 'patient is' : 'patients are'} damaged and cannot be read.`} /> : null}
             {total > 0 && (
               <>
-                <TextField
-                  id="saved-search" label="Search saved patients" hideLabel placeholder="Search by patient name" icon="search" inputMode="search" enterKeyHint="search"
-                  autoComplete="off" autoCorrect={false} value={query} onChangeText={setQuery} onClear={() => setQuery('')}
-                />
+                <View style={styles.search}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <TextField
+                      id="saved-search" label="Search saved patients" hideLabel placeholder="Search by patient name" icon="search" inputMode="search" enterKeyHint="search"
+                      autoComplete="off" autoCorrect={false} value={query} onChangeText={setQuery} onClear={() => setQuery('')}
+                    />
+                  </View>
+                  {!selecting && total > 1 && <Button kind="ghost" title="Select" label="Select patients to delete" onPress={() => select(true)} />}
+                </View>
                 {selecting ? (
                   <SelectAll label={query.trim() ? 'Select all patients found' : 'Select all saved patients'} state={found.length && shown === found.length ? 'all' : shown ? 'some' : 'none'} onPress={() => set(found.map(({ id }) => id!), shown < found.length)}>
                     <Text role="status" variant="small" tone="inkMuted">
@@ -239,14 +247,9 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
                     </Text>
                   </SelectAll>
                 ) : (
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s }}>
-                    <View style={{ flexGrow: 1 }}>
-                      <Text role="status" variant="small" tone="inkMuted">
-                        {query.trim() ? `${found.length.toLocaleString()} of ${total.toLocaleString()} patients` : `${total.toLocaleString()} ${total === 1 ? 'patient' : 'patients'}, last saved first`}
-                      </Text>
-                    </View>
-                    {total > 1 && <Button kind="ghost" size="small" title="Select" label="Select patients to delete" onPress={() => select(true)} />}
-                  </View>
+                  <Text role="status" variant="small" tone="inkMuted" style={{ paddingHorizontal: inset }}>
+                    {query.trim() ? `${found.length.toLocaleString()} of ${total.toLocaleString()} patients` : `${total.toLocaleString()} ${total === 1 ? 'patient' : 'patients'}, last saved first`}
+                  </Text>
                 )}
               </>
             )}
@@ -272,6 +275,16 @@ function SavedPatients({ onBack, onOpen }: SavedScreenProps) {
           <Button size="large" kind="danger" icon="trash" title={chosen.length ? `Delete ${chosen.length.toLocaleString()} ${chosen.length === 1 ? 'patient' : 'patients'}` : 'Delete'} disabled={!chosen.length} onPress={() => void deleteChosen()} />
         </ActionBar>
       )}
+      <Sheet visible={menu && state === 'unlocked'} title="Saved patients" onClose={() => setMenu(false)}>
+        <Text variant="small" tone="inkMuted">
+          Encrypted, on this device only. Each prescription keeps the patient, medicines, lab tests, notes, your details and signature.
+        </Text>
+        <View>
+          {total > 0 && <MenuRow title="Backup and restore" subtitle={backedUp} onPress={() => choose(() => void askBackup('backup'))} />}
+          <MenuRow title="Unlocking" subtitle={unlocking.about()} onPress={() => choose(unlocking.open)} />
+          {total > 0 && <MenuRow danger title="Delete all saved patients" subtitle="Asks first. It cannot be undone." onPress={() => choose(() => void deleteAll())} />}
+        </View>
+      </Sheet>
       {backup && state === 'unlocked' && <backup.Sheet total={total} first={backup.first} onClose={closeBackup} />}
     </>
   );
@@ -298,6 +311,8 @@ function SelectPatient({ patient, line }: { patient: Patient; line: Line }) {
 }
 
 const useStyles = themed((c) => ({
+  reminder: { flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: inset },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   // Selecting text ends a drag.
   line: { flexDirection: 'row', userSelect: 'none', borderBottomWidth: 1, borderColor: c.line, paddingVertical: space.xs, paddingHorizontal: space.m, minHeight: TOUCH + space.m, backgroundColor: c.surface },
   picked: { backgroundColor: c.accentSoft },

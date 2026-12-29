@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { setPassphrase, unlock } from './passphrase';
+import { fromMenu, setPassphrase, unlock } from './passphrase';
 
 // In WebKit, requests from a page with an offline worker cannot be answered by the test.
 test.use({ serviceWorkers: 'block' });
@@ -436,7 +436,7 @@ test('a sig deleted in another tab is not offered here any more', async ({ page,
   await other.goto('/#rx');
   await other.getByRole('button', { name: 'Saved patients' }).click();
   await unlock(other);
-  await other.getByRole('button', { name: 'Delete all saved patients' }).click();
+  await fromMenu(other, 'Delete all saved patients');
   await other.getByRole('alertdialog').getByRole('button', { name: 'Delete everything' }).click();
   await expect(own).toHaveCount(0);
 });
