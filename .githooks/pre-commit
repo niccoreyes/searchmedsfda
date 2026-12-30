@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs fast repository lint rules before every commit across all agent harnesses.
+# Enabled via: git config core.hooksPath .githooks
+set -e
+exec npm run lint

@@ -11,6 +11,8 @@
     "merge-csv": "python3 merge_csv.py",
     "generate-fhir-terminology": "bun generate-fhir-terminology.ts --upload",
     "test:e2e": "playwright test",
+    "lint": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON expo-app/scripts/lint.mts",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "refresh-data": "bun run fda_harvester.ts start && python3 merge_csv.py && bun generate-fhir-terminology.ts"
   },
   "devDependencies": {
