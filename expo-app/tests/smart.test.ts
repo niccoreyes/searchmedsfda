@@ -5,9 +5,11 @@ import type { Bundle, MedicationRequest, OperationOutcome, PractitionerRole, Ser
 
 import { fromFhir, toFhir } from '../src/fhir/map';
 import { blankPrescription, type Prescription } from '../src/prescription';
+import { onToday } from '../src/rxDate';
 import { DEMO, isDemo, serverAddress } from '../src/smart/address';
 import { detailsFor, isAtAnotherClinic, matches, resolveClinician } from '../src/smart/clinician';
 import { isOfAnotherChart, whyNotToSend } from '../src/smart/guard';
+import { chartPrescriptions, loadedForm, removedLines, saysItLists, unchangedLines } from '../src/smart/chart';
 import { localPatientId, sendOrders } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
 import { canReplace, found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds, saysItReplaces } from '../src/smart/orders';
@@ -531,4 +533,31 @@ test('only what the form says against the signed-in clinician asks for a check',
   }
   expect(read).toHaveBeenCalledTimes(1);
   await expect(resolveClinician(iss, 'Practitioner/other', read)).rejects.toThrow();
+});
+
+test('what the record lists comes back on the form, and only an edited line counts as changed', () => {
+  const [a, b, c] = ['1', '2', '3'].map((n) => `${n}0000000-0000-4000-8000-000000000000`);
+  const written: Prescription = {
+    ...blankPrescription(() => 'group-1'), patientId: 'pt-1', date: '2026-12-01', notes: 'Drink water', testNotes: 'Fasting',
+    items: [{ key: a!, reg: 'DR-1', generic: 'Zinc oxide', brand: 'Sample', strength: '10%', form: 'Cream', quantity: '1 tube', sig: 'Apply twice a day' }, { key: b!, reg: '', generic: 'Something mixed', brand: '', strength: '', form: '', quantity: 'one bottle', sig: '' }],
+    tests: [{ key: c!, test: 'fbs', name: 'FBS', codes: [{ code: '1558-6', name: 'Fasting glucose' }], preparation: 'Fast for 8 hours', optional: true }],
+  };
+  const orders = ordersFor(written, 'pt-1');
+  const answer = { resourceType: 'Bundle', type: 'searchset', meta: { tag: [{ system: 'https://vitalscribe.vercel.app/fhir', code: 'lists-orders' }] }, entry: orders.map(({ resource }) => ({ resource: { ...resource, id: 'x', meta: { versionId: '1' } } })) } as Bundle;
+  expect(saysItLists(answer)).toBe(true);
+  const found = chartPrescriptions([answer], 'pt-1');
+  expect(found).toMatchObject([{ id: 'group-1', date: '2026-12-01', notes: 'Drink water', testNotes: 'Fasting', items: written.items, tests: written.tests }]);
+  // Of another patient, nothing is taken.
+  expect(chartPrescriptions([answer], 'pt-2')).toEqual([]);
+  const rx = loadedForm({ ...blankPrescription(() => 'new'), patientId: 'local' }, found, '2026-12-30');
+  expect(rx).toMatchObject({ id: 'group-1', date: '2026-12-01', datePicked: true });
+  expect([...unchangedLines(rx)]).toEqual([a, b, c]);
+  expect([...unchangedLines({ ...rx, items: [{ ...rx.items[0]!, sig: 'Once a day' }, rx.items[1]!] })]).toEqual([b, c]);
+  expect(removedLines({ ...rx, items: [] })).toBe(2);
+  // On a later day the loaded lines keep their numbers and words, so they stay as loaded.
+  expect([...unchangedLines(onToday({ ...rx, day: '2000-01-01' }))]).toEqual([a, b, c]);
+  expect(rx.loadedDate).toBe('2026-12-01');
+  // A line since given another date is of another day.
+  const moved = { ...answer, entry: answer.entry!.map((one, at) => (at ? one : { resource: { ...one.resource!, authoredOn: '2026-12-02' } as MedicationRequest })) };
+  expect(chartPrescriptions([moved], 'pt-1').map(({ id, date }) => [id, date])).toEqual([['group-1', '2026-12-02'], ['group-1', '2026-12-01']]);
 });

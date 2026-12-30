@@ -305,6 +305,69 @@ test('a record that replaces orders: a changed one is sent in place of the earli
   expect(said().filter(([status]) => status === 'active')).toEqual([['active', 'three times a day']]);
 });
 
+test('current orders are loaded from the record, and only what was edited is sent, in place of the earlier one', async ({ page, ehr }) => {
+  ehr.replaces = true;
+  ehr.lists = true;
+  await writeForAna(page, ehr, true);
+  await field(page, 'Sig 1').fill('once a day');
+  await addTest(page);
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 2 orders').click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  await button(page, 'Done').click();
+
+  // A new form for the same patient, with work on it that is not saved.
+  await page.goto(ehr.launch('ana'));
+  await allow(page);
+  await page.evaluate(() => (location.hash = 'rx'));
+  await field(page, 'Sig 1').fill('twice a day');
+  await button(page, 'Load current orders').click();
+  const orders = sheet(page, 'Orders in the record');
+  await expect(orders).toContainText('Zinc oxide: once a day');
+  await expect(orders).toContainText('Test: CBC');
+  await expect(orders).toContainText('not saved');
+  await expect(orders).toContainText('does not cancel it');
+  await shot(page, 'load');
+  await button(page, 'Replace the form and load').click();
+  await expect(field(page, 'Sig 1')).toHaveValue('once a day');
+
+  // Unchanged, nothing goes.
+  const written = ehr.bundles.length;
+  await button(page, 'Send to the record').click();
+  await expect(page.getByText(/^As loaded from localhost/)).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^(Send \d|Replace in|Send and replace)/ })).toHaveCount(0);
+  await button(page, 'Done').click();
+  expect(ehr.bundles.length).toBe(written);
+
+  // Edited, it takes the place of the earlier one. The test stays as it is.
+  await page.reload();
+  await field(page, 'Sig 1').fill('three times a day');
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await page.getByRole('button', { name: /^Replace in localhost:\d+$/ }).click();
+  await expect(sheet(page, 'Sent to the record')).toBeVisible();
+  await button(page, 'Done').click();
+  expect(ehr.orders.map((order) => [order.resourceType, order.status, order.dosageInstruction?.[0].text])).toEqual([
+    ['MedicationRequest', 'cancelled', 'once a day'],
+    ['ServiceRequest', 'active', undefined],
+    ['MedicationRequest', 'active', 'three times a day'],
+  ]);
+  expect(ehr.bundles.at(-1)!.entry).toHaveLength(1);
+
+  // Removed here, it stays there, and the question says so.
+  await page.getByRole('group', { name: 'Medicine 1' }).getByRole('button', { name: /^Remove/ }).click();
+  await button(page, 'Send to the record').click();
+  await expect(page.getByText(/Lines you removed here are still in localhost/)).toBeVisible();
+});
+
+test('a record that does not list orders offers no loading', async ({ page, ehr }) => {
+  ehr.replaces = true;
+  await writeForAna(page, ehr, true);
+  await expect(connected(page)).toBeVisible();
+  await expect(button(page, 'Load current orders')).toHaveCount(0);
+});
+
 test('says so when the record cannot be asked about something sent earlier', async ({ page, ehr }) => {
   ehr.replaces = true;
   await writeForAna(page, ehr, true);

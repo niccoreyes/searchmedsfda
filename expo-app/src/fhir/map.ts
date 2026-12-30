@@ -253,7 +253,7 @@ function requestedTest({ test, name, codes }: RequestedTest): Pick<ServiceReques
   };
 }
 
-function fromRequestedTest(request: ServiceRequest): RequestedTest {
+export function fromRequestedTest(request: ServiceRequest): RequestedTest {
   const coding = [request.code, ...(request.orderDetail ?? [])].flatMap((concept) => concept?.coding ?? []);
   return {
     key: request.id!,

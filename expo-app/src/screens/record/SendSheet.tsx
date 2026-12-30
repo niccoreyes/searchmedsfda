@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { form } from '../../form';
 import { accepted, connection, connectionEnded, recordSheet, sent, type Connection, type RecordSheet } from '../../smart/connection';
 import { differences, matches } from '../../smart/clinician';
+import { removedLines, sentFromForm, unchangedLines } from '../../smart/chart';
 import { lookUp, RecordError, sendOrders } from '../../smart/client';
 import { DEMO_WARNING, isDemo } from '../../smart/address';
 import { contentsOfAll, contentsOfOrder } from '../../smart/contents';
@@ -19,9 +20,11 @@ const idOf = ({ iss, patientId }: Connection, order: Order) => `${iss} ${patient
 const contentOf = ({ resource: { meta, ...resource } }: Order) => JSON.stringify(resource);
 
 /** `gone`: sent on this connection, and the record that replaces orders no longer has it, such as after a cancellation. */
-type Shown = Outcome | { state: 'before'; changed: boolean } | { state: 'gone' } | { state: 'closed' };
+type Shown = Outcome | { state: 'before'; changed: boolean } | { state: 'gone' } | { state: 'closed' }
+  /** Loaded from the record and left as it was, so it is not sent. `dropped`: the record no longer has it. */
+  | { state: 'loaded' } | { state: 'dropped' };
 
-const isThere = (outcome: Shown | undefined) => outcome?.state === 'sent' || outcome?.state === 'there' || (outcome?.state === 'before' && !outcome.changed);
+const isThere = (outcome: Shown | undefined) => outcome?.state === 'sent' || outcome?.state === 'there' || outcome?.state === 'loaded' || (outcome?.state === 'before' && !outcome.changed);
 const isReplacing = (outcome: Shown | undefined) => outcome?.state === 'changed' && Boolean(outcome.replaces);
 
 /** The one question before anything is written into the record, and then what became of each order. */
@@ -39,9 +42,12 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   const [outcomes, setOutcomes] = useState<Map<string, Shown>>(() => {
     const closed = refusedKinds(record.scope, orders);
     const known = new Map<string, Shown>();
+    const unchanged = unchangedLines(rx);
     for (const order of orders) {
       const before = sent.get(idOf(record, order));
-      if (before !== undefined) known.set(order.key, { state: 'before', changed: before !== contentOf(order) });
+      // A line that says what was loaded is not sent, also when another version of it was sent before.
+      if (unchanged.has(order.key) && before !== contentOf(order)) known.set(order.key, { state: 'loaded' });
+      else if (before !== undefined) known.set(order.key, { state: 'before', changed: before !== contentOf(order) });
       else if (closed.includes(order.type)) known.set(order.key, { state: 'closed' });
     }
     return known;
@@ -51,6 +57,18 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   const [over, setOver] = useState(false);
   const [replaces, setReplaces] = useState(false);
   const sending = useRef(false);
+  /** Loaded lines are looked for first: one the record no longer has must not count as there. */
+  const [checking, setChecking] = useState(() => !isDemo(record) && Boolean(rx.loaded));
+  /** The form as this sheet last left it. */
+  const latest = useRef(rx);
+  /** Notes that the record has these lines as the form now says them. */
+  const has = (keys: string[]) => {
+    if (form.get() !== latest.current || !still()) return;
+    const loaded = sentFromForm(latest.current, keys);
+    if (!loaded) return;
+    form.update({ loaded });
+    latest.current = form.get();
+  };
   /** What the clinician chose to replace, also for another try after a lost answer. */
   const chosen = useRef(new Set<string>());
   const replacers = useRef<ReadonlySet<string>>(new Set<string>());
@@ -72,21 +90,30 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
       cannotCheck(unread);
       replacers.current = replacing;
       // Once something is being sent, that answer says it all.
-      if (gone || sending.current || !replacing.size) return;
+      if (gone || sending.current) return;
+      setChecking(false);
       const next = new Map<string, Shown>(outcomes);
       for (const order of orders) {
         const before = outcomes.get(order.key);
-        if (before?.state === 'closed' || !canReplace(order) || !replacing.has(order.type)) continue;
         const state = known.get(order.key);
+        if (before?.state === 'loaded') {
+          if (state === undefined && !unread.has(order.type)) next.set(order.key, { state: 'dropped' });
+          continue;
+        }
+        if (before?.state === 'closed' || !canReplace(order) || !replacing.has(order.type)) continue;
         if (state === 'changed') next.set(order.key, { state: 'changed', replaces: true });
         else if (state === 'there') next.set(order.key, { state: 'there' });
         else if (before) next.set(order.key, { state: 'gone' });
       }
-      setReplaces(true);
+      if (replacing.size) setReplaces(true);
       setOutcomes(next);
-      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
+      has(orders.filter(({ key }) => next.get(key)?.state === 'there').map(({ key }) => key));
+      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(latest.current, { filed: true });
       // Sending asks again and says what is wrong.
-    }, () => cannotCheck());
+    }, () => {
+      cannotCheck();
+      if (!gone) setChecking(false);
+    });
     return () => {
       gone = true;
     };
@@ -98,8 +125,8 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
   });
   const replacements = open.filter(({ key }) => isReplacing(outcomes.get(key)));
   const close = () => !busy && recordSheet.set(undefined);
-
   const still = () => connection.get() === record;
+
   const send = async () => {
     sending.current = true;
     for (const { key } of replacements) chosen.current.add(key);
@@ -113,7 +140,9 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         if (outcome.state === 'sent' && still()) sent.set(idOf(record, order), contentOf(order));
       });
       setOutcomes(next);
-      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(rx, { filed: true });
+      // What was sent is now what the record has, also for a line that is put back later.
+      has(open.filter(({ key }) => ['sent', 'there'].includes(next.get(key)!.state)).map(({ key }) => key));
+      if (!unsure.current && orders.every(({ key }) => isThere(next.get(key)))) form.finish(latest.current, { filed: true });
     } catch (error) {
       if (error instanceof RecordError && error.kind === 'ended') {
         setOver(true);
@@ -156,12 +185,14 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
           <Button size="large" title={tried || !open.length ? 'Done' : 'Cancel'} disabled={busy} onPress={close} style={GROW} />
           {open.length > 0 && !over && (
-            <Button size="large" kind="primary" title={busy ? 'Sending…' : replacements.length ? `${replacements.length < open.length ? 'Send and replace' : 'Replace'} in ${record.name}` : tried ? `Try ${count(open.length)} again` : `Send ${count(open.length)}`} disabled={busy || review} onPress={send} style={GROW} />
+            <Button size="large" kind="primary" title={busy ? 'Sending…' : replacements.length ? `${replacements.length < open.length ? 'Send and replace' : 'Replace'} in ${record.name}` : tried ? `Try ${count(open.length)} again` : `Send ${count(open.length)}`} disabled={busy || review || checking} onPress={send} style={GROW} />
           )}
         </View>
       }
     >
       {summary && !(done && unchecked) && <Banner {...summary} />}
+      {rx.loaded && rx.date !== rx.loadedDate && all.some((outcome) => outcome?.state === 'loaded') && <Banner tone="warning" text={`The new date is not sent for lines you did not change. ${record.name} keeps their earlier date.`} />}
+      {removedLines(rx) > 0 && <Banner tone="warning" text={`Lines you removed here are still in ${record.name}. Cancel them there.`} />}
       {unchecked && <Banner tone="warning" text={`${record.name} could not be checked just now. What was sent before is shown as it was then.`} />}
       {demo && !tried && <Banner tone="warning" text={DEMO_WARNING} />}
       <View>
@@ -230,6 +261,8 @@ function Result({ outcome, name }: { outcome: Shown | undefined; name: string })
       : ['danger', `Not sent. ${name} still has an earlier version of this order: change it there.`],
     gone: ['warning', `Sent before, but no longer active in ${name}. It can be sent again.`],
     before: outcome.state === 'before' && outcome.changed ? ['warning', `Sent before, and changed here since. ${name} still has the earlier version: change it there.`] : ['success', 'Sent before.'],
+    loaded: ['success', `As loaded from ${name}. Not sent again.`],
+    dropped: ['warning', `No longer active in ${name}, so it is not sent. Change it to send it again.`],
     closed: ['danger', `Cannot be sent: ${name} did not give permission for this kind of order.`],
     refused: ['danger', `Not sent. ${outcome.state === 'refused' ? outcome.reason : ''}`],
     unknown: ['danger', `Not confirmed. ${outcome.state === 'unknown' ? outcome.reason : ''}`],

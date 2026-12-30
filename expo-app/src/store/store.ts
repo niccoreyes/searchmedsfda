@@ -83,7 +83,8 @@ export const store: FhirStore = {
       await inChunks(grouped, (list) => db.runAsync('DELETE FROM medication_request WHERE grouping IN (SELECT value FROM json_each(?))', list), (requests) =>
         groupOf(requests[0]!));
       await inChunks(grouped.flat(), (list) => db.runAsync(`INSERT OR REPLACE INTO medication_request ${columns(4)}`, list), (request) =>
-        [request.id!, request.subject.reference ?? '', groupOf(request), JSON.stringify(request)]);
+        // Two saved prescriptions can hold a line of one number, when it came from a health record.
+        [`${groupOf(request)}/${request.id}`, request.subject.reference ?? '', groupOf(request), JSON.stringify(request)]);
     }));
     noteWritten();
   },
