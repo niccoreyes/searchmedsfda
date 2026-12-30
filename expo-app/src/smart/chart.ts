@@ -5,6 +5,7 @@
  */
 import type { Bundle, MedicationRequest, ServiceRequest } from 'fhir/r4';
 
+import { asConcept } from '../fhir/medication';
 import { fromRequestedTest, groupOf, medicineOf, PRINTED, toFhir, type Request } from '../fhir/map';
 import type { Prescription, PrescriptionItem, RequestedTest } from '../prescription';
 
@@ -61,7 +62,7 @@ export function chartPrescriptions(answers: (Bundle | undefined)[], patientId: s
         items: medicines.map((one) => {
           const item = medicineOf(one);
           // Without the parts of the name, the words of the order stay as they are.
-          return item.generic || item.brand ? item : { ...item, generic: one.medicationCodeableConcept?.text ?? one.medicationCodeableConcept?.coding?.[0]?.display ?? '' };
+          return item.generic || item.brand ? item : { ...item, generic: asConcept(one).medicationCodeableConcept?.text ?? asConcept(one).medicationCodeableConcept?.coding?.[0]?.display ?? '' };
         }),
         tests: tests.map((one) => {
           const test = fromRequestedTest(one);

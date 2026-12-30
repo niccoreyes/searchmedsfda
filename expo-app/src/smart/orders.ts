@@ -3,6 +3,7 @@ import type { Bundle, BundleEntryResponse, Coding, DeviceRequest, DocumentRefere
 import { CVX, cvxOf } from '../fhir/cvx';
 import { dosageFor } from '../fhir/dosage';
 import { FOLLOW_UP, GROUP, toFhir, toQuantity, VACCINE, type Request } from '../fhir/map';
+import { asMedication } from '../fhir/medication';
 import { kindOf } from '../kinds';
 import { suited } from '../labs/suited';
 import { medicineName, NO_PRESCRIBER, testLine, type Prescription, type PrescriptionItem } from '../prescription';
@@ -178,6 +179,10 @@ export const fromBase64 = (data: string) => decodeURIComponent([...atob(data)].m
 export const saysItReplaces = (answer: Bundle | undefined) =>
   answer?.resourceType === 'Bundle' && Boolean(answer.meta?.tag?.some(({ system, code }) => system === 'https://vitalscribe.vercel.app/fhir' && code === 'replaces-orders'));
 
+/** A record says in its search answers that it takes a medicine as a FHIR Medication. Without this it gets the older shape. */
+export const saysItTakesMedication = (answer: Bundle | undefined) =>
+  answer?.resourceType === 'Bundle' && Boolean(answer.meta?.tag?.some(({ system, code }) => system === 'https://vitalscribe.vercel.app/fhir' && code === 'takes-medication'));
+
 /** Such a record does that for the medicines and tests of the form, not for notes or the day to come back. */
 export const canReplace = ({ type, identifier }: Order) => identifier.system === URI && (type === 'MedicationRequest' || type === 'ServiceRequest');
 
@@ -210,13 +215,13 @@ export function found(answer: Bundle | undefined, orders: Order[], patientId: st
 }
 
 /** A batch, so that one refused order does not hold back the others. */
-export const orderBundle = (orders: Order[]): Bundle => ({
+export const orderBundle = (orders: Order[], medication: ReadonlySet<string> = new Set()): Bundle => ({
   resourceType: 'Bundle',
   type: 'batch',
   entry: orders.map((order, i) => ({
     // Only a line has an id of its own. The others get one that is unlike the rest of this batch and means nothing outside it.
     fullUrl: order.identifier.system === URI ? order.identifier.value : `urn:uuid:${order.identifier.value.slice(0, -2)}${i.toString(16).padStart(2, '0')}`,
-    resource: order.resource,
+    resource: medication.has(order.type) ? asMedication(order.resource) : order.resource,
     request: { method: 'POST', url: order.type, ifNoneExist: `identifier=${encodeURIComponent(token(order))}&subject=${encodeURIComponent(order.resource.subject!.reference!)}` },
   })),
 });

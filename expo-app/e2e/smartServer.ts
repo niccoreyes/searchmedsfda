@@ -80,6 +80,8 @@ export class SmartServer {
   hides = false;
   /** Says that a changed order replaces the earlier one, does so, and leaves cancelled ones out of the search. */
   replaces = false;
+  /** Says that it takes a medicine as a FHIR Medication. */
+  takesMedication = false;
   /** Says that a search without numbers gives the current orders, and gives them. */
   lists = false;
   /** The kind of order whose search fails. */
@@ -235,7 +237,7 @@ export class SmartServer {
         // As a record gives it back, with what it adds itself.
         .map((order, at) => ({ resource: { ...order, id: `order-${at}`, meta: { versionId: '1' }, ...(order.requester && { requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } }) } }))
         .slice(0, this.hides ? 0 : undefined);
-      const tag = [this.replaces && 'replaces-orders', this.lists && 'lists-orders'].filter(Boolean).map((code) => ({ system: 'https://vitalscribe.vercel.app/fhir', code }));
+      const tag = [this.replaces && 'replaces-orders', this.lists && 'lists-orders', this.takesMedication && 'takes-medication'].filter(Boolean).map((code) => ({ system: 'https://vitalscribe.vercel.app/fhir', code }));
       return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', ...(tag.length && { meta: { tag } }), entry });
     }
     if (request.method !== 'POST' || url.pathname !== '/fhir') return this.json(response, 404, problem('Not found'));

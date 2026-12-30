@@ -305,7 +305,8 @@ test('a record that replaces orders: a changed one is sent in place of the earli
   expect(said().filter(([status]) => status === 'active')).toEqual([['active', 'three times a day']]);
 });
 
-test('current orders are loaded from the record, and only what was edited is sent, in place of the earlier one', async ({ page, ehr }) => {
+for (const medication of ['never', 'from the start', 'after the first send'] as const) test(`current orders are loaded from the record, and only what was edited is sent, in place of the earlier one (takes a Medication: ${medication})`, async ({ page, ehr }) => {
+  ehr.takesMedication = medication === 'from the start';
   ehr.replaces = true;
   ehr.lists = true;
   await writeForAna(page, ehr, true);
@@ -316,6 +317,9 @@ test('current orders are loaded from the record, and only what was edited is sen
   await button(page, 'Send 2 orders').click();
   await expect(sheet(page, 'Sent to the record')).toBeVisible();
   await button(page, 'Done').click();
+  if (medication === 'after the first send') ehr.takesMedication = true;
+  const shape = () => ehr.orders.filter((order) => order.resourceType === 'MedicationRequest').map((order) => (order.medicationReference ? 'Medication' : 'concept'));
+  expect(shape()).toEqual([medication === 'from the start' ? 'Medication' : 'concept']);
 
   // A new form for the same patient, with work on it that is not saved.
   await page.goto(ehr.launch('ana'));
@@ -354,6 +358,7 @@ test('current orders are loaded from the record, and only what was edited is sen
     ['MedicationRequest', 'active', 'three times a day'],
   ]);
   expect(ehr.bundles.at(-1)!.entry).toHaveLength(1);
+  expect(shape().at(-1)).toBe(medication === 'never' ? 'concept' : 'Medication');
 
   // Removed here, it stays there, and the question says so.
   await page.getByRole('group', { name: 'Medicine 1' }).getByRole('button', { name: /^Remove/ }).click();

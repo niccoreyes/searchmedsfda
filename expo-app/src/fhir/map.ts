@@ -2,6 +2,7 @@ import type { Extension, MedicationRequest, Organization, Patient, Practitioner,
 
 import { DRUG_SYSTEM } from '../drugs/refresh';
 import { dosageFor, dosageInWords, hasData } from './dosage';
+import { asConcept } from './medication';
 import { kindOf, kindTitle, type Kind } from '../kinds';
 import { medicineName, specialtyText, type Prescription, type PrescriptionItem, type RequestedTest, type Signature, type Specialty } from '../prescription';
 import { strokesToSvg, svgToStrokes } from '../signature/svg';
@@ -11,7 +12,7 @@ export const EXTENSION = `${BASE}/StructureDefinition`;
 /** R4 Patient holds a birth date, not an age, and a birth date must not be guessed from one. */
 export const AGE = `${EXTENSION}/stated-age`;
 export const SIGNATURE = `${EXTENSION}/prescriber-signature`;
-const NAMES = {
+export const NAMES = {
   generic: `${EXTENSION}/generic-name`,
   brand: `${EXTENSION}/brand-name`,
   strength: `${EXTENSION}/dosage-strength`,
@@ -158,7 +159,8 @@ export function fromFhir({ patient, requests }: PrescriptionResources): Prescrip
   };
 }
 
-export function medicineOf(request: MedicationRequest): PrescriptionItem {
+export function medicineOf(order: MedicationRequest): PrescriptionItem {
+  const request = asConcept(order);
   const concept = request.medicationCodeableConcept;
   const named = (name: keyof typeof NAMES) => concept?.extension?.find((e) => e.url === NAMES[name])?.valueString ?? '';
   const quantity = request.dispenseRequest?.quantity;

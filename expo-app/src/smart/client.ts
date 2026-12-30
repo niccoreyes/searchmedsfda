@@ -6,7 +6,7 @@ import { isDemo, isOver, serverName } from './address';
 import type { Prescription } from '../prescription';
 import type { Connection } from './held';
 import { whyNotToSend } from './guard';
-import { canReplace, found, lookFor, type Order, orderBundle, type Outcome, readOutcomes, reasonOf, refusal, saysItReplaces } from './orders';
+import { canReplace, found, lookFor, type Order, orderBundle, type Outcome, readOutcomes, reasonOf, refusal, saysItReplaces, saysItTakesMedication } from './orders';
 import { saysItLists } from './chart';
 import { randomBytes, redirectAddress, sha256, SILENT } from './platform';
 import { newerGranted, offeredBy, wantedScopes, type NewerType, mayWrite } from './scopes';
@@ -252,8 +252,9 @@ export async function fetchPatient(access: Access): Promise<Patient> {
  * stops a second copy, so it is asked first. `replacing` are the kinds for which its answer says that a changed order
  * takes the place of the earlier one. `unread` are the kinds whose search failed, so that nothing is known about them.
  */
-export async function lookUp(access: Access, orders: Order[]): Promise<{ known: ReturnType<typeof found>; replacing: Set<string>; unread: Set<string> }> {
+export async function lookUp(access: Access, orders: Order[]): Promise<{ known: ReturnType<typeof found>; replacing: Set<string>; unread: Set<string>; medication: Set<string> }> {
   const replacing = new Set<string>();
+  const medication = new Set<string>();
   const unread = new Set<string>();
   const answers = await Promise.all(
     lookFor(orders, access.patientId).map(async (path) => {
@@ -263,13 +264,14 @@ export async function lookUp(access: Access, orders: Order[]): Promise<{ known: 
       const answer = response.ok ? json<Bundle>(response) : undefined;
       if (answer?.resourceType !== 'Bundle') unread.add(kind);
       if (saysItReplaces(answer)) replacing.add(kind);
+      if (saysItTakesMedication(answer)) medication.add(kind);
       return [...found(answer, orders, access.patientId)];
     }),
   );
   // A device is looked for as two kinds. If one of them says something else, that counts.
   const known: ReturnType<typeof found> = new Map();
   for (const [key, state] of answers.flat()) if (known.get(key) !== 'changed') known.set(key, state);
-  return { known, replacing, unread };
+  return { known, replacing, unread, medication };
 }
 
 /**
@@ -300,7 +302,7 @@ export async function sendOrders(access: Connection, rx: Prescription, orders: O
   const missing = orders.filter((order) => !held(order) && (!known.has(order.key) || (replace.has(order.key) && replaces(order))));
   // Locked or disconnected while the server was asked.
   if (missing.length && !still()) throw ended(access.name);
-  const written = missing.length ? await compared(access, missing, await write(access, missing)) : [];
+  const written = missing.length ? await compared(access, missing, await write(access, missing, looked.medication)) : [];
   return orders.map((order) => {
     if (held(order)) return { state: 'unknown', reason: `${access.name} could not be checked, so it was not sent.` };
     const at = missing.indexOf(order);
@@ -328,11 +330,11 @@ async function compared(access: Access, orders: Order[], outcomes: Outcome[]): P
   });
 }
 
-async function write(access: Access, orders: Order[]): Promise<Outcome[]> {
+async function write(access: Access, orders: Order[], medication: ReadonlySet<string>): Promise<Outcome[]> {
   const all = (outcome: Outcome) => orders.map(() => outcome);
   let response: Answer;
   try {
-    response = await call(access, '', { method: 'POST', headers: { 'Content-Type': 'application/fhir+json' }, body: JSON.stringify(orderBundle(orders)) });
+    response = await call(access, '', { method: 'POST', headers: { 'Content-Type': 'application/fhir+json' }, body: JSON.stringify(orderBundle(orders, medication)) });
   } catch (error) {
     if (error instanceof RecordError && error.kind === 'silent') return all({ state: 'unknown', reason: `${access.name} did not answer.` });
     throw error;
