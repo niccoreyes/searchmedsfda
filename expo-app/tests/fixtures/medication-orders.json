@@ -1,0 +1,408 @@
+{
+ "resourceType": "Bundle",
+ "type": "batch",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/patient-1",
+     "display": "Juan Sample"
+    },
+    "requester": {
+     "reference": "#prescriber-role"
+    },
+    "authoredOn": "2026-12-31",
+    "groupIdentifier": {
+     "system": "https://rxbuilder.vercel.app/fhir/prescription",
+     "value": "00000000-0000-4000-8000-000000000000"
+    },
+    "dispenseRequest": {
+     "quantity": {
+      "value": 1,
+      "unit": "bottle"
+     }
+    },
+    "identifier": [
+     {
+      "system": "urn:ietf:rfc:3986",
+      "value": "urn:uuid:00000000-0000-4000-8000-000000000001"
+     }
+    ],
+    "dosageInstruction": [
+     {
+      "text": "5 mL every 6 hours as needed"
+     }
+    ],
+    "contained": [
+     {
+      "resourceType": "PractitionerRole",
+      "id": "prescriber-role",
+      "practitioner": {
+       "reference": "#prescriber"
+      }
+     },
+     {
+      "resourceType": "Practitioner",
+      "id": "prescriber",
+      "name": [
+       {
+        "text": "Dr Sample"
+       }
+      ],
+      "identifier": [
+       {
+        "system": "https://rxbuilder.vercel.app/fhir/prc-licence",
+        "value": "0000000"
+       }
+      ]
+     },
+     {
+      "resourceType": "Medication",
+      "id": "medication",
+      "code": {
+       "coding": [
+        {
+         "system": "https://thomasreyes.vercel.app/ph-fda",
+         "code": "DR-TEST-1",
+         "display": "Samplex"
+        }
+       ],
+       "text": "Samplex"
+      },
+      "form": {
+       "text": "Syrup"
+      },
+      "ingredient": [
+       {
+        "itemCodeableConcept": {
+         "text": "Paracetamol"
+        },
+        "strength": {
+         "extension": [
+          {
+           "url": "http://hl7.org/fhir/StructureDefinition/originalText",
+           "valueString": "250 mg/5 mL"
+          }
+         ],
+         "numerator": {
+          "value": 250,
+          "unit": "mg",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg"
+         },
+         "denominator": {
+          "value": 5,
+          "unit": "mL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "medicationReference": {
+     "reference": "#medication",
+     "display": "Paracetamol (Samplex) 250 mg/5 mL Syrup"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=urn%3Aietf%3Arfc%3A3986%7Curn%3Auuid%3A00000000-0000-4000-8000-000000000001&subject=Patient%2Fpatient-1"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000002",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/patient-1",
+     "display": "Juan Sample"
+    },
+    "requester": {
+     "reference": "#prescriber-role"
+    },
+    "authoredOn": "2026-12-31",
+    "groupIdentifier": {
+     "system": "https://rxbuilder.vercel.app/fhir/prescription",
+     "value": "00000000-0000-4000-8000-000000000000"
+    },
+    "dispenseRequest": {
+     "quantity": {
+      "value": 30
+     }
+    },
+    "identifier": [
+     {
+      "system": "urn:ietf:rfc:3986",
+      "value": "urn:uuid:00000000-0000-4000-8000-000000000002"
+     }
+    ],
+    "dosageInstruction": [
+     {
+      "text": "twice a day"
+     }
+    ],
+    "contained": [
+     {
+      "resourceType": "PractitionerRole",
+      "id": "prescriber-role",
+      "practitioner": {
+       "reference": "#prescriber"
+      }
+     },
+     {
+      "resourceType": "Practitioner",
+      "id": "prescriber",
+      "name": [
+       {
+        "text": "Dr Sample"
+       }
+      ],
+      "identifier": [
+       {
+        "system": "https://rxbuilder.vercel.app/fhir/prc-licence",
+        "value": "0000000"
+       }
+      ]
+     },
+     {
+      "resourceType": "Medication",
+      "id": "medication",
+      "code": {
+       "text": "Sitagliptin + Metformin"
+      },
+      "form": {
+       "text": "Film-Coated Tablet"
+      },
+      "ingredient": [
+       {
+        "itemCodeableConcept": {
+         "text": "Sitagliptin"
+        },
+        "strength": {
+         "extension": [
+          {
+           "url": "http://hl7.org/fhir/StructureDefinition/originalText",
+           "valueString": "50 mg"
+          }
+         ],
+         "numerator": {
+          "value": 50,
+          "unit": "mg",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg"
+         },
+         "denominator": {
+          "value": 1
+         }
+        }
+       },
+       {
+        "itemCodeableConcept": {
+         "text": "Metformin"
+        },
+        "strength": {
+         "extension": [
+          {
+           "url": "http://hl7.org/fhir/StructureDefinition/originalText",
+           "valueString": "500 mg"
+          }
+         ],
+         "numerator": {
+          "value": 500,
+          "unit": "mg",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg"
+         },
+         "denominator": {
+          "value": 1
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "medicationReference": {
+     "reference": "#medication",
+     "display": "Sitagliptin + Metformin 50 mg/500 mg Film-Coated Tablet"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=urn%3Aietf%3Arfc%3A3986%7Curn%3Auuid%3A00000000-0000-4000-8000-000000000002&subject=Patient%2Fpatient-1"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000003",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/patient-1",
+     "display": "Juan Sample"
+    },
+    "requester": {
+     "reference": "#prescriber-role"
+    },
+    "authoredOn": "2026-12-31",
+    "groupIdentifier": {
+     "system": "https://rxbuilder.vercel.app/fhir/prescription",
+     "value": "00000000-0000-4000-8000-000000000000"
+    },
+    "dispenseRequest": {
+     "quantity": {
+      "value": 1
+     }
+    },
+    "identifier": [
+     {
+      "system": "urn:ietf:rfc:3986",
+      "value": "urn:uuid:00000000-0000-4000-8000-000000000003"
+     }
+    ],
+    "dosageInstruction": [
+     {
+      "text": "apply twice a day"
+     }
+    ],
+    "contained": [
+     {
+      "resourceType": "PractitionerRole",
+      "id": "prescriber-role",
+      "practitioner": {
+       "reference": "#prescriber"
+      }
+     },
+     {
+      "resourceType": "Practitioner",
+      "id": "prescriber",
+      "name": [
+       {
+        "text": "Dr Sample"
+       }
+      ],
+      "identifier": [
+       {
+        "system": "https://rxbuilder.vercel.app/fhir/prc-licence",
+        "value": "0000000"
+       }
+      ]
+     },
+     {
+      "resourceType": "Medication",
+      "id": "medication",
+      "code": {
+       "text": "Samplex"
+      },
+      "form": {
+       "text": "Cream"
+      },
+      "ingredient": [
+       {
+        "itemCodeableConcept": {
+         "extension": [
+          {
+           "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+           "valueCode": "unknown"
+          }
+         ]
+        },
+        "strength": {
+         "extension": [
+          {
+           "url": "http://hl7.org/fhir/StructureDefinition/originalText",
+           "valueString": "1% w/w"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "medicationReference": {
+     "reference": "#medication",
+     "display": "(Samplex) 1% w/w Cream"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest",
+    "ifNoneExist": "identifier=urn%3Aietf%3Arfc%3A3986%7Curn%3Auuid%3A00000000-0000-4000-8000-000000000003&subject=Patient%2Fpatient-1"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000004",
+   "resource": {
+    "resourceType": "ServiceRequest",
+    "contained": [
+     {
+      "resourceType": "PractitionerRole",
+      "id": "prescriber-role",
+      "practitioner": {
+       "reference": "#prescriber"
+      }
+     },
+     {
+      "resourceType": "Practitioner",
+      "id": "prescriber",
+      "name": [
+       {
+        "text": "Dr Sample"
+       }
+      ],
+      "identifier": [
+       {
+        "system": "https://rxbuilder.vercel.app/fhir/prc-licence",
+        "value": "0000000"
+       }
+      ]
+     }
+    ],
+    "status": "active",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/patient-1",
+     "display": "Juan Sample"
+    },
+    "requester": {
+     "reference": "#prescriber-role"
+    },
+    "authoredOn": "2026-12-31",
+    "requisition": {
+     "system": "https://rxbuilder.vercel.app/fhir/prescription",
+     "value": "00000000-0000-4000-8000-000000000000"
+    },
+    "code": {
+     "text": "Sample blood test"
+    },
+    "patientInstruction": "Fast for 8 hours",
+    "identifier": [
+     {
+      "system": "urn:ietf:rfc:3986",
+      "value": "urn:uuid:00000000-0000-4000-8000-000000000004"
+     }
+    ],
+    "note": [
+     {
+      "text": "Optional test"
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "ServiceRequest",
+    "ifNoneExist": "identifier=urn%3Aietf%3Arfc%3A3986%7Curn%3Auuid%3A00000000-0000-4000-8000-000000000004&subject=Patient%2Fpatient-1"
+   }
+  }
+ ]
+}

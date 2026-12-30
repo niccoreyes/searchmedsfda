@@ -5,6 +5,7 @@
  */
 import type { Bundle, MedicationRequest, ServiceRequest } from 'fhir/r4';
 
+import { olderShape } from '../fhir/medication';
 import { fromRequestedTest, groupOf, medicineOf, PRINTED, toFhir, type Request } from '../fhir/map';
 import type { Prescription, PrescriptionItem, RequestedTest } from '../prescription';
 
@@ -42,7 +43,7 @@ export function chartPrescriptions(answers: (Bundle | undefined)[], patientId: s
       const own = one.identifier?.find(({ system, value }) => system === 'urn:ietf:rfc:3986' && LINE.test(value ?? ''));
       if (!own || one.status !== 'active' || !one.subject?.reference?.endsWith(`Patient/${patientId}`)) return [];
       // The key of the line is the number of the order, so that the record knows it again.
-      return [{ ...one, id: LINE.exec(own.value!)![1]! } as Request];
+      return [olderShape({ ...one, id: LINE.exec(own.value!)![1]! } as Request)];
     }),
   );
   const groups = new Map<string, Request[]>();

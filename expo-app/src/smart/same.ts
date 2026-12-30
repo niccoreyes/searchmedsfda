@@ -1,4 +1,5 @@
-import { EXTENSION, VACCINE } from '../fhir/map';
+import { EXTENSION, PRINTED, VACCINE } from '../fhir/map';
+import { asMedication, olderShape, substancesOf } from '../fhir/medication';
 import type { Sendable } from './orders';
 
 const REQUEST = 'resourceType contained status intent subject requester encounter authoredOn note extension';
@@ -99,8 +100,19 @@ function besideOurs(order: Sendable, inRecord: Sendable, strict: boolean): Senda
   };
 }
 
+/** Both shapes of an order say the same in the older one. How the page of a lab request is printed says nothing about the order. */
+function oneShape(order: Sendable): Sendable {
+  const older = olderShape(order);
+  if (older.resourceType !== 'ServiceRequest' || !older.extension) return older;
+  return { ...older, extension: older.extension.filter(({ url }) => url !== PRINTED) };
+}
+
 /** Whether the record's copy says what this order says. Only what this app writes counts. */
 export function sameOrder(order: Sendable, inRecord: Sendable, strict = false): boolean {
   const content = ({ id, identifier, encounter, ...rest }: Sendable & { encounter?: object }) => JSON.stringify(own({ ...rest, ...('encounter' in order && order.encounter && { encounter }) }));
-  return content(order) === content(besideOurs(order, inRecord, strict));
+  const ours = oneShape(order);
+  // The older shape has no numbers, so those of a Medication are held against what this order would write.
+  const theirs = inRecord.resourceType === 'MedicationRequest' ? substancesOf(inRecord) : undefined;
+  if (theirs !== undefined && ours.resourceType === 'MedicationRequest' && theirs !== substancesOf(asMedication(ours))) return false;
+  return content(ours) === content(besideOurs(ours, oneShape(inRecord), strict));
 }

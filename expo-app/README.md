@@ -128,6 +128,10 @@ What remains: if hostile code ever ran inside `/ehr.html`, the browser would not
 another server before that second policy is in place. `script-src 'self'` is what keeps such code out, on every page. If all
 record systems are known one day, list them in place of `https:`.
 
+A record that tags its search answers `takes-medication` gets each medicine as a FHIR `Medication` inside the order
+(`src/fhir/medication.ts`), with no extension of this app, and an optional lab test says so in a note; any other record gets the older shape. Both are read, and saved
+prescriptions and backups keep the older one. `tests/fixtures/medication-orders.json` is a made-up example of what is sent.
+
 To check what is sent with the [validator of HL7](https://github.com/hapifhir/org.hl7.fhir.core/releases), run
 `FHIR_EXAMPLES=/tmp/examples.json npx jest kindsSent`. It writes two batches and the stored form of a made-up prescription. Give the
 validator each batch and resource as a file, `-version 4.0.1`, and as `-ig` a folder with the files of `public/fhir` renamed to `.json`.
