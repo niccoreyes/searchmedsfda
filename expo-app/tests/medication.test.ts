@@ -1,6 +1,6 @@
-import type { Bundle, Medication, MedicationRequest } from 'fhir/r4';
+import type { Bundle, Medication, MedicationRequest, ServiceRequest } from 'fhir/r4';
 
-import { medicineOf, PRINTED } from '../src/fhir/map';
+import { fromRequestedTest, medicineOf, PRINTED } from '../src/fhir/map';
 import { asMedication } from '../src/fhir/medication';
 import { blankPrescription, type Prescription, type PrescriptionItem } from '../src/prescription';
 import { chartPrescriptions, loadedForm, unchangedLines } from '../src/smart/chart';
@@ -55,7 +55,13 @@ describe('a medicine as a FHIR Medication', () => {
     const sent = JSON.stringify(orderBundle(orders, new Set(['MedicationRequest', 'ServiceRequest'])));
     expect(sent).toContain('"medicationReference"');
     expect(sent).not.toContain(PRINTED);
-    expect(sent).toContain('optional-test');
+    expect(sent).toContain('Optional test');
+    expect(sent).not.toContain('rxbuilder.vercel.app/fhir/StructureDefinition');
+    const test = orders[1]!.resource;
+    expect(sameOrder(test, asMedication(test))).toBe(true);
+    expect(fromRequestedTest(asMedication(test) as ServiceRequest)).toMatchObject({ optional: true, preparation: 'Fast' });
+    const loaded = chartPrescriptions([{ resourceType: 'Bundle', type: 'searchset', entry: [{ resource: { ...asMedication(test), status: 'active' } as ServiceRequest }] }], PATIENT);
+    expect(loaded[0]).toMatchObject({ testNotes: '', tests: [{ optional: true }] });
   });
 
   it('loads from a chart as it was, replaced and cancelled orders included', () => {

@@ -1,6 +1,6 @@
-import type { CodeableConcept, Coding, Medication, MedicationIngredient, MedicationRequest, Ratio } from 'fhir/r4';
+import type { CodeableConcept, Coding, Medication, MedicationIngredient, MedicationRequest, Ratio, ServiceRequest } from 'fhir/r4';
 
-import { ABSENT, NAMES, PRINTED, type Request } from './map';
+import { ABSENT, NAMES, OPTIONAL, PRINTED, type Request } from './map';
 
 /**
  * A medicine as an order carries it to a record that takes a FHIR Medication: the product in a contained
@@ -10,6 +10,8 @@ import { ABSENT, NAMES, PRINTED, type Request } from './map';
 const ORIGINAL = 'http://hl7.org/fhir/StructureDefinition/originalText';
 const UCUM = 'http://unitsofmeasure.org';
 const ID = 'medication';
+/** R4 has no element for a test the patient may leave out, so the order says it in words. */
+const OPTIONAL_NOTE = 'Optional test';
 const UNITS: Record<string, string> = { mg: 'mg', g: 'g', mcg: 'ug', 'µg': 'ug', ug: 'ug', ml: 'mL', l: 'L', iu: '[iU]' };
 /** Forms of which one is one unit, so that "500 mg" means per one of them. */
 const COUNTED = /\b(tablet|capsule|caplet|lozenge|suppository|sachet|patch)\b/i;
@@ -45,13 +47,18 @@ function ingredientsOf(generic: string, strength: string, form: string): Medicat
 const named = (concept: CodeableConcept | undefined, name: keyof typeof NAMES) => concept?.extension?.find(({ url }) => url === NAMES[name])?.valueString ?? '';
 const brandOf = (brand: string) => (brand.toLowerCase() === 'none' ? '' : brand);
 
-/** The order as a record that takes a Medication gets it. A lab test loses only how its page is printed. */
+/**
+ * The order as a record that takes a Medication gets it. A lab test says in a note that it is optional, and loses how
+ * its page is printed.
+ */
 export function asMedication<T extends { resourceType?: string }>(resource: T): T {
   const request = resource as unknown as Request;
   if (request.resourceType === 'ServiceRequest') {
-    const { extension, ...rest } = request;
-    const kept = extension?.filter(({ url }) => url !== PRINTED);
-    return { ...rest, ...(kept?.length && { extension: kept }) } as unknown as T;
+    const { extension, note = [], ...rest } = request;
+    const kept = extension?.filter(({ url }) => url !== PRINTED && url !== OPTIONAL);
+    const optional = extension?.some(({ url, valueBoolean }) => url === OPTIONAL && valueBoolean);
+    const notes = optional ? [...note, { text: OPTIONAL_NOTE }] : note;
+    return { ...rest, ...(notes.length && { note: notes }), ...(kept?.length && { extension: kept }) } as unknown as T;
   }
   if (request.resourceType !== 'MedicationRequest' || !request.medicationCodeableConcept) return resource;
   const { medicationCodeableConcept: concept, contained = [], ...rest } = request;
@@ -106,4 +113,16 @@ export function asConcept(request: MedicationRequest): MedicationRequest {
     ...(others?.length && { contained: others }),
     medicationCodeableConcept: medication ? conceptOf(medication, reference.display ?? '') : { ...(reference.display && { text: reference.display }) },
   };
+}
+
+/** Any order, of either shape, in the older one. */
+export function olderShape<T extends { resourceType?: string }>(resource: T): T {
+  const request = resource as unknown as Request;
+  if (request.resourceType === 'MedicationRequest') return asConcept(request) as unknown as T;
+  if (request.resourceType !== 'ServiceRequest') return resource;
+  const at = request.note?.map(({ text }) => text).lastIndexOf(OPTIONAL_NOTE) ?? -1;
+  if (at < 0) return resource;
+  const { note, extension = [], ...rest } = request as ServiceRequest;
+  const others = note!.filter((_, index) => index !== at);
+  return { ...rest, ...(others.length && { note: others }), extension: [...extension, { url: OPTIONAL, valueBoolean: true }] } as unknown as T;
 }

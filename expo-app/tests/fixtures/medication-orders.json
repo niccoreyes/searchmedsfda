@@ -392,10 +392,9 @@
       "value": "urn:uuid:00000000-0000-4000-8000-000000000004"
      }
     ],
-    "extension": [
+    "note": [
      {
-      "url": "https://rxbuilder.vercel.app/fhir/StructureDefinition/optional-test",
-      "valueBoolean": true
+      "text": "Optional test"
      }
     ]
    },

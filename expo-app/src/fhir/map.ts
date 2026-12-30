@@ -2,7 +2,7 @@ import type { Extension, MedicationRequest, Organization, Patient, Practitioner,
 
 import { DRUG_SYSTEM } from '../drugs/refresh';
 import { dosageFor, dosageInWords, hasData } from './dosage';
-import { asConcept } from './medication';
+import { asConcept, olderShape } from './medication';
 import { kindOf, kindTitle, type Kind } from '../kinds';
 import { medicineName, specialtyText, type Prescription, type PrescriptionItem, type RequestedTest, type Signature, type Specialty } from '../prescription';
 import { strokesToSvg, svgToStrokes } from '../signature/svg';
@@ -22,7 +22,7 @@ export const NAMES = {
 const TEST = `${BASE}/lab-test`;
 /** Whether the page of the lab request also prints how the patient prepares. */
 export const PRINTED = `${EXTENSION}/printed-preparation`;
-const OPTIONAL = `${EXTENSION}/optional-test`;
+export const OPTIONAL = `${EXTENSION}/optional-test`;
 export const FOLLOW_UP = `${EXTENSION}/follow-up`;
 /** What the doctor said a line is: medicine, vaccine or device. */
 export const KIND = `${BASE}/item-kind`;
@@ -255,7 +255,8 @@ function requestedTest({ test, name, codes }: RequestedTest): Pick<ServiceReques
   };
 }
 
-export function fromRequestedTest(request: ServiceRequest): RequestedTest {
+export function fromRequestedTest(order: ServiceRequest): RequestedTest {
+  const request = olderShape(order);
   const coding = [request.code, ...(request.orderDetail ?? [])].flatMap((concept) => concept?.coding ?? []);
   return {
     key: request.id!,

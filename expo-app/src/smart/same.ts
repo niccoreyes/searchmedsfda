@@ -1,5 +1,5 @@
 import { EXTENSION, PRINTED, VACCINE } from '../fhir/map';
-import { asConcept } from '../fhir/medication';
+import { olderShape } from '../fhir/medication';
 import type { Sendable } from './orders';
 
 const REQUEST = 'resourceType contained status intent subject requester encounter authoredOn note extension';
@@ -100,11 +100,11 @@ function besideOurs(order: Sendable, inRecord: Sendable, strict: boolean): Senda
   };
 }
 
-/** Both shapes of a medicine say the same in the older one. How the page of a lab request is printed says nothing about the order. */
+/** Both shapes of an order say the same in the older one. How the page of a lab request is printed says nothing about the order. */
 function oneShape(order: Sendable): Sendable {
-  if (order.resourceType === 'MedicationRequest') return asConcept(order);
-  if (order.resourceType !== 'ServiceRequest' || !order.extension) return order;
-  return { ...order, extension: order.extension.filter(({ url }) => url !== PRINTED) };
+  const older = olderShape(order);
+  if (older.resourceType !== 'ServiceRequest' || !older.extension) return older;
+  return { ...older, extension: older.extension.filter(({ url }) => url !== PRINTED) };
 }
 
 /** Whether the record's copy says what this order says. Only what this app writes counts. */
