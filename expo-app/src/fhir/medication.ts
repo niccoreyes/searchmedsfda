@@ -36,7 +36,8 @@ const balanced = (text: string) => text.split('(').length === text.split(')').le
 function ingredientsOf(generic: string, strength: string, form: string): MedicationIngredient[] {
   const names = generic.split(/\s*\+\s*/);
   const amounts = strength.split(/\s*[+/]\s*/);
-  if (names.length > 1 && amounts.length === names.length && names.every((name) => name && balanced(name)) && amounts.every((amount) => AMOUNT.test(amount)))
+  // "1 mg/1 g" of a cream is a concentration, so only a counted form holds one amount of each.
+  if (names.length > 1 && COUNTED.test(form) && amounts.length === names.length && names.every((name) => name && balanced(name)) && amounts.every((amount) => AMOUNT.test(amount)))
     return names.map((name, at) => ({ itemCodeableConcept: { text: name }, strength: strengthOf(amounts[at]!, form) }));
   if (!generic && !strength) return [];
   // R4 asks every ingredient for its substance, and with a brand alone it is not known here.
@@ -81,10 +82,11 @@ export function asMedication<T extends { resourceType?: string }>(resource: T): 
 function conceptOf(medication: Medication, display: string): CodeableConcept {
   const code = medication.code?.text ?? '';
   const substances = (medication.ingredient ?? []).flatMap(({ itemCodeableConcept }) => itemCodeableConcept?.text || []);
-  const form = medication.form?.text ?? '';
+  const form = (medication.form?.text ?? '').trim();
   // A brand is in the printed name in brackets, and is the only name where no substance is named.
   const brand = code && (!substances.length || display.includes(`(${code})`)) ? code : '';
-  const at = brand ? display.indexOf(`(${brand})`) : -1;
+  // The substance may say the same in brackets of its own, so the brand is looked for after it.
+  const at = brand ? display.indexOf(`(${brand})`, substances.join('+').length) : -1;
   const generic = !brand ? code : !substances.length ? '' : at > 0 ? display.slice(0, at).trim() : substances.join(' + ');
   const start = brand ? (at < 0 ? undefined : at + brand.length + 2) : display.startsWith(generic) ? generic.length : undefined;
   const after = start === undefined ? undefined : display.slice(start).trim();
@@ -95,6 +97,22 @@ function conceptOf(medication: Medication, display: string): CodeableConcept {
   const extension = (Object.keys(NAMES) as (keyof typeof NAMES)[]).flatMap((name) => (parts[name] ? [{ url: NAMES[name], valueString: parts[name] }] : []));
   const coding: Coding[] | undefined = medication.code?.coding;
   return { ...(extension.length && { extension }), ...(coding && { coding }), ...(display && { text: display }) };
+}
+
+/** What a medicine says of each substance and its amount, however the record keeps the rest. */
+export function substancesOf(order: MedicationRequest): string | undefined {
+  const reference = order.medicationReference?.reference;
+  const medication = order.contained?.find((one): one is Medication => one.resourceType === 'Medication' && `#${one.id}` === reference);
+  if (!medication) return undefined;
+  const amount = (one: Ratio['numerator']) => [one?.value, one?.code];
+  return JSON.stringify(
+    (medication.ingredient ?? []).map(({ itemCodeableConcept, strength }) => [
+      itemCodeableConcept?.text,
+      strength?.extension?.find(({ url }) => url === ORIGINAL)?.valueString,
+      amount(strength?.numerator),
+      amount(strength?.denominator),
+    ]),
+  );
 }
 
 /** An order of either shape in the older one, which the rest of the app reads. */

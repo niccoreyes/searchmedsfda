@@ -1,5 +1,5 @@
 import { EXTENSION, PRINTED, VACCINE } from '../fhir/map';
-import { olderShape } from '../fhir/medication';
+import { asMedication, olderShape, substancesOf } from '../fhir/medication';
 import type { Sendable } from './orders';
 
 const REQUEST = 'resourceType contained status intent subject requester encounter authoredOn note extension';
@@ -111,5 +111,8 @@ function oneShape(order: Sendable): Sendable {
 export function sameOrder(order: Sendable, inRecord: Sendable, strict = false): boolean {
   const content = ({ id, identifier, encounter, ...rest }: Sendable & { encounter?: object }) => JSON.stringify(own({ ...rest, ...('encounter' in order && order.encounter && { encounter }) }));
   const ours = oneShape(order);
+  // The older shape has no numbers, so those of a Medication are held against what this order would write.
+  const theirs = inRecord.resourceType === 'MedicationRequest' ? substancesOf(inRecord) : undefined;
+  if (theirs !== undefined && ours.resourceType === 'MedicationRequest' && theirs !== substancesOf(asMedication(ours))) return false;
   return content(ours) === content(besideOurs(ours, oneShape(inRecord), strict));
 }

@@ -2,7 +2,7 @@ import type { Extension, MedicationRequest, Organization, Patient, Practitioner,
 
 import { DRUG_SYSTEM } from '../drugs/refresh';
 import { dosageFor, dosageInWords, hasData } from './dosage';
-import { asConcept, olderShape } from './medication';
+import { asConcept } from './medication';
 import { kindOf, kindTitle, type Kind } from '../kinds';
 import { medicineName, specialtyText, type Prescription, type PrescriptionItem, type RequestedTest, type Signature, type Specialty } from '../prescription';
 import { strokesToSvg, svgToStrokes } from '../signature/svg';
@@ -255,8 +255,7 @@ function requestedTest({ test, name, codes }: RequestedTest): Pick<ServiceReques
   };
 }
 
-export function fromRequestedTest(order: ServiceRequest): RequestedTest {
-  const request = olderShape(order);
+export function fromRequestedTest(request: ServiceRequest): RequestedTest {
   const coding = [request.code, ...(request.orderDetail ?? [])].flatMap((concept) => concept?.coding ?? []);
   return {
     key: request.id!,

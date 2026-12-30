@@ -48,6 +48,25 @@ describe('a medicine as a FHIR Medication', () => {
     expect(strength(ITEMS.unreadable)).toEqual([['Sample cream', undefined, undefined, '1% w/w']]);
   });
 
+  it('sees a number changed in the record', () => {
+    const older = orderOf(ITEMS.generic);
+    const changed = asMedication(older);
+    medicationOf(changed).ingredient![0]!.strength!.numerator!.value = 999;
+    expect(sameOrder(older, changed)).toBe(false);
+    expect(sameOrder(asMedication(older), changed)).toBe(false);
+  });
+
+  it.each([
+    ['a concentration of two substances', line(1, { generic: 'Alpha + Beta', strength: '1 mg/1 g', form: 'Cream' }), 1],
+    ['two substances in a tablet', line(1, { generic: 'Alpha + Beta', strength: '1 mg/1 g', form: 'Tablet' }), 2],
+    ['a brand that the substance also names', line(1, { generic: 'Ascorbic Acid (Vitamin C)', brand: 'Vitamin C', strength: '500 mg', form: 'Tablet' }), 1],
+    ['a form with a space at its end', line(1, { generic: 'Paracetamol', strength: '500 mg', form: 'Tablet ' }), 1],
+  ])('keeps %s', (_, item, substances) => {
+    const newer = asMedication(orderOf(item));
+    expect(medicationOf(newer).ingredient).toHaveLength(substances);
+    expect(medicineOf(newer)).toMatchObject({ generic: item.generic, brand: item.brand, strength: item.strength, form: item.form.trim() });
+  });
+
   it('goes only to a record that says it takes it', () => {
     const rx = { ...form([ITEMS.both]), tests: [{ key: key(9), test: '', name: 'Sample test', codes: [], preparation: 'Fast', optional: true }], printPreparation: true };
     const orders = ordersFor(rx, PATIENT);
@@ -59,7 +78,7 @@ describe('a medicine as a FHIR Medication', () => {
     expect(sent).not.toContain('rxbuilder.vercel.app/fhir/StructureDefinition');
     const test = orders[1]!.resource;
     expect(sameOrder(test, asMedication(test))).toBe(true);
-    expect(fromRequestedTest(asMedication(test) as ServiceRequest)).toMatchObject({ optional: true, preparation: 'Fast' });
+    expect(fromRequestedTest({ ...(test as ServiceRequest), extension: undefined, note: [{ text: 'Optional test' }] })).toMatchObject({ optional: false });
     const loaded = chartPrescriptions([{ resourceType: 'Bundle', type: 'searchset', entry: [{ resource: { ...asMedication(test), status: 'active' } as ServiceRequest }] }], PATIENT);
     expect(loaded[0]).toMatchObject({ testNotes: '', tests: [{ optional: true }] });
   });
