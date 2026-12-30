@@ -420,12 +420,9 @@
     });
   }
 
-  function setStatus(text, type = 'loading') {
-    const statusEl = $('#loadStatus');
-    if (!statusEl) return;
-
-    statusEl.textContent = text;
-    statusEl.className = `status-badge ${type}`;
+  function setStatus(_text, _type = 'loading') {
+    // Legacy #loadStatus badge was removed in favor of #dataSourceBadge.
+    // Kept as a no-op so existing callers stay safe.
   }
 
   // Precomputed field keys for filtering

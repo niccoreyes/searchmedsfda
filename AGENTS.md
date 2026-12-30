@@ -240,3 +240,24 @@ This project uses the `gh-issues` skill for automated GitHub issue management:
 5. Follow conventions when creating new patterns
 
 **Remember: Consistency is valuable, but forcing a square peg into a round hole creates technical debt. When in doubt, create a clean new pattern over hacking an old one.**
+
+---
+
+## 9. Self-Correction Checks (Lint & Tests)
+
+Run these before opening or updating a PR:
+
+```bash
+# Fast static checks (root or expo-app) — catches SNOMED leaks, secrets,
+# unsafe HTML sinks, workflow permissions, ReDoS regexes, query-param bugs, etc.
+npm run lint
+
+# Full Expo self-check
+cd expo-app && npm run check   # lint + typecheck + unit tests
+```
+
+Rules enforced by `expo-app/scripts/lint.mts` (self-tested by `expo-app/tests/lint.test.ts` and `expo-app/tests/conventions.test.ts`, enforced by `.githooks/pre-commit` and `.github/workflows/lint.yml`) come directly from past CodeRabbit reviews, PR feedback, and agent sessions:
+
+- **Security & privacy:** No SNOMED CT content (`check-snomed.mts`); no private keys/API tokens/Ko-fi overlay keys in source; no raw HTML sinks (`dangerouslySetInnerHTML`, `outerHTML`, `document.write`, `insertAdjacentHTML`); age-range retention (`expo-app/src/age/`) stores only `YYYY-MM-DD`; workflows declare explicit least-privilege `permissions:` and never `write-all`.
+- **Correctness & robustness:** Use `URLSearchParams` (not raw string/regex checks) for OAuth/SMART query params (`code`, `launch`, `iss`, `state`); pass Ruby preload modules via `RUBYLIB` (never path-interpolated `RUBYOPT`, which breaks on spaces); avoid nested-quantifier ReDoS regexes; keep outgoing web panes `inert` when `aria-hidden`; never hardcode a Ko-fi goal amount in `api/goal.ts` or assert a hardcoded FDA harvest date in `expo-app/e2e/`.
+- **Legacy web app (`main.js`, `styles.css`):** Warn on dangling `#id` selectors and undefined CSS custom properties; error on duplicate click bindings and inline `<svg>` strings in root JS.

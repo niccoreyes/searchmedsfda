@@ -53,6 +53,8 @@
     "android": "npm run data && expo run:android",
     "ios": "npm run data && expo run:ios",
     "typecheck": "tsc",
+    "lint": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/lint.mts",
+    "check": "npm run lint && npm run typecheck && npm test",
     "test": "jest",
     "test:e2e": "playwright test"
   },
