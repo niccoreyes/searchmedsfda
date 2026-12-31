@@ -50,7 +50,8 @@ Ask for `.cs` and `.ru` as two separate scopes, so that a server which only know
 
 - With `fhirContext` (optional launch context): take relative references, or typed identifiers searched with `patient` and `identifier`. Only on the launch's own server.
 - Without it: search `MedicationRequest`, `ServiceRequest`, `DocumentReference` by `patient`, follow `next` links on the same origin to the end, and keep what carries a Rx Builder group identifier (`groupIdentifier`, `requisition`, `context.related`). If a server drops those, show all of the patient's orders, marked as such, and let the clinician pick.
-- Every item's `subject` must be the token's patient. A referenced order that was replaced is followed through `priorPrescription` / `replaces` to the current one.
+- Every item's `subject` must be the token's patient. `priorPrescription` / `replaces` stand on the newer order and point back. To get from a replaced order to the current one, look among the patient's orders for those that point to it, and on from there. If more than one current order does, the clinician picks.
+- A version-aware correction of the same resource keeps its identity. A reissue is a new resource with a new identifier.
 
 ## The actions
 
@@ -60,17 +61,17 @@ Ask for `.cs` and `.ru` as two separate scopes, so that a server which only know
 | Remove one medicine | Status change on that order only, `statusReason` | Clinician picks: `cancelled` (never started), `stopped` (stop taking), `entered-in-error` (mistake) |
 | Change a lab test | New `ServiceRequest`, `replaces` = old | `revoked` |
 | Remove a lab test | Status change | `revoked` or `entered-in-error` |
-| Correct notes | New `DocumentReference`, `relatesTo` `replaces` old, new `masterIdentifier` | `superseded` |
-| Move follow-up date | Version-aware update of the same `ServiceRequest` | (same resource, earlier version kept by the server) |
+| Correct notes (where supported) | New `DocumentReference`, `relatesTo` `replaces` old, new `masterIdentifier` | `superseded` |
+| Move follow-up date | Version-aware update of whatever holds the date | (same resource, earlier version kept by the server) |
 
-A resource keeps its type. A follow-up that the record turned into an `Appointment` or `Task` is shown and not edited.
+A resource keeps its type. Before offering a date change, look at what the record holds for the follow-up. Usually that is the `ServiceRequest`. A `Task` or `Appointment` based on it is edited only where the server shows its date fields and grants a version-aware update. A booked `Appointment` belongs to the scheduler and is shown, not edited.
 
 ## Writing safely
 
 - Read each target again right before the review screen. Send its `meta.versionId` as `If-Match`. On 412, read again and show what changed. No versioning: no changes to existing items.
 - Update with `PUT` of the resource as read, changing only the needed elements, so that what the record added stays. `PATCH` only where `PUT` is not offered.
-- Several resources go as one `transaction` with `ifMatch` and `ifNoneExist`. Without transaction support: stop the old order first, then create the new one, and say plainly if only the first step happened. Two active copies of a medicine are worse than a short gap.
-- No update permission or interaction: the old order cannot be retired, so nothing is sent as a replacement. The clinician may send it as an additional order, after being told the old one stays active.
+- A replacement goes as one `transaction` with `ifMatch` and `ifNoneExist`. Without transaction support, the combined replace is switched off: a partial write could leave the patient with no active order, or with two. Stopping or cancelling stays available as its own explicit action.
+- No update permission or interaction, or no transaction: nothing is sent as a replacement. The clinician may send it as an additional order, after being told the old one stays active.
 - Unknown outcome: read the record before sending again.
 - Rx Builder cannot tell whether a medicine was already dispensed. The review screen says so.
 
@@ -92,6 +93,17 @@ In VitalScribe today (origin/main):
 - No `DocumentReference` through SMART, so sent notes are not there to correct.
 - Would also need to allow `PUT` and `If-Match` from Rx Builder's origin.
 
+### What VitalScribe needs for the standard path
+
+- **Read:** `read` and `search-type` on the order types, declared in the CapabilityStatement, with `.rs` granted.
+- **Change:** `create` and `update`, with `patient/<type>.ru` granted beside `.cs`.
+- **Transaction:** `transaction`, atomic, with `ifMatch` and `ifNoneExist` in entries.
+- **Versions:** `versioned-update`, `meta.versionId` and `ETag`, 412 on a stale `If-Match`.
+- **Notes:** SMART `DocumentReference` create, read, search and update, with `relatesTo` and `superseded`.
+- **Cross-origin:** allow `PUT` and `If-Match`, expose `ETag`, for Rx Builder's origin.
+
+The present conditional POST stays beside this for older copies of the app, as its own path. The standard edit path does not use it.
+
 So against VitalScribe as it is, only the current replace works. Other record systems differ, and many may be create-only: the app then says what it cannot do.
 
 ## Order of work
@@ -100,4 +112,4 @@ So against VitalScribe as it is, only the current replace works. Other record sy
 2. Change and remove medicines and tests.
 3. Notes and follow-up.
 
-Each is tested with made-up data against a general FHIR server that supports versioned updates and transactions, and against one that is create-only. The present VitalScribe behaviour stays until VitalScribe offers the standard one.
+Each is tested with made-up data against a general FHIR server that supports versioned updates and transactions, and against one that is create-only. The present VitalScribe behaviour stays during the move to the standard one.
