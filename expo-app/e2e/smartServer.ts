@@ -84,6 +84,10 @@ export class SmartServer {
   takesMedication = false;
   /** Says that a search without numbers gives the current orders, and gives them. */
   lists = false;
+  /** Kinds of order it does not say it can search. */
+  unsearchable: string[] = [];
+  /** Orders in one page of a search; further ones are behind a `next` link. */
+  pageSize = 100;
   /** The kind of order whose search fails. */
   failSearch = '';
   /** Milliseconds before any FHIR answer. */
@@ -217,7 +221,7 @@ export class SmartServer {
     const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
     if (url.pathname === '/fhir/metadata' && this.silentAboutItself) return this.json(response, this.silentAboutItself, problem('No answer'));
-    if (url.pathname === '/fhir/metadata') return this.json(response, 200, { resourceType: 'CapabilityStatement', rest: [{ mode: 'server', resource: (this.says ?? this.offers).map((type) => ({ type, interaction: [{ code: 'create' }, { code: 'search-type' }] })) }] });
+    if (url.pathname === '/fhir/metadata') return this.json(response, 200, { resourceType: 'CapabilityStatement', rest: [{ mode: 'server', resource: [...new Set([...(this.says ?? this.offers), 'MedicationRequest', 'ServiceRequest'])].filter((type) => !this.unsearchable.includes(type)).map((type) => ({ type, interaction: [{ code: 'create' }, { code: 'search-type' }] })) }] });
     if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.telecom.length && { telecom: this.telecom }), ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
     if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), identifier: Object.entries({ 'prc-licence': this.licence, ptr: this.ptr, s2: this.s2 }).filter(([, value]) => value).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value })) });
     const [, type, at] = /^\/fhir\/(PractitionerRole\/role|Organization\/clinic)-(\w+)$/.exec(url.pathname) ?? [];
@@ -233,12 +237,17 @@ export class SmartServer {
       const entry = this.orders
         .filter((order) => order.status !== 'cancelled')
         .filter((order) => order.resourceType === kind && order.subject.reference === `Patient/${url.searchParams.get('patient')}`)
-        .filter((order) => !wanted || wanted.includes(`${order.identifier[0].system}|${order.identifier[0].value}`))
+        .filter((order) => !wanted || wanted.includes(`${order.identifier?.[0].system}|${order.identifier?.[0].value}`))
         // As a record gives it back, with what it adds itself.
         .map((order, at) => ({ resource: { ...order, id: `order-${at}`, meta: { versionId: '1' }, ...(order.requester && { requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } }) } }))
         .slice(0, this.hides ? 0 : undefined);
+      const from = Number(url.searchParams.get('from') ?? 0);
+      const shown = entry.slice(from, from + this.pageSize);
+      const rest = new URLSearchParams(url.searchParams);
+      rest.set('from', String(from + this.pageSize));
+      const link = from + this.pageSize < entry.length ? [{ relation: 'next', url: `${this.iss}/${kind}?${rest}` }] : undefined;
       const tag = [this.replaces && 'replaces-orders', this.lists && 'lists-orders', this.takesMedication && 'takes-medication'].filter(Boolean).map((code) => ({ system: 'https://vitalscribe.vercel.app/fhir', code }));
-      return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', ...(tag.length && { meta: { tag } }), entry });
+      return this.json(response, 200, { resourceType: 'Bundle', type: 'searchset', ...(tag.length && { meta: { tag } }), ...(link && { link }), entry: shown });
     }
     if (request.method !== 'POST' || url.pathname !== '/fhir') return this.json(response, 404, problem('Not found'));
 

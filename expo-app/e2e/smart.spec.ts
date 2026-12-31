@@ -366,11 +366,55 @@ for (const medication of ['never', 'from the start', 'after the first send'] as 
   await expect(page.getByText(/Lines you removed here are still in localhost/)).toBeVisible();
 });
 
-test('a record that does not list orders offers no loading', async ({ page, ehr }) => {
-  ehr.replaces = true;
-  await writeForAna(page, ehr, true);
+test('orders another app wrote load page by page, and a changed one is never written a second time', async ({ page, ehr }) => {
+  ehr.lists = true;
+  ehr.pageSize = 1;
+  const order = (id: string, text: string) => ({ resourceType: 'MedicationRequest', id, status: 'active', intent: 'order', subject: { reference: 'Patient/ana' }, authoredOn: '2019-04-05', medicationCodeableConcept: { text }, dosageInstruction: [{ text: 'once a day' }] });
+  ehr.orders.push(order('a', 'Sample one 10 mg tablet'), order('b', 'Sample two 5 mg capsule'));
+  await page.goto(ehr.launch('ana'));
+  await button(page, 'Continue').click();
+  await allow(page);
+  await button(page, 'Put on this form').click();
+  await button(page, 'Load current orders').click();
+  const orders = sheet(page, 'Orders in the record');
+  await expect(orders).toContainText('Sample one 10 mg tablet: once a day');
+  await expect(orders).toContainText('Sample two 5 mg capsule: once a day');
+  await expect(orders).toContainText('Not written in Rx Builder');
+  await expect(orders).toContainText('cannot be sent back');
+  await shot(page, 'load-elsewhere');
+  await button(page, 'Load on the form').click();
+  await expect(field(page, 'Sig 1')).toHaveValue('once a day');
+
+  await field(page, 'Sig 1').fill('twice a day');
+  await page.getByRole('button', { name: /^(Add your details|Edit prescriber)$/ }).click();
+  await field(page, 'Prescriber name').fill('Alex Example');
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 1 order').click();
+  await expect(page.getByText(/cannot replace it there\. Nothing was added/)).toBeVisible();
+  expect(ehr.bundles).toEqual([]);
+});
+
+test('a record system that was given the front address still opens the app', async ({ page, ehr }) => {
+  await page.goto(ehr.launch('ana').replace('/ehr.html', '/'));
+  await button(page, 'Continue').click();
+  await allow(page);
+  await button(page, 'Put on this form').click();
   await expect(connected(page)).toBeVisible();
-  await expect(button(page, 'Load current orders')).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/ehr.html');
+});
+
+test('each kind of order says by itself why it cannot be shown', async ({ page, ehr }) => {
+  ehr.lists = true;
+  ehr.unsearchable = ['ServiceRequest'];
+  ehr.failSearch = 'MedicationRequest';
+  await writeForAna(page, ehr, true);
+  await button(page, 'Load current orders').click();
+  const orders = sheet(page, 'Orders in the record');
+  await expect(orders).toContainText('Medicines could not be read');
+  await expect(orders).toContainText('Lab tests: localhost');
+  await expect(orders).toContainText('does not offer a way to list them');
+  await expect(orders).not.toContainText('no current orders');
 });
 
 test('says so when the record cannot be asked about something sent earlier', async ({ page, ehr }) => {

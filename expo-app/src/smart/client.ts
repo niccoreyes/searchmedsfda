@@ -7,9 +7,8 @@ import type { Prescription } from '../prescription';
 import type { Connection } from './held';
 import { whyNotToSend } from './guard';
 import { canReplace, found, lookFor, type Order, orderBundle, type Outcome, readOutcomes, reasonOf, refusal, saysItReplaces, saysItTakesMedication } from './orders';
-import { saysItLists } from './chart';
 import { randomBytes, redirectAddress, sha256, SILENT } from './platform';
-import { newerGranted, offeredBy, wantedScopes, type NewerType, mayWrite } from './scopes';
+import { newerGranted, offeredBy, wantedScopes, type NewerType, maySearch } from './scopes';
 
 /** SMART App Launch 2.2 as a public client: authorization code with PKCE. */
 
@@ -293,18 +292,22 @@ export async function sendOrders(access: Connection, rx: Prescription, orders: O
     throw error;
   }
   const { known, replacing, unread } = looked;
+  // A line that came from the record and is no longer found there under its number: writing it would add a second
+  // order beside the first one.
+  const second = (order: Order) => rx.loaded?.[order.key] !== undefined && !known.has(order.key);
   const replaces = (order: Order) => known.get(order.key) === 'changed' && canReplace(order) && replacing.has(order.type);
   // What was chosen to be replaced is not written as new either, unless the record still says that it replaces.
   const held = (order: Order) =>
     canReplace(order) &&
     !replacing.has(order.type) &&
     ((unread.has(order.type) && (replace.has(order.key) || replacers.has(order.type))) || (replace.has(order.key) && !known.has(order.key)));
-  const missing = orders.filter((order) => !held(order) && (!known.has(order.key) || (replace.has(order.key) && replaces(order))));
+  const missing = orders.filter((order) => !held(order) && !second(order) && (!known.has(order.key) || (replace.has(order.key) && replaces(order))));
   // Locked or disconnected while the server was asked.
   if (missing.length && !still()) throw ended(access.name);
   const written = missing.length ? await compared(access, missing, await write(access, missing, looked.medication)) : [];
   return orders.map((order) => {
     if (held(order)) return { state: 'unknown', reason: `${access.name} could not be checked, so it was not sent.` };
+    if (second(order)) return { state: 'refused', reason: `This changes an order that ${access.name} already has, and Rx Builder cannot replace it there. Nothing was added. Change it in ${access.name}.` };
     const at = missing.indexOf(order);
     if (at < 0) return replaces(order) ? { state: 'changed', replaces: true } : { state: known.get(order.key)! };
     const outcome = written[at]!;
@@ -346,35 +349,66 @@ async function write(access: Access, orders: Order[], medication: ReadonlySet<st
   return all(response.status < 500 ? { state: 'refused', reason: reason || refusal(response.status) } : { state: 'unknown', reason: reason || refusal(response.status) });
 }
 
-const listed = async (access: Access, type: 'MedicationRequest' | 'ServiceRequest', identifier?: string) => {
-  const response = await call(access, `/${type}?${new URLSearchParams({ patient: access.patientId, ...(identifier && { identifier }) })}`);
-  if (response.status === 401) throw ended(access.name);
-  return response;
-};
+export const LISTED = ['MedicationRequest', 'ServiceRequest'] as const;
+export type Listed = (typeof LISTED)[number];
+/** What became of asking for one kind of order. `more`: there are further pages that were not read. */
+export type Listing =
+  | { type: Listed; state: 'read'; answers: Bundle[]; more: boolean }
+  /** The record does not offer the search. */
+  | { type: Listed; state: 'unsupported' }
+  /** The sign-in did not give this app the permission. */
+  | { type: Listed; state: 'not-allowed' }
+  | { type: Listed; state: 'refused'; reason: string };
 
-/**
- * Whether the record lists a patient's current orders. Asked with a number that no order has, so that a record which
- * says nothing about it is not asked for any order.
- */
-export async function canList(access: Access): Promise<boolean> {
-  const [type] = listable(access);
-  if (!type) return false;
-  const response = await listed(access, type, 'urn:ietf:rfc:3986|urn:uuid:00000000-0000-0000-0000-000000000000');
-  // No answer is not a no: it is asked again later.
-  if (!response.ok) throw new RecordError(`${access.name} could not be asked. ${refusal(response.status)}`);
-  return saysItLists(json<Bundle>(response));
+/** A record with more pages than this has more than a person would choose from. */
+const PAGES = 20;
+
+/** The path of a further page, only if it leads to the same record. The access goes nowhere else. */
+export function pageAt(next: string, iss: string): string | undefined {
+  if (!URL.canParse(next)) return undefined;
+  const address = new URL(next).href;
+  return address.startsWith(`${iss}/`) || address.startsWith(`${iss}?`) ? address.slice(iss.length) : undefined;
 }
 
-const listable = ({ scope }: Access) => (['MedicationRequest', 'ServiceRequest'] as const).filter((type) => mayWrite(scope, type));
+/** The kinds that the record says can be searched. Nothing when it gives no statement: then the search itself says. */
+async function searchable(access: Access): Promise<Set<string> | undefined> {
+  const response = await call(access, '/metadata');
+  if (response.status === 401) throw ended(access.name);
+  const says = response.ok ? json<{ resourceType?: string; rest?: { mode?: string; resource?: { type?: string; interaction?: { code?: string }[] }[] }[] }>(response) : undefined;
+  if (says?.resourceType !== 'CapabilityStatement') return undefined;
+  const resources = says.rest?.find(({ mode }) => mode === 'server')?.resource ?? [];
+  return new Set(resources.filter(({ interaction }) => interaction?.some(({ code }) => code === 'search-type')).map(({ type }) => type!));
+}
 
-/** The current orders, as far as the record lets this app see them. */
-export async function listOrders(access: Access): Promise<(Bundle | undefined)[]> {
+async function listKind(access: Access, type: Listed): Promise<Listing> {
+  const answers: Bundle[] = [];
+  let path: string | undefined = `/${type}?${new URLSearchParams({ patient: access.patientId, status: 'active' })}`;
+  while (path !== undefined && answers.length < PAGES) {
+    const response: Answer = await call(access, path);
+    if (response.status === 401) throw ended(access.name);
+    const answer: Bundle | undefined = response.ok ? json<Bundle>(response) : undefined;
+    if (answer?.resourceType !== 'Bundle') return { type, state: 'refused', reason: response.ok ? 'The answer was not clear.' : refusal(response.status) };
+    answers.push(answer);
+    const next: string | undefined = answer.link?.find(({ relation }) => relation === 'next')?.url;
+    if (next === undefined) return { type, state: 'read', answers, more: false };
+    path = pageAt(next, access.iss);
+  }
+  return { type, state: 'read', answers, more: true };
+}
+
+/** The patient's current orders, kind by kind, so that one that fails does not hide the other. */
+export async function listOrders(access: Access): Promise<Listing[]> {
+  const offered = await searchable(access);
   return Promise.all(
-    listable(access).map(async (type) => {
-      const response = await listed(access, type);
-      const answer = response.ok ? json<Bundle>(response) : undefined;
-      if (!saysItLists(answer)) throw new RecordError(`${access.name} did not give the current orders. ${response.ok ? 'Try again.' : refusal(response.status)}`);
-      return answer;
+    LISTED.map(async (type): Promise<Listing> => {
+      if (!maySearch(access.scope, type)) return { type, state: 'not-allowed' };
+      if (offered && !offered.has(type)) return { type, state: 'unsupported' };
+      try {
+        return await listKind(access, type);
+      } catch (error) {
+        if (error instanceof RecordError && error.kind === 'silent') return { type, state: 'refused', reason: error.message };
+        throw error;
+      }
     }),
   );
 }

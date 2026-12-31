@@ -73,8 +73,13 @@ interface Pending extends Way {
 }
 
 async function start() {
-  // The connection belongs to the other page. Here nobody would see that it is still there.
-  if (!onPage) return forget();
+  if (!onPage) {
+    // A record system may be given the app's front address. It is passed on to the page that can answer it, as it came.
+    const asked = new URLSearchParams(location.search);
+    if (asked.has('iss') && asked.has('launch')) return location.replace(PAGE + location.search + location.hash);
+    // The connection belongs to the other page. Here nobody would see that it is still there.
+    return forget();
+  }
   if (arrived.has('state') || arrived.has('code') || arrived.has('error')) return finish();
   if (arrived.has('iss') || arrived.has('launch')) return launch();
   const pending = readJson<Pending>(sessionStorage, PENDING);

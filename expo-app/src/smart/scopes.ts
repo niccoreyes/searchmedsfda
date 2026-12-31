@@ -28,6 +28,15 @@ export function mayWrite(granted: string, type: OrderType): boolean {
   });
 }
 
+/** Whether the scopes that were granted let the app search for this kind. Reading for orders needs no right to write. */
+export function maySearch(granted: string, type: OrderType): boolean {
+  if (!granted.trim()) return true;
+  return granted.split(/\s+/).some((scope) => {
+    const [, resource, access] = /^(?:patient|user)\/(\*|\w+)\.(\*|[a-z]+)(?:\?.*)?$/.exec(scope) ?? [];
+    return (resource === '*' || resource === type) && (access === '*' || access === 'read' || /^c?r?u?d?s$/.test(access ?? ''));
+  });
+}
+
 interface Capabilities {
   rest?: { mode?: string; resource?: { type?: string; interaction?: { code?: string }[] }[] }[];
 }

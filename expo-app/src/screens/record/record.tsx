@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { View } from 'react-native';
 
 import { draftTrouble, form, useForm } from '../../form';
 import { missingForSave } from '../../gaps';
 import type { PageKind } from '../../prescription';
 import { connect, connection, disconnect, isForPatient, lastServer, putOnForm, recordSheet, takeDetails, type Connection } from '../../smart/connection';
-import { canList } from '../../smart/client';
+import { LISTED } from '../../smart/client';
+import { maySearch } from '../../smart/scopes';
 import { isOfAnotherChart } from '../../smart/guard';
 import { DEMO, DEMO_WARNING, isDemo, USUAL_CLIENT_ID } from '../../smart/address';
 import { Banner } from '../../ui/Banner';
@@ -37,33 +38,12 @@ export function RecordHost() {
 
 const DisconnectButton = () => <Button size="small" title="Disconnect" label="Disconnect from the health record" onPress={disconnect} />;
 
-/** Asked once for each connection. */
-const listing = new WeakMap<object, Promise<boolean>>();
-function useLists(record: Connection | undefined) {
-  const [lists, setLists] = useState(false);
-  useEffect(() => {
-    setLists(false);
-    if (!record || isDemo(record)) return;
-    let gone = false;
-    const asked = listing.get(record) ?? canList(record);
-    listing.set(record, asked);
-    asked.then(
-      (can) => !gone && setLists(can),
-      () => listing.delete(record),
-    );
-    return () => {
-      gone = true;
-    };
-  }, [record]);
-  return lists;
-}
-
 /** At the top of both forms while connected. */
 export function RecordBar() {
   const record = connection.use((value) => value);
   const matches = useForm((rx) => isForPatient(rx, record));
   const other = useForm((rx) => record !== undefined && isOfAnotherChart(rx, record));
-  const lists = useLists(record);
+  const lists = record !== undefined && LISTED.some((type) => maySearch(record.scope, type));
   if (!record) return null;
   const { patientName } = record.patient;
   if (isDemo(record)) {
@@ -74,6 +54,7 @@ export function RecordBar() {
         action={
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             {!matches && <Button size="small" title="Use the demo patient" onPress={() => putOnForm(record, false)} />}
+            {matches && lists && <Button size="small" title="Load current orders" onPress={() => recordSheet.set({ kind: 'load' })} />}
             <Button size="small" title="Leave the demo" onPress={disconnect} />
           </View>
         }
