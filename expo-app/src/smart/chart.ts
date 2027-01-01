@@ -64,7 +64,8 @@ export function chartOrders(answers: (Bundle | undefined)[], patientId: string):
     (answer?.entry ?? []).flatMap(({ resource }) => {
       const one = resource as Request | undefined;
       if (one?.resourceType !== 'MedicationRequest' && one?.resourceType !== 'ServiceRequest') return [];
-      if (one.status !== 'active' || NOT_ORDERS.includes(one.intent) || !one.subject?.reference?.endsWith(`Patient/${patientId}`)) return [];
+      // One that says not to give or do something must never become a line that orders it.
+      if (one.status !== 'active' || one.doNotPerform || NOT_ORDERS.includes(one.intent) || !one.subject?.reference?.endsWith(`Patient/${patientId}`)) return [];
       // The day to come back is not a line of the form.
       if (one.identifier?.some(({ system }) => system?.startsWith(`${GROUP}/`))) return [];
       const number = one.identifier?.find(({ system, value }) => system === 'urn:ietf:rfc:3986' && LINE.test(value ?? ''));
@@ -79,7 +80,8 @@ export function chartOrders(answers: (Bundle | undefined)[], patientId: string):
       // The key of the line is the number of the order, so that the record knows it again.
       const id = number ? LINE.exec(number.value!)![1]! : numberFor(`${one.resourceType}/${one.id ?? JSON.stringify(one)}`);
       if (number) own.add(id);
-      given.set(id, given.has(id) && given.get(id)?.id !== one.id ? null : one);
+      const before = given.get(id);
+      given.set(id, given.has(id) && (before?.resourceType !== one.resourceType || before.id !== one.id) ? null : one);
       return [{ ...read, id } as Request];
     }),
   );

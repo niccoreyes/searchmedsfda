@@ -63,6 +63,8 @@ export function LoadSheet({ record }: { record: Connection }) {
 
   useEffect(() => {
     let gone = false;
+    // While it is read again, nothing of the earlier answer can be loaded or removed.
+    setFound(undefined);
     vault.refresh().then((state) => !gone && setKeeps(state !== 'none'), () => {});
     listOrders(record).then(
       (asked) => {
@@ -166,7 +168,8 @@ export function LoadSheet({ record }: { record: Connection }) {
     } catch (error) {
       if (error instanceof RecordError && error.kind === 'ended') {
         connectionEnded(record);
-        lasting(`Not removed. The connection to ${name} has ended. Open the chart again.`);
+        // A request may have arrived before the connection was found to have ended, also one that the browser sent again by itself.
+        lasting(`The connection to ${name} has ended, and the removal was not confirmed. Open the chart again and see whether the order is still there.`);
         return;
       }
       setSaid({ tone: 'danger', text: error instanceof Error ? error.message : `${name} did not answer.` });

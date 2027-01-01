@@ -616,3 +616,20 @@ describe('removing an order', () => {
     for (const scope of ['', 'patient/MedicationRequest.cs', 'patient/MedicationRequest.read', 'patient/ServiceRequest.ru', 'patient/*.rs']) expect(mayUpdate(scope, 'MedicationRequest')).toBe(false);
   });
 });
+
+describe('orders that must not be taken up', () => {
+  const line = '6f1c3a2e-9b7d-4c11-8e52-1a2b3c4d5e6f';
+  const identifier = [{ system: 'urn:ietf:rfc:3986', value: `urn:uuid:${line}` }];
+  const answer = (...resources: object[]) => ({ resourceType: 'Bundle', type: 'searchset', entry: resources.map((resource) => ({ resource })) }) as unknown as Bundle;
+  const medicine = { resourceType: 'MedicationRequest', id: 'same', status: 'active', intent: 'order', identifier, subject: { reference: 'Patient/ana' }, medicationCodeableConcept: { text: 'Sample' } };
+  const request = { resourceType: 'ServiceRequest', id: 'same', status: 'active', intent: 'order', identifier, subject: { reference: 'Patient/ana' }, code: { text: 'Sample count' } };
+
+  test('one that forbids is not a line of the form', () => {
+    expect(chartOrders([answer({ ...medicine, doNotPerform: true })], 'ana').prescriptions).toEqual([]);
+  });
+
+  test('two kinds with one number give no order to remove', () => {
+    const [one] = chartOrders([answer(medicine, request)], 'ana').prescriptions;
+    expect(one!.orders.size).toBe(0);
+  });
+});

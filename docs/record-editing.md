@@ -79,10 +79,9 @@ A resource keeps its type. Before offering a date change, look at what the recor
 
 In Rx Builder today:
 
-- Asks only for create and search; does not read the CapabilityStatement for orders.
+- Changes an order in one way only: removing it from the current ones (`cancelled` or `revoked`), where the server names `.ru` and lists `update`. It has no other stop, and no replacement of the standard kind.
 - Replacing relies on one server's tags and on a conditional create that replaces, which is not standard FHIR.
-- Lists one page, and only where a server tag allows it.
-- Cannot stop or cancel; notes and follow-up are written once.
+- Lists current orders by standard search, up to 20 pages. Notes and follow-up are written once.
 - Keeps the same identifier across a replacement; standard replacement needs a new one per version.
 - Does not read `fhirContext`.
 

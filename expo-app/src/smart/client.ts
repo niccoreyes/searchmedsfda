@@ -399,7 +399,11 @@ async function listKind(access: Access, type: Listed, removable: boolean): Promi
 
 /** The patient's current orders, kind by kind, so that one that fails does not hide the other. */
 export async function listOrders(access: Access): Promise<Listing[]> {
-  const says = await offered(access);
+  // No answer about what it can do leaves the searches to say so themselves, and offers no removal.
+  const says = await offered(access).catch((error) => {
+    if (error instanceof RecordError && error.kind === 'silent') return undefined;
+    throw error;
+  });
   return Promise.all(
     LISTED.map(async (type): Promise<Listing> => {
       if (!maySearch(access.scope, type)) return { type, state: 'not-allowed' };

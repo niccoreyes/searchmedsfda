@@ -44,7 +44,7 @@ inside a record system works in browsers only. On phones the redirect address is
 | Client id | `rx-builder`, or any other; the doctor can type it |
 | Launch address and redirect address | `https://<this site>/ehr.html`, the same for both |
 | Scopes | `launch` (or `launch/patient`), `patient/Patient.r`, `patient/MedicationRequest.cs`, `patient/ServiceRequest.cs`; their `.read` and `.write` forms on servers without version 2 scopes. `patient/DocumentReference.cs` and `patient/DeviceRequest.cs` too, only where `scopes_supported` names them |
-| CORS | This site, for the discovery document, the token address and the FHIR address, with the headers `Authorization` and `Content-Type` |
+| CORS | This site, for the discovery document, the token address and the FHIR address, with the headers `Authorization` and `Content-Type`. To remove orders, also the method `PUT` and the header `If-Match` |
 | Encryption | `https` addresses only. The sign-in page and the token address must be on the same host |
 
 - **Launch.** A server that never worked on this device is asked about first, by its host name. Those in `KNOWN`

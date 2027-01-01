@@ -69,7 +69,7 @@ export class SmartServer {
   /** Its CapabilityStatement, where it differs from that. */
   says?: string[];
   /** The error it gives instead of saying what it takes. */
-  silentAboutItself = 0;
+  silentAboutItself: number | 'hang up' = 0;
   /** Stores what comes, but answers as a broken gateway, or with a page and "200 OK". */
   loseAnswer: false | 'gateway' | 'page' = false;
   /** Writes a second copy, whatever the condition says. */
@@ -93,7 +93,7 @@ export class SmartServer {
   /** Says in its CapabilityStatement that orders can be changed, where `updates` is set. */
   saysUpdate = true;
   /** What it answers to the next changes instead of doing them: a status, or `lost` to change and then hang up. */
-  puts: (number | 'lost')[] = [];
+  puts: (number | 'lost' | 'lost and ended')[] = [];
   /** The changes that arrived. */
   changes: { path: string; match?: string; body: Json }[] = [];
   private versions = new WeakMap<Json, number>();
@@ -240,7 +240,8 @@ export class SmartServer {
   private fhir(request: IncomingMessage, url: URL, body: string, response: ServerResponse) {
     const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
-    if (url.pathname === '/fhir/metadata' && this.silentAboutItself) return this.json(response, this.silentAboutItself, problem('No answer'));
+    if (url.pathname === '/fhir/metadata' && this.silentAboutItself === 'hang up') return void response.destroy();
+    if (url.pathname === '/fhir/metadata' && this.silentAboutItself) return this.json(response, this.silentAboutItself as number, problem('No answer'));
     if (url.pathname === '/fhir/metadata') return this.json(response, 200, { resourceType: 'CapabilityStatement', rest: [{ mode: 'server', resource: [...new Set([...(this.says ?? this.offers), 'MedicationRequest', 'ServiceRequest'])].filter((type) => !this.unsearchable.includes(type)).map((type) => ({ type, interaction: [{ code: 'create' }, { code: 'search-type' }, ...(this.updates && this.saysUpdate ? [{ code: 'read' }, { code: 'update' }] : [])] })) }] });
     if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.telecom.length && { telecom: this.telecom }), ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
     if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), identifier: Object.entries({ 'prc-licence': this.licence, ptr: this.ptr, s2: this.s2 }).filter(([, value]) => value).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value })) });
@@ -282,7 +283,8 @@ export class SmartServer {
       }
       if (order.status !== 'active') return this.json(response, 409, problem('Not active.'));
       this.touch(order, { status });
-      if (forced === 'lost') return void response.destroy();
+      if (forced === 'lost and ended') this.tokens.clear();
+      if (forced === 'lost' || forced === 'lost and ended') return void response.destroy();
       return this.json(response, 200, this.saved(order));
     }
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest|DeviceRequest|DocumentReference)$/.exec(url.pathname)?.[1];

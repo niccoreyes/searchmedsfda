@@ -490,7 +490,7 @@ test('a connection that has ended removes nothing and asks for the chart again',
   await removeButton(page, MEDICINE).click();
   ehr.endAccess();
   await confirm(page);
-  await expect(page.getByText(/^Not removed\. The connection to .+ has ended/)).toBeVisible();
+  await expect(page.getByText(/has ended, and the removal was not confirmed/)).toBeVisible();
   expect(ehr.orders[0]!.status).toBe('active');
 });
 
@@ -554,6 +554,31 @@ for (const without of ['permission', 'the scope named', 'update in its statement
     expect(ehr.changes).toEqual([]);
   });
 }
+
+test('an order that says not to give something is never offered', async ({ page, ehr }) => {
+  ehr.updates = true;
+  ehr.orders.push({ resourceType: 'MedicationRequest', status: 'active', intent: 'order', doNotPerform: true, subject: { reference: 'Patient/ana' }, medicationCodeableConcept: { text: 'Sample forbidden' } });
+  const orders = await listForAna(page, ehr);
+  await expect(orders).not.toContainText('Sample forbidden');
+});
+
+test('a record that does not answer about itself still lists its orders, without removal', async ({ page, ehr }) => {
+  ehr.updates = true;
+  ehr.silentAboutItself = 'hang up';
+  const orders = await listForAna(page, ehr);
+  await expect(orders).toContainText(REQUEST);
+  await expect(orders.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+});
+
+test('a connection that ends after a lost answer does not claim that nothing was removed', async ({ page, ehr }) => {
+  ehr.updates = true;
+  ehr.puts = ['lost and ended'];
+  await listForAna(page, ehr);
+  await removeButton(page, MEDICINE).click();
+  await confirm(page);
+  await expect(page.getByText(/has ended, and the removal was not confirmed/)).toBeVisible();
+  await expect(page.getByText(/^Not removed/)).toHaveCount(0);
+});
 
 test('a record system that was given the front address still opens the app', async ({ page, ehr }) => {
   await page.goto(ehr.launch('ana').replace('/ehr.html', '/'));
