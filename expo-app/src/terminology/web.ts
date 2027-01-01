@@ -1,7 +1,6 @@
 /** The service as the host calls it: a request in, a response out. */
 import { gunzipSync } from 'node:zlib';
 
-import { BASE } from '../fhir/map';
 import { decode, service, type Service } from './service';
 import type { Table } from './table';
 
@@ -9,7 +8,7 @@ const OPEN = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Accept, Content-Type, Prefer',
-  'Access-Control-Expose-Headers': 'Location, ETag',
+  'Access-Control-Expose-Headers': 'ETag',
   'Access-Control-Max-Age': '86400',
   'X-Content-Type-Options': 'nosniff',
 };
@@ -49,7 +48,7 @@ export async function handle(request: Request, path: string, query: URLSearchPar
     const good = answer.status === 200 && request.method !== 'POST';
     return new Response(request.method === 'HEAD' ? null : JSON.stringify(answer.body), {
       status: answer.status,
-      headers: { ...OPEN, 'Content-Type': TYPE, ...(good ? KEPT : { 'Cache-Control': 'no-store' }), ...(answer.location && { Location: answer.location.replace(BASE, new URL(request.url).origin + '/fhir') }), ...(answer.status === 405 && { Allow: 'GET, HEAD, POST, OPTIONS' }) },
+      headers: { ...OPEN, 'Content-Type': TYPE, ...(good ? KEPT : { 'Cache-Control': 'no-store' }), ...(answer.status === 405 && { Allow: 'GET, HEAD, POST, OPTIONS' }) },
     });
   } catch (error) {
     // What was asked is not written down.

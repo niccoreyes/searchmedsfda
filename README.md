@@ -222,7 +222,7 @@ searchmedsfda/
 
 Rx Builder hosts the FDA lists itself. The app comes with the list, asks https://rxbuilder.vercel.app/drugs/latest.json for its version when it is opened, and downloads the list only when that is newer.
 
-Other apps can ask the same list as FHIR R4 code systems, value sets and concept maps at `https://rxbuilder.vercel.app/fhir`, or download it whole. See [expo-app/terminology/README.md](expo-app/terminology/README.md).
+Other apps can ask the same list as FHIR R4 code systems, value sets and concept maps at `https://rxbuilder.vercel.app/fhir`. See [expo-app/terminology/README.md](expo-app/terminology/README.md).
 
 The older site in the root of this repository still reads an earlier copy, `TestPHFDACPRCS`, from the server of FHIRLab. That copy is not updated any more.
 

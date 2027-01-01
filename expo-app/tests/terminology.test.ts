@@ -55,8 +55,8 @@ const terminology = service(table);
 
 function ask<T>(path: string, query: Record<string, string | string[]> = {}, body?: unknown, method = body === undefined ? 'GET' : 'POST') {
   const search = new URLSearchParams(Object.entries(query).flatMap(([name, value]) => [value].flat().map((one) => [name, one])));
-  const { status, body: said, location } = terminology.respond({ method, path, query: search, body });
-  return { status, location, body: said as T };
+  const { status, body: said } = terminology.respond({ method, path, query: search, body });
+  return { status, body: said as T };
 }
 const input = (parameter: object[]) => ({ resourceType: 'Parameters', parameter });
 const inline = (compose: object, ...more: object[]) => input([{ name: 'valueSet', resource: { resourceType: 'ValueSet', status: 'draft', compose } }, ...more]);
@@ -348,7 +348,8 @@ describe('what there is', () => {
     expect(search('/CodeSystem', { url: PRODUCTS, _summary: 'true' })).toMatchObject({ total: 1, entry: [{ resource: { id: 'ph-fda', meta: { tag: [{ code: 'SUBSETTED' }] } } }] });
     expect(search('/ValueSet', { 'title:contains': 'vaccines' }).total).toBe(2);
     expect(search('/ValueSet', { url: 'http://nope' })).not.toHaveProperty('entry');
-    expect(ask('/CodeSystem/ph-fda')).toMatchObject({ status: 307, location: `${BASE}/files/ph-fda-${table.version}.json` });
+    expect(ask('/CodeSystem/ph-fda')).toMatchObject({ status: 200, body: { content: 'not-present', meta: { tag: [{ code: 'SUBSETTED' }] } } });
+    expect(ask('/CodeSystem/ph-fda').body).not.toHaveProperty('concept');
     expect(ask<ConceptMap>('/ConceptMap/ph-fda-to-cvx').body.group).toEqual([
       expect.objectContaining({ sourceVersion: table.version, targetVersion: CVX_VERSION, element: [expect.objectContaining({ code: 'BR-1' })] }),
     ]);

@@ -19,11 +19,9 @@ export interface Asked {
 export interface Answer {
   status: number;
   body?: Resource;
-  /** Where the whole of a large list is. */
-  location?: string;
 }
 
-/** Codes in one answer. More are got page by page, or with the whole file. */
+/** Codes in one answer. More are got page by page. */
 export const LARGEST_PAGE = 1000;
 const LARGEST_BATCH = 100;
 /** What one request may take, a batch as a whole: about one for each time a product is looked at. It is a second or two. */
@@ -251,10 +249,8 @@ export function service(table: Table) {
   const sets = valueSets(table);
   const mappings = maps(table);
   const byGeneric = new Map(table.generics.map((one) => [one.code, one]));
-  /** Too large to send from here. They are files of the website. */
-  const largeSystems = ['ph-fda', 'ph-generic'];
-  const LARGE = new Set([...largeSystems, 'ph-fda-to-rxnorm']);
-  const fileOf = (id: string) => `${BASE}/files/${id}-${table.version}.json`;
+  /** Too large to send whole. They are read without their content, and asked about through the operations. */
+  const LARGE = new Set(['ph-fda', 'ph-generic', 'ph-fda-to-rxnorm']);
 
   /** What one request brought along (`tx-resource`). It counts for that request alone, and before what is here. */
   let extra: { systems: System[]; sets: ValueSet[] } = { systems: [], sets: [] };
@@ -336,7 +332,7 @@ export function service(table: Table) {
   /** Everyone shares this service, so no request may keep it busy for long. */
   function spend(amount: number) {
     work += amount;
-    if (work > MOST_WORK) throw new Refusal(422, 'too-costly', 'This takes too much work for one request. Ask for less at a time, or get the whole code system as a file.', 'too-costly');
+    if (work > MOST_WORK) throw new Refusal(422, 'too-costly', 'This takes too much work for one request. Ask for less at a time, or use the operations on the code system.', 'too-costly');
   }
 
   // ---- What a value set holds ----
@@ -395,9 +391,12 @@ export function service(table: Table) {
         const next = [...system.parents(at)];
         while (next.length) {
           const up = next.pop()!;
+          // A list that came with the question may be one long chain.
+          spend(1);
           if (up === top) return true;
-          if (!seen.has(up)) next.push(...system.parents(up));
+          if (seen.has(up)) continue;
           seen.add(up);
+          for (const over of system.parents(up)) next.push(over);
         }
         return false;
       };
@@ -432,7 +431,8 @@ export function service(table: Table) {
    */
   function pattern(source: string): (text: string) => boolean {
     const refuse = () => new Refusal(422, 'invalid', `The regex '${source}' is not valid`, 'vs-invalid');
-    if (source.length > 100 || /\)\s*[*+{]/.test(source) || (source.match(/[*+{]/g)?.length ?? 0) > 3) throw refuse();
+    const many = (signs: RegExp) => source.match(signs)?.length ?? 0;
+    if (source.length > 100 || /\)\s*[*+?{]/.test(source) || many(/[*+{]/g) > 3 || many(/[?|]/g) > 4) throw refuse();
     let made: RegExp;
     try {
       made = new RegExp(`^(?:${source})$`);
@@ -485,7 +485,8 @@ export function service(table: Table) {
     const places = new Map(page.map(({ system, at }, place) => [`${system.url}#${at}`, place]));
     const top: ValueSetExpansionContains[] = [];
     page.forEach(({ system, at }, place) => {
-      const above = system.parents(at).map((one) => places.get(`${system.url}#${one}`)).find((one) => one !== undefined);
+      // Only under one that came before, so that a list that runs in a circle loses nothing.
+      const above = system.parents(at).map((one) => places.get(`${system.url}#${one}`)).find((one) => one !== undefined && one < place);
       if (above === undefined) top.push(entries[place]!);
       else (entries[above]!.contains ??= []).push(entries[place]!);
     });
@@ -541,7 +542,7 @@ export function service(table: Table) {
     }
     // Without a limit a client expects everything, which would not fit.
     if (asked === undefined && found.length > LARGEST_PAGE) {
-      throw new Refusal(422, 'too-costly', `The value set has ${found.length} codes, which is more than fits in one answer. Ask for pages with count (at most ${LARGEST_PAGE}) and offset, narrow it with filter, or get the whole code system as a file: ${BASE}/files/latest.json`, 'too-costly');
+      throw new Refusal(422, 'too-costly', `The value set has ${found.length} codes, which is more than fits in one answer. Ask for pages with count (at most ${LARGEST_PAGE}) and offset, or narrow it with filter.`, 'too-costly');
     }
     spend(Math.min(count, Math.max(found.length - offset, 0)) * WRITTEN);
     if (words.length) found.sort((a, b) => a.rank - b.rank);
@@ -980,7 +981,7 @@ export function service(table: Table) {
     };
   }
 
-  /** A whole code system or map, for the files. */
+  /** A whole code system or map. */
   function whole(id: string): CodeSystem | ConceptMap | undefined {
     const system = systems.find((one) => one.about.id === id);
     if (system) return { ...system.about, concept: Array.from({ length: system.size }, (_, at) => system.concept(at)) };
@@ -1014,7 +1015,10 @@ export function service(table: Table) {
     const one = listed[type]!.find((each) => each.id === id);
     if (!one) throw absent(`${type}/${id} is not known`);
     if (query.get('_summary') === 'true') return { status: 200, body: summary(one) };
-    if (LARGE.has(id)) return { status: 307, location: fileOf(id), body: outcome({ severity: 'information', code: 'informational', diagnostics: `The whole of it is at ${fileOf(id)}` }) };
+    if (LARGE.has(id)) {
+      const short = summary(one);
+      return { status: 200, body: short.resourceType === 'CodeSystem' ? ({ ...short, content: 'not-present' } as CodeSystem) : short };
+    }
     if (type === 'ConceptMap') spend(table.count);
     return { status: 200, body: type === 'ConceptMap' ? whole(id)! : one };
   }
@@ -1055,7 +1059,7 @@ export function service(table: Table) {
     name: 'RxBuilderTerminology',
     title: 'Medicines, vaccines and devices registered in the Philippines',
     ...kept,
-    description: `A public, read-only terminology service. It needs no sign-in and keeps nothing of what is asked. Do not send anything about a patient. The whole lists, with their checksums, are at ${BASE}/files/latest.json.`,
+    description: `A public, read-only terminology service. It needs no sign-in and keeps nothing of what is asked. Do not send anything about a patient.`,
     implementation: { description: 'Rx Builder', url: BASE },
     instantiates: ['http://hl7.org/fhir/CapabilityStatement/terminology-server'],
     fhirVersion: '4.0.1',
@@ -1173,7 +1177,7 @@ export function service(table: Table) {
         } catch (error) {
           answer = refused(error);
         }
-        return { ...(answer.status === 200 && { resource: answer.body as BundleEntry['resource'] }), response: { status: String(answer.status), ...(answer.location && { location: answer.location }), ...(answer.status !== 200 && answer.body && { outcome: answer.body as BundleEntry['resource'] }) } };
+        return { ...(answer.status === 200 && { resource: answer.body as BundleEntry['resource'] }), response: { status: String(answer.status), ...(answer.status !== 200 && answer.body && { outcome: answer.body as BundleEntry['resource'] }) } };
       }),
     };
   }
@@ -1196,7 +1200,7 @@ export function service(table: Table) {
     work = 0;
     return respond(asked);
   };
-  return { respond: answer, whole, version: table.version, downloads: [...largeSystems, ...mappings.map(({ id }) => id)] };
+  return { respond: answer, whole, version: table.version };
 }
 
 export const decode = (path: string) => {

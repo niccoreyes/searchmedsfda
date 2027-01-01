@@ -37,7 +37,13 @@ export function flatten(about: CodeSystem): CodeSystemConcept[] {
   add(about.concept ?? []);
   for (const [child, parent] of claimed) parents.get(child)?.add(parent);
   const children = new Map<string, string[]>();
-  for (const [code, over] of parents) for (const parent of over) children.set(parent, [...(children.get(parent) ?? []), code]);
+  for (const [code, over] of parents) {
+    for (const parent of over) {
+      const below = children.get(parent);
+      if (below) below.push(code);
+      else children.set(parent, [code]);
+    }
+  }
   return concepts.map((one) => {
     const property: CodeSystemConceptProperty[] = [
       ...(one.property ?? []).filter((each) => each.code !== 'parent' && each.code !== 'child'),
