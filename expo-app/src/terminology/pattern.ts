@@ -9,10 +9,14 @@ type Node = { test: (one: string) => boolean } | { all: Node[] } | { any: Node[]
 
 const LONGEST_SOURCE = 100;
 const MOST_STEPS = 200;
+/** Writing it out costs too, also where a repetition of nothing leaves no step. */
+const MOST_WORK = 2_000;
 
 export interface Pattern {
   /** How much one character of a text costs. */
   size: number;
+  /** What making it cost. */
+  work: number;
   test: (text: string) => boolean;
 }
 
@@ -89,7 +93,9 @@ export function compile(source: string): Pattern | undefined {
     if (steps.length >= MOST_STEPS) throw bad;
     return steps.push(step) - 1;
   };
+  let work = 0;
   const write = (node: Node): void => {
+    if (++work > MOST_WORK) throw bad;
     if ('test' in node) push(node);
     else if ('all' in node) node.all.forEach(write);
     else if ('any' in node) {
@@ -146,6 +152,7 @@ export function compile(source: string): Pattern | undefined {
   };
   return {
     size: steps.length + 1,
+    work,
     test(text) {
       let waiting: number[] = [];
       reach(0, new Uint8Array(steps.length + 1), waiting);

@@ -611,3 +611,31 @@ describe('lists that come with a question', () => {
     expect(property(said, 'inactive')).toEqual([true]);
   });
 });
+
+describe('what the safety review found', () => {
+  const regex = (value: string) => ask('/ValueSet/$expand', {}, input([{ name: 'valueSet', resource: { resourceType: 'ValueSet', status: 'draft', compose: { include: [{ system: PRODUCTS, filter: [{ property: 'code', op: 'regex', value }] }] } } }]));
+
+  test('a repetition of nothing is refused at once', () => {
+    const start = Date.now();
+    expect(regex('(((){999}){999}){999}').status).toBe(422);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
+  test('a body nested too deeply is refused', () => {
+    let deep: object = {};
+    for (let i = 0; i < 5000; i++) deep = { concept: [deep] };
+    expect(ask('/ValueSet/$expand', {}, input([{ name: 'valueSet', resource: deep }])).status).toBe(422);
+  });
+
+  test('an older name on a second coding does not fail a code that is right', () => {
+    const check = (codings: object[]) => out(ask<Parameters>('/ValueSet/ph-medicines/$validate-code', {}, input([{ name: 'codeableConcept', valueCodeableConcept: { coding: codings } }])).body, 'result')[0]!.valueBoolean;
+    const older = { system: GENERICS, code: 'amoxicillin', display: 'Previous catalog label' };
+    expect(check([{ system: PRODUCTS, code: 'DR-1' }, older])).toBe(true);
+    expect(check([older])).toBe(false);
+  });
+
+  test('an expansion still names the version the old way', () => {
+    const said = ask<ValueSet>('/ValueSet/ph-medicines/$expand', { count: '1' }).body.expansion!.parameter!;
+    expect(said.map((one) => one.name)).toEqual(expect.arrayContaining(['used-codesystem', 'version']));
+  });
+});

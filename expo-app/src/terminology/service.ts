@@ -241,6 +241,9 @@ const NOTED: Record<string, string> = {
   withdrawn: 'is not in the registry any more',
 };
 
+/** How deep a body may be nested. */
+const DEEPEST = 100;
+
 export function service(table: Table) {
   const generics = table.generics.map((one) => genericConcept(table, one));
   const kinds = kindSystem();
@@ -428,6 +431,7 @@ export function service(table: Table) {
   function pattern(source: string): (text: string) => boolean {
     const made = compile(source);
     if (!made) throw new Refusal(422, 'invalid', `The regex '${source}' is not valid`, 'vs-invalid');
+    spend(1 + Math.ceil(made.work / 10));
     return (text) => {
       spend(Math.ceil(((text.length + 1) * made.size) / 10));
       return made.test(text);
@@ -581,6 +585,8 @@ export function service(table: Table) {
         parameter: [
           ...(['system-version', 'force-system-version', 'check-system-version'] as const).flatMap((name) => given.texts(name).map((valueUri) => ({ name, valueUri }))),
           ...used.map(({ url, about }) => ({ name: 'used-codesystem', valueUri: about.version ? `${url}|${about.version}` : url })),
+          // Our own lists also under the name that callers already read.
+          ...used.filter((one) => !one.supplied).map(({ url, about }) => ({ name: 'version', valueUri: `${url}|${about.version}` })),
           ...[...usedSets].map((valueUri) => ({ name: 'used-valueset', valueUri })),
           ...(filter !== undefined ? [{ name: 'filter', valueString: filter }] : []),
           ...(given.has('offset') ? [{ name: 'offset', valueInteger: offset }] : []),
@@ -667,6 +673,8 @@ export function service(table: Table) {
     causedBy?: string;
     /** Whether it is in the value set cannot be told. */
     untold?: boolean;
+    /** A name that is not one of ours for a code of our own list, as an older label would be. */
+    misnamed?: OperationOutcomeIssue;
   }
   /** For an issue that no single part of the code is to blame for. */
   const NOWHERE = '-';
@@ -812,7 +820,11 @@ export function service(table: Table) {
     if (coding.display && !names.some((one) => same(system, one, coding.display!))) {
       const issue = problem('invalid', 'invalid-display', `Wrong Display Name '${coding.display}' for ${url}#${code}. Valid display is one of: ${names.map((one) => `'${one}'`).join(', ')}`, 'display', lenient ? 'warning' : 'error');
       if (lenient) issues.push(issue);
-      else wrong(issue);
+      else if (system.supplied) wrong(issue);
+      else {
+        issues.push(issue);
+        verdict.misnamed = issue;
+      }
     }
     if (system.inactive(at)) {
       const properties = system.concept(at).property;
@@ -866,6 +878,13 @@ export function service(table: Table) {
     const question: Question = { parts, named, infer, activeOnly: given.flag('activeOnly'), lenient: given.flag('lenient-display-validation') };
     const verdicts = asked.map((one) => judge(one, set ? { ...question, ...reading(one) } : question));
     const member = verdicts.some((one) => one.member);
+    // Beside a coding that is right in every way, an older name on another one is only worth a warning.
+    const vouched = verdicts.some((one) => one.member && !one.wrong && !one.misnamed);
+    for (const one of verdicts) {
+      if (!one.misnamed) continue;
+      if (vouched) one.misnamed.severity = 'warning';
+      else one.wrong = true;
+    }
     // Where in the question a problem lies, as it was asked.
     const place = (at: number, field: string) => {
       const base = concept ? `CodeableConcept.coding[${at}]` : given.has('coding') ? 'Coding' : '';
@@ -1139,8 +1158,20 @@ export function service(table: Table) {
     usedSets = new Set();
   }
 
+  /** What is sent in is written out again in answers, which a very deep resource would not survive. */
+  function shallow(body: unknown) {
+    const next: [unknown, number][] = [[body, 0]];
+    while (next.length) {
+      const [value, depth] = next.pop()!;
+      if (!value || typeof value !== 'object') continue;
+      if (depth > DEEPEST) throw new Refusal(422, 'too-costly', 'The body is nested too deeply.', 'too-costly');
+      for (const one of Object.values(value)) next.push([one, depth + 1]);
+    }
+  }
+
   function route({ method, path, query, body }: Asked): Answer {
     forget();
+    shallow(body);
     const steps = path.split('/').filter(Boolean);
     const [type = '', second = '', third] = steps;
     const ok = (resource: Resource): Answer => ({ status: 200, body: resource });
