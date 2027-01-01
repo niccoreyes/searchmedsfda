@@ -6,6 +6,7 @@ import type { Bundle, BundleEntry, CapabilityStatement, CodeSystem, CodeSystemCo
 
 import type { Code } from './clean';
 import { BASE, CVX, DRUG_SYSTEM, GENERIC_PROPERTIES, genericConcept, genericSystem, GENERIC_SYSTEM, kindSystem, maps, PRODUCT_PROPERTIES, productConcept, productSystem, RXNORM, valueSets, type Mapping } from './systems';
+import { flatten, isAbstract, isInactive } from './supplied';
 import { cell, type Table } from './table';
 
 export interface Asked {
@@ -115,7 +116,10 @@ interface System {
   words: () => string[];
   /** Whether each concept has one of the values. A Coding has several, see `ways`. */
   having: (property: string, wanted: (value: string) => boolean) => ((at: number) => boolean) | undefined;
-  above: (at: number) => number | undefined;
+  /** The concepts directly above one. A concept may have several. */
+  parents: (at: number) => number[];
+  /** It came with the question. */
+  supplied?: boolean;
 }
 
 const valueOf = (property: CodeSystemConceptProperty): string => {
@@ -126,7 +130,7 @@ const valueOf = (property: CodeSystemConceptProperty): string => {
 function small(about: CodeSystem, concepts: CodeSystemConcept[], properties: string[]): System {
   const places = new Map(concepts.map((one, at) => [one.code, at]));
   let words: string[] | undefined;
-  const parent = (at: number) => concepts[at]!.property?.find((one) => one.code === 'parent')?.valueCode;
+  const parents = (at: number) => (concepts[at]!.property ?? []).flatMap((one) => (one.code === 'parent' && places.has(one.valueCode ?? '') ? [places.get(one.valueCode!)!] : []));
   return {
     url: about.url!,
     about,
@@ -141,7 +145,7 @@ function small(about: CodeSystem, concepts: CodeSystemConcept[], properties: str
       properties.includes(property)
         ? (at) => Boolean(concepts[at]!.property?.some((one) => one.code === property && (one.valueCoding ? ways(one.valueCoding.system!, one.valueCoding.code!) : [valueOf(one)]).some(wanted)))
         : undefined,
-    above: (at) => places.get(parent(at) ?? ''),
+    parents,
   };
 }
 
@@ -176,21 +180,18 @@ const COLUMN: Record<string, [column: string, read?: (value: any) => string[]]> 
   fdaClassification: ['fdaClassification'],
 };
 
-/** A code system that came with a question: its tree is made flat, each concept knowing its parent. */
+/** A code system that came with a question. */
 function suppliedSystem(about: CodeSystem): System {
-  const concepts: CodeSystemConcept[] = [];
-  const add = (list: CodeSystemConcept[], parent?: string, depth = 0) => {
-    for (const one of list) {
-      if (depth > 20 || typeof one?.code !== 'string') throw new Refusal(422, 'processing', 'The code system sent could not be read.', 'vs-invalid');
-      const { concept: children, ...own } = one;
-      concepts.push(parent === undefined ? own : { ...own, property: [...(own.property ?? []), { code: 'parent', valueCode: parent }] });
-      if (children) add(children, one.code, depth + 1);
-    }
+  const concepts = flatten(about);
+  const made = small(about, concepts, [...(about.property ?? []).map((one) => one.code), 'parent', 'child', 'status', 'inactive', 'notSelectable']);
+  const places = about.caseSensitive === false ? new Map(concepts.map((one, at) => [one.code.toLowerCase(), at])) : undefined;
+  return {
+    ...made,
+    supplied: true,
+    ...(places && { find: (code: string) => places.get(code.toLowerCase()) }),
+    display: (at) => concepts[at]!.display ?? '',
+    inactive: (at) => isInactive(concepts[at]!),
   };
-  add(about.concept ?? []);
-  const made = small(about, concepts, [...(about.property ?? []).map((one) => one.code), 'parent', 'status', 'inactive', 'notSelectable']);
-  const off = (at: number) => concepts[at]!.property?.some((one) => (one.code === 'inactive' && one.valueBoolean) || (one.code === 'status' && ['retired', 'inactive'].includes(one.valueCode ?? '')));
-  return { ...made, display: (at) => concepts[at]!.display ?? '', inactive: (at) => Boolean(off(at)) };
 }
 
 function products(table: Table): System {
@@ -230,7 +231,7 @@ function products(table: Table): System {
       const good = column.values.map((value) => read(value).some(wanted));
       return (at) => Boolean(good[column.at[at]! - 1]);
     },
-    above: () => undefined,
+    parents: () => [],
   };
 }
 
@@ -279,7 +280,14 @@ export function service(table: Table) {
     if (!found) throw absent(`A usable code system with URL ${url}${version ?? own ? `|${version ?? own}` : ''} could not be resolved.`);
     return found;
   }
+  /** The value set that was asked about, for what it contains, and those its definition drew on. */
+  let asking: ValueSet | undefined;
+  let usedSets = new Set<string>();
   function setBy(canonical: string, version?: string): ValueSet {
+    if (canonical.startsWith('#')) {
+      const inside = (asking as { contained?: Resource[] } | undefined)?.contained?.find((one) => one.id === canonical.slice(1));
+      if (inside?.resourceType === 'ValueSet') return inside as ValueSet;
+    }
     const [url, own] = split(canonical);
     const found =
       newest(extra.sets.filter((one) => one.url === url && sameVersion(version ?? own, one.version)), (one) => one.version) ??
@@ -310,18 +318,25 @@ export function service(table: Table) {
   const rulesOf = (parts: Part[]) => parts.reduce((sum, part) => sum + part.rules + 1, 0);
   function partOf(include: ValueSetComposeInclude, depth: number): Part[] {
     spend(1000);
-    const inside = (include.valueSet ?? []).map((url) => partsOf(setBy(url), depth + 1));
+    const inside = (include.valueSet ?? []).map((url) => {
+      const set = setBy(url);
+      if (set.url && !url.startsWith('#')) usedSets.add(set.version ? `${set.url}|${set.version}` : set.url);
+      return partsOf(set, depth + 1);
+    });
     if (!include.system) {
       if (!inside.length) throw new Refusal(422, 'processing', 'An include needs a system or a valueSet.', 'vs-invalid');
       const [first, ...rest] = inside;
       return first!.map((part) => ({ ...part, rules: part.rules + rulesOf(rest.flat()), is: (at) => part.is(at) && rest.every((parts) => parts.some((other) => other.system === part.system && holds(other, at))) }));
     }
     const system = systemBy(include.system, include.version);
-    const rules: Rule[] = (include.filter ?? []).map(({ property, op, value }) => rule(system, property, op, value));
+    const rules: Rule[] = (include.filter ?? []).map((one) => rule(system, one.property, one.op ?? laterOperator(one), one.value));
     for (const parts of inside) rules.push((at) => parts.some((other) => other.system === system && holds(other, at)));
     const listed = include.concept?.map(({ code }) => system.find(code)).filter((at) => at !== undefined);
     return [{ system, ...(listed && { listed: new Set(listed) }), rules: (include.filter ?? []).length + rulesOf(inside.flat()), is: (at) => rules.every((one) => one(at)) }];
   }
+  /** An operator that R4 does not have yet, such as child-of, comes as an extension. */
+  const laterOperator = (filter: NonNullable<ValueSetComposeInclude['filter']>[number]) =>
+    (filter as { _op?: { extension?: { valueCode?: string }[] } })._op?.extension?.[0]?.valueCode as NonNullable<ValueSetComposeInclude['filter']>[number]['op'];
   const holds = (part: Part, at: number) => (!part.listed || part.listed.has(at)) && part.is(at);
   function rule(system: System, property: string, op: string, value: string): Rule {
     if (typeof value !== 'string' || typeof property !== 'string') throw new Refusal(422, 'processing', 'A filter needs a property, an op and a value.', 'vs-invalid');
@@ -330,12 +345,26 @@ export function service(table: Table) {
       const any = new Set(wanted);
       if (op === '=' || op === 'in') return (at) => any.has(at);
       if (op === 'not-in') return (at) => !any.has(at);
-      const under = (at: number) => {
-        for (let up = system.above(at), steps = 0; up !== undefined && steps < 20; up = system.above(up), steps++) if (up === wanted[0]) return true;
+      const under = (at: number, top = wanted[0]) => {
+        const seen = new Set<number>();
+        const next = [...system.parents(at)];
+        while (next.length) {
+          const up = next.pop()!;
+          if (up === top) return true;
+          if (!seen.has(up)) next.push(...system.parents(up));
+          seen.add(up);
+        }
         return false;
       };
       if (op === 'is-a') return (at) => at === wanted[0] || under(at);
-      if (op === 'descendent-of') return under;
+      if (op === 'descendent-of') return (at) => under(at);
+      if (op === 'is-not-a') return (at) => at !== wanted[0] && !under(at);
+      if (op === 'child-of') return (at) => system.parents(at).includes(wanted[0]!);
+      if (op === 'generalizes') return (at) => at === wanted[0] || (wanted[0] !== undefined && under(wanted[0], at));
+      if (op === 'regex') {
+        const matches = pattern(value);
+        return (at) => matches(system.code(at));
+      }
     } else {
       const values = new Set(op === 'in' || op === 'not-in' ? value.split(',').map((one) => one.trim()) : [value]);
       // Every distinct value is judged now.
@@ -345,8 +374,27 @@ export function service(table: Table) {
       if (op === '=' || op === 'in') return found;
       if (op === 'not-in') return (at) => !found(at);
       if (op === 'exists') return value === 'false' ? (at) => !found(at) : found;
+      if (op === 'regex') {
+        const matches = pattern(value);
+        return system.having(property, matches)!;
+      }
     }
     throw new Refusal(422, 'not-supported', `The filter operator ${op} is not supported for ${property} on code system ${system.url}`, 'vs-invalid');
+  }
+  /**
+   * A regular expression from outside. One that can take very long is refused: no repeated group, and the texts it
+   * is tried on are cut short.
+   */
+  function pattern(source: string): (text: string) => boolean {
+    const refuse = () => new Refusal(422, 'invalid', `The regex '${source}' is not valid`, 'vs-invalid');
+    if (source.length > 100 || /\)\s*[*+{]/.test(source) || (source.match(/[*+{]/g)?.length ?? 0) > 3) throw refuse();
+    let made: RegExp;
+    try {
+      made = new RegExp(`^(?:${source})$`);
+    } catch {
+      throw refuse();
+    }
+    return (text) => made.test(text.slice(0, 64));
   }
   function partsOf(set: ValueSet, depth = 0): Part[] {
     if (depth > 5) throw new Refusal(422, 'processing', 'The value sets refer to each other too deeply.', 'vs-invalid');
@@ -379,14 +427,24 @@ export function service(table: Table) {
     return setBy(url, given.text('valueSetVersion'));
   }
 
+  const R5 = 'http://hl7.org/fhir/5.0/StructureDefinition/extension-ValueSet.expansion';
+  /** The status of a concept that is not simply in use, for a list that came with the question. */
+  const statusOf = (system: System, at: number) => {
+    if (!system.supplied) return undefined;
+    const status = system.concept(at).property?.find((one) => one.code === 'status')?.valueCode;
+    return status && status !== 'active' ? status : undefined;
+  };
+
   function expand(given: Given, id?: string): ValueSet {
     for (const name of ['context', 'contextDirection', 'date']) if (given.has(name)) throw new Refusal(422, 'not-supported', `The parameter ${name} is not supported.`);
-    const set = chosen(given, id);
+    const set = (asking = chosen(given, id));
+    usedSets = new Set();
     const filter = given.text('filter')?.slice(0, LONGEST_FILTER);
     const asked = given.count('count');
     const count = Math.min(asked ?? LARGEST_PAGE, LARGEST_PAGE);
     const offset = given.count('offset') ?? 0;
     const activeOnly = given.flag('activeOnly');
+    const forUI = given.has('excludeNotForUI') ? given.flag('excludeNotForUI') : undefined;
     const designations = given.flag('includeDesignations');
     const shown = given.texts('property');
     for (const one of [...given.texts('system-version'), ...given.texts('force-system-version'), ...given.texts('check-system-version')]) {
@@ -395,6 +453,8 @@ export function service(table: Table) {
     }
     const left = given.texts('exclude-system').map((one) => split(one)[0]);
     const words = [...new Set(wordsIn(filter ?? ''))];
+    // Nothing is nested here, and it is said when a client asks for that.
+    const flat = given.has('excludeNested') ? given.flag('excludeNested') : undefined;
     // Only signs: nothing can match.
     const never = Boolean(filter?.trim()) && !words.length;
     const parts = partsOf(set).filter((part) => !left.includes(part.system.url));
@@ -406,7 +466,7 @@ export function service(table: Table) {
       const more = parts.length > 1 || part.listed ? (seen.get(system) ?? seen.set(system, new Set()).get(system)!) : undefined;
       const phrase = words.join(' ');
       const consider = (at: number) => {
-        if (more?.has(at) || (activeOnly && system.inactive(at)) || !words.every((word) => texts[at]!.includes(` ${word}`)) || !part.is(at)) return;
+        if (more?.has(at) || (activeOnly && system.inactive(at)) || (forUI && system.supplied && isAbstract(system.concept(at))) || !words.every((word) => texts[at]!.includes(` ${word}`)) || !part.is(at)) return;
         more?.add(at);
         // The name itself, then what begins with it, then the rest.
         const text = texts[at];
@@ -436,22 +496,31 @@ export function service(table: Table) {
         total: found.length,
         ...(paged && { offset }),
         parameter: [
-          ...used.flatMap(({ url, about }) => [{ name: 'used-codesystem', valueUri: `${url}|${about.version}` }, { name: 'version', valueUri: `${url}|${about.version}` }]),
+          ...used.map(({ url, about }) => ({ name: 'used-codesystem', valueUri: about.version ? `${url}|${about.version}` : url })),
+          ...[...usedSets].map((valueUri) => ({ name: 'used-valueset', valueUri })),
           ...(filter !== undefined ? [{ name: 'filter', valueString: filter }] : []),
           ...(given.has('offset') ? [{ name: 'offset', valueInteger: offset }] : []),
           ...(asked !== undefined ? [{ name: 'count', valueInteger: count }] : []),
-          ...(activeOnly ? [{ name: 'activeOnly', valueBoolean: true }] : []),
+          ...(given.has('activeOnly') ? [{ name: 'activeOnly', valueBoolean: activeOnly }] : []),
           ...(designations ? [{ name: 'includeDesignations', valueBoolean: true }] : []),
+          ...(flat !== undefined ? [{ name: 'excludeNested', valueBoolean: flat }] : []),
+          ...(forUI !== undefined ? [{ name: 'excludeNotForUI', valueBoolean: forUI }] : []),
         ],
+        ...(parts.some((part) => part.system.supplied) &&
+          found.slice(offset, offset + count).some(({ system, at }) => statusOf(system, at)) && {
+            extension: [{ url: `${R5}.property`, extension: [{ url: 'code', valueCode: 'status' }, { url: 'uri', valueUri: 'http://hl7.org/fhir/concept-properties#status' }] }],
+          }),
         contains: some(
           found.slice(offset, offset + count).map(({ system, at }): ValueSetExpansionContains => {
             const concept = designations || shown.length ? system.concept(at) : undefined;
-            const properties = concept?.property?.filter((one) => shown.includes(one.code)) ?? [];
+            const status = statusOf(system, at);
+            const properties = [...(concept?.property?.filter((one) => shown.includes(one.code)) ?? []), ...(status && !shown.includes('status') ? [{ code: 'status', valueCode: status }] : [])];
             return {
               ...(properties.length && {
-                extension: properties.map(({ code, ...value }) => ({ url: 'http://hl7.org/fhir/5.0/StructureDefinition/extension-ValueSet.expansion.contains.property', extension: [{ url: 'code', valueCode: code }, { url: 'value', ...value }] })),
+                extension: properties.map(({ code, ...value }) => ({ url: `${R5}.contains.property`, extension: [{ url: 'code', valueCode: code }, { url: 'value', ...value }] })),
               }),
               system: system.url,
+              ...(system.supplied && isAbstract(system.concept(at)) && { abstract: true }),
               ...(system.inactive(at) && { inactive: true }),
               code: system.code(at),
               display: system.display(at),
@@ -494,6 +563,15 @@ export function service(table: Table) {
       parameter: [
         { name: 'code', valueCode: concept.code },
         { name: 'display', valueString: concept.display },
+        ...(system.supplied && all
+          ? [
+              { name: 'abstract', valueBoolean: isAbstract(concept) },
+              ...(concept.definition ? [{ name: 'definition', valueString: concept.definition }] : []),
+              ...(['inactive', 'notSelectable'] as const)
+                .filter((code) => (all || wanted.includes(code)) && !concept.property?.some((one) => one.code === code))
+                .map((code) => ({ name: 'property', part: [{ name: 'code', valueCode: code }, { name: 'value', valueBoolean: code === 'inactive' ? system.inactive(at) : isAbstract(concept) }] })),
+            ]
+          : []),
         { name: 'name', valueString: system.about.title },
         { name: 'system', valueUri: system.url },
         { name: 'version', valueString: system.about.version },
@@ -501,7 +579,10 @@ export function service(table: Table) {
           const [[key, said]] = Object.entries(value) as [[string, unknown]];
           return { name: 'property', part: [{ name: 'code', valueCode: code }, { name: 'value', [key]: said }] };
         }),
-        ...(designated ? (concept.designation ?? []) : []).map((one): ParametersParameter => ({ name: 'designation', part: [{ name: 'language', valueCode: one.language }, { name: 'value', valueString: one.value }] })),
+        ...(designated ? (concept.designation ?? []) : []).map((one): ParametersParameter => ({
+          name: 'designation',
+          part: [...(one.language ? [{ name: 'language', valueCode: one.language }] : []), ...(one.use ? [{ name: 'use', valueCoding: one.use }] : []), { name: 'value', valueString: one.value }],
+        })),
       ],
     };
   }
@@ -529,7 +610,9 @@ export function service(table: Table) {
     const inferred = parts && new Set(parts.map((part) => part.system)).size === 1 ? parts[0]!.system.url : undefined;
     const url = coding.system ?? inferred;
     if (!url) throw invalid('A code needs its system.');
-    const system = usable(url, coding.version);
+    // Where the value set names a version of the system, that one is meant.
+    const meant = parts?.filter((part) => part.system.url === url).map((part) => part.system);
+    const system = meant?.find((one) => sameVersion(coding.version, one.about.version)) ?? usable(url, coding.version);
     if (!system) {
       issues.push(problem('not-found', 'not-found', `A definition for CodeSystem '${url}${coding.version ? `|${coding.version}` : ''}' could not be found, so the code cannot be validated`, 'system', 'UNKNOWN_CODESYSTEM'));
       if (parts) issues.unshift(outside());
@@ -545,7 +628,8 @@ export function service(table: Table) {
     if (coding.code !== system.code(at)) {
       issues.push(problem('business-rule', 'code-rule', `The code '${coding.code}' differs from the correct code '${system.code(at)}' by case. Although the code system '${url}|${system.about.version}' is case insensitive, implementers are strongly encouraged to use the correct case anyway`, 'code', 'CODE_CASE_DIFFERENCE', 'information'));
     }
-    parameters[0] = { name: 'code', valueCode: system.code(at) };
+    // The code stays as it was asked; the right way of writing it is said beside it.
+    if (coding.code !== system.code(at)) parameters.push({ name: 'normalized-code', valueCode: system.code(at) });
     parameters.push({ name: 'version', valueString: system.about.version }, { name: 'display', valueString: system.display(at) });
     let good = true;
     if (parts && !parts.some((part) => part.system === system && holds(part, at))) {
@@ -576,12 +660,22 @@ export function service(table: Table) {
       if (!asked.length) throw invalid(`The coding is not of the code system ${url}.`);
     }
     spend(asked.length * (WRITTEN + rulesOf(parts ?? [])));
-    const verdicts = asked.map((one) => judge(one, parts, named));
+    // Where in the question a problem lies, as it was asked: a code, a Coding, or one of a CodeableConcept.
+    const concept = given.object<{ coding?: Coding[] }>('codeableConcept');
+    const place = (at: number, field: string) => (concept ? `CodeableConcept.coding[${at}].${field}` : given.has('coding') ? `Coding.${field}` : field);
+    const verdicts = asked.map((one, at) => {
+      const verdict = judge(one, parts, named);
+      for (const issue of verdict.issues) {
+        issue.expression = [place(at, issue.expression![0]!)];
+        issue.location = issue.expression;
+      }
+      return verdict;
+    });
     const best = verdicts.find((one) => one.good) ?? verdicts[0]!;
     const message = best.issues.map((one) => one.details!.text).join('; ');
     return {
       resourceType: 'Parameters',
-      parameter: [{ name: 'result', valueBoolean: best.good }, ...best.parameters, ...(best.issues.length ? [{ name: 'issues', resource: outcome(...best.issues) }, { name: 'message', valueString: message }] : [])],
+      parameter: [{ name: 'result', valueBoolean: best.good }, ...(concept ? [{ name: 'codeableConcept', valueCodeableConcept: concept }] : []), ...best.parameters, ...(best.issues.length ? [{ name: 'issues', resource: outcome(...best.issues) }, { name: 'message', valueString: message }] : [])],
     };
   }
 
@@ -822,7 +916,7 @@ export function service(table: Table) {
         case 'ValueSet$expand':
           return ok(expand(given, id));
         case 'ValueSet$validate-code': {
-          const set = chosen(given, id);
+          const set = (asking = chosen(given, id));
           return ok(validate(given, partsOf(set), `${set.url ?? ''}${set.version ? `|${set.version}` : ''}`));
         }
         case 'ConceptMap$translate':
