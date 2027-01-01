@@ -265,18 +265,22 @@ export class SmartServer {
       if (typeof forced === 'number') return this.json(response, forced, problem(`Answer ${forced}.`));
       if (!match) return this.json(response, 428, problem('Say which version.'));
       if (!order) return this.json(response, 404, problem('No such order'));
-      const { status: before } = order;
       const wanted = ofType === 'MedicationRequest' ? 'cancelled' : 'revoked';
-      // A repeat of a removal that was done. Otherwise the version is looked at before the content: a stale copy is "changed", not "wrong".
-      if (before === wanted && asked.status === wanted) return this.json(response, 200, this.saved(order));
+      const { status, statusReason: reason, meta: _, ...rest } = asked;
+      // The order of the checks is the one of the contract: a wrong request, a repeat, an old version, then a difference.
+      const badReason = reason !== undefined && (ofType !== 'MedicationRequest' || typeof reason.text !== 'string' || reason.text.length > 500 || Object.keys(reason).length > 1);
+      if (status !== wanted || badReason) {
+        this.mistakes.push('a wrong status or reason');
+        return this.json(response, 422, problem('Not a removal.'));
+      }
+      if (order.status === wanted) return this.json(response, 200, this.saved(order));
       if (match !== `W/"${this.version(order)}"`) return this.json(response, 412, problem('Another version.'));
-      // Only the status may differ from what is saved.
-      const { status, meta: _, ...rest } = asked;
-      const { status: __, meta: ___, ...kept } = this.saved(order) as Json;
-      if (status !== wanted || JSON.stringify(rest) !== JSON.stringify(kept)) {
+      const { status: __, statusReason: ___, meta: ____, ...kept } = this.saved(order) as Json;
+      if (JSON.stringify(rest) !== JSON.stringify(kept)) {
         this.mistakes.push('changed more than the status');
         return this.json(response, 422, problem('Only the status may change.'));
       }
+      if (order.status !== 'active') return this.json(response, 409, problem('Not active.'));
       this.touch(order, { status });
       if (forced === 'lost') return void response.destroy();
       return this.json(response, 200, this.saved(order));

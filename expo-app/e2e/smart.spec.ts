@@ -494,20 +494,25 @@ test('a connection that has ended removes nothing and asks for the chart again',
   expect(ehr.orders[0]!.status).toBe('active');
 });
 
-test('an order changed after it was read is shown as it is now, and removed only if confirmed again', async ({ page, ehr }) => {
-  ehr.updates = true;
-  const orders = await listForAna(page, ehr);
-  await removeButton(page, MEDICINE).click();
-  ehr.touch(ehr.orders[0]!, { dosageInstruction: [{ text: 'twice a day' }] });
-  await confirm(page);
-  const question = sheet(page, 'Remove from the record?');
-  await expect(question).toContainText('It changed in');
-  await expect(question).toContainText('Sample one 10 mg tablet: twice a day');
-  expect(ehr.orders[0]!.status).toBe('active');
-  await confirm(page);
-  await expect(orders).toContainText('Removed from');
-  expect(ehr.changes.map(({ match }) => match)).toEqual(['W/"1"', 'W/"2"']);
-});
+for (const [changed, values, now] of [
+  ['content and version', { dosageInstruction: [{ text: 'twice a day' }] }, 'Sample one 10 mg tablet: twice a day'],
+  ['version alone', {}, 'Sample one 10 mg tablet: once a day'],
+] as const) {
+  test(`an order whose ${changed} changed after it was read is shown as it is now, and removed only if confirmed again`, async ({ page, ehr }) => {
+    ehr.updates = true;
+    const orders = await listForAna(page, ehr);
+    await removeButton(page, MEDICINE).click();
+    ehr.touch(ehr.orders[0]!, values);
+    await confirm(page);
+    const question = sheet(page, 'Remove from the record?');
+    await expect(question).toContainText('It changed in');
+    await expect(question).toContainText(now);
+    expect(ehr.orders[0]!.status).toBe('active');
+    await confirm(page);
+    await expect(orders).toContainText('Removed from');
+    expect(ehr.changes.map(({ match }) => match)).toEqual(['W/"1"', 'W/"2"']);
+  });
+}
 
 test('an order somebody else cancelled meanwhile counts as removed', async ({ page, ehr }) => {
   ehr.updates = true;
