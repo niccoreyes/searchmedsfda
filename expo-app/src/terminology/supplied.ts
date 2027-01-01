@@ -4,10 +4,18 @@
  */
 import type { CodeSystem, CodeSystemConcept, CodeSystemConceptProperty } from 'fhir/r4';
 
+const STANDARD = 'http://hl7.org/fhir/concept-properties#';
+/** The codes under which a code system states one of the standard properties. Its own names may differ. */
+const namesOf = (about: CodeSystem, standard: string) => new Set([standard, ...(about.property ?? []).filter((one) => one.uri === `${STANDARD}${standard}`).map((one) => one.code)]);
+
 /** The concepts of a tree as one list, each knowing its parents and children. */
 export function flatten(about: CodeSystem): CodeSystemConcept[] {
   const concepts: CodeSystemConcept[] = [];
   const parents = new Map<string, Set<string>>();
+  const above = namesOf(about, 'parent');
+  const below = namesOf(about, 'child');
+  /** Parents said by the other end, as a `child` property. */
+  const claimed: [child: string, parent: string][] = [];
   const add = (list: CodeSystemConcept[], parent?: string, depth = 0) => {
     for (const one of list) {
       if (depth > 20 || typeof one?.code !== 'string') throw new TypeError('The code system sent could not be read.');
@@ -18,13 +26,18 @@ export function flatten(about: CodeSystem): CodeSystemConcept[] {
         concepts.push(own);
       }
       if (parent !== undefined) known.add(parent);
-      for (const property of own.property ?? []) if (property.code === 'parent' && property.valueCode) known.add(property.valueCode);
+      for (const property of own.property ?? []) {
+        if (!property.valueCode) continue;
+        if (above.has(property.code)) known.add(property.valueCode);
+        if (below.has(property.code)) claimed.push([property.valueCode, one.code]);
+      }
       if (children) add(children, one.code, depth + 1);
     }
   };
   add(about.concept ?? []);
+  for (const [child, parent] of claimed) parents.get(child)?.add(parent);
   const children = new Map<string, string[]>();
-  for (const [code, above] of parents) for (const parent of above) children.set(parent, [...(children.get(parent) ?? []), code]);
+  for (const [code, over] of parents) for (const parent of over) children.set(parent, [...(children.get(parent) ?? []), code]);
   return concepts.map((one) => {
     const property: CodeSystemConceptProperty[] = [
       ...(one.property ?? []).filter((each) => each.code !== 'parent' && each.code !== 'child'),
@@ -35,7 +48,30 @@ export function flatten(about: CodeSystem): CodeSystemConcept[] {
   });
 }
 
+const flagged = (concept: CodeSystemConcept, names: string[]) => Boolean(concept.property?.some((one) => names.includes(one.code) && one.valueBoolean));
 export const isInactive = (concept: CodeSystemConcept) =>
-  Boolean(concept.property?.some((one) => (one.code === 'inactive' && one.valueBoolean) || (one.code === 'status' && ['retired', 'inactive'].includes(one.valueCode ?? ''))));
-export const isAbstract = (concept: CodeSystemConcept) =>
-  Boolean(concept.property?.some((one) => (one.code === 'notSelectable' || one.code === 'abstract') && one.valueBoolean));
+  flagged(concept, ['inactive']) || Boolean(concept.property?.some((one) => one.code === 'status' && ['retired', 'inactive'].includes(one.valueCode ?? '')));
+export const isAbstract = (concept: CodeSystemConcept) => flagged(concept, ['notSelectable', 'abstract']);
+
+/**
+ * What a filter on a standard property sees: a code may say it in other words, or only through another property.
+ * Undefined for a property that is not a standard one.
+ */
+export function standardValues(about: CodeSystem, property: string): ((concept: CodeSystemConcept) => string[]) | undefined {
+  const said = (concept: CodeSystemConcept, standard: string) => {
+    const names = namesOf(about, standard);
+    return concept.property?.find((one) => names.has(one.code));
+  };
+  const deprecated = (concept: CodeSystemConcept) => said(concept, 'status')?.valueCode === 'deprecated' || Boolean(said(concept, 'deprecated')?.valueBoolean);
+  const inactive = (concept: CodeSystemConcept) => isInactive(concept) || Boolean(said(concept, 'inactive')?.valueBoolean);
+  if (property === 'notSelectable') return (concept) => [said(concept, 'notSelectable')?.valueBoolean].filter((one) => one !== undefined).map(String);
+  if (property === 'inactive') return (concept) => [String(inactive(concept))];
+  if (property === 'deprecated') return (concept) => [String(deprecated(concept))];
+  if (property === 'status') {
+    return (concept) => {
+      const status = said(concept, 'status')?.valueCode ?? (deprecated(concept) ? 'deprecated' : inactive(concept) ? 'inactive' : undefined);
+      return status ? [status] : [];
+    };
+  }
+  return undefined;
+}

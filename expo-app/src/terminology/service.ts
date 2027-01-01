@@ -6,7 +6,7 @@ import type { Bundle, BundleEntry, CapabilityStatement, CodeSystem, CodeSystemCo
 
 import type { Code } from './clean';
 import { BASE, CVX, DRUG_SYSTEM, GENERIC_PROPERTIES, genericConcept, genericSystem, GENERIC_SYSTEM, kindSystem, maps, PRODUCT_PROPERTIES, productConcept, productSystem, RXNORM, valueSets, type Mapping } from './systems';
-import { flatten, isAbstract, isInactive } from './supplied';
+import { flatten, isAbstract, isInactive, standardValues } from './supplied';
 import { cell, type Table } from './table';
 
 export interface Asked {
@@ -184,11 +184,15 @@ const COLUMN: Record<string, [column: string, read?: (value: any) => string[]]> 
 function suppliedSystem(about: CodeSystem): System {
   const language = about.language;
   const concepts = flatten(about).map((one) => (language && one.designation ? { ...one, designation: one.designation.map((also) => ({ language, ...also })) } : one));
-  const made = small(about, concepts, [...(about.property ?? []).map((one) => one.code), 'parent', 'child', 'status', 'inactive', 'notSelectable']);
+  const made = small(about, concepts, [...(about.property ?? []).map((one) => one.code), 'parent', 'child']);
   const places = about.caseSensitive === false ? new Map(concepts.map((one, at) => [one.code.toLowerCase(), at])) : undefined;
   return {
     ...made,
     supplied: true,
+    having(property, wanted) {
+      const values = standardValues(about, property);
+      return values ? (at) => values(concepts[at]!).some(wanted) : made.having(property, wanted);
+    },
     ...(places && { find: (code: string) => places.get(code.toLowerCase()) }),
     display: (at) => concepts[at]!.display ?? '',
     inactive: (at) => isInactive(concepts[at]!),
@@ -923,11 +927,21 @@ export function service(table: Table) {
     return id ? { to: { code: id, display: table.concepts[id]! }, equivalence: generic?.exact ? 'equivalent' : 'wider' } : undefined;
   }
   const sourceOf = (mapping: Mapping) => systems.find((one) => one.url === mapping.source)!;
+  /** What is to be translated, under the names of R5. */
+  function sourced(given: Given): Coding[] {
+    const coding = given.object<Coding>('sourceCoding');
+    if (coding) return [coding];
+    const several = given.object<{ coding?: Coding[] }>('sourceCodeableConcept')?.coding;
+    if (several?.length) return several;
+    return [{ system: given.text('sourceSystem') ?? given.text('system'), code: given.text('sourceCode'), version: given.text('version') }];
+  }
   function translate(given: Given, id?: string): Parameters {
     const [url, urlVersion] = split(given.text('url') ?? '');
-    const [wanted, wantedVersion] = split((given.text('targetsystem') ?? given.text('target') ?? '').replace(/\?fhir_vs$/, ''));
+    const [wanted, wantedVersion] = split((given.text('targetsystem') ?? given.text('targetSystem') ?? given.text('target') ?? '').replace(/\?fhir_vs$/, ''));
     const reverse = given.flag('reverse');
-    const asked = codings(given);
+    const asked = given.has('sourceCoding') || given.has('sourceCodeableConcept') || given.has('sourceCode')
+      ? sourced(given)
+      : codings(given);
     if (!asked.length || asked.some((one) => !one.code || !one.system)) throw invalid('Either a code and system, a coding or a codeableConcept are required.');
     let used = mappings.filter((one) => (id === undefined || one.id === id) && (!url || one.resource.url === url));
     if (!used.length) throw absent(`Could not find concept map ${url || id}.`);
