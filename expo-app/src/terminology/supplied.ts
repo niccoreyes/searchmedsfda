@@ -5,8 +5,15 @@
 import type { CodeSystem, CodeSystemConcept, CodeSystemConceptProperty } from 'fhir/r4';
 
 const STANDARD = 'http://hl7.org/fhir/concept-properties#';
+const named = new WeakMap<CodeSystem, Map<string, Set<string>>>();
 /** The codes under which a code system states one of the standard properties. Its own names may differ. */
-const namesOf = (about: CodeSystem, standard: string) => new Set([standard, ...(about.property ?? []).filter((one) => one.uri === `${STANDARD}${standard}`).map((one) => one.code)]);
+function namesOf(about: CodeSystem, standard: string): Set<string> {
+  let known = named.get(about);
+  if (!known) named.set(about, (known = new Map()));
+  let names = known.get(standard);
+  if (!names) known.set(standard, (names = new Set([standard, ...(about.property ?? []).filter((one) => one.uri === `${STANDARD}${standard}`).map((one) => one.code)])));
+  return names;
+}
 
 /** The concepts of a tree as one list, each knowing its parents and children. */
 export function flatten(about: CodeSystem): CodeSystemConcept[] {
@@ -54,10 +61,13 @@ export function flatten(about: CodeSystem): CodeSystemConcept[] {
   });
 }
 
-const flagged = (concept: CodeSystemConcept, names: string[]) => Boolean(concept.property?.some((one) => names.includes(one.code) && one.valueBoolean));
-export const isInactive = (concept: CodeSystemConcept) =>
-  flagged(concept, ['inactive']) || Boolean(concept.property?.some((one) => one.code === 'status' && ['retired', 'inactive'].includes(one.valueCode ?? '')));
-export const isAbstract = (concept: CodeSystemConcept) => flagged(concept, ['notSelectable', 'abstract']);
+const flagged = (concept: CodeSystemConcept, names: Set<string>) => Boolean(concept.property?.some((one) => names.has(one.code) && one.valueBoolean));
+export function isInactive(about: CodeSystem, concept: CodeSystemConcept): boolean {
+  const status = namesOf(about, 'status');
+  return flagged(concept, namesOf(about, 'inactive')) || Boolean(concept.property?.some((one) => status.has(one.code) && ['retired', 'inactive'].includes(one.valueCode ?? '')));
+}
+export const isAbstract = (about: CodeSystem, concept: CodeSystemConcept) =>
+  flagged(concept, namesOf(about, 'notSelectable')) || flagged(concept, new Set(['abstract']));
 
 /**
  * What a filter on a standard property sees: a code may say it in other words, or only through another property.
@@ -69,7 +79,7 @@ export function standardValues(about: CodeSystem, property: string): ((concept: 
     return concept.property?.find((one) => names.has(one.code));
   };
   const deprecated = (concept: CodeSystemConcept) => said(concept, 'status')?.valueCode === 'deprecated' || Boolean(said(concept, 'deprecated')?.valueBoolean);
-  const inactive = (concept: CodeSystemConcept) => isInactive(concept) || Boolean(said(concept, 'inactive')?.valueBoolean);
+  const inactive = (concept: CodeSystemConcept) => isInactive(about, concept);
   if (property === 'notSelectable') return (concept) => [said(concept, 'notSelectable')?.valueBoolean].filter((one) => one !== undefined).map(String);
   if (property === 'inactive') return (concept) => [String(inactive(concept))];
   if (property === 'deprecated') return (concept) => [String(deprecated(concept))];

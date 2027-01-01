@@ -6,6 +6,7 @@ import type { Bundle, BundleEntry, CapabilityStatement, CodeSystem, CodeSystemCo
 
 import type { Code } from './clean';
 import { BASE, CVX, DRUG_SYSTEM, GENERIC_PROPERTIES, genericConcept, genericSystem, GENERIC_SYSTEM, kindSystem, maps, PRODUCT_PROPERTIES, productConcept, productSystem, RXNORM, valueSets, type Mapping } from './systems';
+import { compile } from './pattern';
 import { flatten, isAbstract, isInactive, standardValues } from './supplied';
 import { cell, type Table } from './table';
 
@@ -125,10 +126,10 @@ const valueOf = (property: CodeSystemConceptProperty): string => {
   return typeof value === 'object' ? (value as Coding).code! : String(value);
 };
 
-function small(about: CodeSystem, concepts: CodeSystemConcept[], properties: string[]): System {
-  const places = new Map(concepts.map((one, at) => [one.code, at]));
+function small(about: CodeSystem, concepts: CodeSystemConcept[], properties: string[], key = (code: string) => code): System {
+  const places = new Map(concepts.map((one, at) => [key(one.code), at]));
   let words: string[] | undefined;
-  const parents = (at: number) => (concepts[at]!.property ?? []).flatMap((one) => (one.code === 'parent' && places.has(one.valueCode ?? '') ? [places.get(one.valueCode!)!] : []));
+  const parents = (at: number) => (concepts[at]!.property ?? []).flatMap((one) => (one.code === 'parent' && places.has(key(one.valueCode ?? '')) ? [places.get(key(one.valueCode!))!] : []));
   return {
     url: about.url!,
     about,
@@ -137,7 +138,7 @@ function small(about: CodeSystem, concepts: CodeSystemConcept[], properties: str
     code: (at) => concepts[at]!.code,
     display: (at) => concepts[at]!.display!,
     inactive: (at) => Boolean(concepts[at]!.property?.some((one) => one.code === 'inactive' && one.valueBoolean)),
-    find: (code) => places.get(code),
+    find: (code) => places.get(key(code)),
     words: () => (words ??= concepts.map((one) => ` ${wordsIn([one.display, one.code, ...(one.designation ?? []).map((also) => also.value)].join(' ')).join(' ')}`)),
     having: (property, wanted) =>
       properties.includes(property)
@@ -182,8 +183,7 @@ const COLUMN: Record<string, [column: string, read?: (value: any) => string[]]> 
 function suppliedSystem(about: CodeSystem): System {
   const language = about.language;
   const concepts = flatten(about).map((one) => (language && one.designation ? { ...one, designation: one.designation.map((also) => ({ language, ...also })) } : one));
-  const made = small(about, concepts, [...(about.property ?? []).map((one) => one.code), 'parent', 'child']);
-  const places = about.caseSensitive === false ? new Map(concepts.map((one, at) => [one.code.toLowerCase(), at])) : undefined;
+  const made = small(about, concepts, [...(about.property ?? []).map((one) => one.code), 'parent', 'child'], about.caseSensitive === false ? (code) => code.toLowerCase() : undefined);
   return {
     ...made,
     supplied: true,
@@ -191,9 +191,8 @@ function suppliedSystem(about: CodeSystem): System {
       const values = standardValues(about, property);
       return values ? (at) => values(concepts[at]!).some(wanted) : made.having(property, wanted);
     },
-    ...(places && { find: (code: string) => places.get(code.toLowerCase()) }),
     display: (at) => concepts[at]!.display ?? '',
-    inactive: (at) => isInactive(concepts[at]!),
+    inactive: (at) => isInactive(about, concepts[at]!),
   };
 }
 
@@ -260,7 +259,7 @@ export function service(table: Table) {
     if (!resources.length) return;
     const sent = resources.flatMap((one) => (one.resourceType === 'CodeSystem' ? [one as CodeSystem] : []));
     extra = {
-      systems: sent.filter((one) => typeof one.url === 'string' && one.content !== 'supplement').map(suppliedSystem),
+      systems: sent.filter((one) => typeof one.url === 'string' && one.content !== 'supplement' && one.content !== 'not-present').map(suppliedSystem),
       sets: resources.flatMap((one) => (one.resourceType === 'ValueSet' ? [one as ValueSet] : [])),
     };
     spend(extra.systems.reduce((sum, one) => sum + one.size, 0));
@@ -312,12 +311,12 @@ export function service(table: Table) {
     if (!found) throw absent(`A usable code system with URL ${url}${version ?? own ? `|${version ?? own}` : ''} could not be resolved.`);
     return found;
   }
-  /** The value set that was asked about, for what it contains, and those its definition drew on. */
-  let asking: ValueSet | undefined;
+  /** The value sets a definition drew on. */
   let usedSets = new Set<string>();
-  function setBy(canonical: string, version?: string): ValueSet {
+  /** `held` is what the value sets that lead here contain, the nearest first. */
+  function setBy(canonical: string, version?: string, held: Resource[] = []): ValueSet {
     if (canonical.startsWith('#')) {
-      const inside = (asking as { contained?: Resource[] } | undefined)?.contained?.find((one) => one.id === canonical.slice(1));
+      const inside = held.find((one) => one.id === canonical.slice(1));
       if (inside?.resourceType === 'ValueSet') return inside as ValueSet;
     }
     const [url, own] = split(canonical);
@@ -350,12 +349,12 @@ export function service(table: Table) {
     pinned?: boolean;
   }
   const rulesOf = (parts: Part[]) => parts.reduce((sum, part) => sum + part.rules + 1, 0);
-  function partOf(include: ValueSetComposeInclude, depth: number): Part[] {
+  function partOf(include: ValueSetComposeInclude, depth: number, held: Resource[]): Part[] {
     spend(1000);
     const inside = (include.valueSet ?? []).map((url) => {
-      const set = setBy(url);
+      const set = setBy(url, undefined, held);
       if (set.url && !url.startsWith('#')) usedSets.add(set.version ? `${set.url}|${set.version}` : set.url);
-      return partsOf(set, depth + 1);
+      return partsOf(set, depth + 1, held);
     });
     if (!include.system) {
       if (!inside.length) throw new Refusal(422, 'processing', 'An include needs a system or a valueSet.', 'vs-invalid');
@@ -425,28 +424,22 @@ export function service(table: Table) {
     }
     throw new Refusal(422, 'not-supported', `The filter operator ${op} is not supported for ${property} on code system ${system.url}`, 'vs-invalid');
   }
-  /**
-   * A regular expression from outside. One that can take very long is refused: no repeated group, and the texts it
-   * is tried on are cut short.
-   */
+  /** A regular expression from outside, on the whole text. What it costs counts like other work. */
   function pattern(source: string): (text: string) => boolean {
-    const refuse = () => new Refusal(422, 'invalid', `The regex '${source}' is not valid`, 'vs-invalid');
-    const many = (signs: RegExp) => source.match(signs)?.length ?? 0;
-    if (source.length > 100 || /\)\s*[*+?{]/.test(source) || many(/[*+{]/g) > 3 || many(/[?|]/g) > 4) throw refuse();
-    let made: RegExp;
-    try {
-      made = new RegExp(`^(?:${source})$`);
-    } catch {
-      throw refuse();
-    }
-    return (text) => made.test(text.slice(0, 64));
+    const made = compile(source);
+    if (!made) throw new Refusal(422, 'invalid', `The regex '${source}' is not valid`, 'vs-invalid');
+    return (text) => {
+      spend(Math.ceil(((text.length + 1) * made.size) / 10));
+      return made.test(text);
+    };
   }
-  function partsOf(set: ValueSet, depth = 0): Part[] {
+  function partsOf(set: ValueSet, depth = 0, outer: Resource[] = []): Part[] {
+    const held = [...((set as { contained?: Resource[] }).contained ?? []), ...outer];
     if (depth > 5) throw new Refusal(422, 'processing', 'The value sets refer to each other too deeply.', 'vs-invalid');
     if (!Array.isArray(set.compose?.include) || !set.compose.include.length) throw new Refusal(422, 'processing', 'The value set has no definition (compose.include).', 'vs-invalid');
-    const out = (set.compose.exclude ?? []).flatMap((one) => partOf(one, depth));
+    const out = (set.compose.exclude ?? []).flatMap((one) => partOf(one, depth, held));
     const active = set.compose.inactive === false;
-    const all = set.compose.include.flatMap((one) => partOf(one, depth));
+    const all = set.compose.include.flatMap((one) => partOf(one, depth, held));
     spend(all.length * out.length);
     return all.map((part) => {
       const less = out.filter((other) => other.system === part.system);
@@ -482,11 +475,12 @@ export function service(table: Table) {
 
   /** Each code under the one above it, where that one is in the answer too. */
   function nested(page: { system: System; at: number }[], entries: ValueSetExpansionContains[]): ValueSetExpansionContains[] {
-    const places = new Map(page.map(({ system, at }, place) => [`${system.url}#${at}`, place]));
+    const places = new Map<System, Map<number, number>>();
+    page.forEach(({ system, at }, place) => (places.get(system) ?? places.set(system, new Map()).get(system)!).set(at, place));
     const top: ValueSetExpansionContains[] = [];
     page.forEach(({ system, at }, place) => {
       // Only under one that came before, so that a list that runs in a circle loses nothing.
-      const above = system.parents(at).map((one) => places.get(`${system.url}#${one}`)).find((one) => one !== undefined && one < place);
+      const above = system.parents(at).map((one) => places.get(system)!.get(one)).find((one) => one !== undefined && one < place);
       if (above === undefined) top.push(entries[place]!);
       else (entries[above]!.contains ??= []).push(entries[place]!);
     });
@@ -495,8 +489,7 @@ export function service(table: Table) {
 
   function expand(given: Given, id?: string): ValueSet {
     for (const name of ['context', 'contextDirection', 'date']) if (given.has(name)) throw new Refusal(422, 'not-supported', `The parameter ${name} is not supported.`);
-    const set = (asking = chosen(given, id));
-    usedSets = new Set();
+    const set = chosen(given, id);
     const filter = given.text('filter')?.slice(0, LONGEST_FILTER);
     const asked = given.count('count');
     const count = Math.min(asked ?? LARGEST_PAGE, LARGEST_PAGE);
@@ -529,7 +522,7 @@ export function service(table: Table) {
       const more = parts.length > 1 || part.listed ? (seen.get(system) ?? seen.set(system, new Set()).get(system)!) : undefined;
       const phrase = words.join(' ');
       const consider = (at: number) => {
-        if (more?.has(at) || (activeOnly && system.inactive(at)) || (forUI && system.supplied && isAbstract(system.concept(at))) || !words.every((word) => texts[at]!.includes(` ${word}`)) || !part.is(at)) return;
+        if (more?.has(at) || (activeOnly && system.inactive(at)) || (forUI && system.supplied && isAbstract(system.about, system.concept(at))) || !words.every((word) => texts[at]!.includes(` ${word}`)) || !part.is(at)) return;
         more?.add(at);
         // The name itself, then what begins with it, then the rest.
         const text = texts[at];
@@ -548,7 +541,7 @@ export function service(table: Table) {
     if (words.length) found.sort((a, b) => a.rank - b.rank);
     const used = [...new Set(parts.map((part) => part.system))];
     const paged = given.has('offset') || given.has('count');
-    const { compose: _, text: __, ...head } = set;
+    const { compose, text: _, ...head } = set;
     const page = found.slice(offset, offset + count);
     /** The properties that are said of some code, and what each means. */
     const declared = new Map<string, string>();
@@ -568,7 +561,7 @@ export function service(table: Table) {
           extension: properties.map(({ code, ...value }) => ({ url: `${R5}.contains.property`, extension: [{ url: 'code', valueCode: code }, { url: 'value', ...value }] })),
         }),
         system: system.url,
-        ...(system.supplied && isAbstract(system.concept(at)) && { abstract: true }),
+        ...(system.supplied && isAbstract(system.about, system.concept(at)) && { abstract: true }),
         ...(system.inactive(at) && { inactive: true }),
         code: system.code(at),
         display: system.display(at),
@@ -577,6 +570,7 @@ export function service(table: Table) {
     });
     return {
       ...head,
+      ...(definitions && compose && { compose }),
       resourceType: 'ValueSet',
       status: set.status ?? 'active',
       expansion: {
@@ -636,13 +630,13 @@ export function service(table: Table) {
       parameter: [
         { name: 'code', valueCode: concept.code },
         { name: 'display', valueString: concept.display },
-        ...(system.supplied && all
+        ...(system.supplied
           ? [
-              { name: 'abstract', valueBoolean: isAbstract(concept) },
-              ...(concept.definition ? [{ name: 'definition', valueString: concept.definition }] : []),
+              ...(all ? [{ name: 'abstract', valueBoolean: isAbstract(system.about, concept) }] : []),
+              ...((all || wanted.includes('definition')) && concept.definition ? [{ name: 'definition', valueString: concept.definition }] : []),
               ...(['inactive', 'notSelectable'] as const)
                 .filter((code) => (all || wanted.includes(code)) && !concept.property?.some((one) => one.code === code))
-                .map((code) => ({ name: 'property', part: [{ name: 'code', valueCode: code }, { name: 'value', valueBoolean: code === 'inactive' ? system.inactive(at) : isAbstract(concept) }] })),
+                .map((code) => ({ name: 'property', part: [{ name: 'code', valueCode: code }, { name: 'value', valueBoolean: code === 'inactive' ? system.inactive(at) : isAbstract(system.about, concept) }] })),
             ]
           : []),
         { name: 'name', valueString: system.about.title },
@@ -689,12 +683,14 @@ export function service(table: Table) {
   };
   interface Question {
     parts?: Part[];
+    /** Code systems the value set names that are not here. */
+    missing?: { url: string; version?: string }[];
     named?: string;
     infer: boolean;
     activeOnly: boolean;
     lenient: boolean;
   }
-  function judge(coding: Coding, { parts, infer, activeOnly, lenient }: Question): Verdict {
+  function judge(coding: Coding, { parts, missing, infer, activeOnly, lenient }: Question): Verdict {
     const verdict: Verdict = { member: false, wrong: false, parameters: [], issues: [] };
     const { parameters, issues } = verdict;
     const wrong = (issue: OperationOutcomeIssue) => {
@@ -729,7 +725,13 @@ export function service(table: Table) {
     // The systems of this address that the value set takes, the newest first.
     const taken = [...new Set((parts ?? []).filter((part) => part.system.url === url).map((part) => part.system))].sort((a, b) => (b.about.version ?? '').localeCompare(a.about.version ?? '', undefined, { numeric: true }));
     const absentFromSet = missing?.find((one) => one.url === url);
-    let system = taken.find((one) => sameVersion(named, one.about.version) && (named !== undefined || one.find(code) !== undefined)) ?? (named === undefined ? taken[0] : undefined);
+    /** Whether the value set takes the code in this version of the system. */
+    const takes = (one: System) => {
+      const at = one.find(code);
+      return at !== undefined && parts!.some((part) => part.system === one && holds(part, at));
+    };
+    // Without a version, any the value set takes may be the one that has it.
+    let system = named !== undefined ? taken.find((one) => sameVersion(named, one.about.version)) : (taken.find(takes) ?? taken.find((one) => one.find(code) !== undefined) ?? taken[0]);
     const unknownVersion = (version: string) => {
       const known = [...extra.systems, ...systems].filter((one) => one.url === url).map((one) => one.about.version);
       return problem('not-found', 'not-found', `A definition for CodeSystem '${url}' version '${version}' could not be found, so the code cannot be validated.${known.length ? ` Valid versions: ${known.join(', ')}` : ''}`, 'system');
@@ -830,10 +832,20 @@ export function service(table: Table) {
     let asked = concept ? (concept.coding ?? []) : codings(given, set ? 'system' : 'url');
     let parts: Part[] | undefined;
     let named: string | undefined;
+    /** The value set as read for one coding: where it leaves a version open, that coding's is meant. */
+    const readings = new Map<string, { parts: Part[]; missing: { url: string; version?: string }[] }>();
+    const reading = (coding?: Coding) => {
+      const key = coding?.system && coding.version ? `${coding.system}|${coding.version}` : '';
+      let found = readings.get(key);
+      if (!found) {
+        preferred = new Map(key ? [[coding!.system!, coding!.version!]] : []);
+        missing = [];
+        readings.set(key, (found = { parts: partsOf(set!), missing }));
+      }
+      return found;
+    };
     if (set) {
-      missing = [];
-      for (const one of asked) if (one?.system && one.version) preferred.set(one.system, one.version);
-      parts = partsOf(set);
+      parts = reading().parts;
       named = `${set.url ?? ''}${set.version ? `|${set.version}` : ''}`;
     }
     if (!concept && (!asked.length || (!whole && !asked[0]!.code))) throw invalid('A code, a coding or a codeableConcept is required.');
@@ -852,7 +864,7 @@ export function service(table: Table) {
     }
     spend(asked.length * (WRITTEN + rulesOf(parts ?? [])));
     const question: Question = { parts, named, infer, activeOnly: given.flag('activeOnly'), lenient: given.flag('lenient-display-validation') };
-    const verdicts = asked.map((one) => judge(one, question));
+    const verdicts = asked.map((one) => judge(one, set ? { ...question, ...reading(one) } : question));
     const member = verdicts.some((one) => one.member);
     // Where in the question a problem lies, as it was asked.
     const place = (at: number, field: string) => {
@@ -902,7 +914,8 @@ export function service(table: Table) {
     const a = given.object<Coding>('codingA') ?? { system: given.text('system'), code: given.text('codeA') };
     const b = given.object<Coding>('codingB') ?? { system: given.text('system'), code: given.text('codeB') };
     if (!a.code || !b.code || !a.system || a.system !== b.system) throw invalid('Two codes of one system are required.');
-    const system = systemBy(a.system, given.text('version'));
+    if (a.version && b.version && a.version !== b.version) throw invalid('Both codings have to be of one version.');
+    const system = systemBy(a.system, given.text('version') ?? a.version ?? b.version);
     // Each may name the version it is of.
     for (const { version } of [a, b]) if (version) systemBy(a.system, version);
     const [first, second] = [a, b].map(({ code }) => {
@@ -934,7 +947,7 @@ export function service(table: Table) {
     if (coding) return [coding];
     const several = given.object<{ coding?: Coding[] }>('sourceCodeableConcept')?.coding;
     if (several?.length) return several;
-    return [{ system: given.text('sourceSystem') ?? given.text('system'), code: given.text('sourceCode'), version: given.text('version') }];
+    return [{ system: given.text('sourceSystem') ?? given.text('system'), code: given.text('sourceCode'), version: given.text('sourceVersion') ?? given.text('version') }];
   }
   function translate(given: Given, id?: string): Parameters {
     const [url, urlVersion] = split(given.text('url') ?? '');
@@ -1117,7 +1130,17 @@ export function service(table: Table) {
     translation: { needsMap: false },
   });
 
+  /** Nothing of one request is seen by the next. */
+  function forget() {
+    extra = { systems: [], sets: [] };
+    versions = { fallback: new Map(), force: new Map(), check: new Map() };
+    missing = undefined;
+    preferred = new Map();
+    usedSets = new Set();
+  }
+
   function route({ method, path, query, body }: Asked): Answer {
+    forget();
     const steps = path.split('/').filter(Boolean);
     const [type = '', second = '', third] = steps;
     const ok = (resource: Resource): Answer => ({ status: 200, body: resource });
@@ -1131,7 +1154,6 @@ export function service(table: Table) {
     const id = second.startsWith('$') ? undefined : second;
     if (operation?.startsWith('$')) {
       const given = new Given({ method, path, query, body: post ? body : undefined });
-      extra = { systems: [], sets: [] };
       settle(given);
       bring(given.resources('tx-resource'));
       switch (`${type}${operation}`) {
@@ -1149,7 +1171,7 @@ export function service(table: Table) {
         case 'ValueSet$expand':
           return ok(expand(given, id));
         case 'ValueSet$validate-code': {
-          return ok(validate(given, (asking = chosen(given, id))));
+          return ok(validate(given, chosen(given, id)));
         }
         case 'ConceptMap$translate':
           return ok(translate(given, id));

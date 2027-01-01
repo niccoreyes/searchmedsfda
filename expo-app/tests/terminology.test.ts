@@ -256,7 +256,7 @@ describe('$expand', () => {
     expect(ask('/ValueSet/$expand').status).toBe(400);
     expect(ask('/ValueSet/$expand', { url: PRODUCTS, date: '2020' }).status).toBe(422);
     expect(ask('/ValueSet/$expand', {}, inline({ include: [{ system: PRODUCTS, filter: [{ property: 'nope', op: '=', value: '1' }] }] })).status).toBe(422);
-    expect(ask('/ValueSet/$expand', {}, inline({ include: [{ system: PRODUCTS, filter: [{ property: 'brandName', op: 'regex', value: '(a+)+$' }] }] })).status).toBe(422);
+    expect(ask('/ValueSet/$expand', {}, inline({ include: [{ system: PRODUCTS, filter: [{ property: 'brandName', op: 'regex', value: '(?=a)a' }] }] })).status).toBe(422);
     for (const compose of [{}, { include: [] }, { include: [{}] }, { include: [null] }, { include: [{ system: PRODUCTS, filter: [{}] }] }, { include: 'x' }]) expect([400, 422]).toContain(ask('/ValueSet/$expand', {}, inline(compose)).status);
   });
 });
@@ -550,5 +550,64 @@ describe('what a request names is what is answered', () => {
     const form = (body: string) => handle(new Request(`${BASE}/CodeSystem`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/fhir+xml' }, body }), '/CodeSystem/_search', new URLSearchParams(), () => terminology);
     expect((await form('_format=json')).status).toBe(200);
     expect((await form('_format=xml')).status).toBe(406);
+  });
+});
+
+describe('lists that come with a question', () => {
+  const URL = 'urn:test:list';
+  const list = (more: object = {}) => ({ name: 'tx-resource', resource: { resourceType: 'CodeSystem', url: URL, status: 'active', content: 'complete', ...more } });
+  const concept = (code: string, property: object[] = []) => ({ code, display: code, ...(property.length && { property }) });
+  const set = (include: object[], more: object = {}) => ({ name: 'valueSet', resource: { resourceType: 'ValueSet', status: 'draft', compose: { include }, ...more } });
+  const codes = (answer: { body: ValueSet }) => (answer.body.expansion!.contains ?? []).map((one) => one.code);
+  const expand = (...parameter: object[]) => ask<ValueSet>('/ValueSet/$expand', {}, input(parameter));
+  const result = (answer: { body: Parameters }) => out(answer.body, 'result')[0]!.valueBoolean;
+
+  test('what one caller sends in is not seen by the next', () => {
+    const inner = { resourceType: 'ValueSet', id: 'mine', status: 'draft', compose: { include: [{ system: URL }] } };
+    expect(codes(expand(set([{ valueSet: ['#mine'] }], { contained: [inner] }), list({ concept: [concept('secret')] })))).toEqual(['secret']);
+    expect(expand(set([{ valueSet: ['#mine'] }])).status).toBe(404);
+  });
+
+  test('an imported value set finds what it contains itself', () => {
+    const imported = { name: 'tx-resource', resource: { resourceType: 'ValueSet', url: 'urn:test:outer', status: 'draft', contained: [{ resourceType: 'ValueSet', id: 'in', status: 'draft', compose: { include: [{ system: URL }] } }], compose: { include: [{ valueSet: ['#in'] }] } } };
+    expect(codes(expand(set([{ valueSet: ['urn:test:outer'] }]), imported, list({ concept: [concept('a')] })))).toEqual(['a']);
+  });
+
+  test('a description without codes does not replace a list that is here', () => {
+    const lookup = ask('/CodeSystem/$lookup', {}, input([{ name: 'system', valueUri: GENERICS }, { name: 'code', valueCode: 'amoxicillin' }, { name: 'tx-resource', resource: ask('/CodeSystem/ph-generic').body }]));
+    expect(lookup.status).toBe(200);
+  });
+
+  test('a regular expression takes no longer than its length allows, and sees the whole code', () => {
+    const long = `${'a'.repeat(64)}b`;
+    const filtered = (value: string) => expand(set([{ system: URL, filter: [{ property: 'code', op: 'regex', value }] }]), list({ concept: [concept(long), concept('aa')] }));
+    expect(codes(filtered('a+'))).toEqual(['aa']);
+    const start = Date.now();
+    expect(codes(filtered(`${'a?'.repeat(25)}${'a'.repeat(25)}`))).toEqual([]);
+    expect(codes(filtered('(a|a)*(a|a)*(a|a)*c'))).toEqual([]);
+    expect(Date.now() - start).toBeLessThan(2000);
+    expect(filtered('(a)\\1').status).toBe(422);
+  });
+
+  test('parents and flags follow the rules of the code system', () => {
+    const about = { caseSensitive: false, property: [{ code: 'gone', uri: 'http://hl7.org/fhir/concept-properties#inactive', type: 'boolean' }], concept: [concept('P'), concept('C', [{ code: 'parent', valueCode: 'p' }]), concept('Old', [{ code: 'gone', valueBoolean: true }])] };
+    expect(codes(expand(set([{ system: URL, filter: [{ property: 'concept', op: 'descendent-of', value: 'P' }] }]), list(about)))).toEqual(['C']);
+    expect(codes(expand(set([{ system: URL }]), list(about), { name: 'activeOnly', valueBoolean: true }))).toEqual(['P', 'C']);
+  });
+
+  test('each coding is read in its own version, and one without a version in any the value set takes', () => {
+    const versions = [list({ version: '1', concept: [concept('A'), concept('B', [{ code: 'parent', valueCode: 'A' }])] }), list({ version: '2', concept: [concept('A'), concept('B')] })];
+    const check = (value: object, include: object[] = [{ system: URL }]) => ask<Parameters>('/ValueSet/$validate-code', {}, input([set(include), ...versions, { name: 'codeableConcept', valueCodeableConcept: value }]));
+    expect(result(check({ coding: [{ system: URL, version: '1', code: 'A' }, { system: URL, version: '2', code: 'A' }] }))).toBe(true);
+    expect(result(check({ coding: [{ system: URL, code: 'B' }] }, [{ system: URL, version: '1' }, { system: URL, version: '2', concept: [{ code: 'A' }] }]))).toBe(true);
+    const coding = (code: string) => ({ system: URL, version: '1', code });
+    expect(out(ask<Parameters>('/CodeSystem/$subsumes', {}, input([...versions, { name: 'codingA', valueCoding: coding('A') }, { name: 'codingB', valueCoding: coding('B') }])).body, 'outcome')[0]!.valueCode).toBe('subsumes');
+  });
+
+  test('the definition and asked properties are given', () => {
+    const about = { concept: [{ code: 'a', display: 'a', definition: 'the first', property: [{ code: 'status', valueCode: 'retired' }] }] };
+    expect(expand(set([{ system: URL }]), list(about), { name: 'includeDefinition', valueBoolean: true }).body.compose).toBeDefined();
+    const said = ask<Parameters>('/CodeSystem/$lookup', {}, input([list(about), { name: 'system', valueUri: URL }, { name: 'code', valueCode: 'a' }, { name: 'property', valueCode: 'inactive' }])).body;
+    expect(property(said, 'inactive')).toEqual([true]);
   });
 });

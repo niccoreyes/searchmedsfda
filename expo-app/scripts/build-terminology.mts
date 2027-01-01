@@ -1,6 +1,6 @@
 /** Makes the public terminology service: the cleaned list and its code in `server/`, which `api/fhir.ts` runs. */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -16,6 +16,8 @@ const rows = (file: string) => {
 };
 const server = join(root, 'server');
 mkdirSync(server, { recursive: true });
+// Earlier builds left whole lists here, which would still be published.
+rmSync(join(root, 'public/fhir/files'), { recursive: true, force: true });
 const bundle = (entry: string, outfile: string) => build({ entryPoints: [join(root, entry)], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: join(server, outfile), logLevel: 'warning' });
 await Promise.all([bundle('src/terminology/web.ts', 'web.mjs'), bundle('src/terminology/make.ts', 'make.mjs')]);
 
