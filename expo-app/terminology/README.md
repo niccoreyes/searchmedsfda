@@ -41,9 +41,9 @@ Each may be sent with POST and a `Parameters` resource too, and up to 100 togeth
 
 An answer has at most 1000 codes. Without `count`, a larger one is refused as `too-costly`, as the specification has it.
 
-## The whole list
+## Large lists
 
-`https://rxbuilder.vercel.app/fhir/files/latest.json` lists both FDA code systems and all three ConceptMaps as versioned downloads, with their size and SHA-256. It also records the RxNorm and CVX source downloads. The file of a version never changes. An app that asks a lot should keep its own copy and look at `latest.json` for a new version. The `.json` addresses are sent packed (`Content-Encoding: gzip`), which browsers and most libraries undo by themselves: with curl, add `--compressed`.
+The two FDA code systems and the map to RxNorm are too large to send whole. Reading one gives its description without the codes (`content` is `not-present`). Ask about codes with the operations above, and page through a value set with `count` and `offset`. An app that keeps its own copy asks again when the `version` in `/fhir/metadata` changes.
 
 ## Standard codes and FDA identity
 

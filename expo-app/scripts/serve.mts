@@ -1,6 +1,6 @@
-/** Serves dist/ with the headers in vercel.json and compression, as the host would. */
+/** Serves dist/ with the headers in vercel.json and compression, and /fhir from the built service, as the host would. */
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 
@@ -21,8 +21,33 @@ const types: Record<string, string> = {
 };
 const compressed = new Map<string, Buffer>();
 
+let terminology: Promise<(request: Request, path: string, query: URLSearchParams) => Promise<Response>> | undefined;
+/** Loaded on the first request for it. `npm run data` has to have built it. */
+const fhir = () =>
+  (terminology ??= import(join(root, 'server/web.mjs')).then(({ handle, load }) => {
+    const service = load(readFileSync(join(root, 'server/terminology.json.gz')));
+    return (request: Request, path: string, query: URLSearchParams) => handle(request, path, query, () => service);
+  }));
+
+async function serveFhir(request: IncomingMessage, response: ServerResponse, url: URL) {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  const asked = new Request(url, { method: request.method, headers: request.headers as Record<string, string>, body: chunks.length ? Buffer.concat(chunks) : undefined });
+  const answer: Response = await (await fhir())(asked, url.pathname.slice('/fhir'.length), url.searchParams);
+  for (const rule of [...rules].reverse()) {
+    if (rule.match.test(url.pathname)) for (const { key, value } of rule.headers) response.setHeader(key, value);
+  }
+  answer.headers.forEach((value, key) => response.setHeader(key, value));
+  response.writeHead(answer.status).end(Buffer.from(await answer.arrayBuffer()));
+}
+
 createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url!, 'http://x').pathname));
+  const url = new URL(request.url!, `http://localhost:${port}`);
+  if (url.pathname === '/fhir' || url.pathname.startsWith('/fhir/')) {
+    serveFhir(request, response, url).catch(() => response.writeHead(500).end('The terminology service did not answer'));
+    return;
+  }
+  const path = normalize(decodeURIComponent(url.pathname));
   const named = join(dist, path);
   const file = named.startsWith(dist) && existsSync(named) && statSync(named).isDirectory() ? join(named, 'index.html') : named;
   if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) {
