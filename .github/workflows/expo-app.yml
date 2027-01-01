@@ -2,12 +2,9 @@ name: Build the Expo app for the web
 
 # Builds and checks only. Nothing here publishes the app.
 on:
+  # Runs for every pull request, so that the "tests" result that main requires
+  # always arrives. The "changes" job decides whether the long checks are needed.
   pull_request:
-    paths:
-      - "expo-app/**"
-      - "Combined_All_CPR.csv"
-      - "vercel.json"
-      - ".github/workflows/expo-app.yml"
   push:
     branches: ["next/expo"]
 
@@ -19,7 +16,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          app=true
+          if [ -n "$PR" ]; then
+            # Both names of a renamed file, so that moving a file out of the app still counts.
+            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+            grep -qE '^(expo-app/|Combined_All_CPR\.csv$|vercel\.json$|\.github/workflows/expo-app\.yml$)' <<<"$files" || app=false
+          fi
+          echo "app=$app" >>"$GITHUB_OUTPUT"
+
   web:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -83,3 +103,17 @@ jobs:
           path: expo-app/dist
           if-no-files-found: error
           retention-days: 14
+
+  # The one result that branch protection waits for.
+  tests:
+    needs: [changes, web]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          WEB: ${{ needs.web.result }}
+        run: |
+          echo "changes: $CHANGES, web: $WEB"
+          [ "$CHANGES" = success ] && { [ "$WEB" = success ] || [ "$WEB" = skipped ]; }
