@@ -1,9 +1,9 @@
 {
   "framework": null,
   "installCommand": "cd expo-app && npm ci",
-  "buildCommand": "cd expo-app && npm run build:web",
+  "buildCommand": "cd expo-app && npm run build:web && cd .. && sh build-hts.sh",
   "outputDirectory": "expo-app/dist",
-  "functions": { "api/fhir.ts": { "includeFiles": "expo-app/server/**", "maxDuration": 15 } },
+  "functions": { "api/fhir.ts": { "includeFiles": "expo-app/hts/**", "maxDuration": 60 } },
   "rewrites": [
     { "source": "/support.json", "destination": "/api/goal" },
     { "source": "/fhir/files/:file(.*-r[0-9]+\\.json)", "destination": "/fhir/files/:file.gz" },
@@ -51,7 +51,6 @@
     {
       "source": "/fhir/(.*)",
       "headers": [
-        { "key": "Content-Type", "value": "application/fhir+json; charset=utf-8" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     },
