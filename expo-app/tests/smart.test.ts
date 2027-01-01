@@ -9,13 +9,14 @@ import { onToday } from '../src/rxDate';
 import { DEMO, isDemo, serverAddress } from '../src/smart/address';
 import { detailsFor, isAtAnotherClinic, matches, resolveClinician } from '../src/smart/clinician';
 import { isOfAnotherChart, whyNotToSend } from '../src/smart/guard';
-import { chartPrescriptions, loadedForm, removedLines, saysItLists, unchangedLines } from '../src/smart/chart';
-import { localPatientId, sendOrders } from '../src/smart/client';
+import { chartOrders, chartPrescriptions, loadedForm, removedLines, unchangedLines } from '../src/smart/chart';
+import { mayUpdate } from '../src/smart/scopes';
+import { localPatientId, sendOrders, pageAt } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
 import { canReplace, found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds, saysItReplaces } from '../src/smart/orders';
 import { sameOrder, WRITTEN } from '../src/smart/same';
 import { ageOn, isApproximate, readPatient, sameName } from '../src/smart/patient';
-import { mayWrite, wantedScopes } from '../src/smart/scopes';
+import { mayWrite, wantedScopes, maySearch } from '../src/smart/scopes';
 
 test.each([
   ['https://ehr.example/fhir/', 'https://ehr.example/fhir'],
@@ -544,7 +545,6 @@ test('what the record lists comes back on the form, and only an edited line coun
   };
   const orders = ordersFor(written, 'pt-1');
   const answer = { resourceType: 'Bundle', type: 'searchset', meta: { tag: [{ system: 'https://vitalscribe.vercel.app/fhir', code: 'lists-orders' }] }, entry: orders.map(({ resource }) => ({ resource: { ...resource, id: 'x', meta: { versionId: '1' } } })) } as Bundle;
-  expect(saysItLists(answer)).toBe(true);
   const found = chartPrescriptions([answer], 'pt-1');
   expect(found).toMatchObject([{ id: 'group-1', date: '2026-12-01', notes: 'Drink water', testNotes: 'Fasting', items: written.items, tests: written.tests }]);
   // Of another patient, nothing is taken.
@@ -560,4 +560,76 @@ test('what the record lists comes back on the form, and only an edited line coun
   // A line since given another date is of another day.
   const moved = { ...answer, entry: answer.entry!.map((one, at) => (at ? one : { resource: { ...one.resource!, authoredOn: '2026-12-02' } as MedicationRequest })) };
   expect(chartPrescriptions([moved], 'pt-1').map(({ id, date }) => [id, date])).toEqual([['group-1', '2026-12-02'], ['group-1', '2026-12-01']]);
+});
+
+test('orders another app wrote are shown, keep their own day off the form, and what is not an order is left out', () => {
+  const subject = { reference: 'Patient/pt-1' };
+  const medicine = (id: string, more: Partial<MedicationRequest>) => ({ resource: { resourceType: 'MedicationRequest', id, status: 'active', intent: 'order', subject, authoredOn: '2019-04-05T08:00:00+08:00', ...more } as MedicationRequest });
+  const answer: Bundle = {
+    resourceType: 'Bundle',
+    type: 'searchset',
+    entry: [
+      medicine('a', { medicationCodeableConcept: { coding: [{ system: 'http://www.nlm.nih.gov/research/umls/rxnorm', code: '1', display: 'Sample 10 MG Tablet' }] } }),
+      medicine('b', { medicationReference: { reference: 'Medication/9', display: 'Named by reference' } }),
+      medicine('c', { medicationReference: { reference: 'Medication/10' } }),
+      medicine('d', { intent: 'plan', medicationCodeableConcept: { text: 'Only planned' } }),
+      medicine('e', { status: 'stopped', medicationCodeableConcept: { text: 'Stopped' } }),
+      { resource: { resourceType: 'ServiceRequest', id: 'f', status: 'active', intent: 'order', subject, code: { text: 'Chest X-ray' } } as ServiceRequest },
+      { resource: { resourceType: 'OperationOutcome', issue: [] } as OperationOutcome },
+    ],
+  };
+  const { prescriptions, unnamed } = chartOrders([answer], 'pt-1');
+  expect(unnamed).toBe(1);
+  expect(prescriptions.map(({ own, date, items, tests }) => [own, date, items.map((item) => item.generic), tests.map((test) => test.name)])).toEqual([
+    [false, '2019-04-05', ['Sample 10 MG Tablet', 'Named by reference'], []],
+    [false, '', [], ['Chest X-ray']],
+  ]);
+  // Read again, the lines keep their numbers.
+  expect(chartOrders([answer], 'pt-1').prescriptions).toEqual(prescriptions);
+  const rx = loadedForm({ ...blankPrescription(() => 'new'), patientId: 'local', date: '2026-12-31' }, prescriptions, '2026-12-31');
+  expect(rx).toMatchObject({ id: 'new', date: '2026-12-31' });
+  expect(unchangedLines(rx).size).toBe(3);
+});
+
+test('a further page is followed only on the same record, and only who may search does', () => {
+  const iss = 'https://record.example/fhir';
+  expect(pageAt(`${iss}?_getpages=1`, iss)).toBe('?_getpages=1');
+  expect(pageAt(`${iss}/MedicationRequest?page=2`, iss)).toBe('/MedicationRequest?page=2');
+  for (const elsewhere of ['https://other.example/fhir?page=2', 'https://record.example/fhir2?page=2', 'http://record.example/fhir?page=2', `${iss}/../admin`, '/MedicationRequest?page=2'])
+    expect(pageAt(elsewhere, iss)).toBeUndefined();
+  expect(['patient/MedicationRequest.cs', 'patient/*.rs', 'patient/*.read', 'user/*.*', ''].map((scope) => maySearch(scope, 'MedicationRequest'))).toEqual([true, true, true, true, true]);
+  expect(['patient/MedicationRequest.c', 'patient/MedicationRequest.r', 'patient/MedicationRequest.write', 'patient/ServiceRequest.rs', 'launch'].map((scope) => maySearch(scope, 'MedicationRequest'))).toEqual([false, false, false, false, false]);
+});
+
+describe('removing an order', () => {
+  test('is asked for only where the server names a scope that covers changing', () => {
+    const asked = (supported: string[], capabilities = ['permission-v2']) => wantedScopes(capabilities, true, false, supported).split(' ').filter((scope) => scope.endsWith('.ru'));
+    expect(asked([])).toEqual([]);
+    expect(asked(['patient/MedicationRequest.cs', 'patient/ServiceRequest.cs'])).toEqual([]);
+    expect(asked(['patient/MedicationRequest.ru'])).toEqual(['patient/MedicationRequest.ru']);
+    expect(asked(['patient/*.*'])).toEqual(['patient/MedicationRequest.ru', 'patient/ServiceRequest.ru']);
+    expect(asked(['patient/*.*'], ['permission-v1'])).toEqual([]);
+  });
+
+  test('is offered only on a grant that allows it', () => {
+    for (const scope of ['patient/MedicationRequest.ru', 'patient/*.cruds', 'patient/MedicationRequest.write', 'user/*.*']) expect(mayUpdate(scope, 'MedicationRequest')).toBe(true);
+    for (const scope of ['', 'patient/MedicationRequest.cs', 'patient/MedicationRequest.read', 'patient/ServiceRequest.ru', 'patient/*.rs']) expect(mayUpdate(scope, 'MedicationRequest')).toBe(false);
+  });
+});
+
+describe('orders that must not be taken up', () => {
+  const line = '6f1c3a2e-9b7d-4c11-8e52-1a2b3c4d5e6f';
+  const identifier = [{ system: 'urn:ietf:rfc:3986', value: `urn:uuid:${line}` }];
+  const answer = (...resources: object[]) => ({ resourceType: 'Bundle', type: 'searchset', entry: resources.map((resource) => ({ resource })) }) as unknown as Bundle;
+  const medicine = { resourceType: 'MedicationRequest', id: 'same', status: 'active', intent: 'order', identifier, subject: { reference: 'Patient/ana' }, medicationCodeableConcept: { text: 'Sample' } };
+  const request = { resourceType: 'ServiceRequest', id: 'same', status: 'active', intent: 'order', identifier, subject: { reference: 'Patient/ana' }, code: { text: 'Sample count' } };
+
+  test('one that forbids is not a line of the form', () => {
+    expect(chartOrders([answer({ ...medicine, doNotPerform: true })], 'ana').prescriptions).toEqual([]);
+  });
+
+  test('two kinds with one number give no order to remove', () => {
+    const [one] = chartOrders([answer(medicine, request)], 'ana').prescriptions;
+    expect(one!.orders.size).toBe(0);
+  });
 });

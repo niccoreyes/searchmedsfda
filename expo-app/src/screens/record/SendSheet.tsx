@@ -12,6 +12,7 @@ import { canReplace, ordersFor, refusedKinds, type Order, type Outcome } from '.
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
+import { mayUpdate } from '../../smart/scopes';
 import { Text } from '../../ui/Text';
 import { space } from '../../ui/tokens';
 import { PatientFacts } from './PatientSheet';
@@ -192,7 +193,7 @@ export function SendSheet({ record, rx }: Extract<RecordSheet, { kind: 'send' }>
     >
       {summary && !(done && unchecked) && <Banner {...summary} />}
       {rx.loaded && rx.date !== rx.loadedDate && all.some((outcome) => outcome?.state === 'loaded') && <Banner tone="warning" text={`The new date is not sent for lines you did not change. ${record.name} keeps their earlier date.`} />}
-      {removedLines(rx) > 0 && <Banner tone="warning" text={`Lines you removed here are still in ${record.name}. Cancel them there.`} />}
+      {removedLines(rx) > 0 && <Banner tone="warning" text={`Lines you removed here are still in ${record.name}. ${mayUpdate(record.scope, 'MedicationRequest') || mayUpdate(record.scope, 'ServiceRequest') ? 'Where “Load current orders” offers Remove, use that. Otherwise cancel them there.' : 'Cancel them there.'}`} />}
       {unchecked && <Banner tone="warning" text={`${record.name} could not be checked just now. What was sent before is shown as it was then.`} />}
       {demo && !tried && <Banner tone="warning" text={DEMO_WARNING} />}
       <View>

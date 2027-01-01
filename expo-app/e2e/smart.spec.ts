@@ -366,11 +366,240 @@ for (const medication of ['never', 'from the start', 'after the first send'] as 
   await expect(page.getByText(/Lines you removed here are still in localhost/)).toBeVisible();
 });
 
-test('a record that does not list orders offers no loading', async ({ page, ehr }) => {
-  ehr.replaces = true;
-  await writeForAna(page, ehr, true);
+test('orders another app wrote load page by page, and a changed one is never written a second time', async ({ page, ehr }) => {
+  ehr.lists = true;
+  ehr.pageSize = 1;
+  const order = (id: string, text: string) => ({ resourceType: 'MedicationRequest', id, status: 'active', intent: 'order', subject: { reference: 'Patient/ana' }, authoredOn: '2019-04-05', medicationCodeableConcept: { text }, dosageInstruction: [{ text: 'once a day' }] });
+  ehr.orders.push(order('a', 'Sample one 10 mg tablet'), order('b', 'Sample two 5 mg capsule'));
+  await page.goto(ehr.launch('ana'));
+  await button(page, 'Continue').click();
+  await allow(page);
+  await button(page, 'Put on this form').click();
+  await button(page, 'Load current orders').click();
+  const orders = sheet(page, 'Orders in the record');
+  await expect(orders).toContainText('Sample one 10 mg tablet: once a day');
+  await expect(orders).toContainText('Sample two 5 mg capsule: once a day');
+  await expect(orders).toContainText('Not written in Rx Builder');
+  await expect(orders).toContainText('cannot be sent back');
+  await shot(page, 'load-elsewhere');
+  await button(page, 'Load on the form').click();
+  await expect(field(page, 'Sig 1')).toHaveValue('once a day');
+
+  await field(page, 'Sig 1').fill('twice a day');
+  await page.getByRole('button', { name: /^(Add your details|Edit prescriber)$/ }).click();
+  await field(page, 'Prescriber name').fill('Alex Example');
+  await button(page, 'Send to the record').click();
+  await button(page, 'Confirm local prescriber').click();
+  await button(page, 'Send 1 order').click();
+  await expect(page.getByText(/cannot replace it there\. Nothing was added/)).toBeVisible();
+  expect(ehr.bundles).toEqual([]);
+});
+
+/** A chart of Ana with one medicine and one lab request, and the list of its orders open. */
+async function listForAna(page: Page, ehr: SmartServer) {
+  ehr.lists = true;
+  const base = { status: 'active', intent: 'order', subject: { reference: 'Patient/ana' }, authoredOn: '2019-04-05' };
+  ehr.orders.push(
+    { ...base, resourceType: 'MedicationRequest', id: 'order-0', medicationCodeableConcept: { text: 'Sample one 10 mg tablet' }, dosageInstruction: [{ text: 'once a day' }] },
+    { ...base, resourceType: 'ServiceRequest', id: 'order-1', code: { text: 'Sample count' } },
+  );
+  await page.goto(ehr.launch('ana'));
+  await button(page, 'Continue').click();
+  await allow(page);
+  await button(page, 'Put on this form').click();
+  await button(page, 'Load current orders').click();
+  const orders = sheet(page, 'Orders in the record');
+  await expect(orders).toContainText('Sample one 10 mg tablet: once a day');
+  return orders;
+}
+const removeButton = (page: Page, text: string) => button(page, `Remove from the record: ${text}`);
+const MEDICINE = 'Sample one 10 mg tablet: once a day';
+const REQUEST = 'Request: Sample count';
+const confirm = (page: Page) => button(page, 'Remove from the record').click();
+
+test('an order is removed from the record only after saying what will be, by changing its status alone', async ({ page, ehr }) => {
+  ehr.updates = true;
+  const orders = await listForAna(page, ehr);
+  await shot(page, 'remove-list');
+  await removeButton(page, MEDICINE).click();
+  const question = sheet(page, 'Remove from the record?');
+  await expect(question).toContainText(MEDICINE);
+  await expect(question).toContainText('Ana Santos');
+  await expect(question).toContainText('cannot be undone');
+  await shot(page, 'remove-question');
+  await button(page, 'Keep it').click();
+  expect(ehr.changes).toEqual([]);
+
+  await removeButton(page, MEDICINE).click();
+  await confirm(page);
+  await expect(orders).toContainText(`Removed from`);
+  await expect(removeButton(page, MEDICINE)).toHaveCount(0);
+  await removeButton(page, REQUEST).click();
+  await confirm(page);
+  await expect(orders).toContainText(`${new URL(ehr.iss).host}: ${REQUEST}`);
+  await expect(removeButton(page, REQUEST)).toHaveCount(0);
+  expect(ehr.orders.map(({ status }) => status)).toEqual(['cancelled', 'revoked']);
+  expect(ehr.changes.map(({ path, match }) => [path, match])).toEqual([['/fhir/MedicationRequest/order-0', 'W/"1"'], ['/fhir/ServiceRequest/order-1', 'W/"1"']]);
+  expect(ehr.bundles).toEqual([]);
+});
+
+test('a loaded line taken off the form stays in the record; removing it there takes it off the form', async ({ page, ehr }) => {
+  ehr.updates = true;
+  await listForAna(page, ehr);
+  await button(page, 'Load on the form').click();
+  await expect(field(page, 'Sig 1')).toHaveValue('once a day');
+  await button(page, 'Load current orders').click();
+  await removeButton(page, MEDICINE).click();
+  await expect(sheet(page, 'Remove from the record?')).toContainText('also taken off the form');
+  await confirm(page);
+  await button(page, 'Cancel').click();
+  await expect(field(page, 'Sig 1')).toHaveCount(0);
+  expect(ehr.changes).toHaveLength(1);
+
+  // The lab request is taken off the form only. Nothing is asked of the record.
+  await page.evaluate(() => (location.hash = 'labs'));
+  await page.getByRole('button', { name: /^Remove/ }).first().click();
+  await page.waitForTimeout(500);
+  expect(ehr.changes).toHaveLength(1);
+  expect(ehr.orders[1]!.status).toBe('active');
+});
+
+for (const [answer, says] of [
+  [403, 'does not let Rx Builder remove it'],
+  [404, 'no longer has it'],
+  [409, 'Answer 409.'],
+  [422, 'Not removed. Answer 422.'],
+  [428, 'Not removed. Answer 428.'],
+] as const) {
+  test(`a removal answered with ${answer} says so, is not tried again and changes nothing`, async ({ page, ehr }) => {
+    ehr.updates = true;
+    ehr.puts = [answer];
+    const orders = await listForAna(page, ehr);
+    await removeButton(page, MEDICINE).click();
+    await confirm(page);
+    await expect(orders).toContainText(says);
+    await expect(removeButton(page, MEDICINE)).toBeVisible();
+    expect(ehr.changes).toHaveLength(1);
+    expect(ehr.orders[0]!.status).toBe('active');
+  });
+}
+
+test('a connection that has ended removes nothing and asks for the chart again', async ({ page, ehr }) => {
+  ehr.updates = true;
+  await listForAna(page, ehr);
+  await removeButton(page, MEDICINE).click();
+  ehr.endAccess();
+  await confirm(page);
+  await expect(page.getByText(/has ended, and the removal was not confirmed/)).toBeVisible();
+  expect(ehr.orders[0]!.status).toBe('active');
+});
+
+for (const [changed, values, now] of [
+  ['content and version', { dosageInstruction: [{ text: 'twice a day' }] }, 'Sample one 10 mg tablet: twice a day'],
+  ['version alone', {}, 'Sample one 10 mg tablet: once a day'],
+] as const) {
+  test(`an order whose ${changed} changed after it was read is shown as it is now, and removed only if confirmed again`, async ({ page, ehr }) => {
+    ehr.updates = true;
+    const orders = await listForAna(page, ehr);
+    await removeButton(page, MEDICINE).click();
+    ehr.touch(ehr.orders[0]!, values);
+    await confirm(page);
+    const question = sheet(page, 'Remove from the record?');
+    await expect(question).toContainText('It changed in');
+    await expect(question).toContainText(now);
+    expect(ehr.orders[0]!.status).toBe('active');
+    await confirm(page);
+    await expect(orders).toContainText('Removed from');
+    expect(ehr.changes.map(({ match }) => match)).toEqual(['W/"1"', 'W/"2"']);
+  });
+}
+
+test('an order somebody else cancelled meanwhile counts as removed', async ({ page, ehr }) => {
+  ehr.updates = true;
+  // A record that does not answer 200 to a repeated removal.
+  ehr.puts = [412];
+  const orders = await listForAna(page, ehr);
+  await removeButton(page, MEDICINE).click();
+  ehr.touch(ehr.orders[0]!, { status: 'cancelled' });
+  await confirm(page);
+  await expect(orders).toContainText('Removed from');
+});
+
+test('a failure or a lost answer is tried once more, and what stays unknown is said', async ({ page, ehr }) => {
+  ehr.updates = true;
+  const orders = await listForAna(page, ehr);
+  ehr.puts = [500, 503];
+  await removeButton(page, MEDICINE).click();
+  await confirm(page);
+  await expect(sheet(page, 'Remove from the record?')).toContainText('not known whether it was removed');
+  expect(ehr.changes).toHaveLength(2);
+  // Done, but the answer never arrives: the same request again settles it.
+  ehr.puts = ['lost'];
+  await button(page, 'Try again').click();
+  await expect(orders).toContainText('Removed from');
+  expect(ehr.orders[0]!.status).toBe('cancelled');
+});
+
+for (const without of ['permission', 'the scope named', 'update in its statement'] as const) {
+  test(`a record without ${without} offers no removal and is otherwise used as before`, async ({ page, ehr }) => {
+    ehr.updates = without !== 'the scope named';
+    if (without === 'permission') ehr.grant = (scope) => scope.split(' ').filter((one) => !one.endsWith('.ru')).join(' ');
+    if (without === 'update in its statement') ehr.saysUpdate = false;
+    const orders = await listForAna(page, ehr);
+    await expect(orders).toContainText(REQUEST);
+    await expect(orders.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+    expect(ehr.authorized[0]!.get('scope')!.includes('.ru')).toBe(without !== 'the scope named');
+    await button(page, 'Load on the form').click();
+    await expect(field(page, 'Sig 1')).toHaveValue('once a day');
+    expect(ehr.changes).toEqual([]);
+  });
+}
+
+test('an order that says not to give something is never offered', async ({ page, ehr }) => {
+  ehr.updates = true;
+  ehr.orders.push({ resourceType: 'MedicationRequest', status: 'active', intent: 'order', doNotPerform: true, subject: { reference: 'Patient/ana' }, medicationCodeableConcept: { text: 'Sample forbidden' } });
+  const orders = await listForAna(page, ehr);
+  await expect(orders).not.toContainText('Sample forbidden');
+});
+
+test('a record that does not answer about itself still lists its orders, without removal', async ({ page, ehr }) => {
+  ehr.updates = true;
+  ehr.silentAboutItself = 'hang up';
+  const orders = await listForAna(page, ehr);
+  await expect(orders).toContainText(REQUEST);
+  await expect(orders.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+});
+
+test('a connection that ends after a lost answer does not claim that nothing was removed', async ({ page, ehr }) => {
+  ehr.updates = true;
+  ehr.puts = ['lost and ended'];
+  await listForAna(page, ehr);
+  await removeButton(page, MEDICINE).click();
+  await confirm(page);
+  await expect(page.getByText(/has ended, and the removal was not confirmed/)).toBeVisible();
+  await expect(page.getByText(/^Not removed/)).toHaveCount(0);
+});
+
+test('a record system that was given the front address still opens the app', async ({ page, ehr }) => {
+  await page.goto(ehr.launch('ana').replace('/ehr.html', '/'));
+  await button(page, 'Continue').click();
+  await allow(page);
+  await button(page, 'Put on this form').click();
   await expect(connected(page)).toBeVisible();
-  await expect(button(page, 'Load current orders')).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/ehr.html');
+});
+
+test('each kind of order says by itself why it cannot be shown', async ({ page, ehr }) => {
+  ehr.lists = true;
+  ehr.unsearchable = ['ServiceRequest'];
+  ehr.failSearch = 'MedicationRequest';
+  await writeForAna(page, ehr, true);
+  await button(page, 'Load current orders').click();
+  const orders = sheet(page, 'Orders in the record');
+  await expect(orders).toContainText('Medicines could not be read');
+  await expect(orders).toContainText('Lab tests: localhost');
+  await expect(orders).toContainText('does not offer a way to list them');
+  await expect(orders).not.toContainText('no current orders');
 });
 
 test('says so when the record cannot be asked about something sent earlier', async ({ page, ehr }) => {

@@ -44,7 +44,7 @@ inside a record system works in browsers only. On phones the redirect address is
 | Client id | `rx-builder`, or any other; the doctor can type it |
 | Launch address and redirect address | `https://<this site>/ehr.html`, the same for both |
 | Scopes | `launch` (or `launch/patient`), `patient/Patient.r`, `patient/MedicationRequest.cs`, `patient/ServiceRequest.cs`; their `.read` and `.write` forms on servers without version 2 scopes. `patient/DocumentReference.cs` and `patient/DeviceRequest.cs` too, only where `scopes_supported` names them |
-| CORS | This site, for the discovery document, the token address and the FHIR address, with the headers `Authorization` and `Content-Type` |
+| CORS | This site, for the discovery document, the token address and the FHIR address, with the headers `Authorization` and `Content-Type`. To remove orders, also the method `PUT` and the header `If-Match` |
 | Encryption | `https` addresses only. The sign-in page and the token address must be on the same host |
 
 - **Launch.** A server that never worked on this device is asked about first, by its host name. Those in `KNOWN`
@@ -89,11 +89,19 @@ inside a record system works in browsers only. On phones the redirect address is
   identifier in place of the earlier one, and leaves cancelled ones out of the search. It is searched when the question
   opens. A changed line then says so, and "Replace in …" posts it; a line it no longer has can be sent again. Notes and
   the follow-up day are never replaced, and no other record is sent a changed order.
-- **Loading from the chart.** A record whose search answers carry the tag `lists-orders` of the same system, also
-  for a search by number, offers "Load current orders": the active medicines and lab requests this app sent, one day's prescription at a time
-  (`src/smart/chart.ts`). Each line keeps its order number, so an edited one replaces the earlier order. A line left as
-  loaded is never sent again, because what comes back on the form need not be word for word what was stored. Removing a
+- **Loading from the chart.** Where the token may search them, "Load current orders" reads the patient's active
+  `MedicationRequest` and `ServiceRequest` with `patient` and `status` alone, and follows `next` links that stay on the same
+  record (`src/smart/client.ts`). Each kind says for itself when it is not offered by `/metadata`, not permitted or refused.
+  Orders this app wrote keep their order number and day; others are listed by day and marked as written elsewhere
+  (`src/smart/chart.ts`). A line left as loaded is never sent again, because what comes back on the form need not be word for
+  word what was stored. A changed one is sent only where it can replace the earlier order, never as a second one. Removing a
   loaded line cancels nothing in the chart, and the question says so. Unsaved work on the form moves to the forms not saved.
+- **Removing an order.** `.ru` is asked for only from a server whose `scopes_supported` covers it, and "Remove" stands beside a
+  listed order only where that was granted and `/metadata` lists `update` for the type. After a question that names the order,
+  it is `PUT` as read with only the status changed (`cancelled`, or `revoked` for a `ServiceRequest`) and `If-Match`; nothing
+  is ever deleted. Taking a line off the form alone changes nothing in the record. `412` reads the order again and asks again;
+  no answer or a server error is tried once more, then said to be unknown.
+- **The front address.** `/?iss=…&launch=…` is passed on to `/ehr.html`, for a record system that was given only the site.
 - **Vaccines, devices, notes and the day to come back.** A record gets these as what they are only if it gives the scope and its
   `/metadata` lists `create` for the resource. Any other gets the form of before: every line as a medicine or a test, with the notes on each.
   - `DocumentReference` turns on all of this: vaccines are `MedicationRequest` with the category `IMMUNIZ` of `v3-ActCode` and a CVX code
