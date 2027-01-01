@@ -265,7 +265,35 @@ export function service(table: Table) {
     spend(extra.systems.reduce((sum, one) => sum + one.size, 0));
   }
 
-  const sameVersion = (wanted: string | undefined, own: string | undefined) => !wanted || wanted === own;
+  /** A wanted version may leave parts open, as `1.0.x`. */
+  const sameVersion = (wanted: string | undefined, own: string | undefined) => {
+    if (!wanted || wanted === own) return true;
+    const a = wanted.split('.');
+    const b = own?.split('.');
+    return a.includes('x') && a.length === b?.length && a.every((part, at) => part === 'x' || part === b[at]);
+  };
+  /** What one request says about versions of code systems (`system-version` and the like), by system. */
+  let versions: Record<'fallback' | 'force' | 'check', Map<string, string>>;
+  /** Code systems a value set names that are not here, when that is to be answered and not refused. */
+  let missing: { url: string; version?: string }[] | undefined;
+  function settle(given: Given) {
+    const read = (name: string) => {
+      const found = new Map<string, string>();
+      for (const one of given.texts(name)) {
+        const [url, version = ''] = split(one);
+        if ((found.get(url) ?? version) !== version) throw new Refusal(400, 'exception', `Two versions of ${url} are given by ${name}.`, 'version-error');
+        found.set(url, version);
+      }
+      return found;
+    };
+    versions = { fallback: read('system-version'), force: read('force-system-version'), check: read('check-system-version') };
+    missing = undefined;
+  }
+  /** Why a version is not one the request allows. */
+  const disallowed = (system: System) => {
+    const wanted = versions.check.get(system.url);
+    return sameVersion(wanted, system.about.version) ? undefined : `The version '${system.about.version}' is not allowed for the system '${system.url}': it is required to be '${wanted}' by a version check parameter`;
+  };
   /** A canonical address may carry its version: `url|1.0`. */
   const split = (canonical: string): [string, string | undefined] => {
     const at = canonical.indexOf('|');
@@ -328,7 +356,12 @@ export function service(table: Table) {
       const [first, ...rest] = inside;
       return first!.map((part) => ({ ...part, rules: part.rules + rulesOf(rest.flat()), is: (at) => part.is(at) && rest.every((parts) => parts.some((other) => other.system === part.system && holds(other, at))) }));
     }
-    const system = systemBy(include.system, include.version);
+    const version = versions.force.get(include.system) ?? include.version ?? versions.fallback.get(include.system);
+    if (missing && !usable(include.system, version)) {
+      missing.push({ url: include.system, version });
+      return [];
+    }
+    const system = systemBy(include.system, version);
     const rules: Rule[] = (include.filter ?? []).map((one) => rule(system, one.property, one.op ?? laterOperator(one), one.value));
     for (const parts of inside) rules.push((at) => parts.some((other) => other.system === system && holds(other, at)));
     const listed = include.concept?.map(({ code }) => system.find(code)).filter((at) => at !== undefined);
@@ -458,6 +491,10 @@ export function service(table: Table) {
     // Only signs: nothing can match.
     const never = Boolean(filter?.trim()) && !words.length;
     const parts = partsOf(set).filter((part) => !left.includes(part.system.url));
+    for (const { system } of parts) {
+      const why = disallowed(system);
+      if (why) throw new Refusal(400, 'exception', why, 'version-error');
+    }
     const found: { system: System; at: number; rank: number }[] = [];
     const seen = new Map<System, Set<number>>();
     for (const part of parts) {
@@ -496,6 +533,7 @@ export function service(table: Table) {
         total: found.length,
         ...(paged && { offset }),
         parameter: [
+          ...(['system-version', 'force-system-version', 'check-system-version'] as const).flatMap((name) => given.texts(name).map((valueUri) => ({ name, valueUri }))),
           ...used.map(({ url, about }) => ({ name: 'used-codesystem', valueUri: about.version ? `${url}|${about.version}` : url })),
           ...[...usedSets].map((valueUri) => ({ name: 'used-valueset', valueUri })),
           ...(filter !== undefined ? [{ name: 'filter', valueString: filter }] : []),
@@ -587,95 +625,220 @@ export function service(table: Table) {
     };
   }
 
+  /** An issue and the part of the code it is about: 'code', 'system', 'version', 'display', or '' for all of it. */
   interface Verdict {
-    good: boolean;
+    /** The code is one of the value set, or of the code system. */
+    member: boolean;
+    /** Something is wrong whatever the other codings say. */
+    wrong: boolean;
     parameters: ParametersParameter[];
     issues: OperationOutcomeIssue[];
+    /** A system that is not known, of the code or of the value set. */
+    unknown?: string;
+    causedBy?: string;
   }
-  const problem = (code: OperationOutcomeIssue['code'], kind: string, text: string, expression: string, id: string, severity: OperationOutcomeIssue['severity'] = 'error'): OperationOutcomeIssue => ({
+  const problem = (code: OperationOutcomeIssue['code'], kind: string, text: string, field: string, id: string, severity: OperationOutcomeIssue['severity'] = 'error'): OperationOutcomeIssue => ({
     extension: [{ url: 'http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id', valueString: id }],
     severity,
     code,
     details: { coding: [{ system: ISSUE, code: kind }], text },
-    expression: [expression],
+    expression: [field],
   });
-  const same = (a: string, b: string) => wordsIn(a).join(' ') === wordsIn(b).join(' ');
-  function judge(coding: Coding, parts?: Part[], named?: string): Verdict {
-    const issues: OperationOutcomeIssue[] = [];
-    const parameters: ParametersParameter[] = [{ name: 'code', valueCode: coding.code }];
-    if (coding.system) parameters.push({ name: 'system', valueUri: coding.system });
-    const end = (good: boolean): Verdict => ({ good, parameters, issues });
-    const outside = () => problem('code-invalid', 'not-in-vs', `The provided code '${coding.system ?? ''}#${coding.code}' was not found in the value set '${named}'`, 'code', 'None_of_the_provided_codes_are_in_the_value_set_one');
-    // A code without its system can be told only where the value set has one system.
-    const inferred = parts && new Set(parts.map((part) => part.system)).size === 1 ? parts[0]!.system.url : undefined;
-    const url = coding.system ?? inferred;
-    if (!url) throw invalid('A code needs its system.');
-    // Where the value set names a version of the system, that one is meant.
-    const meant = parts?.filter((part) => part.system.url === url).map((part) => part.system);
-    const system = meant?.find((one) => sameVersion(coding.version, one.about.version)) ?? usable(url, coding.version);
+  /** Names of the list here may differ in their spacing too. */
+  const same = (system: System, a: string, b: string) => {
+    const plain = (text: string) => (system.supplied ? text : text.replace(/\s+/g, ' ')).trim().toLowerCase();
+    return plain(a) === plain(b);
+  };
+  interface Question {
+    parts?: Part[];
+    named?: string;
+    infer: boolean;
+    activeOnly: boolean;
+    lenient: boolean;
+  }
+  function judge(coding: Coding, { parts, infer, activeOnly, lenient }: Question): Verdict {
+    const verdict: Verdict = { member: false, wrong: false, parameters: [], issues: [] };
+    const { parameters, issues } = verdict;
+    const wrong = (issue: OperationOutcomeIssue) => {
+      issues.push(issue);
+      verdict.wrong = true;
+    };
+    const { code } = coding;
+    let url = coding.system;
+    if (code) parameters.push({ name: 'code', valueCode: code });
+    if (url) parameters.push({ name: 'system', valueUri: url });
+    if (!code || (!url && !infer)) {
+      issues.push(problem('invalid', 'invalid-data', code ? 'A coding has no system, so it cannot be validated' : 'A coding has no code, so it cannot be validated', '', 'Coding_has_no_system__cannot_validate', 'warning'));
+      return verdict;
+    }
+    if (!url) {
+      // The one system in which the value set has this code.
+      const found = new Set((parts ?? []).filter(({ system, ...part }) => {
+        const at = system.find(code);
+        return at !== undefined && holds({ system, ...part }, at);
+      }).map((part) => part.system.url));
+      if (found.size !== 1) {
+        issues.push(problem('not-found', 'cannot-infer', `The system of the code '${code}' could not be told from the value set`, 'code', 'UNABLE_TO_INFER_CODESYSTEM'));
+        return verdict;
+      }
+      [url] = found;
+      parameters.push({ name: 'system', valueUri: url });
+    }
+    if (url!.includes('/ValueSet/')) issues.push(problem('invalid', 'invalid-data', `The system ${url} is the address of a value set, not of a code system`, 'system', 'Terminology_TX_System_ValueSet2'));
+    else if (!/^[a-z][a-z0-9+.-]*:/i.test(url!)) issues.push(problem('invalid', 'invalid-data', `Coding.system must be an absolute reference, not a local reference`, 'system', 'Terminology_TX_System_Relative'));
+
+    const named = versions.force.get(url!) ?? coding.version;
+    // The systems of this address that the value set takes, the newest first.
+    const taken = [...new Set((parts ?? []).filter((part) => part.system.url === url).map((part) => part.system))].sort((a, b) => (b.about.version ?? '').localeCompare(a.about.version ?? '', undefined, { numeric: true }));
+    const absentFromSet = missing?.find((one) => one.url === url);
+    let system = taken.find((one) => sameVersion(named, one.about.version) && (named !== undefined || one.find(code) !== undefined)) ?? (named === undefined ? taken[0] : undefined);
+    const unknownVersion = (version: string) => {
+      const known = [...extra.systems, ...systems].filter((one) => one.url === url).map((one) => one.about.version);
+      return problem('not-found', 'not-found', `A definition for CodeSystem '${url}' version '${version}' could not be found, so the code cannot be validated.${known.length ? ` Valid versions: ${known.join(', ')}` : ''}`, 'system', 'UNKNOWN_CODESYSTEM_VERSION');
+    };
+    if (!system && taken.length) {
+      // Another version is asked than the value set takes.
+      system = taken[0]!;
+      wrong(problem('invalid', 'vs-invalid', `The version '${named}' of '${url}' is not the one the value set takes, '${system.about.version}'`, 'version', 'VALUESET_VALUE_MISMATCH'));
+      if (!usable(url!, named)) {
+        wrong(unknownVersion(named!));
+        verdict.unknown = `${url}|${named}`;
+      }
+    }
     if (!system) {
-      issues.push(problem('not-found', 'not-found', `A definition for CodeSystem '${url}${coding.version ? `|${coding.version}` : ''}' could not be found, so the code cannot be validated`, 'system', 'UNKNOWN_CODESYSTEM'));
-      if (parts) issues.unshift(outside());
-      return end(false);
+      system = usable(url!, named);
+      if (system && absentFromSet) {
+        wrong(problem('invalid', 'vs-invalid', `The value set takes the version '${absentFromSet.version}' of '${url}', which is not known`, 'version', 'VALUESET_VALUE_MISMATCH'));
+        wrong(unknownVersion(absentFromSet.version!));
+        verdict.causedBy = `${url}|${absentFromSet.version}`;
+      }
     }
-    if (!coding.system) parameters.push({ name: 'system', valueUri: url });
-    const at = system.find(coding.code!);
+    if (!system && usable(url!)) {
+      system = usable(url!)!;
+      wrong(unknownVersion(named!));
+      if (parts) issues.push(problem('invalid', 'vs-invalid', 'Unable to check whether the code is in the value set', 'version', 'UNABLE_TO_CHECK_IF_THE_PROVIDED_CODES_ARE_IN_THE_VALUE_SET', 'warning'));
+      verdict.causedBy = `${url}|${named}`;
+    }
+    if (!system) {
+      issues.push(problem('not-found', 'not-found', `A definition for CodeSystem '${url}${named ? `|${named}` : ''}' could not be found, so the code cannot be validated`, 'system', 'UNKNOWN_CODESYSTEM'));
+      if (absentFromSet) verdict.causedBy = absentFromSet.version ? `${url}|${absentFromSet.version}` : url;
+      else verdict.unknown = named ? `${url}|${named}` : url;
+      return verdict;
+    }
+    const version = system.about.version;
+    const why = disallowed(system);
+    if (why) wrong(problem('exception', 'version-error', why, 'version', 'VALUESET_VERSION_CHECK'));
+    const at = system.find(code);
     if (at === undefined) {
-      issues.push(problem('code-invalid', 'invalid-code', `Unknown code '${coding.code}' in the CodeSystem '${url}' version '${system.about.version}'`, 'code', 'Unknown_Code_in_Version'));
-      if (parts) issues.unshift(outside());
-      return end(false);
-    }
-    if (coding.code !== system.code(at)) {
-      issues.push(problem('business-rule', 'code-rule', `The code '${coding.code}' differs from the correct code '${system.code(at)}' by case. Although the code system '${url}|${system.about.version}' is case insensitive, implementers are strongly encouraged to use the correct case anyway`, 'code', 'CODE_CASE_DIFFERENCE', 'information'));
+      if (version) parameters.push({ name: 'version', valueString: version });
+      wrong(problem('code-invalid', 'invalid-code', `Unknown code '${code}' in the CodeSystem '${url}' version '${version}'`, 'code', 'Unknown_Code_in_Version'));
+      return verdict;
     }
     // The code stays as it was asked; the right way of writing it is said beside it.
-    if (coding.code !== system.code(at)) parameters.push({ name: 'normalized-code', valueCode: system.code(at) });
-    parameters.push({ name: 'version', valueString: system.about.version }, { name: 'display', valueString: system.display(at) });
-    let good = true;
-    if (parts && !parts.some((part) => part.system === system && holds(part, at))) {
-      issues.push(outside());
-      good = false;
+    if (code !== system.code(at)) {
+      parameters.push({ name: 'normalized-code', valueCode: system.code(at) });
+      issues.push(problem('business-rule', 'code-rule', `The code '${code}' differs from the correct code '${system.code(at)}' by case. Although the code system '${url}|${version}' is case insensitive, implementers are strongly encouraged to use the correct case anyway`, 'code', 'CODE_CASE_DIFFERENCE', 'information'));
+    }
+    if (version) parameters.push({ name: 'version', valueString: version });
+    parameters.push({ name: 'display', valueString: system.display(at) });
+    // Where no version of the system is named, some code systems want to be told.
+    if (!coding.version && (system.about as { versionNeeded?: boolean }).versionNeeded) {
+      issues.push(problem('business-rule', 'invalid-data', `The code system '${url}' says that its version has to be named wherever it is used`, 'version', 'VERSION_NEEDED', 'warning'));
+    }
+    const taking = (part: Part) => part.system === system && holds(part, at);
+    verdict.member = !parts || parts.some(taking);
+    if (verdict.member && activeOnly && system.inactive(at)) {
+      verdict.member = false;
+      wrong(problem('business-rule', 'code-rule', `The code '${code}' is valid but is not active`, 'code', 'STATUS_CODE_WARNING_CODE'));
     }
     const names = [system.display(at), ...(system.concept(at).designation ?? []).map((one) => one.value)];
-    if (coding.display && !names.some((one) => same(one, coding.display!))) {
-      issues.push(problem('invalid', 'invalid-display', `Wrong Display Name '${coding.display}' for ${url}#${coding.code}. Valid display is one of: ${names.map((one) => `'${one}'`).join(', ')}`, 'display', 'Display_Name_for__should_be_one_of__instead_of'));
-      good = false;
+    if (coding.display && !names.some((one) => same(system, one, coding.display!))) {
+      const issue = problem('invalid', 'invalid-display', `Wrong Display Name '${coding.display}' for ${url}#${code}. Valid display is one of: ${names.map((one) => `'${one}'`).join(', ')}`, 'display', 'Display_Name_for__should_be_one_of__instead_of', lenient ? 'warning' : 'error');
+      if (lenient) issues.push(issue);
+      else wrong(issue);
     }
     if (system.inactive(at)) {
-      parameters.push({ name: 'inactive', valueBoolean: true });
-      const why = system.concept(at).property?.map((one) => NOTED[one.valueString ?? '']).find(Boolean) ?? 'has a status of inactive';
-      issues.push(problem('business-rule', 'code-comment', `The concept '${coding.code}' ${why} and its use should be reviewed`, 'code', 'INACTIVE_CONCEPT_FOUND', 'warning'));
+      const properties = system.concept(at).property;
+      const status = properties?.find((one) => one.code === 'status')?.valueCode;
+      parameters.push({ name: 'inactive', valueBoolean: true }, ...(status && status !== 'active' ? [{ name: 'status', valueString: status }] : []));
+      const noted = properties?.map((one) => NOTED[one.valueString ?? '']).find(Boolean) ?? `has a status of ${status && status !== 'active' ? status : 'inactive'}`;
+      issues.push(problem('business-rule', 'code-comment', `The concept '${code}' ${noted} and its use should be reviewed`, '', 'INACTIVE_CONCEPT_FOUND', 'warning'));
     }
-    return end(good);
+    return verdict;
   }
-  function validate(given: Given, parts?: Part[], named?: string, system?: string): Parameters {
-    let asked = codings(given, parts ? 'system' : 'url');
-    if (!asked.length || asked.some((one) => typeof one?.code !== 'string' || !one.code)) throw invalid('A code, a coding or a codeableConcept is required.');
+
+  /** Checks a code, a Coding or a CodeableConcept, against a value set or else a code system. */
+  function validate(given: Given, set?: ValueSet, system?: string): Parameters {
+    settle(given);
+    let parts: Part[] | undefined;
+    let named: string | undefined;
+    if (set) {
+      missing = [];
+      parts = partsOf(set);
+      named = `${set.url ?? ''}${set.version ? `|${set.version}` : ''}`;
+    }
+    const concept = given.object<{ coding?: Coding[] }>('codeableConcept');
+    const whole = concept || given.has('coding');
+    let asked = concept ? (concept.coding ?? []) : codings(given, parts ? 'system' : 'url');
+    if (!concept && (!asked.length || (!whole && !asked[0]!.code))) throw invalid('A code, a coding or a codeableConcept is required.');
+    if (asked.some((one) => (one?.code !== undefined && typeof one.code !== 'string') || typeof one !== 'object')) throw invalid('A code has to be a text.');
+    // In a value set of the list here, with one code system, a code can go without saying which.
+    const plain = Boolean(parts?.length) && parts!.every((part) => !part.system.supplied && part.system === parts![0]!.system);
+    const infer = given.flag('inferSystem') || (!concept && !given.has('coding') && plain);
+    if (!whole && parts && !asked[0]!.system && !infer) throw invalid('A code needs its system, or inferSystem.');
     if (!parts) {
       const [url, version] = split(system ?? given.text('url') ?? '');
-      asked = asked.map((one) => ({ ...one, system: one.system ?? url, version: one.version ?? (!one.system || one.system === url ? given.text('version') ?? version : undefined) }));
-      if (asked.some((one) => !one.system)) throw invalid('The url of the code system is required.');
+      asked = asked.map((one) => ({ ...one, system: one.system ?? (whole && !url ? undefined : url || undefined), version: one.version ?? (!one.system || one.system === url ? (given.text('version') ?? version) : undefined) }));
+      if (!whole && !asked[0]!.system) throw invalid('The url of the code system is required.');
       // A code of another system says nothing about this one.
       if (url) asked = asked.filter((one) => one.system === url);
-      if (!asked.length) throw invalid(`The coding is not of the code system ${url}.`);
+      if (!asked.length && concept?.coding?.length) throw invalid(`The coding is not of the code system ${url}.`);
     }
     spend(asked.length * (WRITTEN + rulesOf(parts ?? [])));
-    // Where in the question a problem lies, as it was asked: a code, a Coding, or one of a CodeableConcept.
-    const concept = given.object<{ coding?: Coding[] }>('codeableConcept');
-    const place = (at: number, field: string) => (concept ? `CodeableConcept.coding[${at}].${field}` : given.has('coding') ? `Coding.${field}` : field);
-    const verdicts = asked.map((one, at) => {
-      const verdict = judge(one, parts, named);
-      for (const issue of verdict.issues) {
-        issue.expression = [place(at, issue.expression![0]!)];
-        issue.location = issue.expression;
+    const question: Question = { parts, named, infer, activeOnly: given.flag('activeOnly'), lenient: given.flag('lenient-display-validation') };
+    const verdicts = asked.map((one) => judge(one, question));
+    const member = verdicts.some((one) => one.member);
+    // Where in the question a problem lies, as it was asked.
+    const place = (at: number, field: string) => {
+      const base = concept ? `CodeableConcept.coding[${at}]` : given.has('coding') ? 'Coding' : '';
+      return [base, field].filter(Boolean).join('.') || 'code';
+    };
+    const outside = (what: Coding) => `The provided code '${what.system ?? ''}#${what.code}' was not found in the value set '${named}'`;
+    const issues: OperationOutcomeIssue[] = [];
+    if (parts && !member) {
+      const single = !concept && asked[0]!.code && (asked[0]!.system || infer);
+      if (concept) issues.push({ ...problem('code-invalid', 'not-in-vs', `No valid coding was found for the value set '${named}'`, '', 'TX_GENERAL_CC_ERROR_MESSAGE'), expression: undefined });
+      else if (single) issues.push({ ...problem('code-invalid', 'not-in-vs', outside(asked[0]!), 'code', 'None_of_the_provided_codes_are_in_the_value_set_one'), expression: [given.has('coding') ? 'Coding.code' : 'code'] });
+    }
+    verdicts.forEach((verdict, at) => {
+      const what = asked[at]!;
+      if (parts && concept && !verdict.member && what.code) {
+        issues.push({ ...problem('code-invalid', 'this-code-not-in-vs', outside(what), 'code', 'None_of_the_provided_codes_are_in_the_value_set_one', 'information'), expression: [place(at, 'code')] });
       }
-      return verdict;
+      for (const issue of verdict.issues) {
+        const where = place(at, issue.expression![0]!);
+        // Another coding is good, so one of an unknown system is only worth a warning.
+        const severity = member && verdict.unknown && !verdict.wrong && issue.details!.coding![0]!.code === 'not-found' ? 'warning' : issue.severity;
+        issues.push({ ...issue, severity, expression: [where] });
+      }
     });
-    const best = verdicts.find((one) => one.good) ?? verdicts[0]!;
-    const message = best.issues.map((one) => one.details!.text).join('; ');
+    for (const issue of issues) if (issue.expression) issue.location = issue.expression;
+    const result = member && !verdicts.some((one) => one.wrong);
+    const best = verdicts.find((one) => one.member && !one.wrong) ?? verdicts.find((one) => one.member) ?? (concept ? undefined : verdicts[0]);
+    const heavy = issues.filter((one) => one.severity !== 'information');
+    const message = (heavy.length ? heavy : issues).map((one) => one.details!.text).join('; ');
+    const none = !parts && !member && verdicts.every((one) => one.unknown);
+    const unique = (list: (string | undefined)[]) => [...new Set(list.filter((one) => one !== undefined))];
     return {
       resourceType: 'Parameters',
-      parameter: [{ name: 'result', valueBoolean: best.good }, ...(concept ? [{ name: 'codeableConcept', valueCodeableConcept: concept }] : []), ...best.parameters, ...(best.issues.length ? [{ name: 'issues', resource: outcome(...best.issues) }, { name: 'message', valueString: message }] : [])],
+      parameter: [
+        { name: 'result', valueBoolean: result },
+        ...(concept ? [{ name: 'codeableConcept', valueCodeableConcept: concept }] : []),
+        ...(best?.parameters ?? []),
+        ...(none && concept ? [] : unique(verdicts.map((one) => one.unknown))).map((valueCanonical) => ({ name: 'x-unknown-system', valueCanonical })),
+        ...unique([...verdicts.map((one) => one.causedBy), ...(none && concept ? verdicts.map((one) => one.unknown) : [])]).map((valueCanonical) => ({ name: 'x-caused-by-unknown-system', valueCanonical })),
+        ...(issues.length ? [{ name: 'issues', resource: outcome(...issues) }, { name: 'message', valueString: message }] : []),
+      ],
     };
   }
 
@@ -900,6 +1063,7 @@ export function service(table: Table) {
     if (operation?.startsWith('$')) {
       const given = new Given({ method, path, query, body: post ? body : undefined });
       extra = { systems: [], sets: [] };
+      settle(given);
       bring(given.resources('tx-resource'));
       switch (`${type}${operation}`) {
         case 'CodeSystem$lookup':
@@ -911,13 +1075,12 @@ export function service(table: Table) {
         case 'CodeSystem$validate-code': {
           const own = id === undefined ? undefined : systems.find((one) => one.about.id === id);
           if (id !== undefined && !own) throw absent(`CodeSystem/${id} is not known`);
-          return ok(validate(given, undefined, undefined, own?.url));
+          return ok(validate(given, undefined, own?.url));
         }
         case 'ValueSet$expand':
           return ok(expand(given, id));
         case 'ValueSet$validate-code': {
-          const set = (asking = chosen(given, id));
-          return ok(validate(given, partsOf(set), `${set.url ?? ''}${set.version ? `|${set.version}` : ''}`));
+          return ok(validate(given, (asking = chosen(given, id))));
         }
         case 'ConceptMap$translate':
           return ok(translate(given, id));
