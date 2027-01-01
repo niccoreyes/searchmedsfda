@@ -69,6 +69,7 @@ class Given {
     else this.all.set(name, [value]);
   }
   has = (name: string) => this.all.has(name);
+  resources = (name: string): Resource[] => (this.all.get(name) ?? []).filter((value): value is Resource => typeof value === 'object' && 'resourceType' in value);
   /** Empty texts count as not given, as the specification has it. */
   text(name: string): string | undefined {
     const [value] = this.all.get(name) ?? [];
@@ -175,6 +176,23 @@ const COLUMN: Record<string, [column: string, read?: (value: any) => string[]]> 
   fdaClassification: ['fdaClassification'],
 };
 
+/** A code system that came with a question: its tree is made flat, each concept knowing its parent. */
+function suppliedSystem(about: CodeSystem): System {
+  const concepts: CodeSystemConcept[] = [];
+  const add = (list: CodeSystemConcept[], parent?: string, depth = 0) => {
+    for (const one of list) {
+      if (depth > 20 || typeof one?.code !== 'string') throw new Refusal(422, 'processing', 'The code system sent could not be read.', 'vs-invalid');
+      const { concept: children, ...own } = one;
+      concepts.push(parent === undefined ? own : { ...own, property: [...(own.property ?? []), { code: 'parent', valueCode: parent }] });
+      if (children) add(children, one.code, depth + 1);
+    }
+  };
+  add(about.concept ?? []);
+  const made = small(about, concepts, [...(about.property ?? []).map((one) => one.code), 'parent', 'status', 'inactive', 'notSelectable']);
+  const off = (at: number) => concepts[at]!.property?.some((one) => (one.code === 'inactive' && one.valueBoolean) || (one.code === 'status' && ['retired', 'inactive'].includes(one.valueCode ?? '')));
+  return { ...made, display: (at) => concepts[at]!.display ?? '', inactive: (at) => Boolean(off(at)) };
+}
+
 function products(table: Table): System {
   let places: Map<string, number> | undefined;
   let words: string[] | undefined;
@@ -232,13 +250,29 @@ export function service(table: Table) {
   const LARGE = new Set([...largeSystems, 'ph-fda-to-rxnorm']);
   const fileOf = (id: string) => `${BASE}/files/${id}-${table.version}.json`;
 
+  /** What one request brought along (`tx-resource`). It counts for that request alone, and before what is here. */
+  let extra: { systems: System[]; sets: ValueSet[] } = { systems: [], sets: [] };
+  const newest = <T,>(found: T[], versionOf: (one: T) => string | undefined): T | undefined =>
+    found.sort((a, b) => (versionOf(b) ?? '').localeCompare(versionOf(a) ?? '', undefined, { numeric: true }))[0];
+  function bring(resources: Resource[]) {
+    if (!resources.length) return;
+    const sent = resources.flatMap((one) => (one.resourceType === 'CodeSystem' ? [one as CodeSystem] : []));
+    extra = {
+      systems: sent.filter((one) => typeof one.url === 'string' && one.content !== 'supplement').map(suppliedSystem),
+      sets: resources.flatMap((one) => (one.resourceType === 'ValueSet' ? [one as ValueSet] : [])),
+    };
+    spend(extra.systems.reduce((sum, one) => sum + one.size, 0));
+  }
+
   const sameVersion = (wanted: string | undefined, own: string | undefined) => !wanted || wanted === own;
   /** A canonical address may carry its version: `url|1.0`. */
   const split = (canonical: string): [string, string | undefined] => {
     const at = canonical.indexOf('|');
     return at < 0 ? [canonical, undefined] : [canonical.slice(0, at), canonical.slice(at + 1)];
   };
-  const usable = (url: string, version?: string) => systems.find((one) => one.url === url && sameVersion(version, one.about.version));
+  const usable = (url: string, version?: string): System | undefined =>
+    newest(extra.systems.filter((one) => one.url === url && sameVersion(version, one.about.version)), (one) => one.about.version) ??
+    systems.find((one) => one.url === url && sameVersion(version, one.about.version));
   function systemBy(canonical: string, version?: string): System {
     const [url, own] = split(canonical);
     const found = usable(url, version ?? own);
@@ -247,7 +281,9 @@ export function service(table: Table) {
   }
   function setBy(canonical: string, version?: string): ValueSet {
     const [url, own] = split(canonical);
-    const found = sets.find((one) => (one.url === url || `${DRUG_SYSTEM}?fhir_vs` === url && one.id === 'ph-fda-products' || `${GENERIC_SYSTEM}?fhir_vs` === url && one.id === 'ph-generics') && sameVersion(version ?? own, one.version));
+    const found =
+      newest(extra.sets.filter((one) => one.url === url && sameVersion(version ?? own, one.version)), (one) => one.version) ??
+      sets.find((one) => (one.url === url || `${DRUG_SYSTEM}?fhir_vs` === url && one.id === 'ph-fda-products' || `${GENERIC_SYSTEM}?fhir_vs` === url && one.id === 'ph-generics') && sameVersion(version ?? own, one.version));
     if (!found) throw absent(`Could not find value set ${url}${version ?? own ? ` and version ${version ?? own}` : ''}.`);
     return found;
   }
@@ -688,7 +724,7 @@ export function service(table: Table) {
 
   const definition = (name: string) => `http://hl7.org/fhir/OperationDefinition/${name}`;
   const OPERATIONS: Record<string, string[]> = { CodeSystem: ['lookup', 'validate-code', 'subsumes'], ValueSet: ['expand', 'validate-code'], ConceptMap: ['translate'] };
-  const kept = { status: 'active' as const, date: table.date, publisher: 'Rx Builder', kind: 'instance' as const, software: { name: 'Rx Builder terminology service', version: table.version } };
+  const kept = { status: 'active' as const, date: table.date, publisher: 'Rx Builder', kind: 'instance' as const, software: { name: 'Rx Builder terminology service', version: table.version, releaseDate: table.date } };
   const capability = (): CapabilityStatement => ({
     resourceType: 'CapabilityStatement',
     id: 'rx-builder-terminology',
@@ -701,8 +737,18 @@ export function service(table: Table) {
     implementation: { description: 'Rx Builder', url: BASE },
     instantiates: ['http://hl7.org/fhir/CapabilityStatement/terminology-server'],
     fhirVersion: '4.0.1',
-    format: ['json'],
-    extension: systems.map(({ url }) => ({ url: 'http://hl7.org/fhir/StructureDefinition/capabilitystatement-supported-system', valueUri: url })),
+    format: ['application/fhir+json'],
+    extension: [
+      // What HL7's tests ask a terminology server to declare about itself.
+      ...([['TestVersion', '1.7.0'], ['CodeSystemAsParameter', true]] as const).map(([name, value]) => ({
+        url: 'http://hl7.org/fhir/uv/application-feature/StructureDefinition/feature',
+        extension: [
+          { url: 'definition', valueCanonical: `http://hl7.org/fhir/uv/tx-tests/FeatureDefinition/${name === 'TestVersion' ? 'test-version' : name}` },
+          { url: 'value', ...(typeof value === 'boolean' ? { valueBoolean: value } : { valueCode: value }) },
+        ],
+      })),
+      ...systems.map(({ url }) => ({ url: 'http://hl7.org/fhir/StructureDefinition/capabilitystatement-supported-system', valueUri: url })),
+    ],
     rest: [
       {
         mode: 'server',
@@ -752,12 +798,15 @@ export function service(table: Table) {
     const post = method === 'POST';
     if (!post && method !== 'GET' && method !== 'HEAD') throw new Refusal(405, 'not-supported', 'This service only answers questions. Nothing can be written to it.');
     if (!steps.length && post) return ok(batch(body));
+    if (type === '$versions' && steps.length === 1) return ok({ resourceType: 'Parameters', parameter: [{ name: 'version', valueCode: '4.0' }, { name: 'default', valueCode: '4.0' }] } as Parameters);
     if (type === 'metadata' && steps.length === 1 && !post) return ok(query.get('mode') === 'terminology' ? terminology() : capability());
     if (!Object.hasOwn(listed, type) || steps.length > 3) throw new Refusal(404, 'not-supported', `There is no ${path || '/'} here. ${BASE}/metadata says what there is.`);
     const operation = second.startsWith('$') ? second : third;
     const id = second.startsWith('$') ? undefined : second;
     if (operation?.startsWith('$')) {
       const given = new Given({ method, path, query, body: post ? body : undefined });
+      extra = { systems: [], sets: [] };
+      bring(given.resources('tx-resource'));
       switch (`${type}${operation}`) {
         case 'CodeSystem$lookup':
           if (id === undefined) return ok(lookup(given));
