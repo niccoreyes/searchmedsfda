@@ -182,7 +182,8 @@ const COLUMN: Record<string, [column: string, read?: (value: any) => string[]]> 
 
 /** A code system that came with a question. */
 function suppliedSystem(about: CodeSystem): System {
-  const concepts = flatten(about);
+  const language = about.language;
+  const concepts = flatten(about).map((one) => (language && one.designation ? { ...one, designation: one.designation.map((also) => ({ language, ...also })) } : one));
   const made = small(about, concepts, [...(about.property ?? []).map((one) => one.code), 'parent', 'child', 'status', 'inactive', 'notSelectable']);
   const places = about.caseSensitive === false ? new Map(concepts.map((one, at) => [one.code.toLowerCase(), at])) : undefined;
   return {
@@ -276,6 +277,8 @@ export function service(table: Table) {
   let versions: Record<'fallback' | 'force' | 'check', Map<string, string>>;
   /** Code systems a value set names that are not here, when that is to be answered and not refused. */
   let missing: { url: string; version?: string }[] | undefined;
+  /** The version each code asked about names, by system. A value set that leaves the version open is read in that one. */
+  let preferred = new Map<string, string>();
   function settle(given: Given) {
     const read = (name: string) => {
       const found = new Map<string, string>();
@@ -288,6 +291,7 @@ export function service(table: Table) {
     };
     versions = { fallback: read('system-version'), force: read('force-system-version'), check: read('check-system-version') };
     missing = undefined;
+    preferred = new Map();
   }
   /** Why a version is not one the request allows. */
   const disallowed = (system: System) => {
@@ -356,7 +360,9 @@ export function service(table: Table) {
       const [first, ...rest] = inside;
       return first!.map((part) => ({ ...part, rules: part.rules + rulesOf(rest.flat()), is: (at) => part.is(at) && rest.every((parts) => parts.some((other) => other.system === part.system && holds(other, at))) }));
     }
-    const version = versions.force.get(include.system) ?? include.version ?? versions.fallback.get(include.system);
+    const pinned = versions.force.get(include.system) ?? include.version;
+    const named = preferred.get(include.system);
+    const version = named && sameVersion(pinned, named) && usable(include.system, named) ? named : (pinned ?? versions.fallback.get(include.system));
     if (missing && !usable(include.system, version)) {
       missing.push({ url: include.system, version });
       return [];
@@ -468,6 +474,18 @@ export function service(table: Table) {
     return status && status !== 'active' ? status : undefined;
   };
 
+  /** Each code under the one above it, where that one is in the answer too. */
+  function nested(page: { system: System; at: number }[], entries: ValueSetExpansionContains[]): ValueSetExpansionContains[] {
+    const places = new Map(page.map(({ system, at }, place) => [`${system.url}#${at}`, place]));
+    const top: ValueSetExpansionContains[] = [];
+    page.forEach(({ system, at }, place) => {
+      const above = system.parents(at).map((one) => places.get(`${system.url}#${one}`)).find((one) => one !== undefined);
+      if (above === undefined) top.push(entries[place]!);
+      else (entries[above]!.contains ??= []).push(entries[place]!);
+    });
+    return top;
+  }
+
   function expand(given: Given, id?: string): ValueSet {
     for (const name of ['context', 'contextDirection', 'date']) if (given.has(name)) throw new Refusal(422, 'not-supported', `The parameter ${name} is not supported.`);
     const set = (asking = chosen(given, id));
@@ -480,6 +498,7 @@ export function service(table: Table) {
     const forUI = given.has('excludeNotForUI') ? given.flag('excludeNotForUI') : undefined;
     const designations = given.flag('includeDesignations');
     const shown = given.texts('property');
+    const definitions = given.flag('includeDefinition');
     for (const one of [...given.texts('system-version'), ...given.texts('force-system-version'), ...given.texts('check-system-version')]) {
       const [url] = split(one);
       if (systems.some((system) => system.url === url)) systemBy(one);
@@ -523,6 +542,32 @@ export function service(table: Table) {
     const used = [...new Set(parts.map((part) => part.system))];
     const paged = given.has('offset') || given.has('count');
     const { compose: _, text: __, ...head } = set;
+    const page = found.slice(offset, offset + count);
+    /** The properties that are said of some code, and what each means. */
+    const declared = new Map<string, string>();
+    const entries = page.map(({ system, at }): ValueSetExpansionContains => {
+      const concept = designations || shown.length ? system.concept(at) : undefined;
+      const status = statusOf(system, at);
+      const properties = [
+        ...(shown.includes('definition') && concept?.definition ? [{ code: 'definition', valueString: concept.definition }] : []),
+        ...(concept?.property?.filter((one) => shown.includes(one.code)) ?? []),
+        ...(status && !shown.includes('status') ? [{ code: 'status', valueCode: status }] : []),
+      ];
+      for (const { code } of properties) {
+        declared.set(code, system.about.property?.find((one) => one.code === code)?.uri ?? `http://hl7.org/fhir/concept-properties#${code}`);
+      }
+      return {
+        ...(properties.length && {
+          extension: properties.map(({ code, ...value }) => ({ url: `${R5}.contains.property`, extension: [{ url: 'code', valueCode: code }, { url: 'value', ...value }] })),
+        }),
+        system: system.url,
+        ...(system.supplied && isAbstract(system.concept(at)) && { abstract: true }),
+        ...(system.inactive(at) && { inactive: true }),
+        code: system.code(at),
+        display: system.display(at),
+        ...(designations && concept?.designation?.length && { designation: concept.designation }),
+      };
+    });
     return {
       ...head,
       resourceType: 'ValueSet',
@@ -541,31 +586,14 @@ export function service(table: Table) {
           ...(asked !== undefined ? [{ name: 'count', valueInteger: count }] : []),
           ...(given.has('activeOnly') ? [{ name: 'activeOnly', valueBoolean: activeOnly }] : []),
           ...(designations ? [{ name: 'includeDesignations', valueBoolean: true }] : []),
+          ...(definitions ? [{ name: 'includeDefinition', valueBoolean: true }] : []),
           ...(flat !== undefined ? [{ name: 'excludeNested', valueBoolean: flat }] : []),
           ...(forUI !== undefined ? [{ name: 'excludeNotForUI', valueBoolean: forUI }] : []),
         ],
-        ...(parts.some((part) => part.system.supplied) &&
-          found.slice(offset, offset + count).some(({ system, at }) => statusOf(system, at)) && {
-            extension: [{ url: `${R5}.property`, extension: [{ url: 'code', valueCode: 'status' }, { url: 'uri', valueUri: 'http://hl7.org/fhir/concept-properties#status' }] }],
-          }),
-        contains: some(
-          found.slice(offset, offset + count).map(({ system, at }): ValueSetExpansionContains => {
-            const concept = designations || shown.length ? system.concept(at) : undefined;
-            const status = statusOf(system, at);
-            const properties = [...(concept?.property?.filter((one) => shown.includes(one.code)) ?? []), ...(status && !shown.includes('status') ? [{ code: 'status', valueCode: status }] : [])];
-            return {
-              ...(properties.length && {
-                extension: properties.map(({ code, ...value }) => ({ url: `${R5}.contains.property`, extension: [{ url: 'code', valueCode: code }, { url: 'value', ...value }] })),
-              }),
-              system: system.url,
-              ...(system.supplied && isAbstract(system.concept(at)) && { abstract: true }),
-              ...(system.inactive(at) && { inactive: true }),
-              code: system.code(at),
-              display: system.display(at),
-              ...(designations && concept?.designation?.length && { designation: concept.designation }),
-            };
-          }),
-        ),
+        ...(declared.size && {
+          extension: [...declared].map(([code, uri]) => ({ url: `${R5}.property`, extension: [{ url: 'code', valueCode: code }, { url: 'uri', valueUri: uri }] })),
+        }),
+        contains: some(flat === false && !paged && filter === undefined ? nested(page, entries) : entries),
       },
     };
   }
@@ -636,6 +664,8 @@ export function service(table: Table) {
     /** A system that is not known, of the code or of the value set. */
     unknown?: string;
     causedBy?: string;
+    /** Whether it is in the value set cannot be told. */
+    untold?: boolean;
   }
   const problem = (code: OperationOutcomeIssue['code'], kind: string, text: string, field: string, id: string, severity: OperationOutcomeIssue['severity'] = 'error'): OperationOutcomeIssue => ({
     extension: [{ url: 'http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id', valueString: id }],
@@ -699,10 +729,12 @@ export function service(table: Table) {
     if (!system && taken.length) {
       // Another version is asked than the value set takes.
       system = taken[0]!;
-      wrong(problem('invalid', 'vs-invalid', `The version '${named}' of '${url}' is not the one the value set takes, '${system.about.version}'`, 'version', 'VALUESET_VALUE_MISMATCH'));
-      if (!usable(url!, named)) {
+      const mismatch = `The version '${named}' of '${url}' is not the one the value set takes, '${system.about.version}'`;
+      if (usable(url!, named)) wrong(problem('invalid', 'vs-invalid', mismatch, 'version', 'VALUESET_VALUE_MISMATCH'));
+      else {
         wrong(unknownVersion(named!));
-        verdict.unknown = `${url}|${named}`;
+        issues.push(problem('invalid', 'vs-invalid', mismatch, 'version', 'VALUESET_VALUE_MISMATCH', 'warning'));
+        verdict.causedBy = `${url}|${named}`;
       }
     }
     if (!system) {
@@ -721,17 +753,27 @@ export function service(table: Table) {
     }
     if (!system) {
       issues.push(problem('not-found', 'not-found', `A definition for CodeSystem '${url}${named ? `|${named}` : ''}' could not be found, so the code cannot be validated`, 'system', 'UNKNOWN_CODESYSTEM'));
-      if (absentFromSet) verdict.causedBy = absentFromSet.version ? `${url}|${absentFromSet.version}` : url;
-      else verdict.unknown = named ? `${url}|${named}` : url;
+      if (absentFromSet) {
+        verdict.causedBy = absentFromSet.version ? `${url}|${absentFromSet.version}` : url;
+        verdict.untold = true;
+      } else verdict.unknown = named ? `${url}|${named}` : url;
       return verdict;
     }
     const version = system.about.version;
+    /** The value set also takes a version that is not known, which may hold what this one does not. */
+    const alsoTakes = () => {
+      if (!absentFromSet?.version || verdict.causedBy) return;
+      wrong(unknownVersion(absentFromSet.version));
+      verdict.causedBy = `${url}|${absentFromSet.version}`;
+      verdict.untold = true;
+    };
     const why = disallowed(system);
     if (why) wrong(problem('exception', 'version-error', why, 'version', 'VALUESET_VERSION_CHECK'));
     const at = system.find(code);
     if (at === undefined) {
       if (version) parameters.push({ name: 'version', valueString: version });
       wrong(problem('code-invalid', 'invalid-code', `Unknown code '${code}' in the CodeSystem '${url}' version '${version}'`, 'code', 'Unknown_Code_in_Version'));
+      alsoTakes();
       return verdict;
     }
     // The code stays as it was asked; the right way of writing it is said beside it.
@@ -747,6 +789,7 @@ export function service(table: Table) {
     }
     const taking = (part: Part) => part.system === system && holds(part, at);
     verdict.member = !parts || parts.some(taking);
+    if (!verdict.member) alsoTakes();
     if (verdict.member && activeOnly && system.inactive(at)) {
       verdict.member = false;
       wrong(problem('business-rule', 'code-rule', `The code '${code}' is valid but is not active`, 'code', 'STATUS_CODE_WARNING_CODE'));
@@ -770,16 +813,17 @@ export function service(table: Table) {
   /** Checks a code, a Coding or a CodeableConcept, against a value set or else a code system. */
   function validate(given: Given, set?: ValueSet, system?: string): Parameters {
     settle(given);
+    const concept = given.object<{ coding?: Coding[] }>('codeableConcept');
+    const whole = concept || given.has('coding');
+    let asked = concept ? (concept.coding ?? []) : codings(given, set ? 'system' : 'url');
     let parts: Part[] | undefined;
     let named: string | undefined;
     if (set) {
       missing = [];
+      for (const one of asked) if (one?.system && one.version) preferred.set(one.system, one.version);
       parts = partsOf(set);
       named = `${set.url ?? ''}${set.version ? `|${set.version}` : ''}`;
     }
-    const concept = given.object<{ coding?: Coding[] }>('codeableConcept');
-    const whole = concept || given.has('coding');
-    let asked = concept ? (concept.coding ?? []) : codings(given, parts ? 'system' : 'url');
     if (!concept && (!asked.length || (!whole && !asked[0]!.code))) throw invalid('A code, a coding or a codeableConcept is required.');
     if (asked.some((one) => (one?.code !== undefined && typeof one.code !== 'string') || typeof one !== 'object')) throw invalid('A code has to be a text.');
     // In a value set of the list here, with one code system, a code can go without saying which.
@@ -805,14 +849,14 @@ export function service(table: Table) {
     };
     const outside = (what: Coding) => `The provided code '${what.system ?? ''}#${what.code}' was not found in the value set '${named}'`;
     const issues: OperationOutcomeIssue[] = [];
-    if (parts && !member) {
+    if (parts && !member && !verdicts.some((one) => one.untold)) {
       const single = !concept && asked[0]!.code && (asked[0]!.system || infer);
       if (concept) issues.push({ ...problem('code-invalid', 'not-in-vs', `No valid coding was found for the value set '${named}'`, '', 'TX_GENERAL_CC_ERROR_MESSAGE'), expression: undefined });
       else if (single) issues.push({ ...problem('code-invalid', 'not-in-vs', outside(asked[0]!), 'code', 'None_of_the_provided_codes_are_in_the_value_set_one'), expression: [given.has('coding') ? 'Coding.code' : 'code'] });
     }
     verdicts.forEach((verdict, at) => {
       const what = asked[at]!;
-      if (parts && concept && !verdict.member && what.code) {
+      if (parts && concept && !verdict.member && !verdict.untold && what.code) {
         issues.push({ ...problem('code-invalid', 'this-code-not-in-vs', outside(what), 'code', 'None_of_the_provided_codes_are_in_the_value_set_one', 'information'), expression: [place(at, 'code')] });
       }
       for (const issue of verdict.issues) {
