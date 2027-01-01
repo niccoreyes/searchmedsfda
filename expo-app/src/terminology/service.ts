@@ -476,7 +476,7 @@ export function service(table: Table) {
   /** The status of a concept that is not simply in use, for a list that came with the question. */
   const statusOf = (system: System, at: number) => {
     if (!system.supplied) return undefined;
-    const status = system.concept(at).property?.find((one) => one.code === 'status')?.valueCode;
+    const [status] = standardValues(system.about, 'status')!(system.concept(at));
     return status && status !== 'active' ? status : undefined;
   };
 
