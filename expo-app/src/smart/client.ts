@@ -1,4 +1,4 @@
-import type { Bundle, OperationOutcome, Patient } from 'fhir/r4';
+import type { Bundle, MedicationRequest, OperationOutcome, Patient, ServiceRequest } from 'fhir/r4';
 
 import type { Server } from './address';
 import { resolveClinician, type Clinician } from './clinician';
@@ -8,7 +8,7 @@ import type { Connection } from './held';
 import { whyNotToSend } from './guard';
 import { canReplace, found, lookFor, type Order, orderBundle, type Outcome, readOutcomes, reasonOf, refusal, saysItReplaces, saysItTakesMedication } from './orders';
 import { randomBytes, redirectAddress, sha256, SILENT } from './platform';
-import { newerGranted, offeredBy, wantedScopes, type NewerType, maySearch } from './scopes';
+import { newerGranted, offeredBy, wantedScopes, type NewerType, maySearch, mayUpdate } from './scopes';
 
 /** SMART App Launch 2.2 as a public client: authorization code with PKCE. */
 
@@ -353,7 +353,8 @@ export const LISTED = ['MedicationRequest', 'ServiceRequest'] as const;
 export type Listed = (typeof LISTED)[number];
 /** What became of asking for one kind of order. `more`: there are further pages that were not read. */
 export type Listing =
-  | { type: Listed; state: 'read'; answers: Bundle[]; more: boolean }
+  /** `removable`: the permission and the record both allow changing an order of this kind. */
+  | { type: Listed; state: 'read'; answers: Bundle[]; more: boolean; removable: boolean }
   /** The record does not offer the search. */
   | { type: Listed; state: 'unsupported' }
   /** The sign-in did not give this app the permission. */
@@ -370,17 +371,17 @@ export function pageAt(next: string, iss: string): string | undefined {
   return address.startsWith(`${iss}/`) || address.startsWith(`${iss}?`) ? address.slice(iss.length) : undefined;
 }
 
-/** The kinds that the record says can be searched. Nothing when it gives no statement: then the search itself says. */
-async function searchable(access: Access): Promise<Set<string> | undefined> {
+/** What the record says can be done with each kind. Nothing when it gives no statement: then the search itself says. */
+async function offered(access: Access): Promise<((type: string, code: string) => boolean) | undefined> {
   const response = await call(access, '/metadata');
   if (response.status === 401) throw ended(access.name);
   const says = response.ok ? json<{ resourceType?: string; rest?: { mode?: string; resource?: { type?: string; interaction?: { code?: string }[] }[] }[] }>(response) : undefined;
   if (says?.resourceType !== 'CapabilityStatement') return undefined;
   const resources = says.rest?.find(({ mode }) => mode === 'server')?.resource ?? [];
-  return new Set(resources.filter(({ interaction }) => interaction?.some(({ code }) => code === 'search-type')).map(({ type }) => type!));
+  return (type, code) => resources.some((one) => one.type === type && one.interaction?.some((interaction) => interaction.code === code));
 }
 
-async function listKind(access: Access, type: Listed): Promise<Listing> {
+async function listKind(access: Access, type: Listed, removable: boolean): Promise<Listing> {
   const answers: Bundle[] = [];
   let path: string | undefined = `/${type}?${new URLSearchParams({ patient: access.patientId, status: 'active' })}`;
   while (path !== undefined && answers.length < PAGES) {
@@ -390,27 +391,92 @@ async function listKind(access: Access, type: Listed): Promise<Listing> {
     if (answer?.resourceType !== 'Bundle') return { type, state: 'refused', reason: response.ok ? 'The answer was not clear.' : refusal(response.status) };
     answers.push(answer);
     const next: string | undefined = answer.link?.find(({ relation }) => relation === 'next')?.url;
-    if (next === undefined) return { type, state: 'read', answers, more: false };
+    if (next === undefined) return { type, state: 'read', answers, more: false, removable };
     path = pageAt(next, access.iss);
   }
-  return { type, state: 'read', answers, more: true };
+  return { type, state: 'read', answers, more: true, removable };
 }
 
 /** The patient's current orders, kind by kind, so that one that fails does not hide the other. */
 export async function listOrders(access: Access): Promise<Listing[]> {
-  const offered = await searchable(access);
+  const says = await offered(access);
   return Promise.all(
     LISTED.map(async (type): Promise<Listing> => {
       if (!maySearch(access.scope, type)) return { type, state: 'not-allowed' };
-      if (offered && !offered.has(type)) return { type, state: 'unsupported' };
+      if (says && !says(type, 'search-type')) return { type, state: 'unsupported' };
       try {
-        return await listKind(access, type);
+        return await listKind(access, type, mayUpdate(access.scope, type) && Boolean(says?.(type, 'update')));
       } catch (error) {
         if (error instanceof RecordError && error.kind === 'silent') return { type, state: 'refused', reason: error.message };
         throw error;
       }
     }),
   );
+}
+
+export type RemovableOrder = MedicationRequest | ServiceRequest;
+
+export type Removal =
+  | { state: 'removed' }
+  /** It is not as it was listed: gone, replaced or done with. The list has to be read again. */
+  | { state: 'outdated'; reason: string }
+  /** Changed since it was read. Nothing was done; this is what it says now. */
+  | { state: 'changed'; now: RemovableOrder }
+  | { state: 'refused'; reason: string }
+  /** Whether it was removed is not known. The same request can be sent again. */
+  | { state: 'unknown' };
+
+const removedStatus = (type: RemovableOrder['resourceType']) => (type === 'MedicationRequest' ? 'cancelled' : 'revoked');
+
+/** Whether there is enough to change this order without writing over a newer version of it. */
+export const canBeRemoved = (order: RemovableOrder) => Boolean(isId(order.id) && order.meta?.versionId);
+
+/**
+ * Takes one order out of the current ones: the order as it was read, with only its status changed, on condition that
+ * the record still has that version. Never a deletion.
+ */
+export async function removeOrder(access: Access, order: RemovableOrder): Promise<Removal> {
+  const { resourceType, id, meta } = order;
+  const path = `/${resourceType}/${id}`;
+  const status = removedStatus(resourceType);
+  const outdated = (why: string): Removal => ({ state: 'outdated', reason: why });
+  const put = async (): Promise<Answer | undefined> => {
+    try {
+      return await call(access, path, { method: 'PUT', headers: { 'Content-Type': 'application/fhir+json', 'If-Match': `W/"${meta!.versionId}"` }, body: JSON.stringify({ ...order, status }) });
+    } catch (error) {
+      if (error instanceof RecordError && error.kind === 'silent') return undefined;
+      throw error;
+    }
+  };
+  // No answer says nothing about what happened. The same request again is safe, because of its condition.
+  const unclear = (answer: Answer | undefined) => !answer || answer.status >= 500;
+  let response = await put();
+  if (unclear(response)) response = await put();
+  if (!response || unclear(response)) return { state: 'unknown' };
+  if (response.status === 401) throw ended(access.name);
+  const said = json<RemovableOrder | OperationOutcome>(response);
+  const reason = said?.resourceType === 'OperationOutcome' ? reasonOf(said) : '';
+  if (response.ok) {
+    // Some records answer with no content. Any other answer has to show the order as removed.
+    if (!response.text.trim()) return { state: 'removed' };
+    return said?.resourceType === resourceType && said.id === id && said.status === status ? { state: 'removed' } : { state: 'unknown' };
+  }
+  if (response.status === 403 || response.status === 405) return { state: 'refused', reason: `${access.name} does not let Rx Builder remove it. Cancel it in ${access.name}.` };
+  if (response.status === 404 || response.status === 410) return outdated(`${access.name} no longer has it.`);
+  if (response.status === 409) return outdated(reason || `${access.name} has a newer order in its place, or this one is completed.`);
+  if (response.status !== 412) return { state: 'refused', reason: `Not removed. ${reason || refusal(response.status)}` };
+  // It has another version there. That can be the removal itself, after an answer that was lost.
+  try {
+    const again = await call(access, path);
+    if (again.status === 401) throw ended(access.name);
+    const now = again.ok ? json<RemovableOrder>(again) : undefined;
+    if (now?.resourceType !== resourceType || now.id !== id || now.subject?.reference !== order.subject?.reference || !canBeRemoved(now)) return outdated('It changed after it was read.');
+    if (now.status === status) return { state: 'removed' };
+    return now.status === 'active' ? { state: 'changed', now } : outdated(`It is no longer active in ${access.name}.`);
+  } catch (error) {
+    if (error instanceof RecordError && error.kind === 'silent') return outdated('It changed after it was read.');
+    throw error;
+  }
 }
 
 /** An id of our own for a patient of that server, always the same, so that saved prescriptions stay together. */

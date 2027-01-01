@@ -96,6 +96,11 @@ inside a record system works in browsers only. On phones the redirect address is
   (`src/smart/chart.ts`). A line left as loaded is never sent again, because what comes back on the form need not be word for
   word what was stored. A changed one is sent only where it can replace the earlier order, never as a second one. Removing a
   loaded line cancels nothing in the chart, and the question says so. Unsaved work on the form moves to the forms not saved.
+- **Removing an order.** `.ru` is asked for only from a server whose `scopes_supported` covers it, and "Remove" stands beside a
+  listed order only where that was granted and `/metadata` lists `update` for the type. After a question that names the order,
+  it is `PUT` as read with only the status changed (`cancelled`, or `revoked` for a `ServiceRequest`) and `If-Match`; nothing
+  is ever deleted. Taking a line off the form alone changes nothing in the record. `412` reads the order again and asks again;
+  no answer or a server error is tried once more, then said to be unknown.
 - **The front address.** `/?iss=…&launch=…` is passed on to `/ehr.html`, for a record system that was given only the site.
 - **Vaccines, devices, notes and the day to come back.** A record gets these as what they are only if it gives the scope and its
   `/metadata` lists `create` for the resource. Any other gets the form of before: every line as a medicine or a test, with the notes on each.

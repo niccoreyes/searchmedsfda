@@ -22,6 +22,8 @@ export interface ChartPrescription {
   notes: string;
   testNotes: string;
   printPreparation: boolean;
+  /** The order behind a line, exactly as the record gave it, by the line's key. Not where two orders share a number. */
+  orders: Map<string, Request>;
 }
 
 const LINE = /^urn:uuid:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -56,6 +58,8 @@ const unique = (texts: (string | undefined)[]) => [...new Set(texts.filter(Boole
 export function chartOrders(answers: (Bundle | undefined)[], patientId: string): { prescriptions: ChartPrescription[]; unnamed: number } {
   let unnamed = 0;
   const own = new Set<string>();
+  /** `null` once a second order has the same number: then it is not clear which one a line means. */
+  const given = new Map<string, Request | null>();
   const lines = answers.flatMap((answer) =>
     (answer?.entry ?? []).flatMap(({ resource }) => {
       const one = resource as Request | undefined;
@@ -75,6 +79,7 @@ export function chartOrders(answers: (Bundle | undefined)[], patientId: string):
       // The key of the line is the number of the order, so that the record knows it again.
       const id = number ? LINE.exec(number.value!)![1]! : numberFor(`${one.resourceType}/${one.id ?? JSON.stringify(one)}`);
       if (number) own.add(id);
+      given.set(id, given.has(id) && given.get(id)?.id !== one.id ? null : one);
       return [{ ...read, id } as Request];
     }),
   );
@@ -90,6 +95,7 @@ export function chartOrders(answers: (Bundle | undefined)[], patientId: string):
       const tests = all.filter((one): one is ServiceRequest => one.resourceType === 'ServiceRequest');
       return {
         key,
+        orders: new Map(all.flatMap(({ id }) => (given.get(id!) ? [[id!, given.get(id!)!] as const] : []))),
         own: own.has(all[0]!.id!),
         id: groupOf(all[0]!) || all[0]!.id!,
         date: (all[0]!.authoredOn ?? '').slice(0, 10),

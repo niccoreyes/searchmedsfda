@@ -88,6 +88,24 @@ export class SmartServer {
   unsearchable: string[] = [];
   /** Orders in one page of a search; further ones are behind a `next` link. */
   pageSize = 100;
+  /** Names `.ru` and `update`, and lets an order be read and changed by its id, guarded by its version. */
+  updates = false;
+  /** Says in its CapabilityStatement that orders can be changed, where `updates` is set. */
+  saysUpdate = true;
+  /** What it answers to the next changes instead of doing them: a status, or `lost` to change and then hang up. */
+  puts: (number | 'lost')[] = [];
+  /** The changes that arrived. */
+  changes: { path: string; match?: string; body: Json }[] = [];
+  private versions = new WeakMap<Json, number>();
+  /** Changes an order as somebody in the record would. */
+  touch(order: Json, values: Json) {
+    Object.assign(order, values);
+    this.versions.set(order, this.version(order) + 1);
+  }
+  private version = (order: Json) => this.versions.get(order) ?? 1;
+  private scopes = new Map<string, string>();
+  /** An order as the record gives it: with its id and version. */
+  private saved = (order: Json) => ({ ...order, id: `order-${this.orders.indexOf(order)}`, meta: { versionId: String(this.version(order)) } });
   /** The kind of order whose search fails. */
   failSearch = '';
   /** Milliseconds before any FHIR answer. */
@@ -150,7 +168,8 @@ export class SmartServer {
     const url = new URL(request.url!, this.origin);
     if (request.headers.referer) this.seenReferrers.push(request.headers.referer);
     response.setHeader('Access-Control-Allow-Origin', this.app);
-    response.setHeader('Access-Control-Allow-Headers', 'authorization, content-type');
+    response.setHeader('Access-Control-Allow-Headers', `authorization, content-type${this.updates ? ', if-match' : ''}`);
+    if (this.updates) response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT');
     if (request.method === 'OPTIONS') return void response.writeHead(204).end();
     let body = '';
     for await (const chunk of request) body += chunk;
@@ -163,7 +182,7 @@ export class SmartServer {
         code_challenge_methods_supported: ['S256'],
         ...(this.identity && { jwks_uri: this.origin + '/keys' }),
         capabilities: [...(this.identity ? ['sso-openid-connect'] : []), 'launch-ehr', 'launch-standalone', 'client-public', 'permission-v2'],
-        ...(this.offers.length && { scopes_supported: ['launch', ...this.offers.map((type) => `patient/${type}.cs`)] }),
+        ...((this.offers.length || this.updates) && { scopes_supported: ['launch', ...this.offers.map((type) => `patient/${type}.cs`), ...(this.updates ? ['patient/MedicationRequest.ru', 'patient/ServiceRequest.ru'] : [])] }),
       });
     }
     if (url.pathname === '/keys') return this.json(response, 200, { keys: [pair.publicKey.export({ format: 'jwk' })] });
@@ -207,6 +226,7 @@ export class SmartServer {
     if (challenge !== given.asked.get('code_challenge')) return this.refuse(response, 'code_verifier');
     const token = `secret-${randomUUID()}`;
     this.tokens.add(token);
+    this.scopes.set(token, this.grant(given.asked.get('scope')!));
     const now = Math.floor(Date.now() / 1000);
     const claims = { iss: this.origin, sub: 'account', aud: this.clientId, nonce: given.asked.get('nonce'), iat: now, exp: now + 300, fhirUser: this.iss + `/PractitionerRole/${this.at ? `role-${this.at}` : 'r1'}`, ...this.claims };
     const input = encode({ alg: 'RS256' }) + '.' + encode(claims);
@@ -221,7 +241,7 @@ export class SmartServer {
     const problem = (diagnostics: string) => ({ resourceType: 'OperationOutcome', issue: [{ severity: 'error', code: 'processing', diagnostics }] });
     if (!this.tokens.has((request.headers.authorization ?? '').replace('Bearer ', ''))) return this.json(response, 401, problem('Token expired'));
     if (url.pathname === '/fhir/metadata' && this.silentAboutItself) return this.json(response, this.silentAboutItself, problem('No answer'));
-    if (url.pathname === '/fhir/metadata') return this.json(response, 200, { resourceType: 'CapabilityStatement', rest: [{ mode: 'server', resource: [...new Set([...(this.says ?? this.offers), 'MedicationRequest', 'ServiceRequest'])].filter((type) => !this.unsearchable.includes(type)).map((type) => ({ type, interaction: [{ code: 'create' }, { code: 'search-type' }] })) }] });
+    if (url.pathname === '/fhir/metadata') return this.json(response, 200, { resourceType: 'CapabilityStatement', rest: [{ mode: 'server', resource: [...new Set([...(this.says ?? this.offers), 'MedicationRequest', 'ServiceRequest'])].filter((type) => !this.unsearchable.includes(type)).map((type) => ({ type, interaction: [{ code: 'create' }, { code: 'search-type' }, ...(this.updates && this.saysUpdate ? [{ code: 'read' }, { code: 'update' }] : [])] })) }] });
     if (url.pathname === '/fhir/PractitionerRole/r1') return this.json(response, 200, { resourceType: 'PractitionerRole', id: 'r1', practitioner: { reference: 'Practitioner/p1' }, ...(this.telecom.length && { telecom: this.telecom }), ...(this.clinic && { organization: { display: 'Sample Clinic' } }) });
     if (url.pathname === '/fhir/Practitioner/p1') return this.json(response, 200, { resourceType: 'Practitioner', id: 'p1', ...(!this.nameless && { name: [{ text: 'Alex Example' }] }), identifier: Object.entries({ 'prc-licence': this.licence, ptr: this.ptr, s2: this.s2 }).filter(([, value]) => value).map(([name, value]) => ({ system: `https://rxbuilder.vercel.app/fhir/${name}`, value })) });
     const [, type, at] = /^\/fhir\/(PractitionerRole\/role|Organization\/clinic)-(\w+)$/.exec(url.pathname) ?? [];
@@ -229,17 +249,50 @@ export class SmartServer {
     if (at) return this.json(response, 200, { resourceType: 'PractitionerRole', id: `role-${at}`, practitioner: { reference: 'Practitioner/p1' }, organization: { reference: `Organization/clinic-${at}`, display: `${at} Clinic` }, specialty: [{ text: 'Cardiology', coding: [{ system: 'http://snomed.info/sct', code: '394579002' }] }, { text: 'Internal Medicine' }] });
     const patient = PATIENTS[/^\/fhir\/Patient\/(\w+)$/.exec(url.pathname)?.[1] ?? ''];
     if (request.method === 'GET' && patient) return this.json(response, 200, patient);
+    const [, ofType, id] = /^\/fhir\/(MedicationRequest|ServiceRequest)\/([\w-]+)$/.exec(url.pathname) ?? [];
+    if (ofType && this.updates) {
+      const order = this.orders.find((one, at) => `order-${at}` === id && one.resourceType === ofType);
+      if (request.method === 'GET') return order ? this.json(response, 200, this.saved(order)) : this.json(response, 404, problem('No such order'));
+      const asked = JSON.parse(body) as Json;
+      const match = request.headers['if-match'] as string | undefined;
+      this.changes.push({ path: url.pathname, body: asked, ...(match && { match }) });
+      const granted = (this.scopes.get((request.headers.authorization ?? '').replace('Bearer ', '')) ?? '').split(' ');
+      if (!granted.includes(`patient/${ofType}.ru`)) {
+        this.mistakes.push('changed without permission');
+        return this.json(response, 403, problem('No permission'));
+      }
+      const forced = this.puts.shift();
+      if (typeof forced === 'number') return this.json(response, forced, problem(`Answer ${forced}.`));
+      if (!match) return this.json(response, 428, problem('Say which version.'));
+      if (!order) return this.json(response, 404, problem('No such order'));
+      const { status: before } = order;
+      const wanted = ofType === 'MedicationRequest' ? 'cancelled' : 'revoked';
+      // A repeat of a removal that was done. Otherwise the version is looked at before the content: a stale copy is "changed", not "wrong".
+      if (before === wanted && asked.status === wanted) return this.json(response, 200, this.saved(order));
+      if (match !== `W/"${this.version(order)}"`) return this.json(response, 412, problem('Another version.'));
+      // Only the status may differ from what is saved.
+      const { status, meta: _, ...rest } = asked;
+      const { status: __, meta: ___, ...kept } = this.saved(order) as Json;
+      if (status !== wanted || JSON.stringify(rest) !== JSON.stringify(kept)) {
+        this.mistakes.push('changed more than the status');
+        return this.json(response, 422, problem('Only the status may change.'));
+      }
+      this.touch(order, { status });
+      if (forced === 'lost') return void response.destroy();
+      return this.json(response, 200, this.saved(order));
+    }
     const kind = /^\/fhir\/(MedicationRequest|ServiceRequest|DeviceRequest|DocumentReference)$/.exec(url.pathname)?.[1];
     if (request.method === 'GET' && kind) {
       if (kind === this.failSearch) return this.json(response, 500, problem('No answer'));
       const wanted = url.searchParams.get('identifier')?.split(',');
       if (!wanted && !this.lists) return this.json(response, 400, problem('Search by order number.'));
       const entry = this.orders
-        .filter((order) => order.status !== 'cancelled')
+        .filter((order) => order.status !== 'cancelled' && order.status !== 'revoked')
         .filter((order) => order.resourceType === kind && order.subject.reference === `Patient/${url.searchParams.get('patient')}`)
         .filter((order) => !wanted || wanted.includes(`${order.identifier?.[0].system}|${order.identifier?.[0].value}`))
         // As a record gives it back, with what it adds itself.
-        .map((order, at) => ({ resource: { ...order, id: `order-${at}`, meta: { versionId: '1' }, ...(order.requester && { requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } }) } }))
+        // One that can be changed is given exactly as saved, so that a change can be compared with it.
+        .map((order) => ({ resource: this.updates ? this.saved(order) : { ...this.saved(order), ...(order.requester && { requester: { ...order.requester, display: 'Name in the record', identifier: { value: '1' } } }) } }))
         .slice(0, this.hides ? 0 : undefined);
       const from = Number(url.searchParams.get('from') ?? 0);
       const shown = entry.slice(from, from + this.pageSize);

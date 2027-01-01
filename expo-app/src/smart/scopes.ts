@@ -15,6 +15,8 @@ export function wantedScopes(capabilities: string[], fromRecord: boolean, identi
     ...(identity ? ['openid', 'fhirUser'] : []),
     newer ? 'patient/Patient.r' : 'patient/Patient.read',
     ...TYPES.flatMap((type) => (newer ? [`patient/${type}.cs`] : [`patient/${type}.read`, `patient/${type}.write`])),
+    // Changing an order, which removing one is, only where the server names a scope that covers it.
+    ...(newer ? TYPES.filter((type) => supported.some((scope) => mayUpdate(scope, type))).map((type) => `patient/${type}.ru`) : []),
     ...(newer ? NEWER.map((type) => `patient/${type}.cs`).filter((scope) => supported.includes(scope)) : []),
   ].join(' ');
 }
@@ -34,6 +36,14 @@ export function maySearch(granted: string, type: OrderType): boolean {
   return granted.split(/\s+/).some((scope) => {
     const [, resource, access] = /^(?:patient|user)\/(\*|\w+)\.(\*|[a-z]+)(?:\?.*)?$/.exec(scope) ?? [];
     return (resource === '*' || resource === type) && (access === '*' || access === 'read' || /^c?r?u?d?s$/.test(access ?? ''));
+  });
+}
+
+/** Whether an order of this kind may be changed. Only on a grant that says so: a server that names none has offered nothing. */
+export function mayUpdate(granted: string, type: OrderType): boolean {
+  return granted.split(/\s+/).some((scope) => {
+    const [, resource, access] = /^(?:patient|user)\/(\*|\w+)\.(\*|[a-z]+)(?:\?.*)?$/.exec(scope) ?? [];
+    return (resource === '*' || resource === type) && (access === '*' || access === 'write' || /^c?r?ud?s?$/.test(access ?? ''));
   });
 }
 

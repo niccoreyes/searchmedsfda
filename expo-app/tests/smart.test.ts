@@ -10,6 +10,7 @@ import { DEMO, isDemo, serverAddress } from '../src/smart/address';
 import { detailsFor, isAtAnotherClinic, matches, resolveClinician } from '../src/smart/clinician';
 import { isOfAnotherChart, whyNotToSend } from '../src/smart/guard';
 import { chartOrders, chartPrescriptions, loadedForm, removedLines, unchangedLines } from '../src/smart/chart';
+import { mayUpdate } from '../src/smart/scopes';
 import { localPatientId, sendOrders, pageAt } from '../src/smart/client';
 import { contentsOfAll, contentsOfOrder } from '../src/smart/contents';
 import { canReplace, found, lookFor, orderBundle, ordersFor, readOutcomes, refusedKinds, saysItReplaces } from '../src/smart/orders';
@@ -598,4 +599,20 @@ test('a further page is followed only on the same record, and only who may searc
     expect(pageAt(elsewhere, iss)).toBeUndefined();
   expect(['patient/MedicationRequest.cs', 'patient/*.rs', 'patient/*.read', 'user/*.*', ''].map((scope) => maySearch(scope, 'MedicationRequest'))).toEqual([true, true, true, true, true]);
   expect(['patient/MedicationRequest.c', 'patient/MedicationRequest.r', 'patient/MedicationRequest.write', 'patient/ServiceRequest.rs', 'launch'].map((scope) => maySearch(scope, 'MedicationRequest'))).toEqual([false, false, false, false, false]);
+});
+
+describe('removing an order', () => {
+  test('is asked for only where the server names a scope that covers changing', () => {
+    const asked = (supported: string[], capabilities = ['permission-v2']) => wantedScopes(capabilities, true, false, supported).split(' ').filter((scope) => scope.endsWith('.ru'));
+    expect(asked([])).toEqual([]);
+    expect(asked(['patient/MedicationRequest.cs', 'patient/ServiceRequest.cs'])).toEqual([]);
+    expect(asked(['patient/MedicationRequest.ru'])).toEqual(['patient/MedicationRequest.ru']);
+    expect(asked(['patient/*.*'])).toEqual(['patient/MedicationRequest.ru', 'patient/ServiceRequest.ru']);
+    expect(asked(['patient/*.*'], ['permission-v1'])).toEqual([]);
+  });
+
+  test('is offered only on a grant that allows it', () => {
+    for (const scope of ['patient/MedicationRequest.ru', 'patient/*.cruds', 'patient/MedicationRequest.write', 'user/*.*']) expect(mayUpdate(scope, 'MedicationRequest')).toBe(true);
+    for (const scope of ['', 'patient/MedicationRequest.cs', 'patient/MedicationRequest.read', 'patient/ServiceRequest.ru', 'patient/*.rs']) expect(mayUpdate(scope, 'MedicationRequest')).toBe(false);
+  });
 });
